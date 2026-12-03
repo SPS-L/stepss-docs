@@ -184,6 +184,14 @@ Where the case is run. **Run dynamic simulation** starts
 [RAMSES](/getting-started/overview/#ramses-module) and **Stop simulation** ends it
 early.
 
+The first press of **Stop simulation** asks RAMSES to finish the time step it is
+on and close its files, so everything computed up to that instant can still be
+plotted. A second press terminates the engine at once, for a run that does not
+answer. The request travels to the engine directly and no file is written for
+it, so nothing is left behind in the working directory. An engine from an older
+release cannot be asked to stop cleanly: the interface says so on the first
+press and terminates it on the second.
+
 The pane reports the settings in force, the integration method and tolerances,
 whether parallelism is active, and on completion the elapsed time, the number of
 time steps, and Jacobian, solution and evaluation counts for the network and the
