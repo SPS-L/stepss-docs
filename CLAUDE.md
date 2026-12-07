@@ -194,12 +194,15 @@ reference tables.
 
 URAMSES, the kit RAMSES user models are compiled against, is an internal part of STEPSS GUI (and, later, of `stepss`), driven by the **Compile** button on the Codegen tab. The site has no page, section, repository entry or licence row for it, and does not name it: building a model is described as the GUI's Compile step, owned by `developer/user-models.md` and `gui/interface.mdx`. Check with `grep -rni uramses src astro.config.mjs README.md`, which must come back empty. The old `/developer/uramses/` URL was removed without a redirect.
 
-### The mailing list is the only support channel for the engines
+### The mailing list is announcements only; engine reports go to this repo's issues
 
-`stepss-list@googlegroups.com`, a public Google Group, is the project's user
-channel. Per the rule above, `resources/mailing-list.mdx` owns every fact about
-it: the address, the two subscribe routes, what belongs on it, and the mail
-commands. The Quick Links card on the landing page and the sidebar entry under
+`stepss-list@googlegroups.com`, a public Google Group named "STEPSS
+Announcements", carries release announcements and project news. Only its owners
+and managers can post (set on 2026-12-07), so a subscriber's message, including
+a reply to an announcement, is rejected. Per the rule above,
+`resources/mailing-list.mdx` owns every fact about it: the address, the two
+subscribe routes, where questions go instead, and the mail commands. The Quick
+Links card on the landing page, the hero button and the sidebar entry under
 Resources are links to that page, never second copies.
 
 Three things about it are load-bearing and easy to undo by accident.
@@ -212,20 +215,20 @@ instead requires signing in to Google, which many institutional addresses cannot
 do, so do not reduce the page to the web link because one card looks tidier than
 two.
 
-**A reader who hits a solver bug has no issue tracker to open.** `stepss-ramses`,
-`stepss-helios`, `stepss-Codegen`, `stepss-pfc`, `stepss-dyngraph`,
-`stepss-license-gen`, `stepss-test-systems` and `stepss-videos` are private
-repositories; the interfaces and the packaging repositories are public. That
-split is the entire reason the page routes reports by component, and replacing
-it with a general "open an issue on GitHub" line would misdirect every report
-about the three engines a user actually runs.
+**Engine questions and problems go to the stepss-docs issue tracker, not to the
+list.** `stepss-ramses`, `stepss-helios`, `stepss-Codegen`, `stepss-pfc`,
+`stepss-dyngraph`, `stepss-license-gen`, `stepss-test-systems` and
+`stepss-videos` are private repositories; the interfaces and the packaging
+repositories are public. That split is why the page routes reports by component:
+RAMSES, Helios and CODEGEN to `SPS-L/stepss-docs/issues`, each public component
+to its own tracker, and confidential cases to `stepss@sps-lab.org`. Do not point
+readers back at the list for support, because posting there is closed.
 
-**The group's email footer hard-codes two URLs on this site**, the root and
-`/getting-started/license/`, and Google appends it to every message the list
-delivers. Renaming either path breaks a link in mail that has already been sent
-and in a public archive where it cannot be corrected, and nothing in this
-repository will report the breakage. Add an entry to the `redirects` block in
-`astro.config.mjs` rather than moving the page.
+**The group's custom email footer hard-codes the site root**,
+`https://stepss.sps-lab.org`, and Google appends it to every message the list
+delivers. Moving the root breaks a link in mail that has already been sent and
+in a public archive where it cannot be corrected, and nothing in this repository
+will report the breakage.
 
 ### Model pages follow the RAMSES code
 

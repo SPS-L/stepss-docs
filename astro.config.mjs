@@ -207,8 +207,9 @@ export default defineConfig({
 				{
 					label: 'Resources',
 					items: [
-						// First in Resources: the list is the support channel, and the only
-						// route to the engines, whose repositories are private.
+						// First in Resources: the announcement list, and the page that says
+						// engine reports go to stepss-docs issues, since the engine
+						// repositories are private.
 						{ label: 'Mailing List',  slug: 'resources/mailing-list' },
 						{ label: 'Video Tutorials', slug: 'resources/videos' },
 						{ label: 'Repositories',  slug: 'resources/repositories' },
