@@ -12,13 +12,12 @@ body:
     id: engine
     attributes:
       label: Engine
+      description: The engine that failed, or Not sure.
       options:
         - RAMSES (dynamic simulation, eigenanalysis)
         - Helios (power flow)
         - CODEGEN (user-defined models)
         - Not sure
-    validations:
-      required: true
   - type: input
     id: version
     attributes:
@@ -34,8 +33,6 @@ body:
       options:
         - STEPSS GUI
         - stepss Python package
-    validations:
-      required: true
   - type: input
     id: os
     attributes:
