@@ -1,0 +1,23 @@
+name: Documentation error
+description: A page is wrong, out of date, unclear or missing something.
+labels: ["documentation"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      placeholder: https://stepss.sps-lab.org/...
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong
+      description: Quote the sentence, table row or equation, and say what it should say if you know.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: STEPSS version you compared against
+      description: Leave empty if the problem does not depend on a version.

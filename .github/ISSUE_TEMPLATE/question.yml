@@ -1,0 +1,27 @@
+name: Question
+description: Ask how to model, set up or run something in STEPSS.
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the [documentation](https://stepss.sps-lab.org) first; the search box covers every page. Licensing questions, including commercial use, go to the addresses on the [License](https://stepss.sps-lab.org/getting-started/license/) page rather than here.
+
+        **This issue is public.** Do not post network data or parameters that your organisation treats as confidential.
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What you are trying to do, what you have tried, and where you got stuck.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: STEPSS version
+      description: "[Finding the version you have](https://stepss.sps-lab.org/resources/releases/#finding-the-version-you-have) shows where to read it."
+  - type: input
+    id: page
+    attributes:
+      label: Documentation page you were reading
+      placeholder: https://stepss.sps-lab.org/...

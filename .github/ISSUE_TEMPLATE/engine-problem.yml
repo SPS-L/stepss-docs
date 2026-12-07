@@ -1,0 +1,72 @@
+name: Engine problem
+description: RAMSES, Helios or CODEGEN fails, crashes or gives a result you believe is wrong.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The engine repositories are private, so engine problems are tracked here. Problems with the desktop application itself (menus, plots, dialogs) belong on [stepss-java-ui](https://github.com/SPS-L/stepss-java-ui/issues), and problems with the `stepss` Python package on [stepss-python-ui](https://github.com/SPS-L/stepss-python-ui/issues).
+
+        **This issue is public.** Do not attach network data, operating points or model parameters that your organisation treats as confidential. Reduce the case to one of the [bundled test systems](https://stepss.sps-lab.org/test-systems/) first, or write to stepss@sps-lab.org instead.
+  - type: dropdown
+    id: engine
+    attributes:
+      label: Engine
+      options:
+        - RAMSES (dynamic simulation, eigenanalysis)
+        - Helios (power flow)
+        - CODEGEN (user-defined models)
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: STEPSS version
+      description: "[Finding the version you have](https://stepss.sps-lab.org/resources/releases/#finding-the-version-you-have) shows where to read it."
+      placeholder: "e.g. STEPSS 3.74.15 from Help, About"
+    validations:
+      required: true
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Edition
+      options:
+        - STEPSS GUI
+        - stepss Python package
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: "e.g. Windows 11, macOS 15 on Apple silicon, Ubuntu 24.04"
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: The error message, the crash, or the result you believe is wrong, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce it
+      description: The steps, and a case small enough for someone else to run. Attach the data files as a zip by dragging it into this box.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Engine output
+      description: The relevant part of the log or console output. It is formatted as code automatically.
+      render: text
+  - type: checkboxes
+    id: confidential
+    attributes:
+      label: Public data
+      options:
+        - label: Nothing attached to this issue is confidential.
+          required: true

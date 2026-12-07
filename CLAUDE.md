@@ -224,6 +224,16 @@ RAMSES, Helios and CODEGEN to `SPS-L/stepss-docs/issues`, each public component
 to its own tracker, and confidential cases to `stepss@sps-lab.org`. Do not point
 readers back at the list for support, because posting there is closed.
 
+The tracker enforces that routing itself through issue forms in
+`.github/ISSUE_TEMPLATE/`: engine problem, question and documentation error,
+with blank issues disabled and `config.yml` sending GUI, Python-package and
+confidential reports elsewhere. The engine form makes the reporter tick that
+nothing attached is confidential. The forms restate the routing for people who
+never open the site, so a change to `resources/mailing-list.mdx` means checking
+them in the same pass. GitHub validates the forms only after a push: open
+**New issue** on the repository and confirm all three appear with no error
+banner.
+
 **The group's custom email footer hard-codes the site root**,
 `https://stepss.sps-lab.org`, and Google appends it to every message the list
 delivers. Moving the root breaks a link in mail that has already been sent and

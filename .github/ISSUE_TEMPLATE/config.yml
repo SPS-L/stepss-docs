@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: STEPSS GUI (desktop application)
+    url: https://github.com/SPS-L/stepss-java-ui/issues
+    about: Problems with the application itself, such as menus, plots and dialogs.
+  - name: stepss Python package
+    url: https://github.com/SPS-L/stepss-python-ui/issues
+    about: Problems with the Python API or its installation.
+  - name: Other components
+    url: https://stepss.sps-lab.org/resources/repositories/
+    about: Every public component has its own issue tracker.
+  - name: Confidential cases and licensing
+    url: https://stepss.sps-lab.org/getting-started/license/
+    about: Cases you cannot post publicly go to stepss@sps-lab.org; licensing questions to the addresses on the License page.
