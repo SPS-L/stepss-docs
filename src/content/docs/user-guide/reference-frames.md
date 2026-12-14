@@ -57,7 +57,9 @@ When the system reaches equilibrium at frequency $f$, all phasor components tend
 
 ### Implementation
 
-To preserve model sparsity despite the global coupling in the COI equation, the value of $\omega_{coi}$ at the previous time step is used.
+To preserve model sparsity despite the global coupling in the COI equation, the value of $\omega_{coi}$ at the previous time step is used. It is computed for each island, in both reference frames: the machine damping torque and several injector and two-port models read it whatever `$OMEGA_REF` says.
+
+The [small-signal analysis](/user-guide/eigenanalysis/#reference-frame) cannot use a value from a previous step, so there $\omega_{coi}$ of each island is an algebraic variable with its own equation, again in both frames.
 
 See: D. Fabozzi and T. Van Cutsem, "On angle references in long-term time-domain simulations," *IEEE Trans. Power Systems*, Vol. 26, No. 1, pp. 483-484, Feb. 2011.
 

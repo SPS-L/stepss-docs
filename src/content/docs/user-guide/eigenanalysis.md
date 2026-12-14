@@ -89,10 +89,36 @@ operating point: pausing mid-swing linearises about a non-equilibrium.
 
 | Setting | Why |
 |---|---|
-| `$OMEGA_REF SYN` | Under the centre-of-inertia frame the COI equations are computed by finite differences and never enter the assembled Jacobian, so reducing under COI would silently hold COI speed constant and produce a plausible, wrong spectrum |
 | `$SCHEME DE` | Under the integrated scheme the pure differential-algebraic values exist only briefly inside the Newton loop |
 
-Both are refused rather than approximated. See [Refusals](#refusals) below.
+The integrated scheme is refused rather than approximated. See
+[Refusals](#refusals) below.
+
+### Reference frame
+
+The analysis runs under `$OMEGA_REF SYN` and `$OMEGA_REF COI` alike, and the two
+give the same spectrum, as they must: a reference frame is a choice of
+coordinates. The linearised model carries the centre-of-inertia speed
+$\omega_{coi}$ of each island as an algebraic variable with its own equation in
+both frames, together with the sensitivity of every device that reads it: the
+machine damping torque $D(\omega - \omega_{coi})$, and the injector and two-port
+models that use $\omega_{coi}$ as the system frequency. In the time-domain
+simulation this speed is taken from the previous step; in the linearised model
+it cannot be, so it is solved with the other algebraic variables. An island
+with an infinite bus has $\omega_{coi} = 1$.
+
+The two spectra agree to the accuracy of the derivatives, which RAMSES takes by
+forward differences with the [`$FIN_DIFFER`](/user-guide/solver-settings/) step:
+about $10^{-4}$ relative at the default step, and $10^{-6}$ with a tighter step
+and Newton tolerance. Each island has one zero eigenvalue, for the common
+rotor angle. It is computed more accurately under `COI`, where the angles stay
+bounded; under `SYN` it can appear as a small real number of either sign, which
+is not an instability.
+
+Up to RAMSES 3.87 the analysis was refused under `$OMEGA_REF COI`, and under
+`SYN` it held the centre-of-inertia speed constant. With a damping coefficient
+$D \neq 0$ on a machine, results of the two versions therefore differ; see the
+[synchronous machine model](/models/synchronous-machine/#rotor-motion).
 
 One optional setting, `$PF_THRES x`, sets the floor below which a participation
 entry is not written, default `1e-3`. It is a size guard on the one output that
@@ -100,12 +126,12 @@ is quadratic in the state count, in the same family as `$EIG_MAX_STATES`, and
 not a threshold anyone is meant to tune per analysis; see
 [`<name>_pf.dat`](#name_pfdat) below.
 
-They are yours to set on the command line and from Python, and `ssa.run()`
-above does exactly that, writing both into a generated file read last so the
-case itself needs no edit for the two settings. The graphical interface's
-**Run small-signal stability analysis** writes both itself, into an extra data
+`ssa.run()` above writes `$SCHEME DE` into a generated file read last, so the
+case itself needs no edit. The graphical interface's
+**Run small-signal stability analysis** does the same, into an extra data
 file read after the case's own, so a case configured for time-domain runs
-analyses without being edited. Settings are applied in the order they are
+analyses without being edited. Neither changes the reference frame of the
+case. Settings are applied in the order they are
 read and the last of each kind wins, which is what makes that an override rather
 than a conflict.
 
@@ -244,7 +270,6 @@ refusal writes no results files, states the reason in the log and through
 
 | Condition | Reason |
 |---|---|
-| `$OMEGA_REF COI` | The assembled Jacobian does not carry the COI equations |
 | `$SCHEME IN` | The pure DAE values are not available at that point |
 | States above `$EIG_MAX_STATES` | The dense solve is not practical at that size |
 | Singular $g_y$ | The model is not index-1 |

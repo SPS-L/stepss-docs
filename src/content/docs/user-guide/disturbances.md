@@ -210,13 +210,21 @@ This means the parameter P0 (resp. Q0) of the injector L\_11 is ramped by +50% (
 time(s) JAC 'name_of_filename'
 ```
 
-Required solver setting:
-```
-$OMEGA_REF SYN ;
-```
+Under `$SCHEME DE` the export works in both reference frames, and the matrix
+written is exactly the linearised model that [`EIG`](#run-small-signal-analysis)
+reduces. Its last rows and columns are the centre-of-inertia speed equations,
+one per island: the linearised model carries $\omega_{coi}$ of each island as an
+algebraic variable with its own equation, under `$OMEGA_REF SYN` and
+`$OMEGA_REF COI` alike, together with the sensitivity of every device that
+reads it. These rows are labelled `COI` in `<name>_eqs.dat` and
+`<name>_var.dat` (variable `omegaCOI1`, `omegaCOI2`, ...), so the matrix has as
+many rows as there are device and network equations plus the number of
+islands. Up to RAMSES 3.87 they were missing under `SYN`, and under `COI` the
+export was skipped with a warning.
 
-Under the COI reference frame RAMSES logs a warning and skips the export, because
-the feature has not been validated there.
+Under `$SCHEME IN` the export is the older one: it has no centre-of-inertia
+equations, and under `$OMEGA_REF COI` RAMSES logs a warning and writes nothing.
+Use `$SCHEME DE` for anything that feeds an eigenanalysis.
 
 The number of files written depends on the integration scheme:
 
@@ -247,13 +255,15 @@ read, and `pf_threshold` became the
 setting. A record still carrying either is refused rather than having it
 ignored.
 
-Required solver settings:
+Required solver setting:
 ```
-$OMEGA_REF SYN ;
 $SCHEME DE ;
 ```
 
-Unlike `JAC`, which skips with a warning, `EIG` **refuses** when it cannot
+Both reference frames are accepted and give the same spectrum. Up to RAMSES
+3.87 the analysis was refused under `$OMEGA_REF COI`.
+
+`EIG` **refuses** when it cannot
 produce a result it can justify: it writes nothing, states the reason in the
 log, and exits with code 78. See
 [Eigenanalysis](/user-guide/eigenanalysis/) for the output format, the

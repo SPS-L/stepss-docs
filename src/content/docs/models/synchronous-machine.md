@@ -207,10 +207,16 @@ $$
 $$
 
 $$
-2H \frac{d\omega}{dt} = K_m T_m - T_e - D(\omega - \omega_{ref})
+2H \frac{d\omega}{dt} = K_m T_m - T_e - D(\omega - \omega_{coi})
 $$
 
 where $H$ is the inertia constant (in s), $T_m$ the mechanical torque produced by the turbine, $K_m$ a coefficient to pass from per unit values of the turbine to per unit values of the machine, and $\omega_{ref}$ the angular speed of the reference axes: $\omega_{coi}$ in the COI reference frame, or 1 pu in the synchronous frame (selected by the `$OMEGA_REF` solver setting).
+
+The reference frame decides the angle equation only. The damping torque is $D(\omega - \omega_{coi})$ in both frames, where $\omega_{coi}$ is the centre-of-inertia speed of the island the machine belongs to (see [Reference Frames](/user-guide/reference-frames/)). $D$ stands for the damper windings that are not represented, so it acts on the speed of the machine relative to the rest of its island: it damps the oscillations between machines and leaves their common motion, which the governors and the loads determine, alone. In an island with an infinite bus $\omega_{coi} = 1$ pu, and the term is $D(\omega - 1)$.
+
+:::caution[Changed in RAMSES 3.88]
+Up to RAMSES 3.87 the damping torque was $D(\omega - 1)$ under `$OMEGA_REF SYN` and $D(\omega - \omega_{coi})$ under `$OMEGA_REF COI`, so the same data gave different results in the two frames. From 3.88 it is $D(\omega - \omega_{coi})$ in both. Time-domain results under `$OMEGA_REF SYN` change for any machine with $D \neq 0$ whenever the frequency of its island leaves nominal; results under `$OMEGA_REF COI`, and any case with $D = 0$ on all machines, are unchanged.
+:::
 
 The electromagnetic torque $T_e$ is:
 
@@ -312,7 +318,7 @@ the 14 machine parameters that follow are given in:
 | `SNOM` | Nominal apparent power, used as base power in the machine model | MVA |
 | `Pnom` | Nominal active power of the turbine, used as base power for the turbine model | MW |
 | `H` | Inertia constant | s |
-| `D` | Damping coefficient (usually set to zero when the damper windings are modelled) | pu |
+| `D` | Damping coefficient of the torque $D(\omega - \omega_{coi})$, see [Rotor Motion](#rotor-motion) (usually set to zero when the damper windings are modelled) | pu |
 | `IBRATIO` | Field current base ratio $I_{fB}^{mac}/I_{fB}^{exc}$ (see above) | pu |
 | `TYPE_MOD` | Parameter format keyword: `RL` or `XT` (case-insensitive) | |
 

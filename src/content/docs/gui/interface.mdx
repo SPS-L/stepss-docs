@@ -234,11 +234,14 @@ leaves any already up alone, so two runs can be compared side by side. **Save dy
 Jacobian...** and **Load dynamic Jacobian...** write that run out as an archive
 and open it again later, each load in a window of its own too.
 
-The analysis needs `$SCHEME DE` and `$OMEGA_REF SYN`, and the button supplies
-both: it writes them into one small data file read after your own, where being
-last is what makes them win. So a case set up for time-domain runs analyses as
-it stands, and your own solver settings are neither edited nor left changed
-afterwards.
+The analysis needs `$SCHEME DE`, and the button supplies it: it writes the
+record into one small data file read after your own, where being last is what
+makes it win. So a case set up for time-domain runs analyses as it stands, and
+your own solver settings are neither edited nor left changed afterwards. The
+reference frame stays the one your case sets; both `$OMEGA_REF SYN` and
+`$OMEGA_REF COI` are analysed and give the same spectrum. With an engine older
+than RAMSES 3.88, which refuses the centre-of-inertia frame, the button also
+writes `$OMEGA_REF SYN`.
 
 **Output**, below both sections, is where the tools on this tab report. The
 engine's small-signal run and both DYNGRAPH invocations behind **Extract

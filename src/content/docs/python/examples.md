@@ -323,11 +323,13 @@ ram.endSim()
 ```
 
 :::note
-The analysis needs `$OMEGA_REF SYN ;` and `$SCHEME DE ;`. `ssa.run()` supplies
-both itself, in a generated file read after the case's own data files, so a case
-of your own needs no edit. A run driven by hand still needs them: `EIG` refuses
-without them, exiting 78 with the reason in the log, and the `JAC` export skips
-with a warning under COI. See [Eigenanalysis](/user-guide/eigenanalysis/) and the
+The analysis needs `$SCHEME DE ;`. `ssa.run()` supplies it itself, in a
+generated file read after the case's own data files, so a case of your own needs
+no edit. A run driven by hand still needs it: `EIG` refuses without it, exiting
+78 with the reason in the log. Both reference frames, `$OMEGA_REF SYN` and
+`$OMEGA_REF COI`, are accepted and give the same spectrum, and the matrices
+`getJac()` returns carry the centre-of-inertia speed equation of each island as
+their last rows and columns. See [Eigenanalysis](/user-guide/eigenanalysis/) and the
 [`stepss.ssa` reference](/python/api-reference/#stepssssa-small-signal-stability-analysis).
 :::
 

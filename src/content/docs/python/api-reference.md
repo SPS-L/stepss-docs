@@ -628,7 +628,7 @@ RAMSES do the analysis instead, schedule an `EIG` disturbance; see
 [Eigenanalysis](/user-guide/eigenanalysis/).
 
 :::note
-Set `$OMEGA_REF SYN ;` in the solver settings data file when exporting the Jacobian for eigenanalysis.
+Under `$SCHEME DE` the matrices are the linearised model the small-signal analysis reduces, in both reference frames. The last rows and columns are the centre-of-inertia speed equations, one per island, labelled `COI` in `py_eqs.dat` and `py_var.dat`. They are algebraic, so their rows of `E` are empty, and the order of `A` and `E` is the number of device and network equations plus the number of islands. Up to RAMSES 3.87 these rows were absent under `$OMEGA_REF SYN`.
 :::
 
 ---
@@ -1046,9 +1046,10 @@ reads.
 Run one analysis and return its results. `t` is when to linearise, in
 seconds; left at `None` it defaults to the earliest instant the engine
 accepts, 0.001 s. The case is copied rather than modified, and the copy is
-given `$SCHEME DE` and `$OMEGA_REF SYN` in a generated file read last, because
-the engine refuses the analysis under either of the values a case that says
-nothing about them lands on. Anything already on disk under `basename` is
+given `$SCHEME DE` in a generated file read last, because the engine refuses
+the analysis under the integrated scheme. The reference frame is left as the
+case set it: both `$OMEGA_REF SYN` and `$OMEGA_REF COI` are accepted and give
+the same spectrum. Anything already on disk under `basename` is
 cleared first, since the only evidence a run produced results is that its
 modes file is there afterwards.
 
