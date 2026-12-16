@@ -456,14 +456,14 @@ DCTL  PST  PST_L1
 
 Forces the RAMSES simulation to track **wall-clock time** at a configurable ratio, enabling hardware-in-the-loop (HIL) or real-time simulation testing. A ratio of 1.0 means the simulation runs in exact real time; a ratio of 2.0 allows the simulation to run up to twice as fast as real time (useful for digital twin applications).
 
-An optional over-run tolerance parameter `allowed_overrun` specifies how far the simulation may lag behind real time before an error is triggered.
+At each time step, simulated time $t$ is due at wall-clock time $(t - \text{lead\_time})/\text{ratio}$ after the start of the run. When the simulation is ahead of that, RAMSES sleeps until it is due, so the wait takes no CPU. When the simulation falls behind, it carries on at full speed; nothing stops the run. The optional `lead_time` lets simulated time run that far ahead of scaled wall-clock time.
 
 ### Parameters
 
 | Field | Working variable | Description |
 |-------|-----------------|-------------|
 | `ratio` | `w(1)` | Ratio to real time (1.0 = real time, >1 = faster) |
-| `allowed_overrun` | `w(2)` | Allowed over-run before error (s), optional |
+| `lead_time` | `w(2)` | How far simulated time may run ahead of scaled wall-clock time (s), optional, default 0 |
 
 1 or 2 fields. Only one `DCTL RT` controller may be active per simulation.
 
