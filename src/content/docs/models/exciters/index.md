@@ -32,7 +32,7 @@ The models are documented by family, one page each.
 | Page | Models |
 |------|--------|
 | [IEEE AC and DC Exciters](/models/exciters/ieee-ac-dc/) | [`AC1A`](/models/exciters/ieee-ac-dc/#ac1a), [`AC4A`](/models/exciters/ieee-ac-dc/#ac4a), [`AC8B`](/models/exciters/ieee-ac-dc/#ac8b), [`DC3A`](/models/exciters/ieee-ac-dc/#dc3a) |
-| [IEEE ST and Other Exciters](/models/exciters/ieee-st/) | [`ST1A`](/models/exciters/ieee-st/#st1a), [`ST2A`](/models/exciters/ieee-st/#st2a-via-expic1), [`IEEET5`](/models/exciters/ieee-st/#ieeet5), [`SEXS`](/models/exciters/ieee-st/#sexs), [`ENTSOE_simp`](/models/exciters/ieee-st/#entsoe_simp) |
+| [IEEE ST and Other Exciters](/models/exciters/ieee-st/) | [`ST1A`](/models/exciters/ieee-st/#st1a), [`ST2A`](/models/exciters/ieee-st/#st2a), [`EXPIC1`](/models/exciters/ieee-st/#expic1), [`IEEET5`](/models/exciters/ieee-st/#ieeet5), [`SEXS`](/models/exciters/ieee-st/#sexs), [`ENTSOE_simp`](/models/exciters/ieee-st/#entsoe_simp) |
 | [Stabilizers and Limiters](/models/exciters/stabilizers-limiters/) | [`PSS2B`](/models/exciters/stabilizers-limiters/#pss2b-dual-input-stabilizer), [`PSS3B`](/models/exciters/stabilizers-limiters/#pss3b-two-input-second-order-filter-stabilizer), [`PSS4B`](/models/exciters/stabilizers-limiters/#pss4b-three-band-multi-input-stabilizer), [`IEEEST`](/models/exciters/stabilizers-limiters/#ieeest-single-input-stabilizer), [`STAB3`](/models/exciters/stabilizers-limiters/#stab3-power-input-stabilizer), [`MAXEX2`](/models/exciters/stabilizers-limiters/#maxex2-field-current-limiter-with-timer-and-hysteresis), [integral OEL](/models/exciters/stabilizers-limiters/#integral-oel-_lim-variants) |
 | [Basic Exciters](/models/exciters/basic/) | [`CONSTANT`](/models/exciters/basic/#constant-exc_constant), [`1ST_ORDER`](/models/exciters/basic/#1st_order-exc_1storder), [`kundur`](/models/exciters/basic/#kundur-exc_kundur) |
 | [Generic Exciters](/models/exciters/generic/) | [`GENERIC1`](/models/exciters/generic/#generic1-exc_generic1), [`AVR_DG`](/models/exciters/generic/#avr_dg-exc_avr_dg), [`GENERIC2`](/models/exciters/generic/#generic2-exc_generic2), [`GENERIC`](/models/exciters/generic/#generic-exc_generic) |
@@ -70,7 +70,7 @@ The models are documented by family, one page each.
 | `ST1A_PSS4B` | Registered | ST type 1 | PSS4B | | IEEE 421.5 Type ST1A |
 | `ST1A_PSS4B_MAXEX2` | Registered | ST type 1 | PSS4B | MAXEX2 | IEEE 421.5 Type ST1A |
 | `ST1A_lim` | Registered | ST type 1 | | Integral OEL + SCL | IEEE 421.5 Type ST1A |
-| `ST2A` | Registered | ST type 2 | | | IEEE 421.5 Type ST2A (via EXPIC1) |
+| `ST2A` | Registered | ST type 2 | | | IEEE 421.5 Type ST2A |
 
 A variant combines a base exciter with the stabilizer and limiter named in its row. The base types are on the two IEEE pages above, and the stabilizer and limiter blocks on [Stabilizers and Limiters](/models/exciters/stabilizers-limiters/).
 

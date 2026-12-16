@@ -1,9 +1,9 @@
 ---
 title: IEEE ST and Other Exciters
-description: The IEEE 421.5 ST1A and ST2A static exciters, IEEET5, SEXS and the ENTSO-E simplified exciter in RAMSES
+description: The IEEE 421.5 ST1A and ST2A static exciters, EXPIC1, IEEET5, SEXS and the ENTSO-E simplified exciter in RAMSES
 ---
 
-The static (ST) exciters of IEEE Std 421.5, the IEEET5 and SEXS models, and the ENTSO-E simplified exciter.
+The static (ST) exciters of IEEE Std 421.5, the EXPIC1 static exciter, the IEEET5 and SEXS models, and the ENTSO-E simplified exciter.
 
 The `EXC` sub-record these models are entered with, and the table of IEEE model variants, are on the [Exciter Models](/models/exciters/) page.
 
@@ -209,41 +209,44 @@ TOR  CONSTANT
 
 ---
 
-## ST2A (via EXPIC1)
+## ST2A
 
-The EXPIC1 model implements a static exciter with an AC rotating bus-fed rectifier and an integrating (PI-type) amplifier path: $K_A(1 + sT_A)/s$. The output $V_B$ is proportional to the AC voltage phasor magnitude, creating a bus-fed topology analogous to IEEE Type ST2A. When $K_P = K_I = 0$, the rectifier gain is unity.
+The ST2A model is a static exciter with a compound (potential and current) source. A first-order amplifier with non-windup limits drives a field integrator whose input is the amplifier output scaled by the rectifier voltage $V_B$. It has 17 data parameters. [EXPIC1](#expic1) is a close relative with an integrating amplifier and 18 data parameters, so the two records are not interchangeable.
 
 <img src="/images/models/exc-st2a-light.svg"
-     alt="ST2A block diagram. The filtered terminal voltage is subtracted from VREF along with the stabiliser signal and the rate feedback, a high-value gate applies the under-excitation limiter, and a PI amplifier with gains KA times TA and KA drives an output limiter between VRMIN and VRMAX. A field integrator forms Efd from VR times VB less KE times Efd, where VB comes from the rectifier voltage. The rate feedback of gain KF over TF closes back on the summation."
+     alt="ST2A block diagram. The filtered terminal voltage is subtracted from VREF along with the rate feedback, a high-value gate applies the under-excitation limiter, and an amplifier KA over 1 plus sTA with non-windup limits VRMIN and VRMAX drives the field integrator, which forms Efd from VR times VB less KE times Efd and keeps it between 0 and EFDMAX. VB comes from the rectifier voltage VE. The rate feedback of gain KF over TF closes back on the summation."
      class="dark:sl-hidden" />
 <img src="/images/models/exc-st2a-dark.svg"
-     alt="ST2A block diagram. The filtered terminal voltage is subtracted from VREF along with the stabiliser signal and the rate feedback, a high-value gate applies the under-excitation limiter, and a PI amplifier with gains KA times TA and KA drives an output limiter between VRMIN and VRMAX. A field integrator forms Efd from VR times VB less KE times Efd, where VB comes from the rectifier voltage. The rate feedback of gain KF over TF closes back on the summation."
+     alt="ST2A block diagram. The filtered terminal voltage is subtracted from VREF along with the rate feedback, a high-value gate applies the under-excitation limiter, and an amplifier KA over 1 plus sTA with non-windup limits VRMIN and VRMAX drives the field integrator, which forms Efd from VR times VB less KE times Efd and keeps it between 0 and EFDMAX. VB comes from the rectifier voltage VE. The rate feedback of gain KF over TF closes back on the summation."
      class="light:sl-hidden" />
 
 ### Mathematical Description
 
-The AC exciter voltage and rectifier:
+The source voltage and the rectifier:
 
-$$V_E = |K_P V_t + jK_I V_t|, \quad V_B = V_E \cdot \left(1 - \frac{K_C I_{fd}}{V_E}\right)^+$$
+$$V_E = \left|K_P \bar V_t + jK_I \bar I_t\right|, \qquad V_B = \text{vrectif}(I_{fd}, V_E, K_C)$$
 
-The integrating amplifier:
+`vrectif` is the rectifier regulation function documented on [CODEGEN functions](/developer/codegen-blocks/functions/#vrectif). When $K_P = K_I = 0$, $V_B = 1$.
 
-$$G_{amp}(s) = K_A \cdot \frac{1 + sT_A}{s}$$
+The amplifier, with non-windup limits:
+
+$$V_R(s) = \frac{K_A}{1 + sT_A}\,\Delta V_{lim}, \quad V_{RMIN} \le V_R \le V_{RMAX}$$
 
 The field voltage integrator:
 
-$$\dot{E}_{fd} = \frac{1}{T_E}\left[V_R \cdot V_B - K_E \cdot E_{fd}\right], \quad E_{FDMIN} \le E_{fd} \le E_{FDMAX}$$
+$$T_E\,\dot{E}_{fd} = V_R V_B - K_E E_{fd}, \quad 0 \le E_{fd} \le E_{FDMAX}$$
+
+The amplifier is proportional, so a steady-state error is needed to hold the field voltage. $V_{REF}$ is initialised to $V_c + V_{R0}/K_A$ to supply it, where $V_{R0}$ is the initial amplifier output.
 
 ### Signal Flow
 
 1. **Voltage measurement** (`tf1p`): $V_c$ with $T_R$
-2. **Summation** (`algeq`): $\Delta V = V_{REF} - V_c - V_F - \Delta V_{PSS}$
-3. **UEL gate** (`max1v1c`): clamped to $V_{UEL}$
-4. **PI amplifier** (`pictl`): $V_A$ with $K_{gain} = K_A \cdot T_A$ and $K_A$
-5. **Output limiter** (`lim`): $V_R \in [V_{RMIN}, V_{RMAX}]$
-6. **Rectifier voltage** (`algeq`): $V_E$, $V_B$
-7. **Field integrator** (`inlim`): $E_{fd}$ from $V_R \cdot V_B - K_E \cdot E_{fd}$
-8. **Derivative feedback** (`tfder1p`): $V_F$
+2. **Summation** (`algeq`): $\Delta V = V_{REF} - V_c - V_F$
+3. **UEL gate** (`max1v1c`): $\Delta V_{lim} = \max(\Delta V, V_{UEL})$
+4. **Amplifier** (`tf1plim`): $V_R$ with $K_A$, $T_A$ and non-windup limits $V_{RMIN}$, $V_{RMAX}$
+5. **Rectifier voltage** (`algeq`): $V_E$, $V_B$
+6. **Field integrator** (`inlim`): $E_{fd}$ from $V_R V_B - K_E E_{fd}$, limited to $[0, E_{FDMAX}]$
+7. **Derivative feedback** (`tfder1p`): $V_F$
 
 ### Parameters
 
@@ -256,6 +259,164 @@ $$\dot{E}_{fd} = \frac{1}{T_E}\left[V_R \cdot V_B - K_E \cdot E_{fd}\right], \qu
 | `VUEL` | UEL signal | pu |
 | `KA` | Amplifier gain | pu |
 | `TA` | Amplifier time constant | s |
+| `VRMAX` | Maximum amplifier output | pu |
+| `VRMIN` | Minimum amplifier output | pu |
+| `KF` | Rate feedback gain | pu |
+| `TF` | Rate feedback time constant | s |
+| `KE` | Exciter self-excitation constant | pu |
+| `EFDMAX` | Maximum field voltage (the minimum is fixed at 0) | pu |
+| `TE` | Field integrator time constant | s |
+| `KP` | Potential source gain on terminal voltage | pu |
+| `KI` | Current source gain on terminal current | pu |
+| `KC` | Rectifier commutation factor | pu |
+
+### Usage Example
+
+<details>
+<summary>Show the data record</summary>
+
+```
+SYNC_MACH  g1  g1
+      # FP FQ P Q: share of the power-flow injection (FP, FQ) or initial power (P in MW, Q in Mvar)
+      1.  1.  0.  0.
+      # SNOM: Nominal apparent power, used as base power in the machine model (MVA)
+      800.
+      # Pnom: Nominal active power of the turbine, used as base power for the turbine model (MW)
+      760.
+      # H: Inertia constant (s)
+      3.
+      # D: Damping coefficient (usually set to zero when the damper windings are modelled) (pu)
+      0.
+      # IBRATIO: Field current base ratio I_fB^mac/I_fB^exc (see above) (pu)
+      0.95
+      # TYPE_MOD: Parameter format keyword: RL or XT (case-insensitive)
+      XT
+      # Xl: Leakage reactance L_l (pu)
+      0.15
+      # Xd: d-axis synchronous reactance (pu)
+      1.1
+      # X'd: d-axis transient reactance (must be smaller than Xd) (pu)
+      0.25
+      # X"d: d-axis subtransient reactance (pu)
+      0.2
+      # Xq: q-axis synchronous reactance (pu)
+      0.7
+      # X'q: q-axis transient reactance (pu)
+      *
+      # X"q: q-axis subtransient reactance (pu)
+      0.2
+      # m: Saturation coefficient (set to 0 to neglect saturation)
+      0.1
+      # n: Saturation exponent (ignored when m = 0)
+      6.0257
+      # Ra: Armature resistance (pu)
+      0.
+      # T'do: d-axis open-circuit transient time constant (s)
+      5.00
+      # T"do: d-axis open-circuit subtransient time constant (s)
+      0.05
+      # T'qo: q-axis open-circuit transient time constant (s)
+      *
+      # T"qo: q-axis open-circuit subtransient time constant (s)
+      0.1
+EXC  ST2A
+      # Kvcomp: weight of the terminal voltage in the measured voltage |Kv V + (Rc+jXc) I|; 1 = terminal voltage
+      1.
+      # Rc: Compensation resistance (pu)
+      0.
+      # Xc: Compensation reactance (pu)
+      0.
+      # TR: Voltage measurement time constant (s)
+      0.02
+      # VUEL: UEL signal, lower bound of the voltage error (pu)
+      -99999
+      # KA: Amplifier gain, KA/(1+sTA) (pu)
+      200.0
+      # TA: Amplifier time constant (s)
+      0.02
+      # VRMAX: Maximum regulator output (pu)
+      99.0
+      # VRMIN: Minimum regulator output (pu)
+      -99.0
+      # KF: Rate feedback gain (pu)
+      0.0
+      # TF: Rate feedback time constant (s)
+      1.0
+      # KE: Exciter self-excitation constant (pu)
+      1.0
+      # EFDMAX: Maximum field voltage; the minimum is 0 (pu)
+      8.0
+      # TE: Field integrator time constant (s)
+      0.5
+      # KP: Potential source gain on terminal voltage (pu)
+      0.0
+      # KI: Current source gain on terminal current (pu)
+      1.0
+      # KC: Rectifier commutation factor (pu)
+      0.0
+TOR  CONSTANT
+;
+```
+
+</details>
+
+---
+
+## EXPIC1
+
+The EXPIC1 model is a static exciter with a compound (potential and current) source and an integrating (PI) amplifier, $K_A(1 + sT_A)/s$. It has the same voltage measurement, rectifier and field integrator as [ST2A](#st2a), and differs from it in three places:
+
+- the amplifier is the PI block $K_A(1 + sT_A)/s$ instead of $K_A/(1 + sT_A)$, followed by a separate limiter on its output;
+- the field integrator has a lower limit `EFDMIN` taken from the data, where ST2A fixes it at 0. This is the 14th data parameter, so every parameter after it sits one place later than in ST2A;
+- the integrator removes the steady-state error, so $V_{REF}$ is initialised to $V_c$ alone.
+
+<img src="/images/models/exc-expic1-light.svg"
+     alt="EXPIC1 block diagram. The filtered terminal voltage is subtracted from VREF along with the stabiliser signal and the rate feedback, a high-value gate applies the under-excitation limiter, and a PI amplifier with gains KA times TA and KA drives an output limiter between VRMIN and VRMAX. A field integrator forms Efd from VR times VB less KE times Efd and keeps it between EFDMIN and EFDMAX, where VB comes from the rectifier voltage. The rate feedback of gain KF over TF closes back on the summation."
+     class="dark:sl-hidden" />
+<img src="/images/models/exc-expic1-dark.svg"
+     alt="EXPIC1 block diagram. The filtered terminal voltage is subtracted from VREF along with the stabiliser signal and the rate feedback, a high-value gate applies the under-excitation limiter, and a PI amplifier with gains KA times TA and KA drives an output limiter between VRMIN and VRMAX. A field integrator forms Efd from VR times VB less KE times Efd and keeps it between EFDMIN and EFDMAX, where VB comes from the rectifier voltage. The rate feedback of gain KF over TF closes back on the summation."
+     class="light:sl-hidden" />
+
+### Mathematical Description
+
+The source voltage and the rectifier:
+
+$$V_E = \left|K_P \bar V_t + jK_I \bar I_t\right|, \qquad V_B = \text{vrectif}(I_{fd}, V_E, K_C)$$
+
+`vrectif` is the rectifier regulation function documented on [CODEGEN functions](/developer/codegen-blocks/functions/#vrectif). When $K_P = K_I = 0$, $V_B = 1$.
+
+The integrating amplifier and its output limiter:
+
+$$V_A(s) = K_A \cdot \frac{1 + sT_A}{s}\,\Delta V_{lim}, \qquad V_R = \text{clamp}(V_A, V_{RMIN}, V_{RMAX})$$
+
+The limiter clamps $V_R$ only: the integral part of $V_A$ keeps integrating while $V_R$ sits on a limit.
+
+The field voltage integrator:
+
+$$T_E\,\dot{E}_{fd} = V_R V_B - K_E E_{fd}, \quad E_{FDMIN} \le E_{fd} \le E_{FDMAX}$$
+
+### Signal Flow
+
+1. **Voltage measurement** (`tf1p`): $V_c$ with $T_R$
+2. **Summation** (`algeq`): $\Delta V = V_{REF} - V_c - V_F$, plus the stabiliser output in the `_PSS2B` variants and the MAXEX2 output in `EXPIC1_PSS2B_MAXEX2`
+3. **UEL gate** (`max1v1c`): $\Delta V_{lim} = \max(\Delta V, V_{UEL})$
+4. **PI amplifier** (`pictl`): $V_A$ with integral gain $K_A$ and proportional gain $K_{gain} = K_A T_A$
+5. **Output limiter** (`lim`): $V_R \in [V_{RMIN}, V_{RMAX}]$
+6. **Rectifier voltage** (`algeq`): $V_E$, $V_B$
+7. **Field integrator** (`inlim`): $E_{fd}$ from $V_R V_B - K_E E_{fd}$, limited to $[E_{FDMIN}, E_{FDMAX}]$
+8. **Derivative feedback** (`tfder1p`): $V_F$
+
+### Parameters
+
+| Parameter | Description | Unit/Type |
+|---|---|---|
+| `Kvcomp` | Voltage compensation gain | pu |
+| `Rc` | Line drop resistance | pu |
+| `Xc` | Line drop reactance | pu |
+| `TR` | Measurement time constant | s |
+| `VUEL` | UEL signal | pu |
+| `KA` | PI amplifier integral gain | 1/s |
+| `TA` | PI amplifier time constant (proportional gain $K_A T_A$) | s |
 | `VRMAX` | Maximum regulator output | pu |
 | `VRMIN` | Minimum regulator output | pu |
 | `KF` | Rate feedback gain | pu |
@@ -264,17 +425,27 @@ $$\dot{E}_{fd} = \frac{1}{T_E}\left[V_R \cdot V_B - K_E \cdot E_{fd}\right], \qu
 | `EFDMAX` | Maximum field voltage | pu |
 | `EFDMIN` | Minimum field voltage | pu |
 | `TE` | Field integrator time constant | s |
-| `KP` | AC source voltage proportional factor | pu |
-| `KI` | AC source voltage quadrature factor | pu |
-| `KC` | Commutation voltage drop factor | pu |
+| `KP` | Potential source gain on terminal voltage | pu |
+| `KI` | Current source gain on terminal current | pu |
+| `KC` | Rectifier commutation factor | pu |
+
+:::note[Differences from other vendors' EXPIC1]
+Other simulators ship a model under the name EXPIC1 with a different structure. A typical one has 24 data parameters, `TR KA TA VR1 VR2 TA2 TA3 TA4 VRMAX VRMIN KF TF1 TF2 EFMAX EFMIN KE TE KP KI KC E1 SE1 E2 SE2`. The RAMSES model differs from it in three ways:
+
+- **Amplifier.** RAMSES has one PI stage, `KA` and `TA`. The other model has further regulator stages (`VR1`, `VR2`, `TA2`, `TA3`, `TA4`).
+- **Rate feedback.** RAMSES has one lag, `TF`. The other model has two, `TF1` and `TF2`.
+- **Exciter saturation.** RAMSES has none. The other model carries the saturation points `E1 SE1 E2 SE2`.
+
+The RAMSES model description names no reference standard. Its structure is the one given above: the [ST2A](#st2a) loop with the integrating amplifier $K_A(1+sT_A)/s$. A parameter set written for another vendor's EXPIC1 does not transfer to this model field by field, and neither does one written for RAMSES ST2A. The same applies to `EXPIC1_PSS2B` and `EXPIC1_PSS2B_MAXEX2`, which are built on this model.
+:::
 
 ### Variants
 
 | Model | Description |
 |---|---|
-| `EXPIC1` | Base bus-fed static exciter |
-| `EXPIC1_PSS2B` | Adds PSS2B dual-input stabilizer |
-| `EXPIC1_PSS2B_MAXEX2` | Adds PSS2B + MAXEX2 field current limiter |
+| `EXPIC1` | Base model |
+| `EXPIC1_PSS2B` | Adds the [PSS2B](/models/exciters/stabilizers-limiters/#pss2b-dual-input-stabilizer) dual-input stabilizer |
+| `EXPIC1_PSS2B_MAXEX2` | Adds PSS2B and the [MAXEX2](/models/exciters/stabilizers-limiters/#maxex2-field-current-limiter-with-timer-and-hysteresis) field current limiter |
 
 ### Usage Example
 

@@ -249,7 +249,7 @@ The valve demand passes through:
 | 5 | `V0` | Maximum valve opening rate, upper limit on the governor integrator rate (pu/s) |
 | 6 | `VFN` | Minimum valve rate, applied directly as the lower bound, so normally negative (pu/s) |
 | 7 | `TFV` | Valve actuator time constant (s) |
-| 8 | `VFR` | Fuel flow rate limit (pu/s) |
+| 8 | `VFR` | Fast-valving rate: replaces the governor integrator rate while fast valving is active. Never applied: the model fixes the fast-valving flag at its normal value and has no logic that sets it, so the value read here has no effect (pu/s) |
 | 9 | `MAXINT` | Maximum integral output (pu) |
 | 10 | `ALPHA` | Integral controller gain |
 | 11 | `TRES` | Integral reset time (s) |
@@ -654,7 +654,7 @@ The steam-valve rate is held inside $[VFN,\, V0]$, then passes the valve actuato
 | 8 | `V0` | Maximum valve opening rate, upper limit on the steam-valve rate (pu/s) |
 | 9 | `VFN` | Minimum valve rate, applied directly as the lower bound, so normally negative (pu/s) |
 | 10 | `TFV` | Valve actuator time constant (s) |
-| 11 | `VFR` | Valve rate limit (pu/s) |
+| 11 | `VFR` | Fast-valving rate: replaces the steam-valve rate while fast valving is active. Never applied: the model resets the fast-valving flag to its normal value at every update and has no logic that clears it, so the value read here has no effect (pu/s) |
 | 12 | `ALPHA` | Integral gain |
 | 13 | `TRES` | Reset time constant (s) |
 | 14 | `GOMP` | Output power gain |

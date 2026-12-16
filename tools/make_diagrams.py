@@ -861,6 +861,35 @@ def exc_st2a(t):
     c.arrow(x, sy, sx - 13, sy)
     c.wire(x + 20, sy, "Vc")
     c.summing(sx, sy, ("&#8722;", "&#8722;"))
+    c.label(sx - 20, sy - 36, "VREF", size=11, muted=True, mono=True)
+    c.arrow(sx, sy - 42, sx, sy - 13)
+    boxes2, x2 = c.chain(sx + 13, y, [
+        (110, ["HV gate VUEL"]),
+        (182, ["Amplifier KA / (1 + sTA)", "non-windup VRMIN, VRMAX"]),
+        (150, ["Field integrator", "VR&#183;VB &#8722; KE&#183;Efd"], "accent"),
+    ])
+    c.arrow(x2, sy, x2 + 44, sy)
+    c.label(x2 + 52, sy + 5, "Efd", anchor="start", mono=True, size=12)
+
+    c.box(340, y + 150, 190, 50, ["Rate feedback", "sKF / TF / (1 + sTF)"])
+    c.path(f"M {x2 + 22} {sy} L {x2 + 22} {y + 175} L 530 {y + 175}", arrow=True)
+    c.dot(x2 + 22, sy)
+    c.path(f"M 340 {y + 175} L {sx} {y + 175} L {sx} {sy + 13}", arrow=True)
+    c.wire(sx + 30, sy + 48, "VF", dy=0)
+    c.label(x2 - 4, y + 166, "VB from the rectifier voltage VE", anchor="end", size=11, muted=True, italic=True)
+    c.label(x2 - 4, y + 186, "Efd limited to [0, EFDMAX]", anchor="end", size=11, muted=True, italic=True)
+    return c
+
+
+def exc_expic1(t):
+    c = Canvas(1160, 280, t)
+    y = 30
+    c.label(14, y + 33, "Vt", anchor="start", mono=True, size=12)
+    boxes, x = c.chain(48, y, [(146, ["Transducer 1/(1+sTR)"])])
+    sx, sy = x + 50, y + 27
+    c.arrow(x, sy, sx - 13, sy)
+    c.wire(x + 20, sy, "Vc")
+    c.summing(sx, sy, ("&#8722;", "&#8722;"))
     c.label(sx - 52, sy - 36, "VREF, VPSS", size=11, muted=True, mono=True)
     c.arrow(sx, sy - 42, sx, sy - 13)
     boxes2, x2 = c.chain(sx + 13, y, [
@@ -877,7 +906,8 @@ def exc_st2a(t):
     c.dot(x2 + 22, sy)
     c.path(f"M 340 {y + 175} L {sx} {y + 175} L {sx} {sy + 13}", arrow=True)
     c.wire(sx + 30, sy + 48, "VF", dy=0)
-    c.label(870, y + 166, "VB from the rectifier voltage VE", size=11, muted=True, italic=True)
+    c.label(x2 - 4, y + 166, "VB from the rectifier voltage VE", anchor="end", size=11, muted=True, italic=True)
+    c.label(x2 - 4, y + 186, "Efd limited to [EFDMIN, EFDMAX]", anchor="end", size=11, muted=True, italic=True)
     return c
 
 
@@ -2145,6 +2175,7 @@ DIAGRAMS = {
     "exc-ieeet5": exc_ieeet5,
     "exc-st1a": exc_st1a,
     "exc-st2a": exc_st2a,
+    "exc-expic1": exc_expic1,
     "exc-sexs": exc_sexs,
     "exc-entsoe-simp": exc_entsoe_simp,
     "pss-pss2b": pss_pss2b,
