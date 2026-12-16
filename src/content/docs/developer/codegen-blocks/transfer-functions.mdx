@@ -328,20 +328,22 @@ None.
 
 $$
 \begin{aligned}
-\dot{x}_1 &= G \, x_i - x_j \\
-0 &= T_p \, x_j - G \, T_z \, x_i - x_1
+T_p \, \dot{x}_1 &= x_i - x_1 \\
+0 &= G \left( T_z \, x_i + (T_p - T_z) \, x_1 \right) - T_p \, x_j & \text{if } T_p \geq 0.005 \\
+0 &= G \, x_i - x_j & \text{if } T_p < 0.005
 \end{aligned}
 $$
 
 **Initialization**
 
-$$x_1 = G \, (T_p - T_z) \, x_i$$
+$$x_1 = x_i$$
 
 **Notes**
 
+- $x_1$ is $x_i$ lagged by $T_p$, and the output combines the input and $x_1$.
 - $T_z = 0$ is allowed: the block reduces to $T_p \dot{x}_j = -x_j + G x_i$ (i.e., `tf1p`).
-- $T_p = 0$ is formally allowed but produces a pure differentiator $G(1 + sT_z)$; undesired transients may occur at discontinuities of $x_i$ or $\dot{x}_i$.
-- $T_p = T_z = T$: $x_1$ is initialized to zero and remains zero, giving $x_j = G x_i$.
+- **Exception.** If $T_p < 0.005$, the zero is ignored as well as the pole and the block is a simple gain $x_j = G x_i$. With $T_p = 0$ the equation of $x_1$ becomes the algebraic $x_1 = x_i$.
+- $T_p = T_z = T$: the output equation reduces to $x_j = G x_i$.
 
 ---
 
