@@ -99,9 +99,9 @@ analysis** half of the Analysis tab.
 **MATLAB support for small-signal analysis was removed, and no reference to it is
 to be kept.** No `ssa(...)` call, no `matlab` code fence, no MATLAB version
 prerequisite, no QZ/ARPACK/JDQR method menu, and no note explaining that such a
-tool used to exist. `stepss-eigenanalysis` holds reference data and a validation
-suite; it is not a tool a reader installs, and its tests need neither MATLAB nor a
-RAMSES licence.
+tool used to exist. The `stepss-eigenanalysis` repository is an archived,
+historical project and is not to be mentioned anywhere on the site, the
+repository index and the licence table included.
 
 The ban is on **that tool**, not on the word. MATLAB mentions unrelated to it are
 fine and two are load-bearing: Helios exports a `.m` file
@@ -216,7 +216,7 @@ do, so do not reduce the page to the web link because one card looks tidier than
 two.
 
 **Engine questions and problems go to the stepss-docs issue tracker, not to the
-list.** `stepss-ramses`, `stepss-helios`, `stepss-Codegen`, `stepss-pfc`,
+list.** `stepss-ramses`, `stepss-helios`, `stepss-Codegen`,
 `stepss-dyngraph`, `stepss-license-gen`, `stepss-test-systems` and
 `stepss-videos` are private repositories; the interfaces and the packaging
 repositories are public. That split is why the page routes reports by component:

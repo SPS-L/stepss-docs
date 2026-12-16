@@ -96,7 +96,6 @@ Trigger a manual deployment from the GitHub Actions tab → "Deploy to GitHub Pa
 | [stepss-java-ui](https://github.com/SPS-L/stepss-java-ui) | Java GUI |
 | [stepss-python-ui](https://github.com/SPS-L/stepss-python-ui) | Python API (RAMSES + Helios power flow) |
 | [stepss-userguide](https://github.com/SPS-L/stepss-userguide) | LaTeX source docs |
-| [stepss-eigenanalysis](https://github.com/SPS-L/stepss-eigenanalysis) | Eigenvalue analysis |
 
 ## License
 
