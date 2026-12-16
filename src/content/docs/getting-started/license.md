@@ -47,7 +47,7 @@ The free-of-charge version is limited to:
 - power system models of up to **1000 buses** (or nodes);
 - execution with parallelization on no more than **2 cores**.
 
-For larger models or execution on more than two cores, contact the Authors.
+For larger models or execution on more than two cores, write to **stepss@sps-lab.org**.
 
 ### Helios License
 
@@ -73,7 +73,7 @@ The CODEGEN Studio wheel bundles the CODEGEN executables for Linux, Windows and 
 
 Which license, and from whom, depends on which engines you use, since they have different owners. A use that involves one engine is a narrower question than one that involves all three.
 
-Write to **stepss@sps-lab.org**. The Helios license text names info@sps-lab.org for a request that concerns Helios alone.
+Write to **stepss@sps-lab.org**, whichever engines the request concerns.
 
 A first message that covers the following can be answered without a round of questions first:
 
@@ -93,7 +93,7 @@ This applies to the documentation only. It grants no rights over the STEPSS soft
 
 STEPSS has been developed by:
 
-- **Dr. Petros Aristidou** (petros.aristidou@cut.ac.cy)
-- **Dr. Thierry Van Cutsem** (thierry.h.van.cutsem@gmail.com)
+- **Dr. Petros Aristidou**
+- **Dr. Thierry Van Cutsem**
 
-For general inquiries, use **stepss@sps-lab.org**.
+For any inquiry, write to **stepss@sps-lab.org**.
