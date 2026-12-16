@@ -360,6 +360,12 @@ Start the simulation and pause at a specific time (in seconds):
 ram.execSim(case, 10.0)    # start and pause at t = 10 s
 ```
 
+Calling `execSim()` with another case while this one is paused ends the paused
+case first, as `endSim()` would, and then runs the new one with its own data and
+settings files. Up to RAMSES 3.88 the call resumed the paused case instead, and
+the new case's files were never read; call `endSim()` before the next
+`execSim()` when the engine is that old.
+
 #### `contSim(t)`: continue to time t
 
 Resume a paused simulation until a specified time:

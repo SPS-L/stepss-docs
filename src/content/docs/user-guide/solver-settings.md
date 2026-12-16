@@ -5,6 +5,10 @@ description: Configuration parameters for the RAMSES solver
 
 Solver settings control the behavior of the RAMSES simulation engine. They are specified as records starting with `$` in the data files.
 
+Every setting starts from its default for each case. A setting written for one
+case does not carry over to the next when several cases run one after another
+in one Python process.
+
 ## Watch it
 
 Episode 4 of the [video series](/resources/videos/), *Solvers, Tolerances and Parallelism*, covers this page.
@@ -41,16 +45,14 @@ $GP_REFRESH_RATE time_interval(s) ;
 
 ### Gnuplot Invocation
 
-Whether the engine drives Gnuplot itself through a pipe. With `F` it writes the
-observable file and the `.plt` script beside it and calls nothing, which is what
-the STEPSS interfaces read. With `T` it pipes to Gnuplot, which must then be on
-the `PATH`; STEPSS does not ship it.
+Accepted and ignored, so that settings files carrying it still load. The engine
+writes the observable file and the `.plt` script beside it and never runs
+Gnuplot; the STEPSS interfaces draw the curves themselves. Up to RAMSES 3.88,
+`T` piped the curves to Gnuplot.
 
 ```
 $CALL_GP T/F ;
 ```
-
-Default: `F`.
 
 ### Gnuplot Output Mode
 
