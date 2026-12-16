@@ -484,10 +484,10 @@ EXC  AC8B
       0.1
       # TDR: PID derivative filter time constant
       0.1
-      # VPIDMAX: RAMSES 3.84 applies this value as the LOWER limit of the PID output (pu)
-      -8.0
-      # VPIDMIN: RAMSES 3.84 applies this value as the UPPER limit of the PID output (pu)
+      # VPIDMAX: upper limit of the PID output (pu)
       8.0
+      # VPIDMIN: lower limit of the PID output (pu)
+      -8.0
       # KA: Amplifier gain
       1.0
       # TA: Amplifier time constant

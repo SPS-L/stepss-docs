@@ -463,7 +463,7 @@ def tor_degov1(t):
     c.arrow(sx, sy - 34, sx, sy - 13)
     c.label(sx + 20, sy - 18, "+", size=13)
     boxes, x = c.chain(sx + 13, y, [
-        (186, ["Governor lead-lag", "(1+sT3) / (1+sT1)(1+sT2)"]),
+        (186, ["Governor lead-lag", "(1+sT3) / (1+sT1+s&#178;T1T2)"]),
         (156, ["Actuator", "K(1+sT4) / (1+sT6)"]),
         (120, ["Lag 1 / (1 + sT5)"]),
     ])
@@ -1377,7 +1377,7 @@ def tor_thermal_generic1(t):
 
     c.dot(495, ty)
     c.path("M 495 277 L 495 358 L 700 358", arrow=True)
-    c.box(700, 331, 120, 54, ["Fmp &#183; ivo"], size=12)
+    c.box(700, 331, 120, 54, ["Fmp"], size=13)
     c.path("M 820 358 L 900 358 L 900 290", arrow=True)
 
     c.arrow(1013, ty, 1080, ty)
@@ -1387,9 +1387,6 @@ def tor_thermal_generic1(t):
     c.label(1268, ty + 5, "Tm", anchor="start", mono=True, size=13)
     c.label(1140, 340, "&#969;", mono=True, size=12, muted=True)
     c.arrow(1140, 326, 1140, 304)
-    c.label(600, 500, "ivo is the intercept valve factor. The engine fixes it at 1, so "
-                      "it cannot be set from a data file.",
-            size=11, muted=True, italic=True)
     return c
 
 

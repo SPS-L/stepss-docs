@@ -11,7 +11,7 @@
 <path d="M 119 61.0 L 153 61.0" fill="none" stroke="#4b5162" stroke-width="1.3" marker-end="url(#arrow)"/>
 <rect x="153" y="34" width="186" height="54" rx="4" fill="#f2f4f8" stroke="#b6becd" stroke-width="1.2"/>
 <text x="246.0" y="57.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#23262f">Governor lead-lag</text>
-<text x="246.0" y="72.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#23262f">(1+sT3) / (1+sT1)(1+sT2)</text>
+<text x="246.0" y="72.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#23262f">(1+sT3) / (1+sT1+s&#178;T1T2)</text>
 <path d="M 339 61.0 L 373 61.0" fill="none" stroke="#4b5162" stroke-width="1.3" marker-end="url(#arrow)"/>
 <rect x="373" y="34" width="156" height="54" rx="4" fill="#f2f4f8" stroke="#b6becd" stroke-width="1.2"/>
 <text x="451.0" y="57.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#23262f">Actuator</text>

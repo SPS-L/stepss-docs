@@ -41,7 +41,7 @@ Once tripped (`w(8) = -1`), the controller is permanently latched and takes no f
 | Field | Working variable | Description |
 |-------|-----------------|-------------|
 | `bus_name` | `w(1)` | Monitored bus name |
-| `gen_name` | `w(2)` | Generator/injector to trip |
+| `gen_name` | `w(2)` | Synchronous machine to trip |
 | `Vmin` | `w(3)` | Under-voltage pickup threshold (pu) |
 | `T_delay` | `w(4)` | Time delay before tripping (s) |
 
@@ -56,7 +56,7 @@ Internal variables: `w(5)` = measured voltage, `w(6)` = start time of violation,
 DCTL  UVPROT  UV_GEN1
       # bus: monitored bus
       BUS_HV
-      # generator: must name an existing synchronous machine; RAMSES 3.84 does not use it to pick the tripped unit
+      # generator: synchronous machine tripped by the relay
       GEN1
       # Vmin: voltage threshold, 0 < Vmin <= 1 (pu)
       0.85
@@ -157,36 +157,36 @@ DCTL  UVLS  UVLS1
 
 ### Description
 
-Implements a **piecewise-linear voltage–time FRT envelope** for an inverter-based generator (IBG). It monitors the bus voltage of the controlled injector and trips the unit if the voltage stays below the FRT envelope longer than allowed by the characteristic.
-
-The FRT envelope is defined by four (voltage, time) breakpoints: $(V_1, t_1), (V_2, t_2), (V_3, t_3), (V_4)$. If the voltage is above the envelope at all times, no action is taken. If it falls below the envelope for more than the corresponding time limit, the unit is tripped.
+Trips an inverter-based generator (IBG) that cannot ride through a voltage dip. It monitors the voltage of the bus the injector is connected to and runs two timers against four voltage thresholds.
 
 ### Logic Description
 
-The FRT curve defines the minimum voltage $V(t)$ that must be sustained:
+Timer 1 covers deep dips and timer 2 covers shallow ones. Let $V$ be the monitored voltage and $\tau_1$, $\tau_2$ the time elapsed on each timer.
 
-| Segment | Condition |
-|---------|-----------|
-| $V \ge V_1$ | Always ride-through |
-| $V_2 \le V < V_1$ | Must recover within $t_1$ s |
-| $V_3 \le V < V_2$ | Must recover within $t_2$ s |
-| $V_4 \le V < V_3$ | Must recover within $t_3$ s |
-| $V < V_4$ | Immediate trip |
+| Condition | Action |
+|-----------|--------|
+| $V < V_{al3}$, timer 1 not running | Start timer 1 |
+| $\tau_1 < t_1$ | No trip |
+| $t_1 \le \tau_1 < t_2$ and $V < V_{al1}$ | Trip |
+| $\tau_1 \ge t_2$ and $V < V_{al2}$ | Trip |
+| $V < V_{al4}$, neither timer running | Start timer 2 |
+| $\tau_2 \ge t_3$ and $V < V_{al4}$ | Trip |
+| $V > V_{al4}$ | Clear both timers |
 
-Two internal timers (`w(8)`, `w(9)`) track time spent in violation zones.
+Timer 2 is checked only while timer 1 is not running. Once timer 1 has started, only $V_{al1}$ and $V_{al2}$ can trip the unit until the voltage rises above $V_{al4}$ and both timers are cleared. The thresholds must satisfy $V_{al3} < V_{al4}$. The timers are held in `w(8)` and `w(9)`, and the trip is latched.
 
 ### Parameters
 
 | Field | Working variable | Description |
 |-------|-----------------|-------------|
 | `inj_name` | `w(10)` | Controlled injector |
-| `Val1` | `w(1)` | Voltage threshold 1 (pu), upper FRT boundary |
-| `t1` | `w(2)` | Time limit for zone 1 (s) |
-| `Val2` | `w(3)` | Voltage threshold 2 (pu) |
-| `t2` | `w(4)` | Time limit for zone 2 (s) |
-| `Val3` | `w(5)` | Voltage threshold 3 (pu) |
-| `t3` | `w(6)` | Time limit for zone 3 (s) |
-| `Val4` | `w(7)` | Voltage threshold 4 (pu), below this: trip immediately |
+| `Val1` | `w(1)` | Trip voltage on timer 1 between `t1` and `t2` (pu) |
+| `t1` | `w(2)` | End of the no-trip period of timer 1 (s) |
+| `Val2` | `w(3)` | Trip voltage on timer 1 after `t2` (pu) |
+| `t2` | `w(4)` | Time on timer 1 from which `Val2` applies (s) |
+| `Val3` | `w(5)` | Voltage below which timer 1 starts (pu) |
+| `t3` | `w(6)` | Time on timer 2 after which the unit trips if the voltage is still below `Val4` (s) |
+| `Val4` | `w(7)` | Voltage below which timer 2 starts; both timers clear above it (pu) |
 
 8 fields required. Field 1 is the injector name, fields 2–8 map to `Val1, t1, Val2, t2, Val3, t3, Val4`.
 
@@ -209,7 +209,7 @@ DCTL  FRT  FRT_WTG1
       0.5
       # Val3: voltage below which timer 1 starts; must be below Val4 (pu)
       0.50
-      # t3: time on timer 2 from which Val4 applies (s)
+      # t3: time on timer 2 after which the unit trips if the voltage is still below Val4 (s)
       1.5
       # Val4: voltage below which timer 2 starts; both timers reset when the voltage rises above it (pu)
       0.90
@@ -273,7 +273,7 @@ DCTL  injprot  PROT_WTG1
       0.85
       # upper_bound: upper bound on the observable
       1.15
-      # T_trip: read but not used in RAMSES 3.84, where the trip delay is fixed at 1 s (s)
+      # T_trip: time out of bounds before tripping (s)
       1.0
 ;
 ```
@@ -387,7 +387,7 @@ DCTL  line_prot  LINEPROT1
 
 ### Description
 
-Controls the phase angle (and thus the **active power flow**) of a phase-shifting transformer (PST) to regulate power flow on a monitored branch. It is structurally identical to `dctl_ltc` but acts on the PST angle rather than on voltage: the deadband is in MW (or pu power), and the controller moves the tap to keep active power within a band around the setpoint.
+Controls the phase angle of a phase-shifting transformer (PST) to hold the **active power flow** on a monitored branch, which may be the PST itself or another branch. It is structurally identical to `dctl_ltc` but acts on the PST angle rather than on voltage: the deadband is in MW (or pu power), and the controller moves the tap to keep active power within a band around the setpoint.
 
 ### Logic Description
 
@@ -407,7 +407,7 @@ The direction parameter defines whether increasing the tap increases or decrease
 | Field | Working variable | Description |
 |-------|-----------------|-------------|
 | `pst_branch` | `w(1)` | PST branch name (must be type `trfo`) |
-| `mon_branch` | `w(2)` | Monitored branch for power flow |
+| `mon_branch` | `w(2)` | Branch whose active power flow is held at the setpoint |
 | `direction` | `w(3)` | Sign convention for power vs. Angle |
 | `ratio_min` | `w(4)` | Minimum PST ratio (pu) |
 | `ratio_max` | `w(5)` | Maximum PST ratio (pu) |
@@ -425,9 +425,9 @@ The direction parameter defines whether increasing the tap increases or decrease
 
 ```
 DCTL  PST  PST_L1
-      # branch: phase-shifting transformer, which is also the branch whose power is controlled
+      # branch: phase-shifting transformer whose phase is moved
       PST-TR1
-      # mon_branch: not read by RAMSES 3.84: any name
+      # mon_branch: branch whose active power flow is held at its initial value; may be the PST itself
       LINE-MON
       # direction: sign of the phase change that raises the power (only the sign is used, 0 is refused)
       1

@@ -56,11 +56,13 @@ $$
 REF = V_{60} \cdot R
 $$
 
-The governor speed error drives a second-order lead–lag controller (transfer function approximating a two-pole, two-zero system) with time constants $T_1$, $T_2$, $T_3$:
+The governor speed error drives the control box, a lead with two lags, with time constants $T_1$, $T_2$, $T_3$:
 
 $$
-G_{gov}(s) \approx \frac{1 + s T_3}{(1 + s T_1)(1 + s T_2)}
+G_{gov}(s) = \frac{1 + s T_3}{1 + s T_1 + s^2 T_1 T_2}
 $$
+
+The $s^2$ term is kept only when $T_1 T_2 \ge 0.005$ s². Below that the box reduces to $(1 + sT_3)/(1 + sT_1)$, and to a gain of 1 when $T_1$ is also below 0.005 s.
 
 **2. Actuator (fuel injection system)**
 
@@ -74,7 +76,7 @@ followed by a first-order lag $T_5$, and an integrator with limits $[T_{MIN},\, 
 
 **3. Engine dead time and torque output**
 
-The actuator output is subject to engine dead time $T_D$, approximated by a second-order Padé:
+The actuator output is subject to engine dead time $T_D$, approximated by a second-order Padé when $0.0833\,T_D^2 \ge 0.005$ s² ($T_D \ge 0.245$ s), by the first-order Padé $(1 - 0.5sT_D)/(1 + 0.5sT_D)$ when only $0.5\,T_D \ge 0.005$ s, and by a gain of 1 otherwise:
 
 $$
 e^{-sT_D} \approx \frac{1 - 0.5 s T_D + 0.0833 s^2 T_D^2}{1 + 0.5 s T_D + 0.0833 s^2 T_D^2}
@@ -259,7 +261,7 @@ TOR  DEGOV1
 - Set `SWM = 0` to use mechanical torque as the reference input, `SWM = 1` for electrical power.
 - `TMIN` and `TMAX` are per-unit limits on the integrator output (fuel demand / valve position).
 - `R` is the permanent droop; typical values are 0.04–0.05 pu/pu.
-- The Padé approximation of the dead time $T_D$ is a second-order filter.
+- The Padé approximation of the dead time $T_D$ is second order only for $T_D \ge 0.245$ s.
 - Parameters are listed in order: `SWM T1 T2 T3 K T4 T5 T6 TMIN TMAX TD R TE`.
 </TabItem>
 </Tabs>
@@ -899,7 +901,7 @@ $$
 **Turbine mechanical torque:**
 
 $$
-T_m \cdot \omega = A_t \cdot (1 - dH)(Q - Q_{nl}) - D_{turb} \cdot (1 - \omega) \cdot g
+T_m \cdot \omega = A_t \cdot (1 - dH)(Q - Q_{nl}) - D_{turb} \cdot (\omega - 1) \cdot g
 $$
 
 $$
@@ -1052,7 +1054,7 @@ TOR  HYGOV
       1.50
       # At: turbine gain (pu)
       1.10
-      # Dturb: turbine damping; RAMSES 3.84 adds +Dturb*(omega-1)*g to the power, so positive is destabilising (pu)
+      # Dturb: turbine damping; the power is reduced by Dturb*(omega-1)*g, so positive values damp speed deviations (pu)
       0.0
       # Qnl: no-load water flow (pu)
       0.05

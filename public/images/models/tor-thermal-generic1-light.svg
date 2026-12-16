@@ -68,7 +68,7 @@
 <circle cx="495" cy="277" r="2.6" fill="#4b5162"/>
 <path d="M 495 277 L 495 358 L 700 358" fill="none" stroke="#4b5162" stroke-width="1.3" marker-end="url(#arrow)"/>
 <rect x="700" y="331" width="120" height="54" rx="4" fill="#f2f4f8" stroke="#b6becd" stroke-width="1.2"/>
-<text x="760.0" y="362.0" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#23262f">Fmp &#183; ivo</text>
+<text x="760.0" y="362.3" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#23262f">Fmp</text>
 <path d="M 820 358 L 900 358 L 900 290" fill="none" stroke="#4b5162" stroke-width="1.3" marker-end="url(#arrow)"/>
 <path d="M 1013 277 L 1080 277" fill="none" stroke="#4b5162" stroke-width="1.3" marker-end="url(#arrow)"/>
 <text x="1046" y="269" text-anchor="middle" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#4b5162">Pm</text>
@@ -78,6 +78,5 @@
 <text x="1268" y="282" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#23262f">Tm</text>
 <text x="1140" y="340" text-anchor="middle" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#4b5162">&#969;</text>
 <path d="M 1140 326 L 1140 304" fill="none" stroke="#4b5162" stroke-width="1.3" marker-end="url(#arrow)"/>
-<text x="600" y="500" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#4b5162" font-style="italic">ivo is the intercept valve factor. The engine fixes it at 1, so it cannot be set from a data file.</text>
 <text x="1328" y="540" text-anchor="end" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5162" opacity="0.7">Generated automatically from the RAMSES source. Report an error at github.com/SPS-L/stepss-docs/issues</text>
 </svg>
