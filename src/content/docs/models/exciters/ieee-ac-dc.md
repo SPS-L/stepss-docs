@@ -1,6 +1,6 @@
 ---
 title: IEEE AC and DC Exciters
-description: The IEEE 421.5 AC1A, AC4A, AC8B and DC3A excitation system models in RAMSES
+description: The IEEE 421.5 AC1A, AC4A, AC8B and DC3A excitation system models in RAMSES, and AC8B with limiters
 ---
 
 The rotating-exciter models of IEEE Std 421.5 available in RAMSES: three alternator-supplied (AC) types and one DC type.
@@ -518,6 +518,170 @@ EXC  AC8B
       0.1
 TOR  CONSTANT
 ;
+```
+
+</details>
+
+---
+
+## AC8B_lim
+
+`AC8B_lim` is the [AC8B](#ac8b) exciter with the [integral over-excitation limiter and stator current limiter](/models/exciters/stabilizers-limiters/#integral-oel-_lim-variants) of the `_lim` variants, and no stabilizer. Registered since 3.89.
+
+### Mathematical Description
+
+The voltage regulator, amplifier and exciter are those of [AC8B](#ac8b), with one difference: the PID output is not limited, so the record has no `VPIDMAX` and `VPIDMIN`. The PID is
+
+$$V_{PID}(s) = \left(K_{PR} + \frac{K_{IR}}{s} + \frac{sK_{DR}}{1 + sT_{DR}}\right) \Delta V$$
+
+and the error now carries the two limiter outputs:
+
+$$\Delta V = V_{REF} - V_c + V_{OEL} + V_{SCL}$$
+
+$V_{OEL}$ and $V_{SCL}$ lie between `OELLI` and 0 and between `SCLLI` and 0, so they can only lower the excitation. The over-excitation limiter integrates the field current in excess of $1.05\,I_{FDN}$:
+
+$$\dot{x}_{OEL} = \frac{\min\left(I_{fd} - 1.05\,I_{FDN},\; 0.35\,I_{FDN}\right)}{T_{OEL}}, \quad L_{OEL} \le x_{OEL} \le U_{OEL}$$
+
+$$V_{OEL} = \text{clamp}\left(K_{OEL}\, x_{OEL},\; OEL_{LI},\; 0\right)$$
+
+The stator current limiter does the same on the stator current $I_{st} = \sqrt{P^2 + Q^2}/V$ in excess of $1.025\,I_{GN}$, with $T_{SCL}$, $L_{SCL}$, $U_{SCL}$, $K_{SCL}$ and $SCL_{LI}$, and with no clamp on its input.
+
+Both integrators start at their lower limit, $x_{OEL} = L_{OEL}$ and $x_{SCL} = L_{SCL}$, while both limiter outputs start at zero. A flat start therefore needs $K_{OEL} L_{OEL}$ and $K_{SCL} L_{SCL}$ to be 0 or positive, which $L_{OEL} = L_{SCL} = 0$ satisfies, and the initial field and stator currents below their thresholds. $K_{OEL}$ and $K_{SCL}$ are negative, so that a positive integrator state lowers the excitation.
+
+### Signal Flow
+
+1. **AC8B regulator and exciter**, steps 1 to 8 of [AC8B](#ac8b), without the PID output limit, with the error of step 2 including $V_{OEL}$ and $V_{SCL}$
+2. **OEL input** (`algeq`, `min1v1c`): $I_{fd} - 1.05\,I_{FDN}$, limited above to $0.35\,I_{FDN}$
+3. **OEL integrator** (`inlim`): time constant $T_{OEL}$, limits $L_{OEL}$ and $U_{OEL}$
+4. **OEL output** (`algeq`, `lim`): gain $K_{OEL}$, limited to $[OEL_{LI}, 0]$
+5. **SCL input** (`algeq`): $I_{st} - 1.025\,I_{GN}$
+6. **SCL integrator** (`inlim`): time constant $T_{SCL}$, limits $L_{SCL}$ and $U_{SCL}$
+7. **SCL output** (`algeq`, `lim`): gain $K_{SCL}$, limited to $[SCL_{LI}, 0]$
+
+### Parameters
+
+The order is that of the data record. It differs from [AC8B](#ac8b) from index 9 on: there is no `VPIDMAX` or `VPIDMIN`, and `KC`, `KD`, `KE`, `TE`, `VFEMAX` and `VEMIN` sit in other positions.
+
+| Index | Name | Description | Unit |
+|---|---|---|---|
+| 1 | `Kv` | Voltage compensation gain | pu |
+| 2 | `Rc` | Line drop resistance | pu |
+| 3 | `Xc` | Line drop reactance | pu |
+| 4 | `TR` | Measurement time constant | s |
+| 5 | `KPR` | PID proportional gain | pu |
+| 6 | `KIR` | PID integral gain | pu/s |
+| 7 | `KDR` | PID derivative gain | pu·s |
+| 8 | `TDR` | PID derivative filter time constant | s |
+| 9 | `KA` | Amplifier gain | pu |
+| 10 | `TA` | Amplifier time constant | s |
+| 11 | `VRMAX` | Maximum regulator output | pu |
+| 12 | `VRMIN` | Minimum regulator output | pu |
+| 13 | `TE` | Exciter time constant | s |
+| 14 | `VFEMAX` | Maximum field excitation voltage | pu |
+| 15 | `KD` | Demagnetization factor | pu |
+| 16 | `KE` | Exciter self-excitation constant | pu |
+| 17 | `VE1` | Saturation voltage point 1 | pu |
+| 18 | `SE1` | Saturation factor at $V_{E1}$ | pu |
+| 19 | `VE2` | Saturation voltage point 2 | pu |
+| 20 | `SE2` | Saturation factor at $V_{E2}$ | pu |
+| 21 | `VEMIN` | Minimum exciter output | pu |
+| 22 | `KC` | Rectifier commutation factor | pu |
+| 23 | `IFDN` | Nominal field current; the OEL acts above $1.05\,I_{FDN}$ | pu |
+| 24 | `TOEL` | OEL integrator time constant | s |
+| 25 | `LOEL` | OEL integrator lower limit, and its initial value | pu |
+| 26 | `UOEL` | OEL integrator upper limit | pu |
+| 27 | `KOEL` | OEL output gain, negative | pu |
+| 28 | `OELLI` | OEL output lower limit, negative | pu |
+| 29 | `IGN` | Nominal stator current; the SCL acts above $1.025\,I_{GN}$ | pu |
+| 30 | `TSCL` | SCL integrator time constant | s |
+| 31 | `LSCL` | SCL integrator lower limit, and its initial value | pu |
+| 32 | `USCL` | SCL integrator upper limit | pu |
+| 33 | `KSCL` | SCL output gain, negative | pu |
+| 34 | `SCLLI` | SCL output lower limit, negative | pu |
+
+The field current is on the exciter base, and the stator current on the machine base.
+
+**Implementation details:**
+- `nbdata = 34`; additional parameters `prm(35) = VREF`, `prm(36) = GDR` ($K_{DR}/T_{DR}$), `prm(37) = VE0` and `prm(38) = VFE0`, computed at initialisation
+- Observables: `xpid`, `VE`, `VR`, `uplim`, `deltavoel` ($V_{OEL}$) and `deltavscl` ($V_{SCL}$)
+
+### Usage Example
+
+The `EXC` sub-record below uses the values of the [AC8B](#ac8b) example, without the PID limits, and illustrative limiter settings. It replaces the `EXC` sub-record of that example.
+
+<details>
+<summary>Show the data record</summary>
+
+```
+EXC  AC8B_lim
+      # Kv: weight of the terminal voltage in the measured voltage |Kv V + (Rc+jXc) I|; 1 = terminal voltage
+      1.
+      # Rc: Line drop resistance
+      0.
+      # Xc: Line drop reactance
+      0.
+      # TR: Measurement time constant
+      0.02
+      # KPR: PID proportional gain
+      1.0
+      # KIR: PID integral gain
+      5.0
+      # KDR: PID derivative gain
+      0.1
+      # TDR: PID derivative filter time constant
+      0.1
+      # KA: Amplifier gain
+      1.0
+      # TA: Amplifier time constant
+      0.1
+      # VRMAX: Maximum regulator output
+      6.5
+      # VRMIN: Minimum regulator output
+      -6.5
+      # TE: Exciter time constant
+      0.5
+      # VFEMAX: Maximum field excitation voltage
+      6.5
+      # KD: Demagnetization factor
+      1.0
+      # KE: Exciter self-excitation constant
+      1.0
+      # VE1: Saturation voltage point 1
+      4.0
+      # SE1: Saturation factor at V_E1
+      0.3
+      # VE2: Saturation voltage point 2
+      3.0
+      # SE2: Saturation factor at V_E2
+      0.1
+      # VEMIN: Minimum exciter output
+      0.0
+      # KC: Rectifier commutation factor
+      0.2
+      # IFDN: Nominal field current (exciter base)
+      2.5
+      # TOEL: OEL integrator time constant
+      5.0
+      # LOEL: OEL integrator lower limit and initial value
+      0.
+      # UOEL: OEL integrator upper limit
+      1.
+      # KOEL: OEL output gain
+      -1.
+      # OELLI: OEL output lower limit
+      -0.05
+      # IGN: Nominal stator current (machine base)
+      1.0
+      # TSCL: SCL integrator time constant
+      5.0
+      # LSCL: SCL integrator lower limit and initial value
+      0.
+      # USCL: SCL integrator upper limit
+      1.
+      # KSCL: SCL output gain
+      -1.
+      # SCLLI: SCL output lower limit
+      -0.05
 ```
 
 </details>

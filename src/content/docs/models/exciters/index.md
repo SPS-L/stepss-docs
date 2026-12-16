@@ -20,7 +20,7 @@ RAMSES adds the `exc_` prefix to the model name automatically, so both `AC1A` an
 The **State** column of the [IEEE Model Variants](#ieee-model-variants) table says whether a model is compiled and callable, or only a DSL description:
 
 - **Registered**, callable from a data file as it stands. Every compiled exciter has been registered since 3.79; before that, fifteen of them were mapped to no name and RAMSES rejected them in a data file.
-- **DSL only**, present as a CODEGEN model description but not as compiled Fortran. `ENTSOE_lim` exists only as an example model description, to be compiled as a [user-defined model](/developer/user-models/); `AC8B_lim` is listed for reference only and is not distributed.
+- **DSL only**, present as a CODEGEN model description but not as compiled Fortran. `ENTSOE_lim` exists only as an example model description, to be compiled as a [user-defined model](/developer/user-models/).
 
 The [Model Reference index](/models/) carries the same information across all model families.
 :::
@@ -31,7 +31,7 @@ The models are documented by family, one page each.
 
 | Page | Models |
 |------|--------|
-| [IEEE AC and DC Exciters](/models/exciters/ieee-ac-dc/) | [`AC1A`](/models/exciters/ieee-ac-dc/#ac1a), [`AC4A`](/models/exciters/ieee-ac-dc/#ac4a), [`AC8B`](/models/exciters/ieee-ac-dc/#ac8b), [`DC3A`](/models/exciters/ieee-ac-dc/#dc3a) |
+| [IEEE AC and DC Exciters](/models/exciters/ieee-ac-dc/) | [`AC1A`](/models/exciters/ieee-ac-dc/#ac1a), [`AC4A`](/models/exciters/ieee-ac-dc/#ac4a), [`AC8B`](/models/exciters/ieee-ac-dc/#ac8b), [`AC8B_lim`](/models/exciters/ieee-ac-dc/#ac8b_lim), [`DC3A`](/models/exciters/ieee-ac-dc/#dc3a) |
 | [IEEE ST and Other Exciters](/models/exciters/ieee-st/) | [`ST1A`](/models/exciters/ieee-st/#st1a), [`ST2A`](/models/exciters/ieee-st/#st2a), [`EXPIC1`](/models/exciters/ieee-st/#expic1), [`IEEET5`](/models/exciters/ieee-st/#ieeet5), [`SEXS`](/models/exciters/ieee-st/#sexs), [`ENTSOE_simp`](/models/exciters/ieee-st/#entsoe_simp) |
 | [Stabilizers and Limiters](/models/exciters/stabilizers-limiters/) | [`PSS2B`](/models/exciters/stabilizers-limiters/#pss2b-dual-input-stabilizer), [`PSS3B`](/models/exciters/stabilizers-limiters/#pss3b-two-input-second-order-filter-stabilizer), [`PSS4B`](/models/exciters/stabilizers-limiters/#pss4b-three-band-multi-input-stabilizer), [`IEEEST`](/models/exciters/stabilizers-limiters/#ieeest-single-input-stabilizer), [`STAB3`](/models/exciters/stabilizers-limiters/#stab3-power-input-stabilizer), [`MAXEX2`](/models/exciters/stabilizers-limiters/#maxex2-field-current-limiter-with-timer-and-hysteresis), [integral OEL](/models/exciters/stabilizers-limiters/#integral-oel-_lim-variants) |
 | [Basic Exciters](/models/exciters/basic/) | [`CONSTANT`](/models/exciters/basic/#constant-exc_constant), [`1ST_ORDER`](/models/exciters/basic/#1st_order-exc_1storder), [`kundur`](/models/exciters/basic/#kundur-exc_kundur) |
@@ -50,7 +50,7 @@ The models are documented by family, one page each.
 | `AC4A` | Registered | AC type 4 | | | IEEE 421.5 Type AC4A |
 | `AC8B` | Registered | AC type 8 | | | IEEE 421.5 Type AC8B |
 | `AC8B_PSS3B_lim` | Registered | AC type 8 | PSS3B | Integral OEL + SCL | IEEE 421.5 Type AC8B |
-| `AC8B_lim` | DSL only | AC type 8 | | Integral OEL + SCL | IEEE 421.5 Type AC8B |
+| `AC8B_lim` | Registered, since 3.89 | AC type 8 | | Integral OEL + SCL | IEEE 421.5 Type AC8B |
 | `DC3A` | Registered | DC type 3 | | | IEEE 421.5 Type DC3A |
 | `ENTSOE_simp` | Registered | ENTSO-E simplified | IEEEST (internal) | | ENTSO-E |
 | `ENTSOE_lim` | DSL only | ENTSO-E simplified | IEEEST (internal) | Integral OEL | ENTSO-E |

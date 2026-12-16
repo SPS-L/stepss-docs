@@ -46,6 +46,7 @@ route.
 | `EXPIC1_PSS2B` | Registered | [Exciter Models](/models/exciters/) |
 | `ENTSOE_simp` | Registered | [Exciter Models](/models/exciters/) |
 | `AC1A_MAXEX2`, `AC1A_RETRO`, `AC1A_RETRO_PSS4B`, `AC8B`, `AC8B_PSS3B_lim`, `DC3A`, `EXPIC1`, `EXPIC1_PSS2B_MAXEX2`, `SEXS_STAB3_lim`, `ST1A_IEEEST_MAXEX2`, `ST1A_lim`, `ST1A_PSS2B_MAXEX2`, `ST1A_PSS3B`, `ST1A_PSS4B_MAXEX2`, `ST2A` | Registered, since 3.79 | [Exciter Models](/models/exciters/) |
+| `AC8B_lim` | Registered, since 3.89 | [Exciter Models](/models/exciters/) |
 
 ## Governors
 
