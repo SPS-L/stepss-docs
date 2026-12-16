@@ -105,7 +105,7 @@ See [Reference Frames](/user-guide/reference-frames/) for details.
 ### Newton Tolerance
 
 ```
-$NEWTON_TOLER NETWORK_TOLERANCE INJ_RELATIVE_TOLERANCE INJ_ABSOLUTE_TOLERANCE ;
+$NEWTON_TOLER NETWORK_TOLERANCE INJ_ABSOLUTE_TOLERANCE INJ_RELATIVE_TOLERANCE ;
 ```
 
 Default values: `1e-03`, `5e-04`, `5e-04`.
