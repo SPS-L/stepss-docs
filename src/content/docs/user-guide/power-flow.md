@@ -77,6 +77,8 @@ For PV buses, if the upper reactive power limit QMAX is exceeded, the bus switch
 
 QMIN and QMAX are used only if VIMP is nonzero (PV bus).
 
+When the solved case is dumped to a data file (`write_dump()` in the [Python API](/python/helios/)), each GENER record gets the solved P and Q, and VIMP is kept as read. A PQ unit keeps VIMP = 0 and its Q. A PV unit keeps its voltage set-point, also when it ended at QMIN or QMAX; its Q field then holds that limit, and the unit switches to the limit again when the dumped file is solved. The dumped file can therefore be edited and solved again with each generator under the same control as in the original case.
+
 An extended variant with active power limits and a participation factor exists:
 
 ```
@@ -480,7 +482,7 @@ Default initialization: PQ buses start at 1 pu magnitude and 0 angle; PV buses s
 :::
 
 :::note
-The output LFRESV records can be fed back as input. This results in zero Newton iterations (round-trip property). This is an easy way to verify that system data come with their corresponding voltages.
+The output LFRESV records can be fed back as input. This results in zero Newton iterations (round-trip property) when no generator ended at a reactive limit. A generator at a limit starts as a PV unit again and switches back to the limit, which takes a few iterations and ends at the same operating point. This is an easy way to verify that system data come with their corresponding voltages.
 :::
 
 :::note
