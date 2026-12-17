@@ -1,0 +1,232 @@
+oel
+OEL2C
+! IEEE Std 421.5-2016, clause 10.5, Figure 41: Type OEL2C takeover or summation point overexcitation limiter
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/exciters/stabilizers-limiters/#oel2c
+!
+! Input signal, chosen by IN: 1 = field current, 2 = field voltage, both in the per unit
+! system RAMSES gives to the exciter. The exciter field current VFE, the third input of
+! Figure 41, is not available to the limiter. A negative input counts as zero in the two
+! inverse-time characteristics K*[(Ipu/ITFpu)^c - 1].
+! As a summation point limiter VOELmax1 = 0 and VOELmin1 < 0; as a takeover limiter
+! VOELmax1 is above the exciter signal it competes with at the LV gate.
+! Footnote (a), activation logic: Ibias = 0 (OEL enabled) once Terr <= 0 or once Iact > Iref
+! has lasted Ten (Ten = 0: at once), and Ibias = Ireset (OEL reset) once Iref = Iinst and
+! Iref - Iact > ITHoff have lasted Toff.
+! Footnote (c), timer logic: W = Fixedrd + IERRinv2 while Ipu <= ITFpu, and
+! W = Fixedru + IERRinv2 otherwise. The footnote writes the condition the other way round;
+! the clause text and Table H.46 make Fixedrd the cooling-down rate, which with the sample
+! data (Fixedru = 0, Fixedrd = -0.001, VINVmin = 0) is the only way the timer runs down.
+! Footnote (f), ramp rate logic: the rates C (up) and D (down) are KRU and KRD when
+! SW1 = 0 and both IERRinv1 otherwise; Iref ramps up while Terr >= KZRU*TFCL, down while
+! Terr <= 0, within 1e-6, and holds in between. The tolerances of 1e-6 here and in the
+! reset condition make the tests of Terr = 0 and Iref = Iinst, which hold when the timer
+! and the reference rest on a limit, independent of the solver's convergence.
+! The timer starts at Tmin, Iref at Iinst and the OEL reset, which assumes the input below
+! ITFpu at the operating point.
+
+%data
+
+IN         ! input signal: 1 field current, 2 field voltage
+TC1oel     ! numerator (lead) time constant of lead-lag 1 (s)
+TB1oel     ! denominator (lag) time constant of lead-lag 1 (s)
+TC2oel     ! numerator (lead) time constant of lead-lag 2 (s)
+TB2oel     ! denominator (lag) time constant of lead-lag 2 (s)
+KPoel      ! proportional gain of the PID
+KIoel      ! integral gain of the PID (1/s)
+KDoel      ! derivative gain of the PID (s)
+TDoel      ! derivative time constant of the PID (s)
+VOELmax3   ! upper limit of the PID output
+VOELmin3   ! lower limit of the PID output
+VOELmax2   ! upper limit of lead-lag 2
+VOELmin2   ! lower limit of lead-lag 2
+VOELmax1   ! upper limit of the output
+VOELmin1   ! lower limit of the output
+Ireset     ! reset reference added while the OEL is inactive
+Ten        ! activation delay (s)
+Toff       ! reset delay (s)
+ITHoff     ! reset threshold
+KSCALE     ! scaling of the input
+TRoel      ! input filter time constant (s)
+Kact       ! scaling of the actual value
+ITFpu      ! reference of the inverse-time characteristics
+Iinst      ! instantaneous limit of the reference
+Ilim       ! thermal limit of the reference
+TAoel      ! reference filter time constant (s)
+c1         ! exponent of IERRinv1
+K1         ! gain of IERRinv1
+c2         ! exponent of IERRinv2
+K2         ! gain of IERRinv2
+VINVmax    ! upper limit of IERRinv2
+VINVmin    ! lower limit of IERRinv2
+Fixedru    ! timer input added above ITFpu
+Fixedrd    ! timer input added at or below ITFpu
+TFCL       ! timer reference
+Tmax       ! upper limit of the timer
+Tmin       ! lower limit of the timer
+KFB        ! timer feedback gain
+KRD        ! ramp-down rate of the reference, SW1 = 0 (1/s)
+KRU        ! ramp-up rate of the reference, SW1 = 0 (1/s)
+KZRU       ! thermal reference release threshold
+SW1        ! ramp rates: 0 fixed, otherwise IERRinv1
+
+%parameters
+
+%states
+
+XIN    = equal({IN},1.d0)*[if]+equal({IN},2.d0)*[vf]
+IPU    = {KSCALE}*[XIN]
+IACT   = {Kact}*[IPU]
+IE1    = {K1}*((max([IPU],0.d0)/{ITFpu})**{c1}-1.d0)
+IE2U   = {K2}*((max([IPU],0.d0)/{ITFpu})**{c2}-1.d0)
+IE2    = max(min([IE2U],{VINVmax}),{VINVmin})
+WT     = merge({Fixedrd},{Fixedru},[IPU]<={ITFpu})+[IE2]
+TLIM   = {Tmin}
+WF     = [WT]-{KFB}*{Tmin}
+TERR   = {TFCL}-{Tmin}
+ZR     = merge({KRU},[IE1],{SW1}==0.d0)
+IREF   = {Iinst}
+IREFF  = {Iinst}
+AON    = [IACT]-{Iinst}
+TON    = 0.
+AOFF   = min(1.d-6,{Iinst}-[IACT]-{ITHoff})
+TOF    = 0.
+IBIAS  = {Ireset}
+IERR   = [IBIAS]-[IACT]+{Iinst}
+Y3     = merge(max(min({KPoel}*[IERR],{VOELmax3}),{VOELmin3}),merge({VOELmax3},{VOELmin3},[IERR]>0.d0),{KIoel}==0.d0)
+Y2     = max(min([Y3],{VOELmax2}),{VOELmin2})
+voel   = max(min([Y2],{VOELmax1}),{VOELmin1})
+
+%observables
+
+voel
+IPU
+IREF
+TLIM
+IBIAS
+
+%models
+
+& algeq                    input signal
+[XIN]-equal({IN},1.d0)*[if]-equal({IN},2.d0)*[vf]
+& tf1p                     scaling and filter
+XIN
+IPU
+{KSCALE}
+{TRoel}
+& algeq                    actual value
+[IACT]-{Kact}*[IPU]
+& algeq                    IERRinv1
+[IE1]-{K1}*((max([IPU],0.d0)/{ITFpu})**{c1}-1.d0)
+& algeq                    IERRinv2 before its limits
+[IE2U]-{K2}*((max([IPU],0.d0)/{ITFpu})**{c2}-1.d0)
+& lim                      IERRinv2
+IE2U
+IE2
+{VINVmin}
+{VINVmax}
+& fsa                      timer logic, footnote (c)
+merge(1,2,[IPU]<={ITFpu})
+#1
+[WT]-{Fixedrd}-[IE2]
+-> 2
+[IPU]>{ITFpu}
+#2
+[WT]-{Fixedru}-[IE2]
+-> 1
+[IPU]<={ITFpu}
+##
+& algeq                    timer input less the feedback
+[WF]-[WT]+{KFB}*[TLIM]
+& inlim                    timer
+WF
+TLIM
+1.d0
+{Tmin}
+{Tmax}
+& algeq                    timer error
+[TERR]-{TFCL}+[TLIM]
+& fsa                      ramp rate logic, footnote (f): 1 up, 2 hold, 3 down
+merge(1,merge(3,2,[TERR]<=1.d-6),[TERR]>={KZRU}*{TFCL})
+#1
+[ZR]-merge({KRU},[IE1],{SW1}==0.d0)
+-> 2
+[TERR]<{KZRU}*{TFCL} .and. [TERR]>1.d-6
+-> 3
+[TERR]<=1.d-6
+#2
+[ZR]
+-> 1
+[TERR]>={KZRU}*{TFCL}
+-> 3
+[TERR]<=1.d-6
+#3
+[ZR]-merge({KRD},[IE1],{SW1}==0.d0)
+-> 1
+[TERR]>={KZRU}*{TFCL}
+-> 2
+[TERR]<{KZRU}*{TFCL} .and. [TERR]>1.d-6
+##
+& inlim                    reference
+ZR
+IREF
+1.d0
+{Ilim}
+{Iinst}
+& tf1p                     reference filter
+IREF
+IREFF
+1.d0
+{TAoel}
+& algeq                    activation condition, Iact above Iref
+[AON]-[IACT]+[IREF]
+& timer1                   activation condition lasting Ten
+AON
+TON
+0.d0
+{Ten}
+& algeq                    reset condition, Iref at Iinst and Iref - Iact above ITHoff
+[AOFF]-min([IREF]-{Iinst}+1.d-6,[IREF]-[IACT]-{ITHoff})
+& timer1                   reset condition lasting Toff
+AOFF
+TOF
+0.d0
+{Toff}
+& fsa                      activation logic, footnote (a): 1 reset, 2 enabled
+1
+#1
+[IBIAS]-{Ireset}
+-> 2
+[TON]>0.5d0 .or. [TERR]<=1.d-6
+#2
+[IBIAS]
+-> 1
+[TOF]>0.5d0
+##
+& algeq                    field current error
+[IERR]-[IBIAS]+[IACT]-[IREFF]
+& pidlim                   PID with non-windup limits (Annex E, Figure E.9)
+IERR
+Y3
+{KPoel}
+{KIoel}
+{KDoel}
+{TDoel}
+{VOELmin3}
+{VOELmax3}
+& tf1p1zlim                lead-lag 2
+Y3
+Y2
+1.d0
+{TC2oel}
+{TB2oel}
+{VOELmin2}
+{VOELmax2}
+& tf1p1zlim                lead-lag 1
+Y2
+voel
+1.d0
+{TC1oel}
+{TB1oel}
+{VOELmin1}
+{VOELmax1}

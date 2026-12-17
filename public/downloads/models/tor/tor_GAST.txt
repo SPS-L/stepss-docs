@@ -1,0 +1,68 @@
+tor
+GAST
+! IEEE PES-TR1 (2013), Dynamic Models for Turbine-Governors in Power System Studies, section 3.1.2.1, Figure 3-4
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/governors/ieee-gas/#gast
+
+%data
+
+R          ! permanent droop (pu)
+T1         ! fuel valve time constant (s)
+T2         ! turbine power time constant (s)
+T3         ! load limit response time constant (s)
+AT         ! load limit (pu)
+KT         ! load limit feedback gain (pu)
+VMAX       ! maximum fuel valve position (pu)
+VMIN       ! minimum fuel valve position (pu)
+DTURB      ! turbine damping coefficient (pu)
+
+%parameters
+
+LR = [tm]   ! load reference, giving the initial power at the initial speed
+
+%states
+
+pgov = [tm]                         ! speed governor output, LR - speed deviation/R
+pll  = {KT}*({AT}-[tm])+{AT}        ! load limit signal
+pg   = [tm]                         ! low value gate output
+fv   = [tm]                         ! fuel valve position
+Pt   = [tm]                         ! turbine power before the damping term
+plm  = [tm]                         ! load limit measurement of the turbine power
+Pm   = [tm]                         ! mechanical power
+
+%observables
+
+fv
+Pm
+
+%models
+
+& algeq    ! droop
+{R}*([pgov]-{LR})+[omega]-1.d0
+& min2v    ! low value gate between the governor and the load limit
+pgov
+pll
+pg
+& tf1plim  ! fuel valve with non-windup position limits
+pg
+fv
+1.d0
+{T1}
+{VMIN}
+{VMAX}
+& tf1p     ! turbine
+fv
+Pt
+1.d0
+{T2}
+& tf1p     ! load limit measurement
+Pt
+plm
+1.d0
+{T3}
+& algeq    ! load limit feedback
+[pll]-({AT}+{KT}*({AT}-[plm]))
+& algeq    ! turbine damping
+[Pt]-{DTURB}*([omega]-1.d0)-[Pm]
+& algeq    ! mechanical torque
+[tm]*[omega]-[Pm]

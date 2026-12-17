@@ -1,0 +1,111 @@
+tor
+IEEEG1
+! IEEE PES-TR1 (2013), Dynamic Models for Turbine-Governors in Power System Studies, section 2.2, Figure 2-3 (lower part)
+! and Appendix A; deadband of type 2 of Appendix B. The high-pressure (K1, K3, K5, K7) and low-pressure (K2, K4, K6, K8)
+! outputs both drive the shaft of the machine, so the model represents a tandem-compound unit.
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/governors/ieee-steam/#ieeeg1
+
+%data
+
+K          ! governor gain, 1/droop (pu)
+T1         ! governor lag time constant (s)
+T2         ! governor lead time constant (s)
+T3         ! valve positioner time constant (s), positive
+Uo         ! maximum valve opening rate (pu/s)
+Uc         ! maximum valve closing rate (pu/s), negative
+Pmax       ! maximum valve opening (pu)
+Pmin       ! minimum valve opening (pu)
+T4         ! steam inlet time constant (s)
+K1         ! high-pressure fraction, first stage
+K2         ! low-pressure fraction, first stage
+T5         ! second boiler pass time constant (s)
+K3         ! high-pressure fraction, second stage
+K4         ! low-pressure fraction, second stage
+T6         ! third boiler pass time constant (s)
+K5         ! high-pressure fraction, third stage
+K6         ! low-pressure fraction, third stage
+T7         ! fourth boiler pass time constant (s)
+K7         ! high-pressure fraction, fourth stage
+K8         ! low-pressure fraction, fourth stage
+db1        ! speed deadband, half width (pu)
+
+%parameters
+
+Pref = [tm]/({K1}+{K2}+{K3}+{K4}+{K5}+{K6}+{K7}+{K8})   ! valve position at the initial power, also the load reference
+
+%states
+
+dw   = 0.       ! speed deviation
+dwdb = 0.       ! speed deviation after the deadband
+dP   = 0.       ! governor output, K(1+s*T2)/(1+s*T1) applied to dwdb
+u    = 0.       ! valve rate demand
+ul   = 0.       ! valve rate after the rate limits
+P    = {Pref}   ! valve position
+y4   = {Pref}   ! steam inlet
+y5   = {Pref}   ! second boiler pass
+y6   = {Pref}   ! third boiler pass
+y7   = {Pref}   ! fourth boiler pass
+Pm   = [tm]     ! mechanical power
+
+%observables
+
+P
+Pm
+
+%models
+
+& algeq    ! speed deviation
+[omega]-1.d0-[dw]
+& db       ! deadband of type 2
+dw
+dwdb
+-{db1}
+0.d0
+1.d0
+{db1}
+0.d0
+1.d0
+& tf1p1z   ! governor lead-lag
+dwdb
+dP
+{K}
+{T2}
+{T1}
+& algeq    ! valve positioner
+({Pref}-[dP]-[P])/{T3}-[u]
+& lim      ! valve rate limits
+u
+ul
+{Uc}
+{Uo}
+& inlim    ! valve position with non-windup limits
+ul
+P
+1.d0
+{Pmin}
+{Pmax}
+& tf1p     ! steam inlet
+P
+y4
+1.d0
+{T4}
+& tf1p     ! second boiler pass
+y4
+y5
+1.d0
+{T5}
+& tf1p     ! third boiler pass
+y5
+y6
+1.d0
+{T6}
+& tf1p     ! fourth boiler pass
+y6
+y7
+1.d0
+{T7}
+& algeq    ! turbine power, high-pressure and low-pressure outputs on one shaft
+({K1}+{K2})*[y4]+({K3}+{K4})*[y5]+({K5}+{K6})*[y6]+({K7}+{K8})*[y7]-[Pm]
+& algeq    ! mechanical torque
+[tm]*[omega]-[Pm]

@@ -1,0 +1,126 @@
+pss
+PSS3C
+! IEEE Std 421.5-2016, clause 9.7, Figure 33: Type PSS3C dual-input power system stabilizer
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/exciters/stabilizers-limiters/#pss3c
+!
+! Input signals, chosen by IC1 and IC2: 1 = rotor speed deviation (pu), 2 = electrical
+! power PT (pu on the machine MVA rating), any other value = no signal.
+! A washout with TW1, TW2 or TW3 = 0 is bypassed (Annex E, clause E.7).
+! PSS output logic: the output is switched on above PPSSon and off below PPSSoff;
+! PPSSon = PPSSoff = 0 keeps it on at any power, otherwise PPSSoff < PPSSon.
+
+%data
+
+IC1        ! input signal 1: 1 speed deviation, 2 electrical power
+KS1        ! gain of input 1
+T1         ! transducer time constant, input 1 (s)
+TW1        ! washout time constant, input 1 (s)
+IC2        ! input signal 2: 1 speed deviation, 2 electrical power
+KS2        ! gain of input 2
+T2         ! transducer time constant, input 2 (s)
+TW2        ! washout time constant, input 2 (s)
+TW3        ! washout time constant of the sum (s)
+A1         ! first numerator coefficient, first filter (s)
+A2         ! second numerator coefficient, first filter (s2)
+A3         ! first denominator coefficient, first filter (s)
+A4         ! second denominator coefficient, first filter (s2)
+A5         ! first numerator coefficient, second filter (s)
+A6         ! second numerator coefficient, second filter (s2)
+A7         ! first denominator coefficient, second filter (s)
+A8         ! second denominator coefficient, second filter (s2)
+VSTmax     ! upper limit of the stabilizer output
+VSTmin     ! lower limit of the stabilizer output
+PPSSon     ! active power above which the output is switched on (pu)
+PPSSoff    ! active power below which the output is switched off (pu)
+
+%parameters
+
+%states
+
+VSI1   = equal({IC1},1.d0)*([omega]-1.d0)+equal({IC1},2.d0)*[p]
+X1     = {KS1}*[VSI1]
+W1     = [X1]*equal({TW1},0.d0)
+VSI2   = equal({IC2},1.d0)*([omega]-1.d0)+equal({IC2},2.d0)*[p]
+X2     = {KS2}*[VSI2]
+W2     = [X2]*equal({TW2},0.d0)
+S      = [W1]+[W2]
+W3     = [S]*equal({TW3},0.d0)
+F1     = [W3]
+F2     = [W3]
+VPSS   = max(min([F2],{VSTmax}),{VSTmin})
+PON    = merge(0.d0,1.d0,[p]<{PPSSoff}-9999.*equal({PPSSon},0.d0)*equal({PPSSoff},0.d0))
+vs     = [VPSS]*[PON]
+
+%observables
+
+vs
+VPSS
+PON
+
+%models
+
+& algeq                    input signal 1
+[VSI1]-equal({IC1},1.d0)*([omega]-1.d0)-equal({IC1},2.d0)*[p]
+& tf1p                     gain and transducer, input 1
+VSI1
+X1
+{KS1}
+{T1}
+& washout                  washout, input 1
+X1
+W1
+1.
+{TW1}
+& algeq                    input signal 2
+[VSI2]-equal({IC2},1.d0)*([omega]-1.d0)-equal({IC2},2.d0)*[p]
+& tf1p                     gain and transducer, input 2
+VSI2
+X2
+{KS2}
+{T2}
+& washout                  washout, input 2
+X2
+W2
+1.
+{TW2}
+& algeq                    sum of the two channels
+[S]-[W1]-[W2]
+& washout                  washout of the sum
+S
+W3
+1.
+{TW3}
+& tf2p2z                   first second-order filter
+W3
+F1
+1.
+{A1}
+{A2}
+{A3}
+{A4}
+& tf2p2z                   second second-order filter
+F1
+F2
+1.
+{A5}
+{A6}
+{A7}
+{A8}
+& lim                      output limits
+F2
+VPSS
+{VSTmin}
+{VSTmax}
+& hyst                     PSS output logic on the electrical power
+p
+PON
+{PPSSon}
+0.
+1.
+{PPSSoff}-9999.*equal({PPSSon},0.d0)*equal({PPSSoff},0.d0)
+1.
+0.
+1.
+& algeq                    stabilizer output
+[vs]-[VPSS]*[PON]

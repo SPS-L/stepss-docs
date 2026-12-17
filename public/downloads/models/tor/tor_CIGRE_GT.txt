@@ -1,0 +1,299 @@
+tor
+CIGRE_GT
+! IEEE PES-TR1 (2013), Dynamic Models for Turbine-Governors in Power System Studies, section 3.1.2.4, Figure 3-7;
+! CIGRE Technical Brochure 238 (2003), Modeling of Gas Turbines and Steam Turbines in Combined-Cycle Power Plants,
+! section 4.2, Figure 4-1, with typical data in Table 4-1.
+! Speed/load governor, acceleration and temperature controllers ahead of a low value select. The brochure leaves
+! the anti-windup logic of the select to the manufacturer and draws it as the select output fed back to the three
+! controllers: a controller with a proportional gain follows that output with its integral term, so that its
+! output is the selected value plus its proportional term while another controller is selected; a controller
+! without one integrates its error within the limits min and max and rests on max while it is not selected.
+! Each controller output is limited to [min, max]. The intentional deadband dbd is of type 2 (PES-TR1 Appendix B)
+! with half width dbd, followed by the error limit +-err. Lset makes the speed error zero at the initial point and
+! MWset is the initial electrical power. The function y = F(x) of the speed, by which the heat is divided before the
+! temperature measurement, is a five-point curve in increasing order extended linearly beyond the first and the
+! last; points with y = 1 leave it out. Fm = 0 sets the fuel multiplier to 1, Fm = 1 to the speed. The model starts
+! with the speed/load governor selected: the initial power must be below the temperature limit and the
+! acceleration set point aset positive. Every per unit value is on the base of the machine.
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/governors/ieee-gas/#cigre_gt
+
+%data
+
+Rp         ! electrical power feedback droop (pu)
+Tp         ! electrical power transducer time constant (s)
+Rv         ! governor output feedback droop (pu)
+Kmwp       ! outer loop power controller proportional gain
+Kmwi       ! outer loop power controller integral gain
+rfmax      ! outer loop power controller maximum output (pu)
+rfmin      ! outer loop power controller minimum output (pu)
+dbd        ! intentional deadband, half width (pu)
+errlim     ! intentional error limit, err in the brochure (pu)
+Ta         ! acceleration control differentiator time constant (s), positive
+aset       ! acceleration limit set point (pu/s)
+Kpg        ! speed governor proportional gain
+Kig        ! speed governor integral gain
+Kdg        ! speed governor derivative gain
+Tdg        ! speed governor derivative time constant (s)
+Kpa        ! acceleration control proportional gain
+Kia        ! acceleration control integral gain
+Kpt        ! temperature control proportional gain
+Kit        ! temperature control integral gain
+maxf       ! maximum fuel flow command, max in the brochure (pu)
+minf       ! minimum fuel flow command, min in the brochure (pu)
+Tlimit     ! temperature limit (pu)
+Tthcp      ! thermocouple time constant (s)
+Tn         ! heat transfer lead time constant (s)
+Td         ! heat transfer lag time constant (s)
+Tv         ! fuel system time constant (s), positive
+Vmax       ! maximum valve opening (pu)
+Vmin       ! minimum valve opening (pu)
+Fm         ! fuel flow multiplier: 0 for 1, 1 for the speed
+Wfo        ! full-speed no-load fuel flow (pu)
+Kt         ! turbine gain
+Ttn1       ! turbine transfer function numerator time constant 1 (s)
+Ttn2       ! turbine transfer function numerator time constant 2 (s2)
+Ttd1       ! turbine transfer function denominator time constant 1 (s)
+Ttd2       ! turbine transfer function denominator time constant 2 (s2)
+x1         ! curve F: first speed point (pu)
+y1         ! curve F: first value
+x2         ! curve F: second speed point (pu)
+y2         ! curve F: second value
+x3         ! curve F: third speed point (pu)
+y3         ! curve F: third value
+x4         ! curve F: fourth speed point (pu)
+y4         ! curve F: fourth value
+x5         ! curve F: fifth speed point (pu)
+y5         ! curve F: fifth value
+
+%parameters
+
+fsr0   = [tm]/{Kt}+{Wfo}                            ! initial fuel demand, valve opening and heat
+F0     = pwlinval(1.d0,(/{x1},{x2},{x3},{x4},{x5}/),(/{y1},{y2},{y3},{y4},{y5}/))   ! F at nominal speed
+tex0   = {fsr0}/{F0}                                ! initial measured temperature
+MWset  = [p]                                        ! outer loop power controller set point
+Pref   = {Rp}*[p]+{Rv}*{fsr0}                       ! speed/load reference Lset, minus the nominal speed
+Kdd    = {Kdg}/({Tdg}+equal({Tdg},0.d0))            ! gain of the derivative term
+Kgt    = (1.d0-equal({Kpg},0.d0))*{Kig}/({Kpg}+equal({Kpg},0.d0))   ! governor tracking gain
+Kgi    = equal({Kpg},0.d0)*{Kig}                                    ! governor direct integral gain
+Kat    = (1.d0-equal({Kpa},0.d0))*{Kia}/({Kpa}+equal({Kpa},0.d0))   ! acceleration control tracking gain
+Kai    = equal({Kpa},0.d0)*{Kia}                                    ! acceleration control direct integral gain
+Ktt    = (1.d0-equal({Kpt},0.d0))*{Kit}/({Kpt}+equal({Kpt},0.d0))   ! temperature control tracking gain
+Kti    = equal({Kpt},0.d0)*{Kit}                                    ! temperature control direct integral gain
+gmax   = equal({Kpg},0.d0)*{maxf}+(1.d0-equal({Kpg},0.d0))*1.d3     ! limits of the governor integral term
+gmin   = equal({Kpg},0.d0)*{minf}-(1.d0-equal({Kpg},0.d0))*1.d3
+amax   = equal({Kpa},0.d0)*{maxf}+(1.d0-equal({Kpa},0.d0))*1.d3     ! limits of the acceleration integral term
+amin   = equal({Kpa},0.d0)*{minf}-(1.d0-equal({Kpa},0.d0))*1.d3
+tmax   = equal({Kpt},0.d0)*{maxf}+(1.d0-equal({Kpt},0.d0))*1.d3     ! limits of the temperature integral term
+tmin   = equal({Kpt},0.d0)*{minf}-(1.d0-equal({Kpt},0.d0))*1.d3
+sa0    = equal({Kpa},0.d0)*({maxf}+1.d-12)+(1.d0-equal({Kpa},0.d0))*{fsr0}   ! initial acceleration integral term
+st0    = equal({Kpt},0.d0)*({maxf}+1.d-12)+(1.d0-equal({Kpt},0.d0))*{fsr0}   ! initial temperature integral term
+
+%states
+
+pel   = [p]           ! measured electrical power
+dw    = 0.            ! speed deviation
+wsp   = 1.            ! speed
+emw   = 0.            ! outer loop power controller input
+imw   = 0.            ! outer loop power controller integrator input
+smw   = 0.            ! outer loop power controller integral term
+rf0   = 0.            ! outer loop power controller output before the limits
+rf    = 0.            ! outer loop power controller output
+err   = 0.            ! speed error
+errd  = 0.            ! speed error after the deadband
+errl  = 0.            ! speed error after the error limit
+sd    = 0.            ! governor derivative term
+ig    = 0.            ! governor integrator input
+sg    = {fsr0}        ! governor integral term
+yg0   = {fsr0}        ! governor output before the limits
+yg    = {fsr0}        ! governor output
+acc   = 0.            ! acceleration
+ea    = {aset}        ! acceleration error
+ia    = 0.            ! acceleration integrator input
+sa    = {sa0}         ! acceleration integral term
+ya0   = {Kpa}*{aset}+{sa0}                          ! acceleration control output before the limits
+ya    = min({Kpa}*{aset}+{sa0},{maxf})              ! acceleration control output
+et    = {Tlimit}-{tex0}                             ! temperature error
+it    = 0.            ! temperature integrator input
+st    = {st0}         ! temperature integral term
+yt0   = {Kpt}*({Tlimit}-{tex0})+{st0}               ! temperature control output before the limits
+yt    = min({Kpt}*({Tlimit}-{tex0})+{st0},{maxf})   ! temperature control output
+ym    = {fsr0}        ! lower of the governor and acceleration outputs
+fsr   = {fsr0}        ! output of the low value select
+v     = {fsr0}        ! valve opening
+h     = {fsr0}        ! heat, fuel flow times the multiplier
+wf    = [tm]          ! net fuel flow times the turbine gain
+Pgt   = [tm]          ! turbine power
+Fy    = {F0}          ! value of the curve F
+hF    = {tex0}        ! heat divided by F
+th    = {tex0}        ! heat transfer
+texm  = {tex0}        ! measured temperature
+
+%observables
+
+yg
+ya
+yt
+fsr
+v
+texm
+Pgt
+
+%models
+
+& tf1p     ! electrical power transducer
+p
+pel
+1.d0
+{Tp}
+& algeq    ! speed deviation
+[omega]-1.d0-[dw]
+& algeq    ! speed
+[omega]-[wsp]
+& algeq    ! outer loop power controller input
+{MWset}-[pel]-[emw]
+& algeq    ! outer loop power controller integrator input
+{Kmwi}*[emw]-[imw]
+& inlim    ! outer loop power controller integral term
+imw
+smw
+1.d0
+{rfmin}
+{rfmax}
+& algeq    ! outer loop power controller output before the limits
+{Kmwp}*[emw]+[smw]-[rf0]
+& lim      ! outer loop power controller limits
+rf0
+rf
+{rfmin}
+{rfmax}
+& algeq    ! speed error
+{Pref}+[rf]-[dw]-{Rp}*[pel]-{Rv}*[fsr]-[err]
+& db       ! intentional deadband of type 2
+err
+errd
+-{dbd}
+0.d0
+1.d0
+{dbd}
+0.d0
+1.d0
+& lim      ! intentional error limit
+errd
+errl
+-{errlim}
+{errlim}
+& tfder1p  ! governor derivative term s*Kdg/(1+s*Tdg)
+errl
+sd
+{Kdd}
+{Tdg}
+& algeq    ! governor integrator input, tracking the select output
+{Kgt}*([fsr]-[sg])+{Kgi}*[errl]-[ig]
+& inlim    ! governor integral term
+ig
+sg
+1.d0
+{gmin}
+{gmax}
+& algeq    ! governor output before the limits
+{Kpg}*[errl]+[sg]+[sd]-[yg0]
+& lim      ! governor output limits
+yg0
+yg
+{minf}
+{maxf}
+& tfder1p  ! acceleration s/(1+s*Ta)
+dw
+acc
+1.d0/{Ta}
+{Ta}
+& algeq    ! acceleration error
+{aset}-[acc]-[ea]
+& algeq    ! acceleration integrator input, tracking the select output
+{Kat}*([fsr]-[sa])+{Kai}*[ea]-[ia]
+& inlim    ! acceleration integral term
+ia
+sa
+1.d0
+{amin}
+{amax}
+& algeq    ! acceleration control output before the limits
+{Kpa}*[ea]+[sa]-[ya0]
+& lim      ! acceleration control output limits
+ya0
+ya
+{minf}
+{maxf}
+& algeq    ! temperature error
+{Tlimit}-[texm]-[et]
+& algeq    ! temperature integrator input, tracking the select output
+{Ktt}*([fsr]-[st])+{Kti}*[et]-[it]
+& inlim    ! temperature integral term
+it
+st
+1.d0
+{tmin}
+{tmax}
+& algeq    ! temperature control output before the limits
+{Kpt}*[et]+[st]-[yt0]
+& lim      ! temperature control output limits
+yt0
+yt
+{minf}
+{maxf}
+& min2v    ! low value select, first pair
+yg
+ya
+ym
+& min2v    ! low value select
+ym
+yt
+fsr
+& tf1plim  ! fuel system with the valve limits
+fsr
+v
+1.d0
+{Tv}
+{Vmin}
+{Vmax}
+& algeq    ! heat, fuel flow times the multiplier 1 or speed
+[v]*(1.d0-{Fm}+{Fm}*[omega])-[h]
+& algeq    ! net fuel flow times the turbine gain
+{Kt}*([h]-{Wfo})-[wf]
+& tf2p2z   ! turbine dynamics
+wf
+Pgt
+1.d0
+{Ttn1}
+{Ttn2}
+{Ttd1}
+{Ttd2}
+& algeq    ! mechanical torque
+[tm]*[omega]-[Pgt]
+& pwlin5   ! curve F of the speed
+wsp
+Fy
+{x1}
+{y1}
+{x2}
+{y2}
+{x3}
+{y3}
+{x4}
+{y4}
+{x5}
+{y5}
+& algeq    ! heat divided by F
+[h]-[Fy]*[hF]
+& tf1p1z   ! heat transfer
+hF
+th
+1.d0
+{Tn}
+{Td}
+& tf1p     ! thermocouple
+th
+texm
+1.d0
+{Tthcp}

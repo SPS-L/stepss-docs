@@ -1,0 +1,171 @@
+pss
+PSS6C
+! IEEE Std 421.5-2016, clause 9.11, Figure 37: Type PSS6C dual-input power system stabilizer
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/exciters/stabilizers-limiters/#pss6c
+!
+! Input signals, chosen by IC1 and IC2: 1 = rotor speed deviation (pu), 2 = electrical
+! power PT (pu on the machine MVA rating), any other value = no signal.
+! A washout with TD = 0 is bypassed (Annex E, clause E.7). T4 = 0 removes the
+! derivative path of input 2, whose transfer function s Macc/(1+s T4) is improper there.
+! Phase compensation in canonical form: four integrators 1/(s Ti1), 1/(s Ti2),
+! Ki3/(s Ti3), Ki4/(s Ti4) with unity feedback of their sum. Ki3 and Ki4 are 1 or 0;
+! Ki3 = 0 or Ki4 = 0 makes the state algebraic and zero, and Ki4 = 0 when Ki3 = 0.
+! PSS output logic: the output is switched on above PPSSon and off below PPSSoff;
+! PPSSon = PPSSoff = 0 keeps it on at any power, otherwise PPSSoff < PPSSon.
+
+%data
+
+IC1        ! input signal 1: 1 speed deviation, 2 electrical power
+VSI1max    ! upper limit of input signal 1
+VSI1min    ! lower limit of input signal 1
+T1         ! transducer time constant, input 1 (s)
+KS1        ! gain of the derived mechanical power path
+T3         ! time constant of the derived mechanical power path (s)
+IC2        ! input signal 2: 1 speed deviation, 2 electrical power
+VSI2max    ! upper limit of input signal 2
+VSI2min    ! lower limit of input signal 2
+KS2        ! gain of input 2
+T2         ! transducer time constant, input 2 (s)
+Macc       ! gain of the derivative of input 2 (s)
+T4         ! time constant of the derivative of input 2 (s)
+TD         ! washout time constant (s)
+K0         ! feed-through gain of the canonical form
+Ti1        ! time constant of the first integrator (s)
+K1         ! output gain of the first state
+Ti2        ! time constant of the second integrator (s)
+K2         ! output gain of the second state
+Ti3        ! time constant of the third integrator (s)
+K3         ! output gain of the third state
+Ti4        ! time constant of the fourth integrator (s)
+K4         ! output gain of the fourth state
+Ki3        ! 1 to keep the third state, 0 to remove it
+Ki4        ! 1 to keep the fourth state, 0 to remove it
+KS         ! stabilizer gain
+VSTmax     ! upper limit of the stabilizer output
+VSTmin     ! lower limit of the stabilizer output
+PPSSon     ! active power above which the output is switched on (pu)
+PPSSoff    ! active power below which the output is switched off (pu)
+
+%parameters
+
+%states
+
+VSI1   = equal({IC1},1.d0)*([omega]-1.d0)+equal({IC1},2.d0)*[p]
+VSI1l  = max(min([VSI1],{VSI1max}),{VSI1min})
+X1     = [VSI1l]
+X3     = {KS1}*[X1]
+VSI2   = equal({IC2},1.d0)*([omega]-1.d0)+equal({IC2},2.d0)*[p]
+VSI2l  = max(min([VSI2],{VSI2max}),{VSI2min})
+X2     = {KS2}*[VSI2l]
+X4     = 0.
+S      = [X1]-[X3]-[X4]
+U      = [S]*equal({TD},0.d0)
+SU     = -[U]
+E      = 0.
+Z1     = 0.
+Z2     = equal({Ki3},0.d0)*[SU]
+Z3     = (1.d0-equal({Ki3},0.d0))*equal({Ki4},0.d0)*[SU]
+Z4     = (1.d0-equal({Ki3},0.d0))*(1.d0-equal({Ki4},0.d0))*[SU]
+Z3IN   = 0.
+Z4IN   = 0.
+Y      = {K2}*[Z2]+{K3}*[Z3]+{K4}*[Z4]
+YK     = {KS}*[Y]
+VPSS   = max(min({KS}*[Y],{VSTmax}),{VSTmin})
+PON    = merge(0.d0,1.d0,[p]<{PPSSoff}-9999.*equal({PPSSon},0.d0)*equal({PPSSoff},0.d0))
+vs     = [VPSS]*[PON]
+
+%observables
+
+vs
+VPSS
+PON
+
+%models
+
+& algeq                    input signal 1
+[VSI1]-equal({IC1},1.d0)*([omega]-1.d0)-equal({IC1},2.d0)*[p]
+& lim                      limits of input signal 1
+VSI1
+VSI1l
+{VSI1min}
+{VSI1max}
+& tf1p                     transducer, input 1
+VSI1l
+X1
+1.
+{T1}
+& tf1p                     derived mechanical power path
+X1
+X3
+{KS1}
+{T3}
+& algeq                    input signal 2
+[VSI2]-equal({IC2},1.d0)*([omega]-1.d0)-equal({IC2},2.d0)*[p]
+& lim                      limits of input signal 2
+VSI2
+VSI2l
+{VSI2min}
+{VSI2max}
+& tf1p                     gain and transducer, input 2
+VSI2l
+X2
+{KS2}
+{T2}
+& washout                  derivative s Macc/(1+s T4), input 2
+X2
+X4
+{Macc}/max({T4},1.d-9)*merge(1.d0,0.d0,{T4}>0.d0)
+{T4}
+& algeq                    accelerating power
+[S]-[X1]+[X3]+[X4]
+& washout                  washout
+S
+U
+1.
+{TD}
+& algeq                    input of the canonical form
+[SU]-(-[U])
+& algeq                    input less the sum of the states
+[E]-[SU]+[Z1]+[Z2]+[Z3]+[Z4]
+& int                      first integrator
+E
+Z1
+{Ti1}
+& int                      second integrator
+Z1
+Z2
+{Ti2}
+& algeq                    input of the third integrator, or the state itself when removed
+[Z3IN]-{Ki3}*[Z2]+equal({Ki3},0.d0)*[Z3]
+& int                      third integrator
+Z3IN
+Z3
+{Ti3}*(1.d0-equal({Ki3},0.d0))
+& algeq                    input of the fourth integrator, or the state itself when removed
+[Z4IN]-{Ki4}*[Z3]+equal({Ki4},0.d0)*[Z4]
+& int                      fourth integrator
+Z4IN
+Z4
+{Ti4}*(1.d0-equal({Ki4},0.d0))
+& algeq                    output of the canonical form
+[Y]-{K0}*[E]-{K1}*[Z1]-{K2}*[Z2]-{K3}*[Z3]-{K4}*[Z4]
+& algeq                    stabilizer gain
+[YK]-{KS}*[Y]
+& lim                      output limits
+YK
+VPSS
+{VSTmin}
+{VSTmax}
+& hyst                     PSS output logic on the electrical power
+p
+PON
+{PPSSon}
+0.
+1.
+{PPSSoff}-9999.*equal({PPSSon},0.d0)*equal({PPSSoff},0.d0)
+1.
+0.
+1.
+& algeq                    stabilizer output
+[vs]-[VPSS]*[PON]

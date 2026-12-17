@@ -3,7 +3,7 @@ title: Victorian Transmission System
 description: Dynamic model of the Victorian (Australia) transmission system for fast frequency response studies, with scripts that generate operating points
 ---
 
-The Victorian Transmission System is a 50 Hz model of the transmission grid of Victoria, Australia, with 125 buses from 500 kV down to generator terminals, 11 synchronous generating units (8 thermal on `TGOV1` governors, 3 hydro on `HYGOV`, each with an `ENTSOE_simp` or `ST1A` exciter), the interconnectors to New South Wales and South Australia modelled as synchronous machines, and 23 wind and solar plants on the `WT4` converter model. It was built by J. Vorwerk to study fast frequency response in a system with high renewable and electrified-heat shares. Beside one ready-to-run operating point, it carries the scripts and scenario data that generate the power flow and dynamic data for any half-hour of five study days at three levels of heating electrification.
+The Victorian Transmission System is a 50 Hz model of the transmission grid of Victoria, Australia, with 125 buses from 500 kV down to generator terminals, 11 synchronous generating units (8 thermal on `TGOV1` governors, 3 hydro on `HYGOV`, each with an `AC4C` exciter and `PSS2C` stabilizer or an `ST1C` exciter), the interconnectors to New South Wales and South Australia modelled as synchronous machines, and 23 wind and solar plants on the `WT4` converter model. It was built by J. Vorwerk to study fast frequency response in a system with high renewable and electrified-heat shares. Beside one ready-to-run operating point, it carries the scripts and scenario data that generate the power flow and dynamic data for any half-hour of five study days at three levels of heating electrification.
 
 **Repository:** [SPS-L/stepss-VICSystem](https://github.com/SPS-L/stepss-VICSystem), a fork of the author's [JohannaVorwerk/VICSystem](https://github.com/JohannaVorwerk/VICSystem) carrying the changes it needs to run with current STEPSS.
 
@@ -48,7 +48,7 @@ If you use this test system in your research, please cite the publications it wa
 ## See Also
 
 - [Test Systems](/test-systems/), the other benchmark networks
-- [Static Exciters](/models/exciters/ieee-st/#entsoe_simp), the `ENTSOE_simp` and `ST1A` exciters used here
-- [IEEE Governors](/models/governors/ieee/#tgov1-tor_tgov1d), the `TGOV1` and `HYGOV` governors
+- [IEEE AC Exciters](/models/exciters/ieee-ac/#ac4c), [IEEE ST Exciters](/models/exciters/ieee-st/#st1c) and [Stabilizers and Limiters](/models/exciters/stabilizers-limiters/#pss2c), the `AC4C` and `ST1C` exciters and the `PSS2C` stabilizer used here
+- [Steam Turbine Governors](/models/governors/ieee-steam/#tgov1) and [Hydro Turbine Governors](/models/governors/ieee-hydro/#hygov), the `TGOV1` and `HYGOV` governors
 - [WECC Models](/models/injectors/wecc/#wt4-inj_wt4-type-4-wind-turbine-full-converter), the `WT4` converter plants
 - [Power Flow](/user-guide/power-flow/), the Helios input format the operating-point scripts write

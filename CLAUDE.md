@@ -31,7 +31,9 @@ There are no tests or linters configured. **Always run `npm run build` after cha
     nine-page reference. The old single-page URLs (`/models/ieee-exciters`,
     `/models/custom-exciters`, `/models/ieee-governors`, `/models/custom-governors`,
     `/models/custom-injectors`) are kept as redirects because test systems,
-    notebooks and the video scripts link to them.
+    notebooks and the video scripts link to them, and so are
+    `/models/exciters/ieee-ac-dc` and `/models/governors/ieee`, the pages the IEEE
+    Std 421.5-2016 and PES-TR1 families replaced.
   - A sidebar `label` that differs from the page's own `title` shows up as two
     names for one page (sidebar vs breadcrumb). Only diverge deliberately, as with
     the deliberately-shortened model page labels.
@@ -156,8 +158,20 @@ Every page requires YAML frontmatter with `title` and `description`. The landing
 - Data format documentation follows a consistent structure: concept explanation → circuit/block diagram (SVG) → data format code block → parameter table with Field/Description/Unit columns.
 - Model reference pages carry one section per model, in this order: scientific
   description (with a block-diagram SVG where one exists), parameter table, then
-  a usage example showing a RAMSES data-file excerpt. `models/governors/ieee.mdx`
-  is the reference implementation; match it when adding a model.
+  a usage example showing a RAMSES data-file excerpt. `models/exciters/generic.mdx`
+  is the reference implementation for hand-written pages; match it when adding a model.
+- **The eight IEEE pages are generated, not written.** `models/exciters/ieee-dc.md`,
+  `ieee-ac.md`, `ieee-st.md`, `stabilizers-limiters.md` and
+  `models/governors/ieee-steam.md`, `ieee-gas.md`, `ieee-hydro.md`, `other.md` come
+  from `tools/make_ieee_pages.py`, which reads each model's CODEGEN source in
+  stepss-ramses (header comments, `%data` names, descriptions and units), the
+  sample data of the RAMSES test harnesses and the Annex H tables transcribed in
+  the script, and copies each source to `public/downloads/models/` for download.
+  Edit the model source or the script and rerun it
+  (`python3 tools/make_ieee_pages.py ../stepss-ramses`); an edit to the page is
+  lost on the next run. The anchors (`#ac1c`, `#pss2c`, `#tgov1`) are the URLs the
+  model sources print in their headers, so a section must never be renamed on
+  its own.
 - `<Tabs>`/`<TabItem>` are used **within** a usage example (data file vs notes),
   not to group model variants. Pages that need no components are `.md`.
 - On every model page each usage example is folded: the code fence sits in
@@ -258,9 +272,11 @@ Check it against the source before publishing:
 Three traps this has produced before:
 
 - **A model's subroutine name is not necessarily a valid data-file name.** They
-  are two separate strings and they do diverge: `TGOV1` is implemented by
-  `tor_TGOV1D`, and writing `TGOV1D` in a data file fails. Head each section
-  `## NAME (\`tor_impl\`)` so both are visible and the difference is obvious.
+  are two separate strings and they did diverge: `TGOV1` was implemented by
+  `tor_TGOV1D` up to 3.88, and writing `TGOV1D` in a data file failed. On the
+  hand-written pages, head each section `## NAME (\`tor_impl\`)` so both are
+  visible and any difference is obvious; the generated IEEE pages need no suffix,
+  because every IEEE model's subroutine is its name with the prefix.
 - **Compiled ≠ reachable.** A model can be in the library yet registered under
   no name (`tor_gasturbm`, `tor_govclasm`, `tor_govhydr`, `tor_govnuc`). Those
   need an explicit caution, not a silent listing beside working models.

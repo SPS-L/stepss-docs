@@ -1,0 +1,83 @@
+tor
+IEESGO
+! IEEE PES-TR1 (2013), Dynamic Models for Turbine-Governors in Power System Studies, section 2.2, Figure 2-2.
+! The power limits act on the output of the controller and do not wind up anything, as drawn in the figure.
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/governors/ieee-steam/#ieesgo
+
+%data
+
+T1         ! controller lag time constant (s)
+T2         ! controller lead time constant (s)
+T3         ! governor lag time constant (s)
+T4         ! steam inlet time constant (s)
+T5         ! reheater time constant (s)
+T6         ! crossover and low-pressure time constant (s)
+K1         ! governor gain, 1/droop (pu)
+K2         ! fraction of power after the reheater
+K3         ! fraction of power after the crossover
+PMAX       ! upper power limit (pu)
+PMIN       ! lower power limit (pu)
+
+%parameters
+
+P0 = [tm]  ! load reference
+
+%states
+
+dw = 0.         ! speed deviation
+x1 = 0.         ! controller lead-lag output
+x2 = 0.         ! governor output
+x3 = {P0}       ! power demand
+x3l = {P0}      ! power demand after the limits
+x4 = {P0}       ! steam inlet
+y5 = {K2}*{P0}  ! reheater output
+y6 = {K2}*{K3}*{P0}  ! crossover output
+Pm = [tm]       ! mechanical power
+
+%observables
+
+x3l
+Pm
+
+%models
+
+& algeq    ! speed deviation
+[omega]-1.d0-[dw]
+& tf1p1z   ! controller gain and lead-lag
+dw
+x1
+{K1}
+{T2}
+{T1}
+& tf1p     ! governor lag
+x1
+x2
+1.d0
+{T3}
+& algeq    ! power demand
+{P0}-[x2]-[x3]
+& lim      ! power limits
+x3
+x3l
+{PMIN}
+{PMAX}
+& tf1p     ! steam inlet
+x3l
+x4
+1.d0
+{T4}
+& tf1p     ! reheater
+x4
+y5
+{K2}
+{T5}
+& tf1p     ! crossover
+y5
+y6
+{K3}
+{T6}
+& algeq    ! turbine power
+(1.d0-{K2})*[x4]+(1.d0-{K3})*[y5]+[y6]-[Pm]
+& algeq    ! mechanical torque
+[tm]*[omega]-[Pm]

@@ -1,0 +1,191 @@
+tor
+HGOV_LL
+! IEEE PES-TR1 (2013), Dynamic Models for Turbine-Governors in Power System Studies, section 4.2, Figure 4-6,
+! and section 4.4, Figures 4-10b and 4-15: lead-lag governor, three lead-lag stages on the speed and an integral
+! controller.
+! The turbine is the nonlinear inelastic water column of Figure 4-10b (beta = 0 gives Figure 4-10a), with the gate
+! entering through the curve of Figure 4-15 between the gate and the effective gate, five points in increasing order
+! extended linearly beyond the first and the last; points on the line gv = g leave the curve out. The curve accounts
+! for the no-load flow and the turbine gain, so PES-TR1 leaves qnl and At out when it is used (qnl = 0, At = 1). The
+! damping Dt multiplies the speed deviation by the gate, as in Figure 4-15. The backlash db2 is followed by a servo
+! lag Tbl so that it can be computed; db2 = 0 leaves it out. Speed deviations are per unit of the nominal speed, and
+! every per unit value is on the base of the machine.
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/governors/ieee-hydro/#hgov_ll
+
+%data
+
+db1        ! speed deadband, half width (pu)
+Td         ! speed transducer time constant (s)
+T1         ! lead time constant, first stage (s)
+T2         ! lag time constant, first stage (s)
+T3         ! lead time constant, second stage (s)
+T4         ! lag time constant, second stage (s)
+T5         ! lead time constant, third stage (s)
+T6         ! lag time constant, third stage (s)
+Tt         ! electrical power transducer time constant (s)
+Fpe        ! permanent droop on the electrical power (1) or on the gate command (0)
+Rp         ! permanent droop (pu)
+Ki         ! integral gain (1/s)
+Tg         ! servo time constant (s), positive
+Tp         ! pilot valve time constant (s)
+VELop      ! maximum gate opening velocity (pu/s)
+VELcl      ! maximum gate closing velocity (pu/s), negative
+Pmax       ! maximum gate position (pu)
+Pmin       ! minimum gate position (pu)
+db2        ! backlash, total width (pu)
+Tw         ! water starting time (s), positive
+Ho         ! head at the gate (pu), positive
+At         ! turbine gain
+qnl        ! no-load flow (pu)
+Dt         ! turbine damping (pu)
+beta       ! water pressure coefficient, negative for a Francis and positive for a Kaplan turbine
+g1         ! gate-to-effective-gate curve: gate of point 1 (pu)
+gv1        ! effective gate of point 1 (pu)
+g2         ! gate of point 2 (pu)
+gv2        ! effective gate of point 2 (pu)
+g3         ! gate of point 3 (pu)
+gv3        ! effective gate of point 3 (pu)
+g4         ! gate of point 4 (pu)
+gv4        ! effective gate of point 4 (pu)
+g5         ! gate of point 5 (pu)
+gv5        ! effective gate of point 5 (pu)
+
+%parameters
+
+q0   = [tm]/({At}*{Ho})+{qnl}                     ! initial flow
+gv0  = {q0}/dsqrt({Ho})                             ! initial effective gate
+g0   = pwlinv({gv0},(/{g1},{g2},{g3},{g4},{g5}/),(/{gv1},{gv2},{gv3},{gv4},{gv5}/))   ! initial gate
+Tbl  = 0.01                                         ! servo lag of the backlash db2 (s)
+fb0  = {Fpe}*[p]+(1.d0-{Fpe})*{g0}             ! initial permanent droop signal
+Pref = {Rp}*{fb0}                                   ! speed reference
+
+%states
+
+dw   = 0.         ! speed deviation
+dwd  = 0.         ! speed deviation after the deadband
+wm   = 0.         ! measured speed deviation
+y1   = 0.         ! first lead-lag stage
+y2   = 0.         ! second lead-lag stage
+y3   = 0.         ! third lead-lag stage
+pe   = [p]        ! measured electrical power
+fb   = {fb0}      ! permanent droop signal
+e    = 0.         ! speed error
+ei   = 0.         ! integrator input
+u    = {g0}       ! gate command
+es   = 0.         ! servo loop error
+v    = 0.         ! gate velocity
+gi   = {g0}       ! gate before the backlash
+g    = {g0}       ! gate
+gv   = {gv0}      ! effective gate
+qr   = dsqrt({Ho})  ! flow over effective gate
+h    = {Ho}       ! head at the turbine
+dh   = 0.         ! head deficit, Ho - h
+q    = {q0}       ! flow
+Pm   = [tm]       ! mechanical power
+
+%observables
+
+u
+g
+q
+Pm
+
+%models
+
+& algeq    ! speed deviation
+[omega]-1.d0-[dw]
+& db       ! deadband db1, of type 2
+dw
+dwd
+-{db1}
+0.d0
+1.d0
+{db1}
+0.d0
+1.d0
+& tf1p     ! speed transducer
+dwd
+wm
+1.d0
+{Td}
+& tf1p     ! electrical power transducer
+p
+pe
+1.d0
+{Tt}
+& algeq    ! permanent droop signal, electrical power or gate command
+{Fpe}*[pe]+(1.d0-{Fpe})*[u]-[fb]
+& tf1p1z   ! first lead-lag stage
+wm
+y1
+1.d0
+{T1}
+{T2}
+& tf1p1z   ! second lead-lag stage
+y1
+y2
+1.d0
+{T3}
+{T4}
+& tf1p1z   ! third lead-lag stage
+y2
+y3
+1.d0
+{T5}
+{T6}
+& algeq    ! speed error
+{Pref}-[y3]-{Rp}*[fb]-[e]
+& algeq    ! integrator input
+{Ki}*[e]-[ei]
+& int      ! gate command
+ei
+u
+1.d0
+& algeq    ! servo loop error
+[u]-[g]-[es]
+& tf1plim  ! servo, 1/(Tg(1+s*Tp)) with the velocity limits
+es
+v
+1.d0/{Tg}
+{Tp}
+{VELcl}
+{VELop}
+& inlim    ! gate position with its limits
+v
+gi
+1.d0
+{Pmin}
+{Pmax}
+& backlash ! backlash db2, a direct connection when db2 = 0
+gi
+g
+{db2}
+{Tbl}
+& pwlin5   ! gate-to-effective-gate curve, Figure 4-15
+g
+gv
+{g1}
+{gv1}
+{g2}
+{gv2}
+{g3}
+{gv3}
+{g4}
+{gv4}
+{g5}
+{gv5}
+& algeq    ! flow over effective gate
+[qr]*[gv]-[q]
+& algeq    ! head at the turbine, with the water pressure coefficient of Figure 4-10b
+[qr]**2-{beta}*([omega]-1.d0)-[h]
+& algeq    ! head deficit
+{Ho}-[h]-[dh]
+& int      ! water column
+dh
+q
+{Tw}
+& algeq    ! turbine power
+{At}*[h]*([q]-{qnl})-{Dt}*([omega]-1.d0)*[g]-[Pm]
+& algeq    ! mechanical torque
+[tm]*[omega]-[Pm]

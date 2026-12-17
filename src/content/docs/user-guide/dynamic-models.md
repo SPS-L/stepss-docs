@@ -15,7 +15,7 @@ both forms resolve to the same model:
 
 | Record | Prefix added | Example, equivalent forms |
 |--------|--------------|---------------------------|
-| `EXC` | `exc_` | `AC1A`, `exc_AC1A` |
+| `EXC` | `exc_` | `AC1C`, `exc_AC1C` |
 | `TOR` | `tor_` | `HYGOV`, `tor_HYGOV` |
 | `INJEC` | `inj_` | `GFOL`, `inj_GFOL` |
 | `TWOP` | `twop_` | `HVDC_LCC`, `twop_HVDC_LCC` |
@@ -62,8 +62,15 @@ SYNC_MACH Name BUS_NAME FP FQ P Q Snom Pnom H D ibratio
 
 EXC EXC_TYPE parameters_passed_to_EXC
 
+[PSS PSS_TYPE parameters_passed_to_PSS]
+[OEL OEL_TYPE parameters_passed_to_OEL]
+[UEL UEL_TYPE parameters_passed_to_UEL]
+[SCL SCL_TYPE parameters_passed_to_SCL]
+
 TOR TOR_TYPE parameters_passed_to_TOR ;
 ```
+
+The bracketed lines are optional. Each fills one slot of the excitation system with a stabilizer (`PSS`), an overexcitation limiter (`OEL`), an underexcitation limiter (`UEL`) or a stator current limiter (`SCL`), at most once each and in any order between `EXC` and `TOR`. Where each signal enters the exciter is set by the exciter's own data; see [Stabilizer and limiter slots](/models/exciters/#stabilizer-and-limiter-slots).
 
 For the complete mathematical model, the per unit system, and the parameter list,
 see the [Synchronous Machine Model](/models/synchronous-machine/) page.

@@ -1,0 +1,258 @@
+tor
+GGOV1
+! IEEE PES-TR1 (2013), Dynamic Models for Turbine-Governors in Power System Studies, section 3.1.2.3, Figure 3-5,
+! typical data in Appendix C. The notes of the NEPLAN V555 turbine-governor manual (GGOV1) settle what the figure leaves
+! open: the governor error and the damping Dm > 0 use the speed deviation; flag = 1 and Dm < 0 use the speed itself;
+! rselect is 1 (electrical power), -1 (valve stroke), -2 (governor output fsr) or 0 (isochronous); a PI controller
+! with a zero proportional gain integrates its error directly instead of tracking fsr; the load limiter integral
+! is then held at the upper limit 1 of the load limiter output, where it starts.
+! The three controllers track the selected fuel demand fsr as drawn. The acceleration limiter of the figure adds
+! Ka*Dt*(aset - acceleration) to the value fsr had one time step Dt earlier, so that it integrates with gain Ka when
+! selected; here that earlier value is fsr through a lag of time constant Tacc, which gives the same integral gain.
+! The deadband is of type 2 (PES-TR1 Appendix B) and is followed by the error limits. The rate limits rup and rdown on
+! the load limiter output are a lag of time constant Trl with rate limits; the engine delay Teng is a second-order
+! Pade approximation. All per unit values are on the base of the machine.
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/governors/ieee-gas/#ggov1
+
+%data
+
+r          ! permanent droop (pu)
+rselect    ! droop feedback: 1 electrical power, -1 valve stroke, -2 governor output, 0 isochronous
+Tpelec     ! electrical power transducer time constant (s), positive
+maxerr     ! maximum speed error (pu)
+minerr     ! minimum speed error (pu)
+Kpgov      ! governor proportional gain
+Kigov      ! governor integral gain
+Kdgov      ! governor derivative gain
+Tdgov      ! governor derivative time constant (s), positive
+vmax       ! maximum valve position (pu)
+vmin       ! minimum valve position (pu)
+Tact       ! actuator time constant (s), positive
+Kturb      ! turbine gain
+wfnl       ! no-load fuel flow (pu)
+Tb         ! turbine lag time constant (s)
+Tc         ! turbine lead time constant (s)
+flag       ! 1 fuel flow proportional to speed, 0 independent of speed
+Teng       ! engine transport delay (s)
+Tfload     ! load limiter time constant (s)
+Kpload     ! load limiter proportional gain
+Kiload     ! load limiter integral gain
+Ldref      ! load limiter reference (pu)
+Dm         ! speed sensitivity coefficient (pu)
+ropen      ! maximum valve opening rate (pu/s)
+rclose     ! maximum valve closing rate (pu/s), negative
+Kimw       ! power controller (reset) gain
+aset       ! acceleration limiter set point (pu/s)
+Ka         ! acceleration limiter gain
+Ta         ! acceleration limiter time constant (s), positive
+db         ! speed governor deadband, half width (pu)
+Tsa        ! temperature detection lead time constant (s)
+Tsb        ! temperature detection lag time constant (s)
+rup        ! maximum rate of load limit increase (pu/s)
+rdown      ! maximum rate of load limit decrease (pu/s), negative
+
+%parameters
+
+Tacc   = 0.02                                       ! lag giving the earlier value of fsr to the acceleration limiter (s)
+Trl    = 0.01                                       ! time constant of the load limiter rate limits (s)
+s3o    = [tm]/{Kturb}+{wfnl}                        ! initial valve stroke, equal to the initial fuel demand
+Pmwset = [p]                                        ! power controller set point
+fbo    = equal({rselect},1.d0)*[p]+(equal({rselect},-1.d0)+equal({rselect},-2.d0))*{s3o}   ! initial droop feedback
+Pref   = {r}*{fbo}                                  ! speed reference
+tlim   = {Ldref}/{Kturb}+{wfnl}                     ! load limit on the fuel flow
+Ktg    = (1.d0-equal({Kpgov},0.d0))*{Kigov}/({Kpgov}+equal({Kpgov},0.d0))     ! governor tracking gain
+Kdg    = equal({Kpgov},0.d0)*{Kigov}                                          ! governor direct integral gain
+Ktl    = (1.d0-equal({Kpload},0.d0))*{Kiload}/({Kpload}+equal({Kpload},0.d0)) ! load limiter tracking gain
+Kdl    = equal({Kpload},0.d0)*{Kiload}                                        ! load limiter direct integral gain
+s6max  = 1.d0+(1.d0-equal({Kpload},0.d0))*1.d3                                ! upper limit of the load limiter integral
+s6o    = equal({Kpload},0.d0)+(1.d0-equal({Kpload},0.d0))*{s3o}               ! initial load limiter integral
+fsrto  = {Kpload}*({tlim}-{s3o})+{s6o}                                        ! initial load limiter output
+Dmp    = max({Dm},0.d0)                             ! damping on the mechanical power
+Dmn    = min({Dm},0.d0)                             ! exponent of the speed on the load limiter input
+Tpd1   = {Teng}/2.d0                                ! Pade approximation of the engine delay
+Tpd2   = {Teng}**2/12.d0                           ! second coefficient of the same
+
+%states
+
+pel   = [p]           ! measured electrical power
+dw    = 0.            ! speed deviation
+e7    = 0.            ! power controller input
+s7    = 0.            ! power controller output
+fb    = {fbo}         ! droop feedback
+err   = 0.            ! speed error
+errd  = 0.            ! speed error after the deadband
+errl  = 0.            ! speed error after the limits
+s1    = 0.            ! governor derivative term
+in2   = 0.            ! governor integrator input
+s2    = {s3o}         ! governor integral term
+fsrn  = {s3o}         ! governor output
+acc   = 0.            ! acceleration
+fsrp  = {s3o}         ! fuel demand one lag Tacc earlier
+fsra  = {s3o}+{Ka}*{Tacc}*{aset}   ! acceleration limiter output
+tex   = {s3o}         ! load limiter input
+s9    = {s3o}         ! temperature detection
+texm  = {s3o}         ! measured load limiter input
+in6   = 0.            ! load limiter integrator input
+s6    = {s6o}         ! load limiter integral term
+fsrt0 = {fsrto}       ! load limiter output before the rate limits
+fsrt  = min({fsrto},1.d0)   ! load limiter output
+fsrm  = {s3o}         ! lower of fsrt and fsra
+fsrv  = {s3o}         ! output of the low value select
+fsr   = {s3o}         ! fuel demand after the valve limits
+u     = 0.            ! actuator rate demand
+ul    = 0.            ! actuator rate after the rate limits
+s3    = {s3o}         ! valve stroke
+cfe   = {s3o}         ! fuel flow
+wfe   = {s3o}-{wfnl}  ! fuel flow above no load
+wfd   = {s3o}-{wfnl}  ! fuel flow above no load after the engine delay
+s4    = [tm]          ! turbine power
+Pm    = [tm]          ! mechanical power
+
+%observables
+
+fsrn
+fsra
+fsrt
+fsr
+s3
+Pm
+
+%models
+
+& tf1p     ! electrical power transducer
+p
+pel
+1.d0
+{Tpelec}
+& algeq    ! speed deviation
+[omega]-1.d0-[dw]
+& algeq    ! power controller input
+{Kimw}*({Pmwset}-[pel])-[e7]
+& inlim    ! power controller output with non-windup limits
+e7
+s7
+1.d0
+-1.1d0*{r}
+1.1d0*{r}
+& algeq    ! droop feedback selected by rselect
+equal({rselect},1.d0)*[pel]+equal({rselect},-1.d0)*[s3]+equal({rselect},-2.d0)*[fsr]-[fb]
+& algeq    ! speed error
+{Pref}+[s7]-[dw]-{r}*[fb]-[err]
+& db       ! deadband of type 2
+err
+errd
+-{db}
+0.d0
+1.d0
+{db}
+0.d0
+1.d0
+& lim      ! speed error limits
+errd
+errl
+{minerr}
+{maxerr}
+& tfder1p  ! governor derivative term s*Kdgov/(1+s*Tdgov)
+errl
+s1
+{Kdgov}/{Tdgov}
+{Tdgov}
+& algeq    ! governor integrator input, tracking fsr
+{Ktg}*([fsr]-[s2])+{Kdg}*[errl]-[in2]
+& int      ! governor integral term
+in2
+s2
+1.d0
+& algeq    ! governor output
+{Kpgov}*[errl]+[s2]+[s1]-[fsrn]
+& tfder1p  ! acceleration s/(1+s*Ta)
+dw
+acc
+1.d0/{Ta}
+{Ta}
+& tf1p     ! earlier value of the fuel demand
+fsr
+fsrp
+1.d0
+{Tacc}
+& algeq    ! acceleration limiter
+[fsrp]+{Ka}*{Tacc}*({aset}-[acc])-[fsra]
+& algeq    ! load limiter input, fuel flow reduced at low speed when Dm < 0
+[cfe]*[omega]**{Dmn}-[tex]
+& tf1p1z   ! temperature detection
+tex
+s9
+1.d0
+{Tsa}
+{Tsb}
+& tf1p     ! load limiter measurement
+s9
+texm
+1.d0
+{Tfload}
+& algeq    ! load limiter integrator input, tracking fsr
+{Ktl}*([fsr]-[s6])+{Kdl}*({tlim}-[texm])-[in6]
+& inlim    ! load limiter integral term
+in6
+s6
+1.d0
+-1.d3
+{s6max}
+& algeq    ! load limiter output before the rate limits
+{Kpload}*({tlim}-[texm])+[s6]-[fsrt0]
+& tf1p2lim ! load limiter maximum and rate limits
+fsrt0
+fsrt
+1.d0
+{Trl}
+-1.d3
+1.d0
+{rdown}
+{rup}
+& min2v    ! low value select, first pair
+fsrt
+fsra
+fsrm
+& min2v    ! low value select
+fsrm
+fsrn
+fsrv
+& lim      ! valve position limits
+fsrv
+fsr
+{vmin}
+{vmax}
+& algeq    ! actuator
+([fsr]-[s3])/{Tact}-[u]
+& lim      ! actuator rate limits
+u
+ul
+{rclose}
+{ropen}
+& int      ! valve stroke
+ul
+s3
+1.d0
+& algeq    ! fuel flow
+[s3]*(1.d0-{flag}+{flag}*[omega])-[cfe]
+& algeq    ! fuel flow above no load
+[cfe]-{wfnl}-[wfe]
+& tf2p2z   ! engine delay
+wfe
+wfd
+1.d0
+-{Tpd1}
+{Tpd2}
+{Tpd1}
+{Tpd2}
+& tf1p1z   ! turbine
+wfd
+s4
+{Kturb}
+{Tc}
+{Tb}
+& algeq    ! mechanical power
+[s4]-{Dmp}*[dw]-[Pm]
+& algeq    ! mechanical torque
+[tm]*[omega]-[Pm]

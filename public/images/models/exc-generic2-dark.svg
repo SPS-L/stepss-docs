@@ -1,44 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 358" width="1180" height="358" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1339 336" width="1339" height="336" role="img">
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a8b0bf"/></marker><marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#78aeea"/></marker></defs>
-<text x="14" y="59" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#e5e7eb">V, Id, Iq</text>
-<path d="M 90 53.0 L 124 53.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
-<rect x="124" y="26" width="160" height="54" rx="4" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
-<text x="204.0" y="49.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">Compensator</text>
-<text x="204.0" y="64.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">V + Xc&#183;Iq &#8722; Rc&#183;Id</text>
-<path d="M 284 53 L 321 53" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
-<text x="304" y="45" text-anchor="middle" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#b8bdc9">Vc</text>
-<circle cx="334" cy="53" r="13" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
-<path d="M 327.5 53 L 340.5 53 M 334 46.5 L 334 59.5" stroke="#4a5160" stroke-width="1"/>
-<text x="313" y="49" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#e5e7eb">&#8722;</text>
-<text x="336" y="79" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#e5e7eb">+</text>
-<text x="290" y="17" text-anchor="middle" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#b8bdc9">Vref</text>
-<path d="M 334 11 L 334 40" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
-<path d="M 347 53.0 L 381 53.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
-<rect x="381" y="26" width="198" height="54" rx="4" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
-<text x="480.0" y="49.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">PI + proportional</text>
-<text x="480.0" y="64.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">KP + KI/s + C(1+sTC)/(1+sTB)</text>
-<path d="M 579 53.0 L 613 53.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
-<rect x="613" y="26" width="150" height="54" rx="4" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
-<text x="688.0" y="57.0" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">Amplifier KA / (1+sTA)</text>
-<path d="M 763 53.0 L 797 53.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
-<rect x="797" y="26" width="176" height="54" rx="4" fill="#1d2b3d" stroke="#3f6087" stroke-width="1.2"/>
-<text x="885.0" y="49.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">AC exciter 1 / sTE</text>
-<text x="885.0" y="64.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">KE&#183;VE + SE(VE)</text>
-<path d="M 973 53 L 1013 53" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
-<text x="1021" y="58" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#e5e7eb">vf</text>
-<text x="14" y="209" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#e5e7eb">&#969; or P</text>
-<path d="M 76 203.0 L 110 203.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
-<rect x="110" y="176" width="150" height="54" rx="4" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
-<text x="185.0" y="199.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">Washout and</text>
-<text x="185.0" y="214.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">two lead-lag stages</text>
-<text x="290" y="195" text-anchor="middle" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#b8bdc9">VPSS</text>
-<path d="M 260 203 L 334 203 L 334 66" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
-<text x="14" y="294" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#e5e7eb">Ifd</text>
-<path d="M 52 290 L 130 290" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
-<rect x="134" y="268" width="176" height="44" rx="4" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
-<text x="222.0" y="294.0" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">OEL</text>
-<path d="M 310 290 L 334 290 L 334 203" fill="none" stroke="#a8b0bf" stroke-width="1.3"/>
-<circle cx="334" cy="203" r="2.6" fill="#a8b0bf"/>
-<text x="378" y="280" text-anchor="middle" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#b8bdc9">VOEL</text>
-<text x="1168" y="348" text-anchor="end" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#b8bdc9" opacity="0.7">Generated automatically from the RAMSES source. Report an error at github.com/SPS-L/stepss-docs/issues</text>
+<text x="14" y="59" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#e5e7eb">V, P, Q</text>
+<path d="M 76 53.0 L 110 53.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="110" y="26" width="150" height="54" rx="4" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
+<text x="185.0" y="49.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">Compensator</text>
+<text x="185.0" y="64.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">|V &#8722; jXc&#183;I|, 1/(1+sTr)</text>
+<path d="M 260 53 L 457 53" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="320" y="45" text-anchor="middle" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#b8bdc9">Vc</text>
+<circle cx="470" cy="53" r="13" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
+<path d="M 463.5 53 L 476.5 53 M 470 46.5 L 470 59.5" stroke="#4a5160" stroke-width="1"/>
+<text x="449" y="49" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#e5e7eb">&#8722;</text>
+<text x="472" y="79" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#e5e7eb">+</text>
+<text x="426" y="17" text-anchor="middle" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#b8bdc9">Vref</text>
+<path d="M 470 11 L 470 40" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<path d="M 483 53.0 L 509 53.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="509" y="26" width="180" height="54" rx="4" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
+<text x="599.0" y="49.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">C = 1: (1+sTC)/(1+sTB)</text>
+<text x="599.0" y="64.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">C = 0: KP + KI/s</text>
+<path d="M 689 53.0 L 715 53.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="715" y="26" width="150" height="54" rx="4" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
+<text x="790.0" y="49.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">KA / (1+sTA)</text>
+<text x="790.0" y="64.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">limits VrminD, VrmaxD</text>
+<path d="M 865 53.0 L 891 53.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="891" y="26" width="176" height="54" rx="4" fill="#1d2b3d" stroke="#3f6087" stroke-width="1.2"/>
+<text x="979.0" y="49.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">G = 0: exciter 1/sTE</text>
+<text x="979.0" y="64.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">KE&#183;VE + SE(VE)</text>
+<path d="M 1067 53.0 L 1093 53.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="1093" y="26" width="150" height="54" rx="4" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
+<text x="1168.0" y="49.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">Field voltage</text>
+<text x="1168.0" y="64.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">limits</text>
+<path d="M 1243 53 L 1283 53" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="1291" y="58" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#e5e7eb">vf</text>
+<text x="14" y="189" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#e5e7eb">&#969; or P</text>
+<path d="M 76 183.0 L 102 183.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="102" y="156" width="150" height="54" rx="4" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
+<text x="177.0" y="179.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">Washout (W = 1)</text>
+<text x="177.0" y="194.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">Kpss&#183;s / (1+sTw)</text>
+<path d="M 252 183.0 L 278 183.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="278" y="156" width="140" height="54" rx="4" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
+<text x="348.0" y="179.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">Two lead-lags</text>
+<text x="348.0" y="194.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">limits &#177;Lim</text>
+<text x="448" y="175" text-anchor="middle" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#b8bdc9">VPSS</text>
+<path d="M 418 183 L 470 183 L 470 66" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="14" y="272" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#e5e7eb">Ifd</text>
+<path d="M 52 268 L 130 268" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="134" y="246" width="330" height="44" rx="4" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
+<text x="299.0" y="264.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">OEL: upper limit to perm after toel1..3</text>
+<text x="299.0" y="279.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">UEL: lower limit to LimInf</text>
+<path d="M 464 268 L 1168.0 268 L 1168.0 80" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="1176.0" y="226" text-anchor="start" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#b8bdc9">upper: min(Vrmax&#183;V, OEL)</text>
+<text x="1176.0" y="242" text-anchor="start" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#b8bdc9">lower: max(Vrmin&#183;V, UEL)</text>
+<text x="1327" y="326" text-anchor="end" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#b8bdc9" opacity="0.7">Generated automatically from the RAMSES source. Report an error at github.com/SPS-L/stepss-docs/issues</text>
 </svg>

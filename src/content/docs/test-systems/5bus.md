@@ -36,7 +36,7 @@ for f in os.listdir('.'):
 # Run simulation with exciter setpoint change
 ram = stepss.sim()
 ram.execSim(case, 0.0)
-ram.addDisturb(1.0, 'CHGPRM EXC G Vo 0.05 2')  # +0.05 pu step on Vo at t=1 s
+ram.addDisturb(1.0, 'CHGPRM EXC G VREF 0.05 2')  # +0.05 pu step on the voltage reference at t=1 s
 ram.contSim(60.0)
 ram.endSim()
 

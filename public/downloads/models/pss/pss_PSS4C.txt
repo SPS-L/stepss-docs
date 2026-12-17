@@ -1,0 +1,417 @@
+pss
+PSS4C
+! IEEE Std 421.5-2016, clause 9.9, Figures 34 and 35: Type PSS4C multi-band power system stabilizer
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/exciters/stabilizers-limiters/#pss4c
+!
+! Speed deviation transducers of Figure 34: the very low, low and intermediate bands
+! receive the rotor speed deviation through the digital transducer, the high band
+! the electrical power through 80 s2/(s3+82 s2+161 s+80) and 1/(1+2Hs), with
+! a negative sign. The same two optional notch filters follow each transducer.
+! First block of each branch: (K11 + s T1)/(1 + s T2), and likewise with K17, T7, T8.
+
+%data
+
+H          ! inertia constant of the machine, on its MVA rating (s)
+WN1        ! frequency of the first notch filter, 0 = no filter (rad/s)
+BW1        ! 3 dB bandwidth of the first notch filter (rad/s)
+WN2        ! frequency of the second notch filter, 0 = no filter (rad/s)
+BW2        ! 3 dB bandwidth of the second notch filter (rad/s)
+KVL1       ! gain of branch 1, very low-frequency band
+KVL11      ! static gain of the first block of branch 1, very low band
+TVL1       ! lead time constant 1 of branch 1, very low band (s)
+TVL2       ! lag time constant 1 of branch 1, very low band (s)
+TVL3       ! lead time constant 2 of branch 1, very low band (s)
+TVL4       ! lag time constant 2 of branch 1, very low band (s)
+TVL5       ! lead time constant 3 of branch 1, very low band (s)
+TVL6       ! lag time constant 3 of branch 1, very low band (s)
+KVL2       ! gain of branch 2, very low-frequency band
+KVL17      ! static gain of the first block of branch 2, very low band
+TVL7       ! lead time constant 1 of branch 2, very low band (s)
+TVL8       ! lag time constant 1 of branch 2, very low band (s)
+TVL9       ! lead time constant 2 of branch 2, very low band (s)
+TVL10      ! lag time constant 2 of branch 2, very low band (s)
+TVL11      ! lead time constant 3 of branch 2, very low band (s)
+TVL12      ! lag time constant 3 of branch 2, very low band (s)
+KVL        ! gain of the very low-frequency band
+VVLmax     ! upper limit of the very low-frequency band
+VVLmin     ! lower limit of the very low-frequency band
+KL1        ! gain of branch 1, low-frequency band
+KL11       ! static gain of the first block of branch 1, low band
+TL1        ! lead time constant 1 of branch 1, low band (s)
+TL2        ! lag time constant 1 of branch 1, low band (s)
+TL3        ! lead time constant 2 of branch 1, low band (s)
+TL4        ! lag time constant 2 of branch 1, low band (s)
+TL5        ! lead time constant 3 of branch 1, low band (s)
+TL6        ! lag time constant 3 of branch 1, low band (s)
+KL2        ! gain of branch 2, low-frequency band
+KL17       ! static gain of the first block of branch 2, low band
+TL7        ! lead time constant 1 of branch 2, low band (s)
+TL8        ! lag time constant 1 of branch 2, low band (s)
+TL9        ! lead time constant 2 of branch 2, low band (s)
+TL10       ! lag time constant 2 of branch 2, low band (s)
+TL11       ! lead time constant 3 of branch 2, low band (s)
+TL12       ! lag time constant 3 of branch 2, low band (s)
+KL         ! gain of the low-frequency band
+VLmax      ! upper limit of the low-frequency band
+VLmin      ! lower limit of the low-frequency band
+KI1        ! gain of branch 1, intermediate-frequency band
+KI11       ! static gain of the first block of branch 1, intermediate band
+TI1        ! lead time constant 1 of branch 1, intermediate band (s)
+TI2        ! lag time constant 1 of branch 1, intermediate band (s)
+TI3        ! lead time constant 2 of branch 1, intermediate band (s)
+TI4        ! lag time constant 2 of branch 1, intermediate band (s)
+TI5        ! lead time constant 3 of branch 1, intermediate band (s)
+TI6        ! lag time constant 3 of branch 1, intermediate band (s)
+KI2        ! gain of branch 2, intermediate-frequency band
+KI17       ! static gain of the first block of branch 2, intermediate band
+TI7        ! lead time constant 1 of branch 2, intermediate band (s)
+TI8        ! lag time constant 1 of branch 2, intermediate band (s)
+TI9        ! lead time constant 2 of branch 2, intermediate band (s)
+TI10       ! lag time constant 2 of branch 2, intermediate band (s)
+TI11       ! lead time constant 3 of branch 2, intermediate band (s)
+TI12       ! lag time constant 3 of branch 2, intermediate band (s)
+KI         ! gain of the intermediate-frequency band
+VImax      ! upper limit of the intermediate-frequency band
+VImin      ! lower limit of the intermediate-frequency band
+KH1        ! gain of branch 1, high-frequency band
+KH11       ! static gain of the first block of branch 1, high band
+TH1        ! lead time constant 1 of branch 1, high band (s)
+TH2        ! lag time constant 1 of branch 1, high band (s)
+TH3        ! lead time constant 2 of branch 1, high band (s)
+TH4        ! lag time constant 2 of branch 1, high band (s)
+TH5        ! lead time constant 3 of branch 1, high band (s)
+TH6        ! lag time constant 3 of branch 1, high band (s)
+KH2        ! gain of branch 2, high-frequency band
+KH17       ! static gain of the first block of branch 2, high band
+TH7        ! lead time constant 1 of branch 2, high band (s)
+TH8        ! lag time constant 1 of branch 2, high band (s)
+TH9        ! lead time constant 2 of branch 2, high band (s)
+TH10       ! lag time constant 2 of branch 2, high band (s)
+TH11       ! lead time constant 3 of branch 2, high band (s)
+TH12       ! lag time constant 3 of branch 2, high band (s)
+KH         ! gain of the high-frequency band
+VHmax      ! upper limit of the high-frequency band
+VHmin      ! lower limit of the high-frequency band
+VSTmax     ! upper limit of the stabilizer output
+VSTmin     ! lower limit of the stabilizer output
+
+%parameters
+
+%states
+
+DW     = [omega]-1.d0
+WLI0   = [DW]
+PE     = -[p]
+PH1    = 0.
+PH2    = 0.
+PH3    = 0.
+WH0    = 0.
+WLIN1  = [WLI0]
+WLI    = [WLIN1]
+WHN1   = 0.
+WH     = 0.
+VL1A   = [WLI]
+VL1B   = {KVL1}*{KVL11}*[VL1A]
+VL1C   = [VL1B]
+VL1D   = [VL1B]
+VL2A   = [WLI]
+VL2B   = {KVL2}*{KVL17}*[VL2A]
+VL2C   = [VL2B]
+VL2D   = [VL2B]
+VLU    = {KVL}*([VL1D]-[VL2D])
+VVL    = max(min([VLU],{VVLmax}),{VVLmin})
+L1A    = [WLI]
+L1B    = {KL1}*{KL11}*[L1A]
+L1C    = [L1B]
+L1D    = [L1B]
+L2A    = [WLI]
+L2B    = {KL2}*{KL17}*[L2A]
+L2C    = [L2B]
+L2D    = [L2B]
+LU     = {KL}*([L1D]-[L2D])
+VL     = max(min([LU],{VLmax}),{VLmin})
+I1A    = [WLI]
+I1B    = {KI1}*{KI11}*[I1A]
+I1C    = [I1B]
+I1D    = [I1B]
+I2A    = [WLI]
+I2B    = {KI2}*{KI17}*[I2A]
+I2C    = [I2B]
+I2D    = [I2B]
+IU     = {KI}*([I1D]-[I2D])
+VI     = max(min([IU],{VImax}),{VImin})
+H1A    = 0.
+H1B    = {KH1}*{KH11}*[H1A]
+H1C    = [H1B]
+H1D    = [H1B]
+H2A    = 0.
+H2B    = {KH2}*{KH17}*[H2A]
+H2C    = [H2B]
+H2D    = [H2B]
+HU     = {KH}*([H1D]-[H2D])
+VH     = max(min([HU],{VHmax}),{VHmin})
+VSUM   = [VVL]+[VL]+[VI]+[VH]
+vs     = max(min([VSUM],{VSTmax}),{VSTmin})
+
+%observables
+
+vs
+VVL
+VL
+VI
+VH
+
+%models
+
+& algeq                    rotor speed deviation
+[DW]-[omega]+1.d0
+& tf2p2z                   digital transducer, very low to intermediate bands
+DW
+WLI0
+1.
+1.759d-3
+0.
+1.7823d-2
+1.2739d-4
+& algeq                    minus the electrical power
+[PE]+[p]
+& washout                  transducer of the high band: s/(1+s)
+PE
+PH1
+1.
+1.
+& washout                  transducer of the high band: s/(1+s)
+PH1
+PH2
+1.
+1.
+& tf1p                     transducer of the high band: 1/(1+s/80)
+PH2
+PH3
+1.
+0.0125d0
+& tf1p                     transducer of the high band: 1/(1+2Hs)
+PH3
+WH0
+1.
+2.d0*{H}
+& tf2p2z                   notch filter 1
+WLI0
+WLIN1
+1.
+0.
+merge(1.d0,0.d0,{WN1}>0.d0)/max({WN1},1.d-9)**2
+{BW1}*merge(1.d0,0.d0,{WN1}>0.d0)/max({WN1},1.d-9)**2
+merge(1.d0,0.d0,{WN1}>0.d0)/max({WN1},1.d-9)**2
+& tf2p2z                   notch filter 2
+WLIN1
+WLI
+1.
+0.
+merge(1.d0,0.d0,{WN2}>0.d0)/max({WN2},1.d-9)**2
+{BW2}*merge(1.d0,0.d0,{WN2}>0.d0)/max({WN2},1.d-9)**2
+merge(1.d0,0.d0,{WN2}>0.d0)/max({WN2},1.d-9)**2
+& tf2p2z                   notch filter 1
+WH0
+WHN1
+1.
+0.
+merge(1.d0,0.d0,{WN1}>0.d0)/max({WN1},1.d-9)**2
+{BW1}*merge(1.d0,0.d0,{WN1}>0.d0)/max({WN1},1.d-9)**2
+merge(1.d0,0.d0,{WN1}>0.d0)/max({WN1},1.d-9)**2
+& tf2p2z                   notch filter 2
+WHN1
+WH
+1.
+0.
+merge(1.d0,0.d0,{WN2}>0.d0)/max({WN2},1.d-9)**2
+{BW2}*merge(1.d0,0.d0,{WN2}>0.d0)/max({WN2},1.d-9)**2
+merge(1.d0,0.d0,{WN2}>0.d0)/max({WN2},1.d-9)**2
+& tf1p                     first block of branch 1, very low band: lag
+WLI
+VL1A
+1.
+{TVL2}
+& algeq                    first block of branch 1, very low band: K*(K0*x + T1*dx/dt)
+[VL1B]-{KVL1}*({KVL11}*[VL1A]+{TVL1}/max({TVL2},1.d-9)*merge(1.d0,0.d0,{TVL2}>0.d0)*([WLI]-[VL1A]))
+& tf1p1z                   second block of branch 1, very low band
+VL1B
+VL1C
+1.
+{TVL3}
+{TVL4}
+& tf1p1z                   third block of branch 1, very low band
+VL1C
+VL1D
+1.
+{TVL5}
+{TVL6}
+& tf1p                     first block of branch 2, very low band: lag
+WLI
+VL2A
+1.
+{TVL8}
+& algeq                    first block of branch 2, very low band: K*(K0*x + T1*dx/dt)
+[VL2B]-{KVL2}*({KVL17}*[VL2A]+{TVL7}/max({TVL8},1.d-9)*merge(1.d0,0.d0,{TVL8}>0.d0)*([WLI]-[VL2A]))
+& tf1p1z                   second block of branch 2, very low band
+VL2B
+VL2C
+1.
+{TVL9}
+{TVL10}
+& tf1p1z                   third block of branch 2, very low band
+VL2C
+VL2D
+1.
+{TVL11}
+{TVL12}
+& algeq                    very low band: difference of the branches and gain
+[VLU]-{KVL}*([VL1D]-[VL2D])
+& lim                      limits of the very low band
+VLU
+VVL
+{VVLmin}
+{VVLmax}
+& tf1p                     first block of branch 1, low band: lag
+WLI
+L1A
+1.
+{TL2}
+& algeq                    first block of branch 1, low band: K*(K0*x + T1*dx/dt)
+[L1B]-{KL1}*({KL11}*[L1A]+{TL1}/max({TL2},1.d-9)*merge(1.d0,0.d0,{TL2}>0.d0)*([WLI]-[L1A]))
+& tf1p1z                   second block of branch 1, low band
+L1B
+L1C
+1.
+{TL3}
+{TL4}
+& tf1p1z                   third block of branch 1, low band
+L1C
+L1D
+1.
+{TL5}
+{TL6}
+& tf1p                     first block of branch 2, low band: lag
+WLI
+L2A
+1.
+{TL8}
+& algeq                    first block of branch 2, low band: K*(K0*x + T1*dx/dt)
+[L2B]-{KL2}*({KL17}*[L2A]+{TL7}/max({TL8},1.d-9)*merge(1.d0,0.d0,{TL8}>0.d0)*([WLI]-[L2A]))
+& tf1p1z                   second block of branch 2, low band
+L2B
+L2C
+1.
+{TL9}
+{TL10}
+& tf1p1z                   third block of branch 2, low band
+L2C
+L2D
+1.
+{TL11}
+{TL12}
+& algeq                    low band: difference of the branches and gain
+[LU]-{KL}*([L1D]-[L2D])
+& lim                      limits of the low band
+LU
+VL
+{VLmin}
+{VLmax}
+& tf1p                     first block of branch 1, intermediate band: lag
+WLI
+I1A
+1.
+{TI2}
+& algeq                    first block of branch 1, intermediate band: K*(K0*x + T1*dx/dt)
+[I1B]-{KI1}*({KI11}*[I1A]+{TI1}/max({TI2},1.d-9)*merge(1.d0,0.d0,{TI2}>0.d0)*([WLI]-[I1A]))
+& tf1p1z                   second block of branch 1, intermediate band
+I1B
+I1C
+1.
+{TI3}
+{TI4}
+& tf1p1z                   third block of branch 1, intermediate band
+I1C
+I1D
+1.
+{TI5}
+{TI6}
+& tf1p                     first block of branch 2, intermediate band: lag
+WLI
+I2A
+1.
+{TI8}
+& algeq                    first block of branch 2, intermediate band: K*(K0*x + T1*dx/dt)
+[I2B]-{KI2}*({KI17}*[I2A]+{TI7}/max({TI8},1.d-9)*merge(1.d0,0.d0,{TI8}>0.d0)*([WLI]-[I2A]))
+& tf1p1z                   second block of branch 2, intermediate band
+I2B
+I2C
+1.
+{TI9}
+{TI10}
+& tf1p1z                   third block of branch 2, intermediate band
+I2C
+I2D
+1.
+{TI11}
+{TI12}
+& algeq                    intermediate band: difference of the branches and gain
+[IU]-{KI}*([I1D]-[I2D])
+& lim                      limits of the intermediate band
+IU
+VI
+{VImin}
+{VImax}
+& tf1p                     first block of branch 1, high band: lag
+WH
+H1A
+1.
+{TH2}
+& algeq                    first block of branch 1, high band: K*(K0*x + T1*dx/dt)
+[H1B]-{KH1}*({KH11}*[H1A]+{TH1}/max({TH2},1.d-9)*merge(1.d0,0.d0,{TH2}>0.d0)*([WH]-[H1A]))
+& tf1p1z                   second block of branch 1, high band
+H1B
+H1C
+1.
+{TH3}
+{TH4}
+& tf1p1z                   third block of branch 1, high band
+H1C
+H1D
+1.
+{TH5}
+{TH6}
+& tf1p                     first block of branch 2, high band: lag
+WH
+H2A
+1.
+{TH8}
+& algeq                    first block of branch 2, high band: K*(K0*x + T1*dx/dt)
+[H2B]-{KH2}*({KH17}*[H2A]+{TH7}/max({TH8},1.d-9)*merge(1.d0,0.d0,{TH8}>0.d0)*([WH]-[H2A]))
+& tf1p1z                   second block of branch 2, high band
+H2B
+H2C
+1.
+{TH9}
+{TH10}
+& tf1p1z                   third block of branch 2, high band
+H2C
+H2D
+1.
+{TH11}
+{TH12}
+& algeq                    high band: difference of the branches and gain
+[HU]-{KH}*([H1D]-[H2D])
+& lim                      limits of the high band
+HU
+VH
+{VHmin}
+{VHmax}
+& algeq                    sum of the four bands
+[VSUM]-[VVL]-[VL]-[VI]-[VH]
+& lim                      output limits
+VSUM
+vs
+{VSTmin}
+{VSTmax}

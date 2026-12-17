@@ -18,7 +18,10 @@ export default defineConfig({
 		// The exciter and governor pages were split by family in the same way.
 		'/models/ieee-exciters': '/models/exciters/',
 		'/models/custom-exciters': '/models/exciters/',
-		'/models/ieee-governors': '/models/governors/ieee/',
+		'/models/ieee-governors': '/models/governors/',
+		// The IEEE pages were split again by family when the IEEE Std 421.5-2016 models arrived.
+		'/models/exciters/ieee-ac-dc': '/models/exciters/ieee-ac/',
+		'/models/governors/ieee': '/models/governors/',
 		'/models/custom-governors': '/models/governors/',
 	},
 	markdown: {
@@ -128,8 +131,9 @@ export default defineConfig({
 							collapsed: true,
 							items: [
 								{ label: 'Exciter Models', slug: 'models/exciters' },
-								{ label: 'IEEE AC and DC Exciters', slug: 'models/exciters/ieee-ac-dc' },
-								{ label: 'IEEE ST and Other Exciters', slug: 'models/exciters/ieee-st' },
+								{ label: 'IEEE DC Exciters', slug: 'models/exciters/ieee-dc' },
+								{ label: 'IEEE AC Exciters', slug: 'models/exciters/ieee-ac' },
+								{ label: 'IEEE ST Exciters', slug: 'models/exciters/ieee-st' },
 								{ label: 'Stabilizers and Limiters', slug: 'models/exciters/stabilizers-limiters' },
 								{ label: 'Basic Exciters', slug: 'models/exciters/basic' },
 								{ label: 'Generic Exciters', slug: 'models/exciters/generic' },
@@ -140,7 +144,10 @@ export default defineConfig({
 							collapsed: true,
 							items: [
 								{ label: 'Governor Models', slug: 'models/governors' },
-								{ label: 'IEEE Governors', slug: 'models/governors/ieee' },
+								{ label: 'Steam Turbine Governors', slug: 'models/governors/ieee-steam' },
+								{ label: 'Gas Turbine Governors', slug: 'models/governors/ieee-gas' },
+								{ label: 'Hydro Turbine Governors', slug: 'models/governors/ieee-hydro' },
+								{ label: 'Other Governors', slug: 'models/governors/other' },
 								{ label: 'Basic and Generic Governors', slug: 'models/governors/generic' },
 								{ label: 'Plant Governors', slug: 'models/governors/plant' },
 							],

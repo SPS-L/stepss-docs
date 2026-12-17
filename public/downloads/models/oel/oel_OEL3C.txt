@@ -1,0 +1,80 @@
+oel
+OEL3C
+! IEEE Std 421.5-2016, clause 10.6, Figure 42: Type OEL3C summation point overexcitation limiter
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/exciters/stabilizers-limiters/#oel3c
+!
+! Input signal, chosen by IN: 1 = field current, 2 = field voltage, both in the per unit
+! system RAMSES gives to the exciter; KSCALE converts it to per unit of its rated value.
+! K1 = 1 gives a linear characteristic, K1 = 2 a quadratic one.
+! The integrator starts at VOELmax1, which assumes the input below ITFpu at the
+! operating point. The KPOEL path is active while the integrator output is negative.
+
+%data
+
+IN         ! input signal: 1 field current, 2 field voltage
+KSCALE     ! scaling of the input to per unit of its rated value
+TF         ! input transducer time constant (s)
+K1         ! exponent of the characteristic, 1 or 2
+ITFpu      ! pickup value of the input, per unit of rated value
+KOEL       ! gain
+TOEL       ! integrator time constant (s)
+VOELmax1   ! upper limit of the integrator
+VOELmin1   ! lower limit of the integrator
+KPOEL      ! gain of the boost path
+VOELmax2   ! upper limit of the output
+VOELmin2   ! lower limit of the output
+
+%parameters
+
+%states
+
+XIN    = equal({IN},1.d0)*[if]+equal({IN},2.d0)*[vf]
+XM     = {KSCALE}*[XIN]
+DIF    = {ITFpu}**{K1}-[XM]**{K1}
+KD     = {KOEL}*[DIF]
+VIOEL  = {VOELmax1}
+ZERO   = 0.
+SW     = merge(0.d0,[KD],{VOELmax1}>=0.d0)
+VSUM   = {VOELmax1}+{KPOEL}*[SW]
+voel   = max(min([VSUM],{VOELmax2}),{VOELmin2})
+
+%observables
+
+voel
+VIOEL
+XIN
+
+%models
+
+& algeq                    input signal
+[XIN]-equal({IN},1.d0)*[if]-equal({IN},2.d0)*[vf]
+& tf1p                     scaling and transducer
+XIN
+XM
+{KSCALE}
+{TF}
+& algeq                    pickup value less the input, both raised to K1
+[DIF]-{ITFpu}**{K1}+[XM]**{K1}
+& algeq                    gain
+[KD]-{KOEL}*[DIF]
+& inlim                    integrator with non-windup limits
+KD
+VIOEL
+{TOEL}
+{VOELmin1}
+{VOELmax1}
+& algeq                    position A of SW1
+[ZERO]
+& swsign                   SW1: position B while the integrator output is negative
+ZERO
+KD
+VIOEL
+SW
+& algeq                    integrator and boost path
+[VSUM]-[VIOEL]-{KPOEL}*[SW]
+& lim                      output limits
+VSUM
+voel
+{VOELmin2}
+{VOELmax2}

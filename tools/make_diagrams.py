@@ -1136,25 +1136,29 @@ def exc_integral_oel(t):
 
 # ------------------------------------------------------ other exciters
 def exc_generic1(t):
-    c = Canvas(1180, 300, t)
+    """The limiter does not sum: once its timer passes zero it takes over the
+    regulator input through a low value gate."""
+    c = Canvas(1240, 300, t)
     y = 26
     c.label(14, y + 33, "V", anchor="start", mono=True, size=12)
     sx, sy = 640, y + 27
     c.arrow(40, sy, sx - 13, sy)
     c.summing(sx, sy, ("&#8722;", "+"))
-    c.label(sx - 44, sy - 36, "Vref", size=11, muted=True, mono=True)
+    c.label(sx - 44, sy - 36, "V0", size=11, muted=True, mono=True)
     c.arrow(sx, sy - 42, sx, sy - 13)
     boxes, x = c.chain(sx + 13, y, [
-        (178, ["AVR", "G(1 + sTA) / (1 + sTB)"]),
-        (172, ["Exciter 1 / (1 + sTE)", "limits L3, L4"], "accent"),
-    ])
+        (84, ["LV gate", "min"]),
+        (170, ["AVR", "G(1 + sTA) / (1 + sTB)"]),
+        (160, ["Exciter 1 / (1 + sTE)", "limits L3, L4"], "accent"),
+    ], gap=26)
     c.arrow(x, sy, x + 44, sy)
     c.label(x + 52, sy + 5, "vf", anchor="start", mono=True, size=12)
+    gx = boxes[0][0] + boxes[0][2] / 2
 
     py = y + 130
     c.label(14, py + 33, "&#969; or P", anchor="start", mono=True, size=12)
     boxes2, x2 = c.chain(76, py, [
-        (150, ["Washout", "KPSS&#183;sTW / (1+sTW)"]),
+        (150, ["Washout", "KPSS&#183;s / (1+sTW)"]),
         (140, ["Lead-lag", "(1+sT1) / (1+sT2)"]),
         (140, ["Lead-lag", "(1+sT3) / (1+sT4)"]),
     ], gap=26)
@@ -1164,10 +1168,9 @@ def exc_generic1(t):
     oy = y + 226
     c.label(14, oy + 20, "Ifd", anchor="start", mono=True, size=12)
     c.arrow(52, oy + 16, 130, oy + 16)
-    c.box(134, oy - 6, 210, 44, ["Inverse-time OEL"], size=12)
-    c.path(f"M 344 {oy + 16} L {sx} {oy + 16} L {sx} {py + 27}", arrow=False)
-    c.dot(sx, py + 27)
-    c.wire(sx + 44, oy + 16, "VOEL", dy=-10)
+    c.box(134, oy - 6, 250, 44, ["OEL: timer, then K2&#183;(Ifd &#8722; IFLIM)"], size=12)
+    c.path(f"M 384 {oy + 16} L {gx} {oy + 16} L {gx} {y + 54}", arrow=True)
+    c.wire(gx - 160, oy + 16, "VOEL", dy=-10)
     return c
 
 
@@ -1178,7 +1181,7 @@ def exc_avr_dg(t):
     sx, sy = 640, y + 27
     c.arrow(40, sy, sx - 13, sy)
     c.summing(sx, sy, ("&#8722;", "+"))
-    c.label(sx - 44, sy - 36, "Vref", size=11, muted=True, mono=True)
+    c.label(sx - 44, sy - 36, "V0", size=11, muted=True, mono=True)
     c.arrow(sx, sy - 42, sx, sy - 13)
     boxes, x = c.chain(sx + 13, y, [
         (178, ["AVR", "G(1 + sTA) / (1 + sTB)"]),
@@ -1190,7 +1193,7 @@ def exc_avr_dg(t):
     py = y + 122
     c.label(14, py + 33, "&#969; or P", anchor="start", mono=True, size=12)
     boxes2, x2 = c.chain(76, py, [
-        (150, ["Washout", "KPSS&#183;sTW / (1+sTW)"]),
+        (150, ["Washout", "KPSS&#183;s / (1+sTW)"]),
         (140, ["Lead-lag", "(1+sT1) / (1+sT2)"]),
         (140, ["Lead-lag", "(1+sT3) / (1+sT4)"]),
     ], gap=26)
@@ -1210,37 +1213,46 @@ def exc_avr_dg(t):
 
 
 def exc_generic2(t):
-    c = Canvas(1180, 300, t)
+    """The limiters act on the limits of the field voltage, not on the
+    regulator input: the OEL lowers the upper one to perm after a definite
+    time, the UEL raises the lower one to LimInf."""
+    c = Canvas(1320, 300, t)
     y = 26
-    c.label(14, y + 33, "V, Id, Iq", anchor="start", mono=True, size=12)
-    boxes, x = c.chain(90, y, [(160, ["Compensator", "V + Xc&#183;Iq &#8722; Rc&#183;Id"])])
-    sx, sy = x + 50, y + 27
+    c.label(14, y + 33, "V, P, Q", anchor="start", mono=True, size=12)
+    boxes, x = c.chain(76, y, [(150, ["Compensator", "|V &#8722; jXc&#183;I|, 1/(1+sTr)"])])
+    sx, sy = 470, y + 27
     c.arrow(x, sy, sx - 13, sy)
-    c.wire(x + 20, sy, "Vc")
+    c.wire(x + 60, sy, "Vc")
     c.summing(sx, sy, ("&#8722;", "+"))
     c.label(sx - 44, sy - 36, "Vref", size=11, muted=True, mono=True)
     c.arrow(sx, sy - 42, sx, sy - 13)
     boxes2, x2 = c.chain(sx + 13, y, [
-        (198, ["PI + proportional", "KP + KI/s + C(1+sTC)/(1+sTB)"]),
-        (150, ["Amplifier KA / (1+sTA)"]),
-        (176, ["AC exciter 1 / sTE", "KE&#183;VE + SE(VE)"], "accent"),
-    ])
+        (180, ["C = 1: (1+sTC)/(1+sTB)", "C = 0: KP + KI/s"]),
+        (150, ["KA / (1+sTA)", "limits VrminD, VrmaxD"]),
+        (176, ["G = 0: exciter 1/sTE", "KE&#183;VE + SE(VE)"], "accent"),
+        (150, ["Field voltage", "limits"]),
+    ], gap=26)
     c.arrow(x2, sy, x2 + 40, sy)
     c.label(x2 + 48, sy + 5, "vf", anchor="start", mono=True, size=12)
+    lx = boxes2[3][0] + boxes2[3][2] / 2
 
-    py = y + 150
+    py = y + 130
     c.label(14, py + 33, "&#969; or P", anchor="start", mono=True, size=12)
     boxes3, x3 = c.chain(76, py, [
-        (150, ["Washout and", "two lead-lag stages"]),
-    ])
+        (150, ["Washout (W = 1)", "Kpss&#183;s / (1+sTw)"]),
+        (140, ["Two lead-lags", "limits &#177;Lim"]),
+    ], gap=26)
     c.wire(x3 + 30, py + 27, "VPSS")
     c.path(f"M {x3} {py + 27} L {sx} {py + 27} L {sx} {sy + 13}", arrow=True)
-    c.label(14, py + 118, "Ifd", anchor="start", mono=True, size=12)
-    c.arrow(52, py + 114, 130, py + 114)
-    c.box(134, py + 92, 176, 44, ["OEL"], size=12)
-    c.path(f"M 310 {py + 114} L {sx} {py + 114} L {sx} {py + 27}", arrow=False)
-    c.dot(sx, py + 27)
-    c.wire(sx + 44, py + 114, "VOEL", dy=-10)
+
+    oy = y + 226
+    c.label(14, oy + 20, "Ifd", anchor="start", mono=True, size=12)
+    c.arrow(52, oy + 16, 130, oy + 16)
+    c.box(134, oy - 6, 330, 44, ["OEL: upper limit to perm after toel1..3",
+                                 "UEL: lower limit to LimInf"], size=12)
+    c.path(f"M 464 {oy + 16} L {lx} {oy + 16} L {lx} {y + 54}", arrow=True)
+    c.label(lx + 8, py + 70, "upper: min(Vrmax&#183;V, OEL)", anchor="start", size=11, muted=True)
+    c.label(lx + 8, py + 86, "lower: max(Vrmin&#183;V, UEL)", anchor="start", size=11, muted=True)
     return c
 
 
@@ -1263,7 +1275,7 @@ def exc_generic(t):
     py = y + 126
     c.label(14, py + 33, "&#969;", anchor="start", mono=True, size=13)
     boxes2, x2 = c.chain(50, py, [
-        (150, ["Washout", "KPSS&#183;sTW / (1+sTW)"]),
+        (150, ["Washout", "KPSSKPSS&#183;sTW / (1+sTW)#183;s / (1+sTW)"]),
         (140, ["Lead-lag", "(1+sT1) / (1+sT2)"]),
         (140, ["Lead-lag", "(1+sT3) / (1+sT4)"]),
     ], gap=26)

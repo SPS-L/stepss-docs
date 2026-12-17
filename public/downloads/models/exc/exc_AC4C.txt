@@ -1,0 +1,123 @@
+exc
+AC4C
+! IEEE Std 421.5-2016, clause 7.9, Figure 12: Type AC4C alternator-supplied controlled rectifier exciter
+! Voltage transducer and load compensation: clause 5, Figure 2
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/exciters/ieee-ac/#ac4c
+!
+! Stabilizer and limiters come from the PSS, OEL, UEL and SCL slots of SYNC_MACH.
+! The stabilizer output enters the voltage error. The selectors give the input
+! location of each limiter signal, as lettered in Figure 12:
+! OEL_LOC, UEL_LOC, SCL_LOC 1 summation point (a), 2 take-over (b).
+! A lead-lag with a lag time constant below 0.005 s is a gain.
+
+%data
+
+RC        ! resistive component of load compensation (pu)
+XC        ! reactance component of load compensation (pu)
+TR        ! regulator input filter time constant (s)
+TB        ! regulator denominator (lag) time constant (s)
+TC        ! regulator numerator (lead) time constant (s)
+TA        ! regulator output time constant (s)
+VIMAX     ! maximum voltage error (pu)
+VIMIN     ! minimum voltage error (pu)
+VRMAX     ! maximum regulator output (pu)
+VRMIN     ! minimum regulator output (pu)
+KA        ! regulator output gain (pu)
+KC        ! rectifier loading factor proportional to commutating reactance (pu)
+OEL_LOC   ! input location of the overexcitation limiter output: 1 (a) or 2 (b)
+UEL_LOC   ! input location of the underexcitation limiter output: 1 (a) or 2 (b)
+SCL_LOC   ! input location of the stator current limiter outputs: 1 (a) or 2 (b)
+
+%parameters
+
+VC0  = vcomp([v],[p],[q],1.d0,{RC},{XC})
+VREF = {VC0}+[vf]/{KA}-[vs]-equal({OEL_LOC},1.d0)*[voelsum]-equal({UEL_LOC},1.d0)*[vuelsum]-equal({SCL_LOC},1.d0)*[vsclsum]
+
+%states
+
+VC1    = {VC0}
+VC     = {VC0}
+VERR   = [vf]/{KA}
+VI     = [vf]/{KA}
+LL     = [vf]/{KA}
+UB     = equal({UEL_LOC},2.d0)*[vuelto]-9999.d0*(1.d0-equal({UEL_LOC},2.d0))
+SUB    = equal({SCL_LOC},2.d0)*[vscluel]-9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+OB     = equal({OEL_LOC},2.d0)*[voelto]+9999.d0*(1.d0-equal({OEL_LOC},2.d0))
+SOB    = equal({SCL_LOC},2.d0)*[vscloel]+9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+HVB1   = [vf]/{KA}
+HVB    = [vf]/{KA}
+LVB1   = [vf]/{KA}
+LVB    = [vf]/{KA}
+VRMN   = {VRMIN}
+VRMX   = {VRMAX}-{KC}*[if]
+
+%observables
+
+VC
+VERR
+LVB
+VRMX
+vf
+v
+p
+q
+if
+
+%models
+
+& algeq                    load compensation
+[VC1]-vcomp([v],[p],[q],1.d0,{RC},{XC})
+& tf1p                     voltage transducer
+VC1
+VC
+1.d0
+{TR}
+& algeq                    voltage error with the summation point inputs (a)
+{VREF}-[VC]+[vs]+equal({OEL_LOC},1.d0)*[voelsum]+equal({UEL_LOC},1.d0)*[vuelsum]+equal({SCL_LOC},1.d0)*[vsclsum]-[VERR]
+& lim                      voltage error limits
+VERR
+VI
+{VIMIN}
+{VIMAX}
+& tf1p1z                   lead-lag
+VI
+LL
+1.d0
+{TC}
+{TB}
+& algeq                    UEL input of HV gate b
+[UB]-equal({UEL_LOC},2.d0)*[vuelto]+9999.d0*(1.d0-equal({UEL_LOC},2.d0))
+& algeq                    SCL input of HV gate b
+[SUB]-equal({SCL_LOC},2.d0)*[vscluel]+9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+& max2v                    HV gate b
+LL
+UB
+HVB1
+& max2v
+HVB1
+SUB
+HVB
+& algeq                    OEL input of LV gate b
+[OB]-equal({OEL_LOC},2.d0)*[voelto]-9999.d0*(1.d0-equal({OEL_LOC},2.d0))
+& algeq                    SCL input of LV gate b
+[SOB]-equal({SCL_LOC},2.d0)*[vscloel]-9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+& min2v                    LV gate b
+HVB
+OB
+LVB1
+& min2v
+LVB1
+SOB
+LVB
+& algeq                    lower regulator limit
+[VRMN]-{VRMIN}
+& algeq                    upper regulator limit
+[VRMX]-{VRMAX}+{KC}*[if]
+& tf1pvlim                 voltage regulator
+LVB
+vf
+VRMN
+VRMX
+{KA}
+{TA}

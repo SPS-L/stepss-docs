@@ -1,0 +1,184 @@
+pss
+PSS5C
+! IEEE Std 421.5-2016, clause 9.10, Figure 36: Type PSS5C multi-band power system stabilizer
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/exciters/stabilizers-limiters/#pss5c
+!
+! Single input, the rotor speed deviation, through the two transducers of the figure
+! and the gain 66. Each band x is the difference of (1+s/(k3 Fx))/(1+s/(k2 Fx))
+! and (1+s/(k2 Fx))/(1+s/(k1 Fx)), with R = 1.2, k1 = 2 pi/sqrt(R),
+! k2 = 2 pi sqrt(R) and k3 = 2 pi R sqrt(R).
+
+%data
+
+FVL        ! central frequency of the very low-frequency band (Hz)
+KVL        ! gain of the very low-frequency band
+VVLmax     ! upper limit of the very low-frequency band
+VVLmin     ! lower limit of the very low-frequency band
+FL         ! central frequency of the low-frequency band (Hz)
+KL         ! gain of the low-frequency band
+VLmax      ! upper limit of the low-frequency band
+VLmin      ! lower limit of the low-frequency band
+FI         ! central frequency of the intermediate-frequency band (Hz)
+KI         ! gain of the intermediate-frequency band
+VImax      ! upper limit of the intermediate-frequency band
+VImin      ! lower limit of the intermediate-frequency band
+FH         ! central frequency of the high-frequency band (Hz)
+KH         ! gain of the high-frequency band
+VHmax      ! upper limit of the high-frequency band
+VHmin      ! lower limit of the high-frequency band
+VSTmax     ! upper limit of the stabilizer output
+VSTmin     ! lower limit of the stabilizer output
+
+%parameters
+
+%states
+
+DW     = [omega]-1.d0
+WLI0   = [DW]
+WLI    = 66.d0*[WLI0]
+WH0    = 0.
+WH1    = 0.
+WH2    = 0.
+WH     = 0.
+VLA    = [WLI]
+VLB    = [WLI]
+VLU    = {KVL}*([VLA]-[VLB])
+VVL    = max(min([VLU],{VVLmax}),{VVLmin})
+LA     = [WLI]
+LB     = [WLI]
+LU     = {KL}*([LA]-[LB])
+VL     = max(min([LU],{VLmax}),{VLmin})
+IA     = [WLI]
+IB     = [WLI]
+IU     = {KI}*([IA]-[IB])
+VI     = max(min([IU],{VImax}),{VImin})
+HA     = 0.
+HB     = 0.
+HU     = {KH}*([HA]-[HB])
+VH     = max(min([HU],{VHmax}),{VHmin})
+VSUM   = [VVL]+[VL]+[VI]+[VH]
+vs     = max(min([VSUM],{VSTmax}),{VSTmin})
+
+%observables
+
+vs
+VVL
+VL
+VI
+VH
+
+%models
+
+& algeq                    rotor speed deviation
+[DW]-[omega]+1.d0
+& tf2p2z                   digital transducer, very low to intermediate bands
+DW
+WLI0
+1.
+1.759d-3
+0.
+1.7823d-2
+1.2739d-4
+& algeq                    gain 66
+[WLI]-66.d0*[WLI0]
+& washout                  transducer of the high band: s/(1+s)
+DW
+WH0
+1.
+1.
+& washout                  transducer of the high band: s/(1+s)
+WH0
+WH1
+1.
+1.
+& tf1p                     transducer of the high band: 1/(1+s/80)
+WH1
+WH2
+1.
+0.0125d0
+& algeq                    gain 66
+[WH]-66.d0*[WH2]
+& tf1p1z                   first branch of the very low band
+WLI
+VLA
+1.
+1.d0/((2.d0*acos(-1.d0)*1.2d0*sqrt(1.2d0))*{FVL})
+1.d0/((2.d0*acos(-1.d0)*sqrt(1.2d0))*{FVL})
+& tf1p1z                   second branch of the very low band
+WLI
+VLB
+1.
+1.d0/((2.d0*acos(-1.d0)*sqrt(1.2d0))*{FVL})
+1.d0/((2.d0*acos(-1.d0)/sqrt(1.2d0))*{FVL})
+& algeq                    very low band: difference of the branches and gain
+[VLU]-{KVL}*([VLA]-[VLB])
+& lim                      limits of the very low band
+VLU
+VVL
+{VVLmin}
+{VVLmax}
+& tf1p1z                   first branch of the low band
+WLI
+LA
+1.
+1.d0/((2.d0*acos(-1.d0)*1.2d0*sqrt(1.2d0))*{FL})
+1.d0/((2.d0*acos(-1.d0)*sqrt(1.2d0))*{FL})
+& tf1p1z                   second branch of the low band
+WLI
+LB
+1.
+1.d0/((2.d0*acos(-1.d0)*sqrt(1.2d0))*{FL})
+1.d0/((2.d0*acos(-1.d0)/sqrt(1.2d0))*{FL})
+& algeq                    low band: difference of the branches and gain
+[LU]-{KL}*([LA]-[LB])
+& lim                      limits of the low band
+LU
+VL
+{VLmin}
+{VLmax}
+& tf1p1z                   first branch of the intermediate band
+WLI
+IA
+1.
+1.d0/((2.d0*acos(-1.d0)*1.2d0*sqrt(1.2d0))*{FI})
+1.d0/((2.d0*acos(-1.d0)*sqrt(1.2d0))*{FI})
+& tf1p1z                   second branch of the intermediate band
+WLI
+IB
+1.
+1.d0/((2.d0*acos(-1.d0)*sqrt(1.2d0))*{FI})
+1.d0/((2.d0*acos(-1.d0)/sqrt(1.2d0))*{FI})
+& algeq                    intermediate band: difference of the branches and gain
+[IU]-{KI}*([IA]-[IB])
+& lim                      limits of the intermediate band
+IU
+VI
+{VImin}
+{VImax}
+& tf1p1z                   first branch of the high band
+WH
+HA
+1.
+1.d0/((2.d0*acos(-1.d0)*1.2d0*sqrt(1.2d0))*{FH})
+1.d0/((2.d0*acos(-1.d0)*sqrt(1.2d0))*{FH})
+& tf1p1z                   second branch of the high band
+WH
+HB
+1.
+1.d0/((2.d0*acos(-1.d0)*sqrt(1.2d0))*{FH})
+1.d0/((2.d0*acos(-1.d0)/sqrt(1.2d0))*{FH})
+& algeq                    high band: difference of the branches and gain
+[HU]-{KH}*([HA]-[HB])
+& lim                      limits of the high band
+HU
+VH
+{VHmin}
+{VHmax}
+& algeq                    sum of the four bands
+[VSUM]-[VVL]-[VL]-[VI]-[VH]
+& lim                      output limits
+VSUM
+vs
+{VSTmin}
+{VSTmax}

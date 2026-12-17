@@ -1,0 +1,80 @@
+pss
+PSS1A
+! IEEE Std 421.5-2016, clause 9.2, Figure 31: Type PSS1A single-input power system stabilizer
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/exciters/stabilizers-limiters/#pss1a
+!
+! Input signals, chosen by IC: 1 = rotor speed deviation (pu), 2 = electrical
+! power PT (pu on the machine MVA rating), any other value = no signal.
+! A washout with T5 = 0 is bypassed (Annex E, clause E.7).
+
+%data
+
+IC         ! input signal: 1 speed deviation, 2 electrical power
+T6         ! transducer time constant (s)
+KS         ! stabilizer gain
+T5         ! washout time constant (s)
+A1         ! first coefficient of the second-order filter (s)
+A2         ! second coefficient of the second-order filter (s2)
+T1         ! lead time constant, first lead-lag (s)
+T2         ! lag time constant, first lead-lag (s)
+T3         ! lead time constant, second lead-lag (s)
+T4         ! lag time constant, second lead-lag (s)
+VSTmax     ! upper limit of the stabilizer output
+VSTmin     ! lower limit of the stabilizer output
+
+%parameters
+
+%states
+
+VSI    = equal({IC},1.d0)*([omega]-1.d0)+equal({IC},2.d0)*[p]
+X6     = [VSI]
+X5     = {KS}*[X6]*equal({T5},0.d0)
+XF     = [X5]
+L1     = [XF]
+L2     = [XF]
+vs     = max(min([L2],{VSTmax}),{VSTmin})
+
+%observables
+
+vs
+
+%models
+
+& algeq                    input signal
+[VSI]-equal({IC},1.d0)*([omega]-1.d0)-equal({IC},2.d0)*[p]
+& tf1p                     transducer
+VSI
+X6
+1.
+{T6}
+& washout                  gain and washout
+X6
+X5
+{KS}
+{T5}
+& tf2p2z                   second-order filter
+X5
+XF
+1.
+0.
+0.
+{A1}
+{A2}
+& tf1p1z                   first lead-lag
+XF
+L1
+1.
+{T1}
+{T2}
+& tf1p1z                   second lead-lag
+L1
+L2
+1.
+{T3}
+{T4}
+& lim                      output limits
+L2
+vs
+{VSTmin}
+{VSTmax}

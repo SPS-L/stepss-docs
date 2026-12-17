@@ -1,0 +1,227 @@
+exc
+ST6C
+! IEEE Std 421.5-2016, clause 8.13, Figure 26: Type ST6C static potential and compound source
+! excitation system with field current limiter
+! Rectifier regulation: Annex D
+! PI controller: Annex E, Figure E.8
+! Voltage transducer and load compensation: clause 5, Figure 2
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/exciters/ieee-st/#st6c
+!
+! Stabilizer and limiters come from the PSS, OEL, UEL and SCL slots of SYNC_MACH.
+! The stabilizer output enters at the input of the PI voltage regulator. The selectors
+! give the input location of each limiter signal, as lettered in Figure 26:
+! OEL_LOC, UEL_LOC, SCL_LOC 1 summation point at the voltage error (a), 2 take-over at the
+! voltage regulator input (b), 3 summation point at the PI regulator input (c),
+! 4 take-over at the inner loop output (d).
+! The field current limiter output VFCL = max(KLR.(KCI.ILR - IFD), VRMIN) is the upper
+! limit of the PI regulator when below VAMAX, and enters the LV gate at the bridge input.
+! SW1 1 is position A, power source from the terminal voltage and current,
+! VE = |KP.VT + j(KI + KP.XL).IT|, with the complex gain KP of magnitude KP and angle THETAP;
+! SW1 2 is position B, power source independent of the terminal conditions, VE = KP.
+
+%data
+
+RC        ! resistive component of load compensation (pu)
+XC        ! reactance component of load compensation (pu)
+TR        ! regulator input filter time constant (s)
+KPA       ! voltage regulator proportional gain (pu)
+KIA       ! voltage regulator integral gain (pu/s)
+KFF       ! pre-control gain constant of the inner loop field voltage regulator (pu)
+KM        ! forward gain constant of the inner loop field voltage regulator (pu)
+KG        ! feedback gain constant of the inner loop field voltage regulator (pu)
+TG        ! feedback time constant of the inner loop field voltage regulator (s)
+VAMAX     ! maximum voltage regulator output (pu)
+VAMIN     ! minimum voltage regulator output (pu)
+VRMAX     ! maximum regulator output limit (pu)
+VRMIN     ! minimum regulator output limit (pu)
+VMMAX     ! maximum rectifier output limit (pu)
+VMMIN     ! minimum rectifier output limit (pu)
+TA        ! thyristor bridge firing control equivalent time constant (s)
+KLR       ! exciter output current limiter gain (pu)
+KCI       ! exciter output current limit adjustment (pu)
+ILR       ! exciter output current limit reference (pu)
+SW1       ! power source selector: 1 position A, 2 position B
+KC        ! rectifier loading factor proportional to commutating reactance (pu)
+KP        ! potential circuit (voltage) gain coefficient (pu)
+KI        ! compound circuit (current) gain coefficient (pu)
+XL        ! reactance associated with potential source (pu)
+THETAP    ! potential circuit phase angle (degrees)
+VBMAX     ! maximum available exciter voltage (pu)
+OEL_LOC   ! input location of the overexcitation limiter output: 1 (a), 2 (b), 3 (c) or 4 (d)
+UEL_LOC   ! input location of the underexcitation limiter output: 1 (a), 2 (b), 3 (c) or 4 (d)
+SCL_LOC   ! input location of the stator current limiter outputs: 1 (a), 2 (b), 3 (c) or 4 (d)
+
+%parameters
+
+PA   = {KP}*dcos({THETAP}*0.0174532925199433d0)
+PB   = {KP}*dsin({THETAP}*0.0174532925199433d0)
+PC   = {KI}+{PA}*{XL}
+PD   = {PB}*{XL}
+VC0  = vcomp([v],[p],[q],1.d0,{RC},{XC})
+VE0  = equal({SW1},2.d0)*{KP}+(1.d0-equal({SW1},2.d0))*dsqrt(({PA}*[v]+({PC}*[q]-{PD}*[p])/[v])**2+({PB}*[v]+({PC}*[p]+{PD}*[q])/[v])**2)
+VB0  = min(vrectif([if],{VE0},{KC}),{VBMAX})
+VM0  = [vf]/{VB0}
+VA0  = ({VM0}+{KM}*{KG}*[vf])/({KM}+{KFF})
+U0   = equal({KIA},0.d0)*{VA0}/({KPA}+equal({KPA},0.d0))-[vs]-equal({OEL_LOC},3.d0)*[voelsum]-equal({UEL_LOC},3.d0)*[vuelsum]-equal({SCL_LOC},3.d0)*[vsclsum]
+VREF = {VC0}+{U0}-equal({OEL_LOC},1.d0)*[voelsum]-equal({UEL_LOC},1.d0)*[vuelsum]-equal({SCL_LOC},1.d0)*[vsclsum]
+
+%states
+
+VC1    = {VC0}
+VC     = {VC0}
+VERR   = {U0}
+UB     = equal({UEL_LOC},2.d0)*[vuelto]-9999.d0*(1.d0-equal({UEL_LOC},2.d0))
+SUB    = equal({SCL_LOC},2.d0)*[vscluel]-9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+OB     = equal({OEL_LOC},2.d0)*[voelto]+9999.d0*(1.d0-equal({OEL_LOC},2.d0))
+SOB    = equal({SCL_LOC},2.d0)*[vscloel]+9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+HVB1   = {U0}
+HVB    = {U0}
+LVB1   = {U0}
+LVB    = {U0}
+VSUM   = {U0}+[vs]+equal({OEL_LOC},3.d0)*[voelsum]+equal({UEL_LOC},3.d0)*[vuelsum]+equal({SCL_LOC},3.d0)*[vsclsum]
+FCLU   = {KLR}*({KCI}*{ILR}-[if])
+FCL    = max({KLR}*({KCI}*{ILR}-[if]),{VRMIN})
+VA     = {VA0}
+VG     = {KG}*[vf]
+VRU    = {VM0}
+VRL    = {VM0}
+UD     = equal({UEL_LOC},4.d0)*[vuelto]-9999.d0*(1.d0-equal({UEL_LOC},4.d0))
+SUD    = equal({SCL_LOC},4.d0)*[vscluel]-9999.d0*(1.d0-equal({SCL_LOC},4.d0))
+OD     = equal({OEL_LOC},4.d0)*[voelto]+9999.d0*(1.d0-equal({OEL_LOC},4.d0))
+SOD    = equal({SCL_LOC},4.d0)*[vscloel]+9999.d0*(1.d0-equal({SCL_LOC},4.d0))
+HVD1   = {VM0}
+HVD    = {VM0}
+LVD1   = {VM0}
+VR     = {VM0}
+VRF    = {VM0}
+VM     = {VM0}
+VE     = {VE0}
+VBU    = vrectif([if],{VE0},{KC})
+VB     = {VB0}
+
+%observables
+
+VC
+VERR
+VSUM
+VA
+VR
+FCL
+VM
+VB
+vf
+v
+p
+q
+if
+
+%models
+
+& algeq                    load compensation
+[VC1]-vcomp([v],[p],[q],1.d0,{RC},{XC})
+& tf1p                     voltage transducer
+VC1
+VC
+1.d0
+{TR}
+& algeq                    voltage error with the summation point inputs (a)
+{VREF}-[VC]+equal({OEL_LOC},1.d0)*[voelsum]+equal({UEL_LOC},1.d0)*[vuelsum]+equal({SCL_LOC},1.d0)*[vsclsum]-[VERR]
+& algeq                    UEL input of HV gate b
+[UB]-equal({UEL_LOC},2.d0)*[vuelto]+9999.d0*(1.d0-equal({UEL_LOC},2.d0))
+& algeq                    SCL input of HV gate b
+[SUB]-equal({SCL_LOC},2.d0)*[vscluel]+9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+& max2v                    HV gate b
+VERR
+UB
+HVB1
+& max2v
+HVB1
+SUB
+HVB
+& algeq                    OEL input of LV gate b
+[OB]-equal({OEL_LOC},2.d0)*[voelto]-9999.d0*(1.d0-equal({OEL_LOC},2.d0))
+& algeq                    SCL input of LV gate b
+[SOB]-equal({SCL_LOC},2.d0)*[vscloel]-9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+& min2v                    LV gate b
+HVB
+OB
+LVB1
+& min2v
+LVB1
+SOB
+LVB
+& algeq                    stabilizer and summation point inputs (c)
+[VSUM]-[LVB]-[vs]-equal({OEL_LOC},3.d0)*[voelsum]-equal({UEL_LOC},3.d0)*[vuelsum]-equal({SCL_LOC},3.d0)*[vsclsum]
+& algeq                    field current limiter
+[FCLU]-{KLR}*({KCI}*{ILR}-[if])
+& max1v1c                  minimum of the field current limiter output
+FCLU
+FCL
+{VRMIN}
+& pidlim                   PI voltage regulator, upper limit min(VAMAX, VFCL)
+VSUM
+VA
+{KPA}
+{KIA}
+0.d0
+0.d0
+{VAMIN}
+min({VAMAX},[FCL])
+& tf1p                     field voltage feedback
+vf
+VG
+{KG}
+{TG}
+& algeq                    inner loop field voltage regulator with pre-control
+[VRU]-{KM}*([VA]-[VG])-{KFF}*[VA]
+& lim                      regulator output limits
+VRU
+VRL
+{VRMIN}
+{VRMAX}
+& algeq                    UEL input of HV gate d
+[UD]-equal({UEL_LOC},4.d0)*[vuelto]+9999.d0*(1.d0-equal({UEL_LOC},4.d0))
+& algeq                    SCL input of HV gate d
+[SUD]-equal({SCL_LOC},4.d0)*[vscluel]+9999.d0*(1.d0-equal({SCL_LOC},4.d0))
+& max2v                    HV gate d
+VRL
+UD
+HVD1
+& max2v
+HVD1
+SUD
+HVD
+& algeq                    OEL input of LV gate d
+[OD]-equal({OEL_LOC},4.d0)*[voelto]-9999.d0*(1.d0-equal({OEL_LOC},4.d0))
+& algeq                    SCL input of LV gate d
+[SOD]-equal({SCL_LOC},4.d0)*[vscloel]-9999.d0*(1.d0-equal({SCL_LOC},4.d0))
+& min2v                    LV gate d
+HVD
+OD
+LVD1
+& min2v
+LVD1
+SOD
+VR
+& min2v                    LV gate of the field current limiter
+VR
+FCL
+VRF
+& tf1plim                  thyristor bridge
+VRF
+VM
+1.d0
+{TA}
+{VMMIN}
+{VMMAX}
+& algeq                    power source
+[VE]-equal({SW1},2.d0)*{KP}-(1.d0-equal({SW1},2.d0))*dsqrt(({PA}*[v]+({PC}*[q]-{PD}*[p])/[v])**2+({PB}*[v]+({PC}*[p]+{PD}*[q])/[v])**2)
+& algeq                    rectifier regulation, VE.FEX(KC.IFD/VE)
+[VBU]-vrectif([if],[VE],{KC})
+& min1v1c                  maximum available exciter voltage
+VBU
+VB
+{VBMAX}
+& algeq                    field voltage
+[vf]-[VM]*[VB]

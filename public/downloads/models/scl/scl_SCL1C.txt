@@ -1,0 +1,190 @@
+scl
+SCL1C
+! IEEE Std 421.5-2016, clause 12.2, Figure 51: Type SCL1C stator current limiter
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/exciters/stabilizers-limiters/#scl1c
+!
+! Stator current IT = sqrt(P^2+Q^2)/VT and reactive current IQ = QT/VT, on the machine
+! MVA rating. SW1 = 0 selects position A (reactive current), any other value position B
+! (reactive power, through the delayed reactive power logic of footnote c). SW2 = 0
+! selects the fixed delay TDSCL, any other value the inverse-time signal of TINV.
+! The exponent K applies to IQ with its sign kept, sign(IQ)*|IQ|^K.
+! Both integrators start at VSCLmin, which assumes IT below ISCLlim at the operating
+! point. The output feeds the summing point of the exciter; the take-over outputs
+! stay at values that never win their gates.
+
+%data
+
+ISCLlim    ! pickup value of the stator current (pu)
+TIT        ! stator current transducer time constant (s)
+K          ! exponent of the timing characteristic
+TQSCL      ! reactive current transducer time constant (s)
+IQmin      ! dead-band of the reactive current (pu)
+VSCLdb     ! dead-band of the reactive power (pu)
+TINV       ! time constant of the inverse-time signal (s)
+TDSCL      ! fixed delay after pickup (s)
+SW1        ! 0 reactive current (position A), otherwise reactive power (position B)
+SW2        ! 0 fixed delay, otherwise inverse time
+KPoex      ! proportional gain, overexcited range
+KIoex      ! integral gain, overexcited range (1/s)
+KPuex      ! proportional gain, underexcited range
+KIuex      ! integral gain, underexcited range (1/s)
+VSCLmax    ! upper limit of the integrators
+VSCLmin    ! lower limit of the integrators
+
+%parameters
+
+%states
+
+IT      = dsqrt([p]**2+[q]**2)/[v]
+ITM     = [IT]
+ITK     = [ITM]**{K}
+ERR     = [ITK]-{ISCLlim}
+ITI     = [IT]
+INV     = [ITI]-{ISCLlim}
+IQ      = [q]/[v]
+IQM     = [IQ]
+IQK     = sign(1.d0,[IQM])*abs([IQM])**{K}
+QO1     = [IQK]-{IQmin}
+QU1     = -[IQK]-{IQmin}
+IOEX1   = min([QO1],[ERR])
+IUEX1   = min([QU1],[ERR])
+ONE     = 1.
+ZERO    = 0.
+TMR     = 0.
+INVON   = merge(1.d0,0.d0,[INV]>=0.d0)
+ACT     = equal({SW2},0.d0)*[TMR]+(1.d0-equal({SW2},0.d0))*[INVON]
+QDO     = [q]-{VSCLdb}
+QDU     = -[q]-{VSCLdb}
+QO      = merge(1.d0,0.d0,[QDO]>=0.d0)
+QU      = merge(1.d0,0.d0,[QDU]>=0.d0)
+IOEX2   = [ACT]*[QO]*[ERR]
+IUEX2   = [ACT]*[QU]*[ERR]
+IOEX    = equal({SW1},0.d0)*[IOEX1]+(1.d0-equal({SW1},0.d0))*[IOEX2]
+IUEX    = equal({SW1},0.d0)*[IUEX1]+(1.d0-equal({SW1},0.d0))*[IUEX2]
+POEX    = {VSCLmin}
+PUEX    = {VSCLmin}
+VOEX    = max({VSCLmin},0.d0)
+VUEX    = max({VSCLmin},0.d0)
+vsclsum = 0.
+vscloel = 9999.
+vscluel = -9999.
+
+%observables
+
+vsclsum
+IT
+VOEX
+VUEX
+
+%models
+
+& algeq                    stator current
+[v]*[IT]-dsqrt([p]**2+[q]**2)
+& tf1p                     stator current transducer
+IT
+ITM
+1.
+{TIT}
+& algeq                    exponent of the timing characteristic
+[ITK]-[ITM]**{K}
+& algeq                    stator current error ISCLerr
+[ERR]-[ITK]+{ISCLlim}
+& tf1p                     inverse-time lag
+IT
+ITI
+1.
+{TINV}
+& algeq                    inverse-time signal ISCLinv
+[INV]-[ITI]+{ISCLlim}
+& algeq                    reactive current
+[v]*[IQ]-[q]
+& tf1p                     reactive current transducer
+IQ
+IQM
+1.
+{TQSCL}
+& algeq                    exponent, sign kept
+[IQK]-sign(1.d0,[IQM])*abs([IQM])**{K}
+& algeq                    reactive current less its dead-band, overexcited
+[QO1]-[IQK]+{IQmin}
+& algeq                    reactive current less its dead-band, underexcited
+[QU1]+[IQK]+{IQmin}
+& min2v                    LV gate, overexcited
+QO1
+ERR
+IOEX1
+& min2v                    LV gate, underexcited
+QU1
+ERR
+IUEX1
+& algeq                    constant 1
+[ONE]-1.d0
+& algeq                    constant 0
+[ZERO]
+& timer1                   ISCLerr above zero for longer than TDSCL
+ERR
+TMR
+0.d0
+{TDSCL}
+& swsign                   ISCLinv above zero
+ONE
+ZERO
+INV
+INVON
+& algeq                    pickup of the delayed reactive power logic
+[ACT]-equal({SW2},0.d0)*[TMR]-(1.d0-equal({SW2},0.d0))*[INVON]
+& algeq                    reactive power above the dead-band
+[QDO]-[q]+{VSCLdb}
+& algeq                    reactive power below the dead-band
+[QDU]+[q]+{VSCLdb}
+& swsign                   overexcited operation
+ONE
+ZERO
+QDO
+QO
+& swsign                   underexcited operation
+ONE
+ZERO
+QDU
+QU
+& algeq                    delayed reactive power logic, overexcited
+[IOEX2]-[ACT]*[QO]*[ERR]
+& algeq                    delayed reactive power logic, underexcited
+[IUEX2]-[ACT]*[QU]*[ERR]
+& algeq                    SW1, overexcited
+[IOEX]-equal({SW1},0.d0)*[IOEX1]-(1.d0-equal({SW1},0.d0))*[IOEX2]
+& algeq                    SW1, underexcited
+[IUEX]-equal({SW1},0.d0)*[IUEX1]-(1.d0-equal({SW1},0.d0))*[IUEX2]
+& pidlim                   PI with non-windup limits, overexcited (Annex E, Figure E.7)
+IOEX
+POEX
+{KPoex}
+{KIoex}
+0.d0
+0.d0
+{VSCLmin}
+{VSCLmax}
+& pidlim                   PI with non-windup limits, underexcited (Annex E, Figure E.7)
+IUEX
+PUEX
+{KPuex}
+{KIuex}
+0.d0
+0.d0
+{VSCLmin}
+{VSCLmax}
+& max1v1c                  overexcited output, not below zero
+POEX
+VOEX
+0.d0
+& max1v1c                  underexcited output, not below zero
+PUEX
+VUEX
+0.d0
+& algeq                    output: underexcited less overexcited
+[vsclsum]-[VUEX]+[VOEX]
+& algeq                    take-over input of the OEL gate, never winning
+[vscloel]-9999.d0
+& algeq                    take-over input of the UEL gate, never winning
+[vscluel]+9999.d0

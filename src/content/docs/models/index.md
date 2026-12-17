@@ -11,7 +11,7 @@ syntax that references these models, see
 ## How a Model Name Resolves
 
 RAMSES adds the family prefix (`exc_`, `tor_`, `inj_`, `twop_`) automatically, so
-`AC1A` and `exc_AC1A` are the same model. Names are **case sensitive**.
+`AC1C` and `exc_AC1C` are the same model. Names are **case sensitive**. The stabilizer and limiter slots take the bare name only: `PSS PSS2C`, not `PSS pss_PSS2C`.
 
 A model can be in one of three states, and the tables below say which:
 
@@ -40,13 +40,14 @@ route.
 | `GENERIC` | Registered, since 3.57 | [Generic Exciters](/models/exciters/generic/) |
 | `kundur` | Registered | [Basic Exciters](/models/exciters/basic/) |
 | `AVR_DG` | Registered, since 3.76 | [Generic Exciters](/models/exciters/generic/) |
-| `AC1A`, `AC4A`, `IEEET5` | Registered | [Exciter Models](/models/exciters/) |
-| `ST1A`, `ST1A_IEEEST`, `ST1A_PSS2B`, `ST1A_PSS4B` | Registered | [Exciter Models](/models/exciters/) |
-| `SEXS`, `SEXS_IEEEST` | Registered | [Exciter Models](/models/exciters/) |
-| `EXPIC1_PSS2B` | Registered | [Exciter Models](/models/exciters/) |
-| `ENTSOE_simp` | Registered | [Exciter Models](/models/exciters/) |
-| `AC1A_MAXEX2`, `AC1A_RETRO`, `AC1A_RETRO_PSS4B`, `AC8B`, `AC8B_PSS3B_lim`, `DC3A`, `EXPIC1`, `EXPIC1_PSS2B_MAXEX2`, `SEXS_STAB3_lim`, `ST1A_IEEEST_MAXEX2`, `ST1A_lim`, `ST1A_PSS2B_MAXEX2`, `ST1A_PSS3B`, `ST1A_PSS4B_MAXEX2`, `ST2A` | Registered, since 3.79 | [Exciter Models](/models/exciters/) |
-| `AC8B_lim` | Registered, since 3.89 | [Exciter Models](/models/exciters/) |
+| `DC1C`, `DC2C`, `DC4C` | Registered, since 3.89 | [IEEE DC Exciters](/models/exciters/ieee-dc/) |
+| `DC3A` | Registered; its present data since 3.89 | [IEEE DC Exciters](/models/exciters/ieee-dc/) |
+| `AC1C` to `AC11C` | Registered, since 3.89 | [IEEE AC Exciters](/models/exciters/ieee-ac/) |
+| `ST1C` to `ST10C` | Registered, since 3.89 | [IEEE ST Exciters](/models/exciters/ieee-st/) |
+| `PSS1A`, `PSS2C` to `PSS7C` (slot `PSS`) | Registered, since 3.89 | [Stabilizers and Limiters](/models/exciters/stabilizers-limiters/) |
+| `OEL2C`, `OEL3C`, `OEL4C` (slot `OEL`) | Registered, since 3.89 | [Stabilizers and Limiters](/models/exciters/stabilizers-limiters/) |
+| `UEL1`, `UEL2C` (slot `UEL`) | Registered, since 3.89 | [Stabilizers and Limiters](/models/exciters/stabilizers-limiters/) |
+| `SCL1C`, `SCL2C` (slot `SCL`) | Registered, since 3.89 | [Stabilizers and Limiters](/models/exciters/stabilizers-limiters/) |
 
 ## Governors
 
@@ -57,8 +58,12 @@ route.
 | `CONSTANT`, `1ST_ORDER` | Built in | [Basic and Generic Governors](/models/governors/generic/) |
 | `HYDRO_GENERIC1`, `THERMAL_GENERIC1` | Built in | [Basic and Generic Governors](/models/governors/generic/) |
 | `HYDRO_DG` | Registered, since 3.76 | [Basic and Generic Governors](/models/governors/generic/) |
-| `DEGOV1`, `ENTSOE_simp` | Registered, since 3.40 | [IEEE Governors](/models/governors/ieee/) |
-| `GAST`, `TGOV1`, `HYGOV` | Registered, since 3.50 | [IEEE Governors](/models/governors/ieee/) |
+| `DEGOV1` | Registered, since 3.40 | [Other Governors](/models/governors/other/) |
+| `GAST`, `HYGOV` | Registered, since 3.50 | [Gas](/models/governors/ieee-gas/) and [Hydro Turbine Governors](/models/governors/ieee-hydro/) |
+| `TGOV1` | Registered, since 3.50; its present data since 3.89 | [Steam Turbine Governors](/models/governors/ieee-steam/) |
+| `IEEEG1`, `IEEEG1_LCFB1`, `IEESGO` | Registered, since 3.89 | [Steam Turbine Governors](/models/governors/ieee-steam/) |
+| `GGOV1`, `GT1`, `CIGRE_GT`, `CIGRE_CCPP` | Registered, since 3.89 | [Gas Turbine Governors](/models/governors/ieee-gas/) |
+| `HGOV_MH`, `HGOV_PID`, `HGOV_DD`, `HGOV_LL`, `HGOV_PID_KAPLAN` | Registered, since 3.89 | [Hydro Turbine Governors](/models/governors/ieee-hydro/) |
 | `GASTURBM`, `GOVCLASM`, `GOVHYDR`, `GOVNUC` | Built in, since 3.79 | [Plant Governors](/models/governors/plant/) |
 
 ## Injectors

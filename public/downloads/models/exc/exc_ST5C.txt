@@ -1,0 +1,205 @@
+exc
+ST5C
+! IEEE Std 421.5-2016, clause 8.11, Figure 25: Type ST5C static potential source excitation system
+! Voltage transducer and load compensation: clause 5, Figure 2
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/exciters/ieee-st/#st5c
+!
+! Stabilizer and limiters come from the PSS, OEL, UEL and SCL slots of SYNC_MACH.
+! The stabilizer output enters after the take-over limits. The selectors give the
+! input location of each limiter signal, as lettered in Figure 25:
+! OEL_LOC, UEL_LOC, SCL_LOC 1 summation point (a), 2 take-over at the voltage regulator input (b).
+! The UEL is active when its input at (b) is the output of the HV gate, and the OEL
+! when its input at (b) is the output of the LV gate; an active UEL selects the UEL
+! lead-lags (SWUEL) and an active OEL the OEL lead-lags (SWOEL).
+! The first lead-lag of each path is limited to [VRMIN/KR, VRMAX/KR].
+
+%data
+
+RC        ! resistive component of load compensation (pu)
+XC        ! reactance component of load compensation (pu)
+TR        ! regulator input filter time constant (s)
+KR        ! regulator gain (pu)
+TB1       ! voltage regulator denominator (lag) time constant, first block (s)
+TC1       ! voltage regulator numerator (lead) time constant, first block (s)
+TB2       ! voltage regulator denominator (lag) time constant, second block (s)
+TC2       ! voltage regulator numerator (lead) time constant, second block (s)
+TUB1      ! UEL regulator denominator (lag) time constant, first block (s)
+TUC1      ! UEL regulator numerator (lead) time constant, first block (s)
+TUB2      ! UEL regulator denominator (lag) time constant, second block (s)
+TUC2      ! UEL regulator numerator (lead) time constant, second block (s)
+TOB1      ! OEL regulator denominator (lag) time constant, first block (s)
+TOC1      ! OEL regulator numerator (lead) time constant, first block (s)
+TOB2      ! OEL regulator denominator (lag) time constant, second block (s)
+TOC2      ! OEL regulator numerator (lead) time constant, second block (s)
+VRMAX     ! maximum regulator output (pu)
+VRMIN     ! minimum regulator output (pu)
+KC        ! rectifier loading factor proportional to commutating reactance (pu)
+T1        ! thyristor bridge firing control equivalent time constant (s)
+OEL_LOC   ! input location of the overexcitation limiter output: 1 (a) or 2 (b)
+UEL_LOC   ! input location of the underexcitation limiter output: 1 (a) or 2 (b)
+SCL_LOC   ! input location of the stator current limiter outputs: 1 (a) or 2 (b)
+
+%parameters
+
+VC0   = vcomp([v],[p],[q],1.d0,{RC},{XC})
+VR0   = [vf]+{KC}*[if]
+VA0   = {VR0}/{KR}
+VREF  = {VC0}+{VA0}-[vs]-equal({OEL_LOC},1.d0)*[voelsum]-equal({UEL_LOC},1.d0)*[vuelsum]-equal({SCL_LOC},1.d0)*[vsclsum]
+
+%states
+
+VC1    = {VC0}
+VC     = {VC0}
+VERR   = {VA0}-[vs]
+UB     = equal({UEL_LOC},2.d0)*[vuelto]-9999.d0*(1.d0-equal({UEL_LOC},2.d0))
+SUB    = equal({SCL_LOC},2.d0)*[vscluel]-9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+OB     = equal({OEL_LOC},2.d0)*[voelto]+9999.d0*(1.d0-equal({OEL_LOC},2.d0))
+SOB    = equal({SCL_LOC},2.d0)*[vscloel]+9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+HVB1   = [VERR]
+HVB    = [VERR]
+LVB1   = [VERR]
+LVB    = [VERR]
+DU     = [UB]-max([VERR],[SUB])
+DO     = min([HVB],[SOB])-[OB]
+VSUM   = {VA0}
+A2     = {VA0}
+A1     = {VA0}
+U2     = {VA0}
+U1     = {VA0}
+O2     = {VA0}
+O1     = {VA0}
+SWU    = {VA0}
+SWO    = {VA0}
+RU     = {VR0}
+VR     = {VR0}
+VRC    = [vf]
+VTMIN  = [v]*{VRMIN}
+VTMAX  = [v]*{VRMAX}
+
+%observables
+
+VC
+VERR
+VSUM
+SWO
+VR
+vf
+v
+p
+q
+if
+
+%models
+
+& algeq                    load compensation
+[VC1]-vcomp([v],[p],[q],1.d0,{RC},{XC})
+& tf1p                     voltage transducer
+VC1
+VC
+1.d0
+{TR}
+& algeq                    voltage error with the summation point inputs (a)
+{VREF}-[VC]+equal({OEL_LOC},1.d0)*[voelsum]+equal({UEL_LOC},1.d0)*[vuelsum]+equal({SCL_LOC},1.d0)*[vsclsum]-[VERR]
+& algeq                    UEL input of HV gate b
+[UB]-equal({UEL_LOC},2.d0)*[vuelto]+9999.d0*(1.d0-equal({UEL_LOC},2.d0))
+& algeq                    SCL input of HV gate b
+[SUB]-equal({SCL_LOC},2.d0)*[vscluel]+9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+& max2v                    HV gate b
+VERR
+UB
+HVB1
+& max2v
+HVB1
+SUB
+HVB
+& algeq                    OEL input of LV gate b
+[OB]-equal({OEL_LOC},2.d0)*[voelto]-9999.d0*(1.d0-equal({OEL_LOC},2.d0))
+& algeq                    SCL input of LV gate b
+[SOB]-equal({SCL_LOC},2.d0)*[vscloel]-9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+& min2v                    LV gate b
+HVB
+OB
+LVB1
+& min2v
+LVB1
+SOB
+LVB
+& algeq                    UEL active when not below the other inputs of HV gate b
+[DU]-[UB]+max([VERR],[SUB])
+& algeq                    OEL active when not above the other inputs of LV gate b
+[DO]-min([HVB],[SOB])+[OB]
+& algeq                    stabilizer input
+[VSUM]-[LVB]-[vs]
+& tf1p1z                   voltage regulator, second lead-lag
+VSUM
+A2
+1.d0
+{TC2}
+{TB2}
+& tf1p1zlim                voltage regulator, first lead-lag
+A2
+A1
+1.d0
+{TC1}
+{TB1}
+{VRMIN}/{KR}
+{VRMAX}/{KR}
+& tf1p1z                   UEL regulator, second lead-lag
+VSUM
+U2
+1.d0
+{TUC2}
+{TUB2}
+& tf1p1zlim                UEL regulator, first lead-lag
+U2
+U1
+1.d0
+{TUC1}
+{TUB1}
+{VRMIN}/{KR}
+{VRMAX}/{KR}
+& tf1p1z                   OEL regulator, second lead-lag
+VSUM
+O2
+1.d0
+{TOC2}
+{TOB2}
+& tf1p1zlim                OEL regulator, first lead-lag
+O2
+O1
+1.d0
+{TOC1}
+{TOB1}
+{VRMIN}/{KR}
+{VRMAX}/{KR}
+& swsign                   SWUEL
+U1
+A1
+DU
+SWU
+& swsign                   SWOEL
+O1
+SWU
+DO
+SWO
+& algeq                    regulator gain
+[RU]-{KR}*[SWO]
+& lim                      regulator output limits
+RU
+VR
+{VRMIN}
+{VRMAX}
+& algeq                    regulator output less the commutation drop KC.IFD
+[VRC]-[VR]+{KC}*[if]
+& algeq                    lower limit of the bridge output
+[VTMIN]-[v]*{VRMIN}
+& algeq                    upper limit of the bridge output
+[VTMAX]-[v]*{VRMAX}
+& tf1pvlim                 thyristor bridge
+VRC
+vf
+VTMIN
+VTMAX
+1.d0
+{T1}

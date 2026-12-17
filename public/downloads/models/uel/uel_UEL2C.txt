@@ -1,0 +1,183 @@
+uel
+UEL2C
+! IEEE Std 421.5-2016, clause 11.4, Figure 47: Type UEL2C underexcitation limiter
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/exciters/stabilizers-limiters/#uel2c
+!
+! The limit characteristic Q'(P') passes through the seven points (P0,Q0) to
+! (P6,Q6), given in increasing P and valid at VT = 1 pu (Figures 48 and 49), and
+! is extended linearly beyond the first and the last point. A characteristic of
+! fewer segments places the remaining points on the extension of its last segment.
+! Its initial value QP0 comes from pwlinv, the inverse of a curve given in
+! increasing y, which interpolates Q' in P' with the two sets of points exchanged.
+! The voltage bias logic of footnote (a) is u = max(VTF, min(1, VTF/Vbias)), which
+! is the same for 0 < Vbias <= 1; Vbias = 1 gives u = VTF.
+! SW1 = 0 is position A (fixed gain Kfix), otherwise position B, the gain Kadj of
+! Equation (10) through a lag with limits 0.1 and 1; XQ is the quadrature axis
+! synchronous reactance of the machine (pu), used in position B only but to be
+! given positive in both positions.
+! The stabilizing signal VF of the voltage regulator and the signal VFB of the ST7C
+! exciter are not inputs of a slot model, so the KUF and KFB paths of Figure 47
+! are not represented.
+! The PI starts at VUImin when KUI is not zero, which assumes the operating point
+! inside the limit; with KUI = 0 it is the gain KUL.
+
+%data
+
+TUV        ! voltage filter time constant (s)
+TUP        ! active power filter time constant (s)
+TUQ        ! reactive power filter time constant (s)
+Vbias      ! voltage bias (pu)
+K1         ! voltage exponent of the active power input of the table (0, 1 or 2)
+K2         ! voltage exponent of the reactive power output of the table (0, 1 or 2)
+TQref      ! reactive power reference time constant (s)
+Kfix       ! fixed gain reduction factor
+Tadj       ! adjustable gain reduction time constant (s)
+SW1        ! gain reduction switch, 0 fixed, 1 adjustable
+XQ         ! quadrature axis synchronous reactance (pu)
+KUI        ! integral gain (1/s)
+KUL        ! proportional gain
+VUImax     ! upper limit of the PI (pu)
+VUImin     ! lower limit of the PI (pu)
+TU1        ! lead time constant, first block (s)
+TU2        ! lag time constant, first block (s)
+TU3        ! lead time constant, second block (s)
+TU4        ! lag time constant, second block (s)
+VUELmax1   ! upper limit of the output (pu)
+VUELmin1   ! lower limit of the output (pu)
+VUELmax2   ! upper limit of the first lead-lag (pu)
+VUELmin2   ! lower limit of the first lead-lag (pu)
+P0         ! characteristic, first point, active power (pu)
+Q0         ! characteristic, first point, reactive power (pu)
+P1
+Q1
+P2
+Q2
+P3
+Q3
+P4
+Q4
+P5
+Q5
+P6
+Q6
+
+%parameters
+
+U0    = max([v],min(1.d0,[v]/{Vbias}))                    ! initial voltage after the bias logic
+PP0   = [p]/{U0}**{K1}                                    ! initial normalized active power
+QP0   = pwlinv({PP0},(/{Q0},{Q1},{Q2},{Q3},{Q4},{Q5},{Q6}/),(/{P0},{P1},{P2},{P3},{P4},{P5},{P6}/))
+KADJ0 = ([v]**2/{XQ}+[q])/dsqrt(([v]**2/{XQ}+[q])**2+[p]**2)  ! initial gain of Equation (10)
+GAIN0 = merge({Kfix},max(min({KADJ0},1.d0),0.1d0),{SW1}==0.d0)  ! initial gain reduction
+ERR0  = {U0}**{K2}*{QP0}-[q]                              ! initial error
+
+%states
+
+VTF    = [v]
+U      = {U0}
+PF     = {PP0}
+PP     = {PP0}
+QP     = {QP0}
+QR0    = {U0}**{K2}*{QP0}
+QREF   = {U0}**{K2}*{QP0}
+QTF    = [q]
+VUERR  = {ERR0}
+KADJ   = {KADJ0}
+KADJF  = max(min({KADJ0},1.d0),0.1d0)
+GAIN   = {GAIN0}
+EG     = {GAIN0}*{ERR0}
+VUI    = merge({VUImin},max(min({KUL}*{GAIN0}*{ERR0},{VUImax}),{VUImin}),{KUI}/=0.d0)
+VLL    = max(min([VUI],{VUELmax2}),{VUELmin2})
+vuel   = max(min([VLL],{VUELmax1}),{VUELmin1})
+
+%observables
+
+vuel
+VUERR
+QREF
+
+%models
+
+& tf1p                     voltage filter
+v
+VTF
+1.
+{TUV}
+& algeq                    voltage bias logic
+[U]-max([VTF],min(1.d0,[VTF]/{Vbias}))
+& algeq                    active power times F1
+[PF]*[U]**{K1}-[p]
+& tf1p                     active power filter
+PF
+PP
+1.
+{TUP}
+& pwlin7                   UEL limit characteristic
+PP
+QP
+{P0}
+{Q0}
+{P1}
+{Q1}
+{P2}
+{Q2}
+{P3}
+{Q3}
+{P4}
+{Q4}
+{P5}
+{Q5}
+{P6}
+{Q6}
+& algeq                    characteristic times F2
+[QR0]-[U]**{K2}*[QP]
+& tf1p                     reactive power reference filter
+QR0
+QREF
+1.
+{TQref}
+& tf1p                     reactive power filter
+q
+QTF
+1.
+{TUQ}
+& algeq                    error
+[VUERR]-[QREF]+[QTF]
+& algeq                    adjustable gain, Equation (10)
+[KADJ]*dsqrt(([v]**2/{XQ}+[q])**2+[p]**2)-[v]**2/{XQ}-[q]
+& tf1plim                  adjustable gain filter
+KADJ
+KADJF
+1.
+{Tadj}
+0.1d0
+1.d0
+& algeq                    gain reduction switch SW1
+[GAIN]-merge({Kfix},[KADJF],{SW1}==0.d0)
+& algeq                    reduced error
+[EG]-[GAIN]*[VUERR]
+& pidlim                   PI with non-windup limits (Annex E, Figure E.7)
+EG
+VUI
+{KUL}
+{KUI}
+0.d0
+0.d0
+{VUImin}
+{VUImax}
+& tf1p1zlim                first lead-lag with non-windup limits
+VUI
+VLL
+1.
+{TU1}
+{TU2}
+{VUELmin2}
+{VUELmax2}
+& tf1p1zlim                second lead-lag with non-windup limits
+VLL
+vuel
+1.
+{TU3}
+{TU4}
+{VUELmin1}
+{VUELmax1}

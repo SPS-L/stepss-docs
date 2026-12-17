@@ -1,0 +1,187 @@
+exc
+ST9C
+! IEEE Std 421.5-2016, clause 8.17, Figure 29: Type ST9C static potential-compound source
+! excitation system
+! Rectifier regulation: Annex D
+! Voltage transducer and load compensation: clause 5, Figure 2
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/exciters/ieee-st/#st9c
+!
+! Stabilizer and limiters come from the PSS, OEL, UEL and SCL slots of SYNC_MACH.
+! The stabilizer output enters at the voltage error. The selectors give the input
+! location of each limiter signal, as lettered in Figure 29:
+! OEL_LOC, UEL_LOC, SCL_LOC 1 summation point at the voltage error (a), 2 take-over (b).
+! The differential stage sTCD/(1+sTBD).VC acts through a dead band of +-ZA.
+! The voltage regulator output is VHV + Z, with VHV the output of the HV gate after
+! the gain KA and Z the state of the integral path, which follows the output of the LV gate
+! with time constant TA, or TAUEL while the UEL acts at the HV gate: the weight
+! W = KU.(VHV - KA.VERR), limited to [0, 1], selects 1/TAUEL against 1/TA.
+! SW1 1 is position A, VE = |KP.VT + j(KI + KP.XL).IT|, with the complex gain KP of
+! magnitude KP and angle THETAP; SW1 2 is position B, VE = KP.
+
+%data
+
+RC        ! resistive component of load compensation (pu)
+XC        ! reactance component of load compensation (pu)
+TR        ! regulator input filter time constant (s)
+TCD       ! time constant of the differential part of the AVR (s)
+TBD       ! filter time constant of the differential part of the AVR (s)
+ZA        ! dead band of the differential part (pu)
+KA        ! AVR gain (pu)
+KU        ! gain associated with the activation of the take-over UEL (pu)
+TA        ! time constant of the AVR (s)
+TAUEL     ! time constant of the underexcitation limiter (s)
+VRMIN     ! minimum regulator output (pu)
+VRMAX     ! maximum regulator output (pu)
+KAS       ! power converter gain (pu)
+TAS       ! equivalent time constant of the power converter firing control (s)
+KP        ! potential circuit (voltage) gain coefficient (pu)
+THETAP    ! potential circuit phase angle (degrees)
+KI        ! potential circuit (current) gain coefficient (pu)
+XL        ! reactance associated with the compound source (pu)
+SW1       ! power source selector: 1 position A, 2 position B
+KC        ! rectifier loading factor proportional to commutating reactance (pu)
+VBMAX     ! maximum available exciter voltage (pu)
+OEL_LOC   ! input location of the overexcitation limiter output: 1 (a) or 2 (b)
+UEL_LOC   ! input location of the underexcitation limiter output: 1 (a) or 2 (b)
+SCL_LOC   ! input location of the stator current limiter outputs: 1 (a) or 2 (b)
+
+%parameters
+
+PA   = {KP}*dcos({THETAP}*0.0174532925199433d0)
+PB   = {KP}*dsin({THETAP}*0.0174532925199433d0)
+PC   = {KI}+{PA}*{XL}
+PD   = {PB}*{XL}
+VC0  = vcomp([v],[p],[q],1.d0,{RC},{XC})
+VE0  = equal({SW1},2.d0)*{KP}+(1.d0-equal({SW1},2.d0))*dsqrt(({PA}*[v]+({PC}*[q]-{PD}*[p])/[v])**2+({PB}*[v]+({PC}*[p]+{PD}*[q])/[v])**2)
+VB0  = min(vrectif([if],{VE0},{KC}),{VBMAX})
+VA0  = [vf]/{VB0}
+Z0   = {VA0}/{KAS}
+VREF = {VC0}-[vs]-equal({OEL_LOC},1.d0)*[voelsum]-equal({UEL_LOC},1.d0)*[vuelsum]-equal({SCL_LOC},1.d0)*[vsclsum]
+
+%states
+
+VC1    = {VC0}
+VC     = {VC0}
+VD     = 0.d0
+VDL    = 0.d0
+VERR   = 0.d0
+VK     = 0.d0
+UB     = equal({UEL_LOC},2.d0)*[vuelto]-9999.d0*(1.d0-equal({UEL_LOC},2.d0))
+SUB    = equal({SCL_LOC},2.d0)*[vscluel]-9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+HVB1   = 0.d0
+HVB    = 0.d0
+YU     = {Z0}
+YL     = {Z0}
+OB     = equal({OEL_LOC},2.d0)*[voelto]+9999.d0*(1.d0-equal({OEL_LOC},2.d0))
+SOB    = equal({SCL_LOC},2.d0)*[vscloel]+9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+LVB1   = {Z0}
+LVB    = {Z0}
+WU     = 0.d0
+W      = 0.d0
+RATE   = 0.d0
+Z      = {Z0}
+VA     = {VA0}
+VE     = {VE0}
+VBU    = vrectif([if],{VE0},{KC})
+VB     = {VB0}
+
+%observables
+
+VC
+VD
+VERR
+HVB
+Z
+LVB
+W
+VA
+VB
+vf
+v
+p
+q
+if
+
+%models
+
+& algeq                    load compensation
+[VC1]-vcomp([v],[p],[q],1.d0,{RC},{XC})
+& tf1p                     voltage transducer
+VC1
+VC
+1.d0
+{TR}
+& tfder1p                  differential stage sTCD/(1+sTBD)
+VC
+VD
+{TCD}/{TBD}
+{TBD}
+& lim                      differential stage within the dead band
+VD
+VDL
+-{ZA}
+{ZA}
+& algeq                    voltage error with the stabilizer, the dead band output and the summation point inputs (a)
+{VREF}-[VC]-[VD]+[VDL]+[vs]+equal({OEL_LOC},1.d0)*[voelsum]+equal({UEL_LOC},1.d0)*[vuelsum]+equal({SCL_LOC},1.d0)*[vsclsum]-[VERR]
+& algeq                    AVR gain
+[VK]-{KA}*[VERR]
+& algeq                    UEL input of HV gate b
+[UB]-equal({UEL_LOC},2.d0)*[vuelto]+9999.d0*(1.d0-equal({UEL_LOC},2.d0))
+& algeq                    SCL input of HV gate b
+[SUB]-equal({SCL_LOC},2.d0)*[vscluel]+9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+& max2v                    HV gate b
+VK
+UB
+HVB1
+& max2v
+HVB1
+SUB
+HVB
+& algeq                    proportional and integral paths
+[YU]-[HVB]-[Z]
+& lim                      regulator output limits
+YU
+YL
+{VRMIN}
+{VRMAX}
+& algeq                    OEL input of LV gate b
+[OB]-equal({OEL_LOC},2.d0)*[voelto]-9999.d0*(1.d0-equal({OEL_LOC},2.d0))
+& algeq                    SCL input of LV gate b
+[SOB]-equal({SCL_LOC},2.d0)*[vscloel]-9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+& min2v                    LV gate b
+YL
+OB
+LVB1
+& min2v
+LVB1
+SOB
+LVB
+& algeq                    take-over UEL activation
+[WU]-{KU}*([HVB]-[VK])
+& lim                      weight of the UEL time constant
+WU
+W
+0.d0
+1.d0
+& algeq                    rate of the integral path
+[RATE]-([W]/{TAUEL}+(1.d0-[W])/{TA})*([LVB]-[Z])
+& int                      integral path
+RATE
+Z
+1.d0
+& tf1p                     power converter
+LVB
+VA
+{KAS}
+{TAS}
+& algeq                    power source
+[VE]-equal({SW1},2.d0)*{KP}-(1.d0-equal({SW1},2.d0))*dsqrt(({PA}*[v]+({PC}*[q]-{PD}*[p])/[v])**2+({PB}*[v]+({PC}*[p]+{PD}*[q])/[v])**2)
+& algeq                    rectifier regulation, VE.FEX(KC.IFD/VE)
+[VBU]-vrectif([if],[VE],{KC})
+& min1v1c                  maximum available exciter voltage
+VBU
+VB
+{VBMAX}
+& algeq                    field voltage
+[vf]-[VA]*[VB]

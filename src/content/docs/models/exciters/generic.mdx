@@ -7,75 +7,92 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 
 Generic voltage regulators with optional stabilizer and limiter stages, and the regulator of a diesel generator. `GENERIC1` and `GENERIC2` are built in and written in uppercase with no prefix; `GENERIC` and `AVR_DG` are registered, and RAMSES adds the `exc_` prefix automatically.
 
-The `EXC` sub-record these models are entered with, and the table of IEEE model variants, are on the [Exciter Models](/models/exciters/) page.
+The `EXC` sub-record these models are entered with is on the [Exciter Models](/models/exciters/) page. None of them reads the stabilizer and limiter slots: their stabilizer and limiters are built in.
 
 ## GENERIC1 (`exc_generic1`)
 
 The data-file model name is `GENERIC1`.
 
 <img src="/images/models/exc-generic1-light.svg"
-     alt="exc_generic1 block diagram. The terminal voltage is subtracted from Vref, summed with the stabiliser signal and the over-excitation limiter output, and the error drives an AVR of gain G with a lead-lag of TA and TB and an exciter lag TE limited between L3 and L4. The stabiliser takes speed or active power through a washout of gain KPSS and two lead-lag stages, and an inverse-time OEL acts on the field current."
+     alt="exc_generic1 block diagram. The terminal voltage is subtracted from the reference V0 and summed with the stabiliser signal; a low value gate then lets the over-excitation limiter take over, and the result drives an AVR of gain G with a lead-lag of TA and TB and an exciter lag TE limited between L3 and L4. The stabiliser takes speed or active power through a washout KPSS s/(1+sTW) and two lead-lag stages; the limiter acts on the field current after a timer."
      class="dark:sl-hidden" />
 <img src="/images/models/exc-generic1-dark.svg"
-     alt="exc_generic1 block diagram. The terminal voltage is subtracted from Vref, summed with the stabiliser signal and the over-excitation limiter output, and the error drives an AVR of gain G with a lead-lag of TA and TB and an exciter lag TE limited between L3 and L4. The stabiliser takes speed or active power through a washout of gain KPSS and two lead-lag stages, and an inverse-time OEL acts on the field current."
+     alt="exc_generic1 block diagram. The terminal voltage is subtracted from the reference V0 and summed with the stabiliser signal; a low value gate then lets the over-excitation limiter take over, and the result drives an AVR of gain G with a lead-lag of TA and TB and an exciter lag TE limited between L3 and L4. The stabiliser takes speed or active power through a washout KPSS s/(1+sTW) and two lead-lag stages; the limiter acts on the field current after a timer."
      class="light:sl-hidden" />
 
 ### Scientific Description
 
-The `exc_generic1` model is a **generic AVR with OEL (Over-Excitation Limiter) and PSS**, implemented in Fortran. It includes a proportional–integral AVR, a PSS acting on rotor speed or active power, and an inverse-time OEL.
+The `exc_generic1` model is a **generic AVR with a stabilizer and an overexcitation limiter**, implemented in Fortran: a lead-lag regulator and a first-order exciter, a stabilizer on rotor speed or active power, and an overexcitation limiter that takes over the regulator input after a time that depends on the field overcurrent.
 
 **AVR:**
 
-The excitation system uses a first-order integrating controller (washout or PI-type, set by the gain $G$ and time constants $T_A$, $T_B$) with output limits $[L_3,\, L_4]$:
+The regulator error $e$ (see the limiter below) drives a lead-lag of gain $G$ and an exciter lag, whose output is held within $[L_3,\, L_4]$ without windup:
 
 $$
-V_f(s) = G \cdot \frac{1 + s T_A}{1 + s T_B} \cdot \left(V_{ref} - V\right) \cdot \frac{1}{1 + s T_E}
+v_f(s) = \frac{G\,(1 + s T_A)}{1 + s T_B} \cdot \frac{1}{1 + s T_E}\, e(s)
 $$
 
-**PSS (speed or power input, selectable):**
+The voltage reference $V_0$ is computed at initialisation, $V_0 = V + v_f/G$.
 
-Input signal is selected by `SPEEDIN`: 1 = rotor speed $\omega$, 0 = electrical power $P$.
+**Stabilizer:**
+
+The input is $u = \mathrm{SPEEDIN}\cdot\omega + (1 - \mathrm{SPEEDIN})\cdot P$: `SPEEDIN` = 1 takes the rotor speed, 0 the active power, and a value in between a weighted sum of the two.
 
 $$
-V_{PSS}(s) = K_{PSS} \cdot \frac{s T_W}{1 + s T_W} \cdot \frac{1 + s T_1}{1 + s T_2} \cdot \frac{1 + s T_3}{1 + s T_4} \cdot u(s)
+\Delta V_{PSS}(s) = \frac{K_{PSS}\, s}{1 + s T_W} \cdot \frac{1 + s T_1}{1 + s T_2} \cdot \frac{1 + s T_3}{1 + s T_4}\; u(s)
 $$
 
-Output is clamped to $[DV_{MIN},\, DV_{MAX}]$.
+The output is clamped to $[DV_{MIN},\, DV_{MAX}]$. The washout gain $K_{PSS}$ is in pu·s: a gain $K$ given for the form $K\,sT_W/(1+sT_W)$, as in the IEEE PSS1A stabilizer, is entered as $K_{PSS} = K\,T_W$.
 
-**OEL (inverse-time limiter):**
+**Overexcitation limiter:**
 
-The OEL monitors field current $I_f$. When $I_f > IFLIM$, a timer begins accumulating via:
+A timer $x_t$ starts at $L_1$ (negative) and is held within $[L_1,\, L_2]$ without windup. Its rate depends on the field current $i_f$:
 
-- Dead zone $d$ and phase $f$ parameters control OEL activation thresholds.
-- The OEL integrates the overcurrent error and reduces $V_{ref}$ once the timer reaches threshold $L_1$, with output range $[L_1, L_2]$.
+$$
+\dot{x}_t = \begin{cases}
+-1 & i_f - IFLIM < d \\
+0 & d \le i_f - IFLIM < 0 \\
+f + S\,(i_f - IFLIM) & i_f \ge IFLIM
+\end{cases}
+$$
+
+with $d < 0$, so that the timer runs down below $IFLIM + d$, holds in the band between $IFLIM + d$ and $IFLIM$, and charges above $IFLIM$. While $x_t \le 0$ the regulator error is $e = V_0 - V + \Delta V_{PSS}$. Once $x_t > 0$ the limiter takes over through a low value gate:
+
+$$
+e = \min\bigl(V_0 - V + \Delta V_{PSS},\; K_2\,(i_f - IFLIM)\bigr)
+$$
+
+$K_2$ is negative, so the limiter lowers the excitation while the field current is above $IFLIM$.
 
 **Parameters from Fortran source** (`prm` array):
 
 | Index | Name | Description |
 |-------|------|-------------|
-| 1 | `IFLIM` | Field current OEL threshold (pu) |
-| 2 | `d` | OEL dead zone (pu) |
-| 3 | `f` | OEL phase characteristic |
-| 4 | `S` | AVR setpoint input (usually 0 = $V$) |
-| 5 | `K1` | AVR lead numerator gain |
-| 6 | `K2` | AVR lag denominator gain |
-| 7 | `L1` | OEL integrator lower limit (pu) |
-| 8 | `L2` | OEL integrator upper limit (pu) |
-| 9 | `G` | AVR overall gain |
+| 1 | `IFLIM` | Field current threshold of the limiter (pu) |
+| 2 | `d` | Width of the band below `IFLIM` in which the timer holds, negative (pu) |
+| 3 | `f` | Charging rate of the timer at `IFLIM` |
+| 4 | `S` | Charging rate of the timer per unit of field overcurrent (1/pu) |
+| 5 | `K1` | Not used |
+| 6 | `K2` | Limiter gain on $i_f - IFLIM$, negative (pu/pu) |
+| 7 | `L1` | Lower limit and initial value of the timer, negative (s) |
+| 8 | `L2` | Upper limit of the timer (s) |
+| 9 | `G` | AVR gain (pu/pu) |
 | 10 | `TA` | AVR lead time constant (s) |
 | 11 | `TB` | AVR lag time constant (s) |
 | 12 | `TE` | Exciter time constant (s) |
-| 13 | `L3` | AVR output lower limit (pu) |
-| 14 | `L4` | AVR output upper limit (pu) |
-| 15 | `SPEEDIN` | PSS input signal: 1 = speed, 0 = power |
-| 16 | `KPSS` | PSS gain |
-| 17 | `Tw` | PSS washout time constant (s) |
-| 18 | `T1` | PSS lead–lag 1 zero (s) |
-| 19 | `T2` | PSS lead–lag 1 pole (s) |
-| 20 | `T3` | PSS lead–lag 2 zero (s) |
-| 21 | `T4` | PSS lead–lag 2 pole (s) |
-| 22 | `DVMIN` | PSS output lower limit (pu) |
-| 23 | `DVMAX` | PSS output upper limit (pu) |
+| 13 | `L3` | Minimum field voltage (pu) |
+| 14 | `L4` | Maximum field voltage (pu) |
+| 15 | `SPEEDIN` | Stabilizer input weight: 1 speed, 0 active power |
+| 16 | `KPSS` | Stabilizer washout gain; 0 disables the stabilizer (pu·s) |
+| 17 | `Tw` | Stabilizer washout time constant (s) |
+| 18 | `T1` | First lead-lag numerator time constant (s) |
+| 19 | `T2` | First lead-lag denominator time constant (s) |
+| 20 | `T3` | Second lead-lag numerator time constant (s) |
+| 21 | `T4` | Second lead-lag denominator time constant (s) |
+| 22 | `DVMIN` | Stabilizer output lower limit (pu) |
+| 23 | `DVMAX` | Stabilizer output upper limit (pu) |
+
+The additional parameter `V0` (index 24) is the voltage reference computed at initialisation.
 
 ### Usage Example
 
@@ -221,7 +238,7 @@ $$
 \Delta V_{Q} = K_{QP} \left(Q^{*} - Q\right) + x_{Q}
 $$
 
-clamped to $[L_5,\, L_6]$. Setting $K_{QP} = K_{QI} = 0$ leaves the loop dormant and the
+clamped to $[L_5,\, L_6]$; the integrator $x_Q$ itself is not limited. Setting $K_{QP} = K_{QI} = 0$ leaves the loop dormant and the
 model reduces to `GENERIC1`.
 
 **Parameters:**
@@ -388,89 +405,112 @@ TOR  HYDRO_DG
 The data-file model name is `GENERIC2`.
 
 <img src="/images/models/exc-generic2-light.svg"
-     alt="exc_generic2 block diagram. The terminal voltage is compensated for line drop with Xc and Rc, subtracted from Vref and summed with the stabiliser and over-excitation limiter signals. The error drives a combined proportional, integral and transient-gain-reduction regulator, an amplifier of gain KA and time constant TA, and an AC exciter of time constant TE with the saturation term SE."
+     alt="exc_generic2 block diagram. The voltage compensated with Xc is subtracted from Vref and summed with the stabiliser signal. The error drives a lead-lag or a PI regulator, chosen by C, an amplifier KA/(1+sTA) with limits, and, when G = 0, a rotating exciter of time constant TE with saturation. The field voltage is then held within limits proportional to the terminal voltage, which the over-excitation limiter lowers to perm after a definite time and the under-excitation limiter raises to LimInf."
      class="dark:sl-hidden" />
 <img src="/images/models/exc-generic2-dark.svg"
-     alt="exc_generic2 block diagram. The terminal voltage is compensated for line drop with Xc and Rc, subtracted from Vref and summed with the stabiliser and over-excitation limiter signals. The error drives a combined proportional, integral and transient-gain-reduction regulator, an amplifier of gain KA and time constant TA, and an AC exciter of time constant TE with the saturation term SE."
+     alt="exc_generic2 block diagram. The voltage compensated with Xc is subtracted from Vref and summed with the stabiliser signal. The error drives a lead-lag or a PI regulator, chosen by C, an amplifier KA/(1+sTA) with limits, and, when G = 0, a rotating exciter of time constant TE with saturation. The field voltage is then held within limits proportional to the terminal voltage, which the over-excitation limiter lowers to perm after a definite time and the under-excitation limiter raises to LimInf."
      class="light:sl-hidden" />
 
 ### Scientific Description
 
-The `exc_generic2` model is a more detailed **generic AVR**. It includes a voltage compensator, a combined PI–proportional regulator, an AC exciter with saturation, a PSS, and an OEL.
+The `exc_generic2` model is a more detailed **generic AVR**, implemented in Fortran: a compensated voltage measurement, a regulator that is either a lead-lag or a PI controller, an amplifier, an optional rotating exciter with saturation, a stabilizer, and limiters that act on the limits of the field voltage.
 
-**Voltage measurement with line-drop compensation:**
+**Voltage measurement:**
 
-$$
-V_c = V + X_c \cdot I_q - R_c \cdot I_d \quad (\text{or simplified})
-$$
-
-**PI–proportional AVR with transient gain reduction:**
+With $i_p = P/V$ and $i_q = Q/V$, the compensated voltage is
 
 $$
-V_{AVR}(s) = \left(K_P + \frac{K_I}{s} + C \cdot \frac{1 + s T_C}{1 + s T_B}\right) \cdot K_A \cdot \frac{1}{1 + s T_A}(V_{ref} - V_c)
+V_c = \sqrt{(V - X_c\, i_q)^2 + (X_c\, i_p)^2}
 $$
 
-**AC exciter with saturation:**
+through a lag of time constant $T_r$ ($T_r = 0$ makes it algebraic). The voltage reference $V_{ref}$ is computed at initialisation.
+
+**Regulator and amplifier:**
+
+The error is $e = V_{ref} - V_c + \Delta V_{PSS}$. The selector `C`, which must be 0 or 1, picks the regulator:
 
 $$
-\frac{d V_E}{dt} = \frac{1}{T_E}\left[V_R - K_E \cdot V_E - S_E(V_E)\right]
+y = \frac{1 + s T_C}{1 + s T_B}\, e \quad (C = 1), \qquad
+y = \left(K_P + \frac{K_I}{s}\right) e \quad (C = 0)
 $$
 
-where $S_E(V_E)$ is the piecewise-linear saturation function defined by $(E_1, S_{E1})$ and $(E_2, S_{E2})$.
+With $C = 1$, $T_B = 0$ requires $T_C = 0$ and makes the regulator a unit gain. The amplifier $K_A/(1 + sT_A)$ follows, its output $V_R$ held within $[V_{rminD},\, V_{rmaxD}]$ without windup; $T_A = 0$ makes it algebraic.
 
-**PSS (type selectable by `typss`):**
+**Exciter:**
+
+The selector `G`, which must be 0 or 1, decides whether a rotating exciter is represented. With $G = 1$ the field voltage before its limits is $V_R$. With $G = 0$ it is the exciter output $V_E$:
 
 $$
-V_s(s) = K_{PSS} \cdot \frac{s T_W}{1 + s T_W} \cdot \frac{1 + s T_1}{1 + s T_2} \cdot \frac{1 + s T_3}{1 + s T_4} \cdot u(s)
+T_E\, \frac{d V_E}{dt} = V_R - \left(K_E + B\,\max(0,\, V_E - A)^2\right) V_E
 $$
 
-**OEL (inverse-time, three-segment):**
+The saturation is quadratic: $A$ and $B$ are computed from the two points $(E_1, S_{eE1})$ and $(E_2, S_{eE2})$, which must satisfy $0 < E_1 < E_2$ and $0 < S_{eE1} < S_{eE2}$, or both factors be zero, which removes it. $T_E$ must be nonzero.
 
-The OEL uses a three-level piecewise-linear characteristic $(s_1, T_{oel1})$, $(s_2, T_{oel2})$, $(s_3, T_{oel3})$ to compute the allowable overcurrent time.
+**Field voltage limits and limiters:**
+
+The field voltage is held within
+
+$$
+\max\bigl(V_{UEL},\; V_{rmin}\, V\bigr) \le v_f \le \min\bigl(V_{OEL},\; V_{rmax}\, V\bigr)
+$$
+
+where $V_{OEL}$ and $V_{UEL}$ start without effect. The overexcitation limiter is of definite time: a timer starts when the field current $i_f$ rises above $s_3$ and is reset if it falls back below $s_3$. The time allowed is $t_{oel3}$ while $i_f \le s_2$, $t_{oel2}$ while $i_f \le s_1$, $t_{oel1}$ while $i_f \le LimSup$, and zero above $LimSup$, so that the thresholds are in the order $s_3 < s_2 < s_1 < LimSup$. When the timer exceeds the time allowed, $V_{OEL}$ is set to `perm` and stays there for the rest of the simulation. The underexcitation limiter acts when $i_f$ falls below $LimInf$: $V_{UEL}$ is then raised to $LimInf$, and stays there too.
+
+**Stabilizer:**
+
+The input $u$ is selected by `typss`: 0 none, 1 the speed deviation $\omega - 1$, 2 the active power $P$, 3 the filtered speed derivative $s\,\omega/(1 + sT_f)$, which requires $T_f > 0$. With $W = 1$ the input passes a washout, with $W \ne 1$ a pure gain:
+
+$$
+\Delta V_{PSS}(s) = \frac{K_{PSS}\, s}{1 + s T_W} \cdot \frac{1 + s T_1}{1 + s T_2} \cdot \frac{1 + s T_3}{1 + s T_4}\; u(s) \quad (W = 1)
+$$
+
+or $K_{PSS}$ in place of the washout ($W \ne 1$), clamped to $\pm Lim$. With $W = 1$ the washout gain $K_{PSS}$ is in pu·s and must be nonzero: a gain $K$ given for the form $K\,sT_W/(1+sT_W)$, as in the IEEE PSS1A stabilizer, is entered as $K_{PSS} = K\,T_W$.
 
 **Parameters from Fortran `associate` block** (39 data parameters + 4 additional):
 
 | Index | Name | Description |
 |-------|------|-------------|
-| 1 | `Xc` | Line-drop compensation reactance (pu) |
-| 2 | `Tr` | Voltage measurement time constant (s) |
-| 3 | `C` | TGR numerator gain |
-| 4 | `Tc` | TGR lead time constant (s) |
-| 5 | `Tb` | TGR lag time constant (s) |
-| 6 | `Ka` | AVR proportional gain |
-| 7 | `Ta` | AVR time constant (s) |
-| 8 | `Ki` | AVR integral gain |
-| 9 | `Kp` | AVR proportional path gain |
-| 10 | `VrmaxD` | Regulator max (dynamic, pu) |
-| 11 | `VrminD` | Regulator min (dynamic, pu) |
-| 12 | `G` | Exciter overall gain |
-| 13 | `Ke` | Exciter self-excitation coefficient |
+| 1 | `Xc` | Compensation reactance (pu) |
+| 2 | `Tr` | Voltage measurement time constant, 0 algebraic (s) |
+| 3 | `C` | Regulator selector: 1 lead-lag, 0 PI |
+| 4 | `Tc` | Lead-lag numerator time constant, with C = 1 (s) |
+| 5 | `Tb` | Lead-lag denominator time constant, with C = 1 (s) |
+| 6 | `Ka` | Amplifier gain (pu/pu) |
+| 7 | `Ta` | Amplifier time constant, 0 algebraic (s) |
+| 8 | `Ki` | PI integral gain, with C = 0 (1/s) |
+| 9 | `Kp` | PI proportional gain, with C = 0 (pu/pu) |
+| 10 | `VrmaxD` | Amplifier output upper limit (pu) |
+| 11 | `VrminD` | Amplifier output lower limit (pu) |
+| 12 | `G` | Exciter selector: 1 no rotating exciter, 0 rotating exciter |
+| 13 | `Ke` | Exciter self-excitation constant (pu) |
 | 14 | `Te` | Exciter time constant (s) |
-| 15 | `E1` | Saturation breakpoint 1 (pu) |
+| 15 | `E1` | First saturation point (pu) |
 | 16 | `SeE1` | Saturation factor at $E_1$ |
-| 17 | `E2` | Saturation breakpoint 2 (pu) |
+| 17 | `E2` | Second saturation point (pu) |
 | 18 | `SeE2` | Saturation factor at $E_2$ |
-| 19 | `Vrmax` | Field voltage upper limit (pu) |
-| 20 | `Vrmin` | Field voltage lower limit (pu) |
-| 21 | `typss` | PSS input type (1 = speed, 2 = power) |
-| 22 | `W` | PSS input gain |
-| 23 | `Tf` | PSS derivative filter time constant (s) |
-| 24 | `Kpss` | PSS gain |
-| 25 | `Tw` | PSS washout time constant (s) |
-| 26 | `T1` | PSS lead–lag 1 zero (s) |
-| 27 | `T2` | PSS lead–lag 1 pole (s) |
-| 28 | `T3` | PSS lead–lag 2 zero (s) |
-| 29 | `T4` | PSS lead–lag 2 pole (s) |
-| 30 | `Lim` | PSS output symmetric limit (pu) |
-| 31 | `LimSup` | PSS upper asymmetric limit (pu) |
-| 32 | `s1` | OEL segment 1 (pu $I_f$) |
-| 33 | `toel1` | OEL time at segment 1 (s) |
-| 34 | `s2` | OEL segment 2 (pu $I_f$) |
-| 35 | `toel2` | OEL time at segment 2 (s) |
-| 36 | `s3` | OEL segment 3 (pu $I_f$) |
-| 37 | `toel3` | OEL time at segment 3 (s) |
-| 38 | `perm` | OEL permanent current limit (pu) |
-| 39 | `LimInf` | PSS lower asymmetric limit (pu) |
+| 19 | `Vrmax` | Field voltage upper limit per unit of terminal voltage (pu) |
+| 20 | `Vrmin` | Field voltage lower limit per unit of terminal voltage (pu) |
+| 21 | `typss` | Stabilizer input: 0 none, 1 speed deviation, 2 active power, 3 filtered speed derivative |
+| 22 | `W` | Washout switch: 1 washout, otherwise pure gain |
+| 23 | `Tf` | Speed derivative filter time constant, with typss = 3 (s) |
+| 24 | `Kpss` | Stabilizer gain (pu·s with W = 1) |
+| 25 | `Tw` | Stabilizer washout time constant (s) |
+| 26 | `T1` | First lead-lag numerator time constant (s) |
+| 27 | `T2` | First lead-lag denominator time constant (s) |
+| 28 | `T3` | Second lead-lag numerator time constant (s) |
+| 29 | `T4` | Second lead-lag denominator time constant (s) |
+| 30 | `Lim` | Stabilizer output limit, symmetric (pu) |
+| 31 | `LimSup` | Field current above which the limiter acts at once (pu) |
+| 32 | `s1` | Field current threshold of `toel1` (pu) |
+| 33 | `toel1` | Time allowed between `s1` and `LimSup` (s) |
+| 34 | `s2` | Field current threshold of `toel2` (pu) |
+| 35 | `toel2` | Time allowed between `s2` and `s1` (s) |
+| 36 | `s3` | Field current above which the limiter timer runs (pu) |
+| 37 | `toel3` | Time allowed between `s3` and `s2` (s) |
+| 38 | `perm` | Field voltage upper limit once the limiter has acted (pu) |
+| 39 | `LimInf` | Field current below which the lower field voltage limit is raised to this value (pu) |
+
+The additional parameters are `Vref` (index 40), computed at initialisation, and three internal values of the limiters.
 
 ### Usage Example
 
@@ -659,7 +699,7 @@ where $V_0 = V + V_f/G$ is computed at initialisation.
 **PSS (washout + two lead–lag stages):**
 
 $$
-V_{PSS}(s) = \frac{K_{PSS} \cdot s T_W}{1 + s T_W} \cdot \frac{1 + s T_1}{1 + s T_2} \cdot \frac{1 + s T_3}{1 + s T_4} \cdot \omega(s)
+V_{PSS}(s) = \frac{K_{PSS} \cdot s}{1 + s T_W} \cdot \frac{1 + s T_1}{1 + s T_2} \cdot \frac{1 + s T_3}{1 + s T_4} \cdot \omega(s)
 $$
 
 Output is limited to $[-C,\, +C]$.
@@ -685,7 +725,7 @@ The CODEGEN block structure from the `.txt` file:
 | AVR summing junction | `algeq` | $V_0 - V + dv_{PSS} - dv_{OEL} - \Delta V$ |
 | Transient gain reduction | `tf1p1z` | $G(1+sT_a)/(1+sT_b)$ |
 | Exciter | `tf1plim` | $1/(1+sT_e)$ with $[V_{f,min}, V_{f,max}]$ |
-| PSS washout | `tfder1p` | $K_{PSS} \cdot sT_W / (1+sT_W)$ |
+| PSS washout | `tfder1p` | $K_{PSS} \cdot s / (1+sT_W)$ |
 | PSS lead–lag 1 | `tf1p1z` | $(1+sT_1)/(1+sT_2)$ |
 | PSS lead–lag 2 | `tf1p1z` | $(1+sT_3)/(1+sT_4)$ |
 | PSS limiter | `lim` | $[-C, +C]$ |

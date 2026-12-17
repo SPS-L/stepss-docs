@@ -1,0 +1,305 @@
+pss
+PSS7C
+! IEEE Std 421.5-2016, clause 9.12, Figure 38: Type PSS7C dual-input power system stabilizer
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/exciters/stabilizers-limiters/#pss7c
+!
+! Input signals, chosen by IC1 and IC2: 1 = rotor speed deviation (pu), 2 = electrical
+! power PT (pu on the machine MVA rating), any other value = no signal.
+! Ramp-tracking filter [(1+sT8)/(1+sT9)^M]^N with M from 1 to 5 and N from 0 to 4.
+! A washout with TW1, TW2, TW3 or TW4 = 0 is bypassed (Annex E, clause E.7).
+! Phase compensation in canonical form: four integrators 1/(s Ti1), 1/(s Ti2),
+! Ki3/(s Ti3), Ki4/(s Ti4) with unity feedback of their sum. Ki3 and Ki4 are 1 or 0;
+! Ki3 = 0 or Ki4 = 0 makes the state algebraic and zero, and Ki4 = 0 when Ki3 = 0.
+! PSS output logic: the output is switched on above PPSSon and off below PPSSoff;
+! PPSSon = PPSSoff = 0 keeps it on at any power, otherwise PPSSoff < PPSSon.
+
+%data
+
+IC1        ! input signal 1: 1 speed deviation, 2 electrical power
+VSI1max    ! upper limit of input signal 1
+VSI1min    ! lower limit of input signal 1
+TW1        ! first washout time constant, input 1 (s)
+TW2        ! second washout time constant, input 1 (s)
+T6         ! transducer time constant, input 1 (s)
+IC2        ! input signal 2: 1 speed deviation, 2 electrical power
+VSI2max    ! upper limit of input signal 2
+VSI2min    ! lower limit of input signal 2
+TW3        ! first washout time constant, input 2 (s)
+TW4        ! second washout time constant, input 2 (s)
+T7         ! transducer time constant, input 2 (s)
+KS2        ! gain of input 2
+KS3        ! gain of input 2 into the ramp-tracking filter
+T8         ! lead time constant of the ramp-tracking filter (s)
+T9         ! lag time constant of the ramp-tracking filter (s)
+M          ! number of lags per stage of the ramp-tracking filter (1 to 5)
+N          ! number of stages of the ramp-tracking filter (0 to 4)
+KS1        ! stabilizer gain
+K0         ! feed-through gain of the canonical form
+Ti1        ! time constant of the first integrator (s)
+K1         ! output gain of the first state
+Ti2        ! time constant of the second integrator (s)
+K2         ! output gain of the second state
+Ti3        ! time constant of the third integrator (s)
+K3         ! output gain of the third state
+Ti4        ! time constant of the fourth integrator (s)
+K4         ! output gain of the fourth state
+Ki3        ! 1 to keep the third state, 0 to remove it
+Ki4        ! 1 to keep the fourth state, 0 to remove it
+VSTmax     ! upper limit of the stabilizer output
+VSTmin     ! lower limit of the stabilizer output
+PPSSon     ! active power above which the output is switched on (pu)
+PPSSoff    ! active power below which the output is switched off (pu)
+
+%parameters
+
+%states
+
+VSI1   = equal({IC1},1.d0)*([omega]-1.d0)+equal({IC1},2.d0)*[p]
+VSI1l  = max(min([VSI1],{VSI1max}),{VSI1min})
+W1     = [VSI1l]*equal({TW1},0.d0)
+W2     = [W1]*equal({TW2},0.d0)
+X6     = [W2]
+VSI2   = equal({IC2},1.d0)*([omega]-1.d0)+equal({IC2},2.d0)*[p]
+VSI2l  = max(min([VSI2],{VSI2max}),{VSI2min})
+W3     = [VSI2l]*equal({TW3},0.d0)
+W4     = [W3]*equal({TW4},0.d0)
+X7     = {KS2}*[W4]
+RT0     = [X6]+{KS3}*[X7]
+RT11   = [RT0]
+RT12   = [RT0]
+RT13   = [RT0]
+RT14   = [RT0]
+RT15   = [RT0]
+RT21   = [RT0]
+RT22   = [RT0]
+RT23   = [RT0]
+RT24   = [RT0]
+RT25   = [RT0]
+RT31   = [RT0]
+RT32   = [RT0]
+RT33   = [RT0]
+RT34   = [RT0]
+RT35   = [RT0]
+RT41   = [RT0]
+RT42   = [RT0]
+RT43   = [RT0]
+RT44   = [RT0]
+RT45   = [RT0]
+S2     = [RT0]-[X7]
+SU     = {KS1}*[S2]
+E      = 0.
+Z1     = 0.
+Z2     = equal({Ki3},0.d0)*[SU]
+Z3     = (1.d0-equal({Ki3},0.d0))*equal({Ki4},0.d0)*[SU]
+Z4     = (1.d0-equal({Ki3},0.d0))*(1.d0-equal({Ki4},0.d0))*[SU]
+Z3IN   = 0.
+Z4IN   = 0.
+Y      = {K2}*[Z2]+{K3}*[Z3]+{K4}*[Z4]
+VPSS   = max(min([Y],{VSTmax}),{VSTmin})
+PON    = merge(0.d0,1.d0,[p]<{PPSSoff}-9999.*equal({PPSSon},0.d0)*equal({PPSSoff},0.d0))
+vs     = [VPSS]*[PON]
+
+%observables
+
+vs
+VPSS
+PON
+
+%models
+
+& algeq                    input signal 1
+[VSI1]-equal({IC1},1.d0)*([omega]-1.d0)-equal({IC1},2.d0)*[p]
+& lim                      limits of input signal 1
+VSI1
+VSI1l
+{VSI1min}
+{VSI1max}
+& washout                  first washout, input 1
+VSI1l
+W1
+1.
+{TW1}
+& washout                  second washout, input 1
+W1
+W2
+1.
+{TW2}
+& tf1p                     transducer, input 1
+W2
+X6
+1.
+{T6}
+& algeq                    input signal 2
+[VSI2]-equal({IC2},1.d0)*([omega]-1.d0)-equal({IC2},2.d0)*[p]
+& lim                      limits of input signal 2
+VSI2
+VSI2l
+{VSI2min}
+{VSI2max}
+& washout                  first washout, input 2
+VSI2l
+W3
+1.
+{TW3}
+& washout                  second washout, input 2
+W3
+W4
+1.
+{TW4}
+& tf1p                     transducer and gain, input 2
+W4
+X7
+{KS2}
+{T7}
+& algeq                    input of the ramp-tracking filter
+[RT0]-[X6]-{KS3}*[X7]
+& tf1p1z                   ramp-tracking filter, stage 1: lead T8 and first lag T9
+RT0
+RT11
+1.
+merge({T8},0.d0,{N}>=1.d0)
+merge({T9},0.d0,{N}>=1.d0)
+& tf1p                     ramp-tracking filter, stage 1: lag T9 number 2
+RT11
+RT12
+1.
+merge({T9},0.d0,{N}>=1.d0 .and. {M}>=2.d0)
+& tf1p                     ramp-tracking filter, stage 1: lag T9 number 3
+RT12
+RT13
+1.
+merge({T9},0.d0,{N}>=1.d0 .and. {M}>=3.d0)
+& tf1p                     ramp-tracking filter, stage 1: lag T9 number 4
+RT13
+RT14
+1.
+merge({T9},0.d0,{N}>=1.d0 .and. {M}>=4.d0)
+& tf1p                     ramp-tracking filter, stage 1: lag T9 number 5
+RT14
+RT15
+1.
+merge({T9},0.d0,{N}>=1.d0 .and. {M}>=5.d0)
+& tf1p1z                   ramp-tracking filter, stage 2: lead T8 and first lag T9
+RT15
+RT21
+1.
+merge({T8},0.d0,{N}>=2.d0)
+merge({T9},0.d0,{N}>=2.d0)
+& tf1p                     ramp-tracking filter, stage 2: lag T9 number 2
+RT21
+RT22
+1.
+merge({T9},0.d0,{N}>=2.d0 .and. {M}>=2.d0)
+& tf1p                     ramp-tracking filter, stage 2: lag T9 number 3
+RT22
+RT23
+1.
+merge({T9},0.d0,{N}>=2.d0 .and. {M}>=3.d0)
+& tf1p                     ramp-tracking filter, stage 2: lag T9 number 4
+RT23
+RT24
+1.
+merge({T9},0.d0,{N}>=2.d0 .and. {M}>=4.d0)
+& tf1p                     ramp-tracking filter, stage 2: lag T9 number 5
+RT24
+RT25
+1.
+merge({T9},0.d0,{N}>=2.d0 .and. {M}>=5.d0)
+& tf1p1z                   ramp-tracking filter, stage 3: lead T8 and first lag T9
+RT25
+RT31
+1.
+merge({T8},0.d0,{N}>=3.d0)
+merge({T9},0.d0,{N}>=3.d0)
+& tf1p                     ramp-tracking filter, stage 3: lag T9 number 2
+RT31
+RT32
+1.
+merge({T9},0.d0,{N}>=3.d0 .and. {M}>=2.d0)
+& tf1p                     ramp-tracking filter, stage 3: lag T9 number 3
+RT32
+RT33
+1.
+merge({T9},0.d0,{N}>=3.d0 .and. {M}>=3.d0)
+& tf1p                     ramp-tracking filter, stage 3: lag T9 number 4
+RT33
+RT34
+1.
+merge({T9},0.d0,{N}>=3.d0 .and. {M}>=4.d0)
+& tf1p                     ramp-tracking filter, stage 3: lag T9 number 5
+RT34
+RT35
+1.
+merge({T9},0.d0,{N}>=3.d0 .and. {M}>=5.d0)
+& tf1p1z                   ramp-tracking filter, stage 4: lead T8 and first lag T9
+RT35
+RT41
+1.
+merge({T8},0.d0,{N}>=4.d0)
+merge({T9},0.d0,{N}>=4.d0)
+& tf1p                     ramp-tracking filter, stage 4: lag T9 number 2
+RT41
+RT42
+1.
+merge({T9},0.d0,{N}>=4.d0 .and. {M}>=2.d0)
+& tf1p                     ramp-tracking filter, stage 4: lag T9 number 3
+RT42
+RT43
+1.
+merge({T9},0.d0,{N}>=4.d0 .and. {M}>=3.d0)
+& tf1p                     ramp-tracking filter, stage 4: lag T9 number 4
+RT43
+RT44
+1.
+merge({T9},0.d0,{N}>=4.d0 .and. {M}>=4.d0)
+& tf1p                     ramp-tracking filter, stage 4: lag T9 number 5
+RT44
+RT45
+1.
+merge({T9},0.d0,{N}>=4.d0 .and. {M}>=5.d0)
+& algeq                    ramp-tracking filter output less input 2
+[S2]-[RT45]+[X7]
+& algeq                    input of the canonical form
+[SU]-({KS1}*[S2])
+& algeq                    input less the sum of the states
+[E]-[SU]+[Z1]+[Z2]+[Z3]+[Z4]
+& int                      first integrator
+E
+Z1
+{Ti1}
+& int                      second integrator
+Z1
+Z2
+{Ti2}
+& algeq                    input of the third integrator, or the state itself when removed
+[Z3IN]-{Ki3}*[Z2]+equal({Ki3},0.d0)*[Z3]
+& int                      third integrator
+Z3IN
+Z3
+{Ti3}*(1.d0-equal({Ki3},0.d0))
+& algeq                    input of the fourth integrator, or the state itself when removed
+[Z4IN]-{Ki4}*[Z3]+equal({Ki4},0.d0)*[Z4]
+& int                      fourth integrator
+Z4IN
+Z4
+{Ti4}*(1.d0-equal({Ki4},0.d0))
+& algeq                    output of the canonical form
+[Y]-{K0}*[E]-{K1}*[Z1]-{K2}*[Z2]-{K3}*[Z3]-{K4}*[Z4]
+& lim                      output limits
+Y
+VPSS
+{VSTmin}
+{VSTmax}
+& hyst                     PSS output logic on the electrical power
+p
+PON
+{PPSSon}
+0.
+1.
+{PPSSoff}-9999.*equal({PPSSon},0.d0)*equal({PPSSoff},0.d0)
+1.
+0.
+1.
+& algeq                    stabilizer output
+[vs]-[VPSS]*[PON]

@@ -1,0 +1,201 @@
+exc
+ST1C
+! IEEE Std 421.5-2016, clause 8.3, Figure 21: Type ST1C potential-source controlled rectifier exciter
+! Voltage transducer and load compensation: clause 5, Figure 2
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/exciters/ieee-st/#st1c
+!
+! Stabilizer and limiters come from the PSS, OEL, UEL and SCL slots of SYNC_MACH.
+! The selectors give the input location of each signal, as lettered in Figure 21:
+! PSS_LOC 1 voltage error (a), 2 regulator output (b);
+! OEL_LOC, UEL_LOC 1 summation point (a), 2 take-over at the voltage error (b),
+! 3 take-over at the regulator output (c);
+! SCL_LOC 1 summation point (a), 2 take-over at the regulator input (b),
+! 3 take-over at the inner-loop output (c).
+! TF = 0 removes the rate feedback. A lead-lag with a lag time constant below
+! 0.005 s is a gain.
+
+%data
+
+RC        ! resistive component of load compensation (pu)
+XC        ! reactance component of load compensation (pu)
+TR        ! regulator input filter time constant (s)
+KA        ! voltage regulator gain (pu)
+TA        ! voltage regulator time constant (s)
+TB        ! regulator denominator (lag) time constant (s)
+TC        ! regulator numerator (lead) time constant (s)
+TB1       ! second regulator denominator (lag) time constant (s)
+TC1       ! second regulator numerator (lead) time constant (s)
+VRMAX     ! maximum exciter output (pu)
+VRMIN     ! minimum exciter output (pu)
+VAMAX     ! maximum regulator output (pu)
+VAMIN     ! minimum regulator output (pu)
+VIMAX     ! maximum voltage error (pu)
+VIMIN     ! minimum voltage error (pu)
+KF        ! rate feedback gain (pu)
+TF        ! rate feedback time constant (s)
+KC        ! rectifier loading factor proportional to commutating reactance (pu)
+KLR       ! exciter output current limiter gain (pu)
+ILR       ! exciter output current limit reference (pu)
+PSS_LOC   ! input location of the stabilizer output: 1 (a) or 2 (b)
+OEL_LOC   ! input location of the overexcitation limiter output: 1 (a), 2 (b) or 3 (c)
+UEL_LOC   ! input location of the underexcitation limiter output: 1 (a), 2 (b) or 3 (c)
+SCL_LOC   ! input location of the stator current limiter outputs: 1 (a), 2 (b) or 3 (c)
+
+%parameters
+
+VC0  = vcomp([v],[p],[q],1.d0,{RC},{XC})
+VA0  = [vf]+{KLR}*max([if]-{ILR},0.d0)-equal({PSS_LOC},2.d0)*[vs]
+VREF = {VC0}+{VA0}/{KA}-equal({PSS_LOC},1.d0)*[vs]-equal({OEL_LOC},1.d0)*[voelsum]-equal({UEL_LOC},1.d0)*[vuelsum]-equal({SCL_LOC},1.d0)*[vsclsum]
+
+%states
+
+VC1    = {VC0}
+VC     = {VC0}
+VERR   = {VA0}/{KA}
+VI     = {VA0}/{KA}
+UB     = equal({UEL_LOC},2.d0)*[vuelto]-9999.d0*(1.d0-equal({UEL_LOC},2.d0))
+SUB    = equal({SCL_LOC},2.d0)*[vscluel]-9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+OB     = equal({OEL_LOC},2.d0)*[voelto]+9999.d0*(1.d0-equal({OEL_LOC},2.d0))
+SOB    = equal({SCL_LOC},2.d0)*[vscloel]+9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+HVB1   = {VA0}/{KA}
+HVB    = {VA0}/{KA}
+LVB1   = {VA0}/{KA}
+LVB    = {VA0}/{KA}
+LL1    = {VA0}/{KA}
+LL2    = {VA0}/{KA}
+VA     = {VA0}
+VLR    = {KLR}*([if]-{ILR})
+VLRP   = {KLR}*max([if]-{ILR},0.d0)
+VAS    = [vf]
+UC     = equal({UEL_LOC},3.d0)*[vuelto]-9999.d0*(1.d0-equal({UEL_LOC},3.d0))
+SUC    = equal({SCL_LOC},3.d0)*[vscluel]-9999.d0*(1.d0-equal({SCL_LOC},3.d0))
+OC     = equal({OEL_LOC},3.d0)*[voelto]+9999.d0*(1.d0-equal({OEL_LOC},3.d0))
+SOC    = equal({SCL_LOC},3.d0)*[vscloel]+9999.d0*(1.d0-equal({SCL_LOC},3.d0))
+HVC1   = [vf]
+HVC    = [vf]
+LVC1   = [vf]
+EFDU   = [vf]
+EFDMN  = [v]*{VRMIN}
+EFDMX  = [v]*{VRMAX}-{KC}*[if]
+VFB    = 0.
+
+%observables
+
+VC
+VERR
+VA
+EFDU
+VFB
+vf
+v
+p
+q
+if
+
+%models
+
+& algeq                    load compensation
+[VC1]-vcomp([v],[p],[q],1.d0,{RC},{XC})
+& tf1p                     voltage transducer
+VC1
+VC
+1.d0
+{TR}
+& algeq                    voltage error with the summation point inputs (a)
+{VREF}-[VC]+equal({PSS_LOC},1.d0)*[vs]+equal({OEL_LOC},1.d0)*[voelsum]+equal({UEL_LOC},1.d0)*[vuelsum]+equal({SCL_LOC},1.d0)*[vsclsum]-[VFB]-[VERR]
+& lim                      voltage error limits
+VERR
+VI
+{VIMIN}
+{VIMAX}
+& algeq                    UEL input of HV gate b
+[UB]-equal({UEL_LOC},2.d0)*[vuelto]+9999.d0*(1.d0-equal({UEL_LOC},2.d0))
+& algeq                    SCL input of HV gate b
+[SUB]-equal({SCL_LOC},2.d0)*[vscluel]+9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+& max2v                    HV gate b
+VI
+UB
+HVB1
+& max2v
+HVB1
+SUB
+HVB
+& algeq                    OEL input of LV gate b
+[OB]-equal({OEL_LOC},2.d0)*[voelto]-9999.d0*(1.d0-equal({OEL_LOC},2.d0))
+& algeq                    SCL input of LV gate b
+[SOB]-equal({SCL_LOC},2.d0)*[vscloel]-9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+& min2v                    LV gate b
+HVB
+OB
+LVB1
+& min2v
+LVB1
+SOB
+LVB
+& tf1p1z                   first lead-lag
+LVB
+LL1
+1.d0
+{TC}
+{TB}
+& tf1p1z                   second lead-lag
+LL1
+LL2
+1.d0
+{TC1}
+{TB1}
+& tf1plim                  voltage regulator
+LL2
+VA
+{KA}
+{TA}
+{VAMIN}
+{VAMAX}
+& algeq                    field current limiter
+[VLR]-{KLR}*([if]-{ILR})
+& lim
+VLR
+VLRP
+0.d0
+99999.d0
+& algeq                    regulator output less the field current limiter, with the stabilizer at (b)
+[VA]-[VLRP]+equal({PSS_LOC},2.d0)*[vs]-[VAS]
+& algeq                    UEL input of HV gate c
+[UC]-equal({UEL_LOC},3.d0)*[vuelto]+9999.d0*(1.d0-equal({UEL_LOC},3.d0))
+& algeq                    SCL input of HV gate c
+[SUC]-equal({SCL_LOC},3.d0)*[vscluel]+9999.d0*(1.d0-equal({SCL_LOC},3.d0))
+& max2v                    HV gate c
+VAS
+UC
+HVC1
+& max2v
+HVC1
+SUC
+HVC
+& algeq                    OEL input of LV gate c
+[OC]-equal({OEL_LOC},3.d0)*[voelto]-9999.d0*(1.d0-equal({OEL_LOC},3.d0))
+& algeq                    SCL input of LV gate c
+[SOC]-equal({SCL_LOC},3.d0)*[vscloel]-9999.d0*(1.d0-equal({SCL_LOC},3.d0))
+& min2v                    LV gate c
+HVC
+OC
+LVC1
+& min2v
+LVC1
+SOC
+EFDU
+& algeq                    lower field voltage limit
+[EFDMN]-[v]*{VRMIN}
+& algeq                    upper field voltage limit
+[EFDMX]-[v]*{VRMAX}+{KC}*[if]
+& limvb                    field voltage limits
+EFDU
+EFDMN
+EFDMX
+vf
+& tfder1p                  rate feedback sKF/(1+sTF)
+EFDU
+VFB
+{KF}/({TF}+equal({TF},0.d0))
+{TF}

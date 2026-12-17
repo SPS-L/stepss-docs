@@ -1,0 +1,60 @@
+oel
+OEL4C
+! IEEE Std 421.5-2016, clause 10.7, Figure 43: Type OEL4C summation point overexcitation limiter
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/exciters/stabilizers-limiters/#oel4c
+!
+! Reactive power QT in per unit on the machine MVA rating. The control logic of
+! footnote (a) passes QERR = QREF - QT when it is positive, and when it is negative
+! only after QT has stayed above QREF for Tdelay, the time counter being reset as soon
+! as QT drops below QREF: VERR = max(QERR,0) + TMR*min(QERR,0), TMR being 1 once the
+! delay has elapsed and 0 otherwise.
+! The PI, with limits Vmin and 0, starts at 0, which assumes QT below QREF at the
+! operating point.
+
+%data
+
+QREF       ! pickup level of the reactive power (pu)
+Tdelay     ! delay before the limiter acts (s)
+KP         ! proportional gain
+KI         ! integral gain (1/s)
+Vmin       ! lower limit of the output (pu)
+
+%parameters
+
+%states
+
+QERR   = {QREF}-[q]
+NQERR  = [q]-{QREF}
+TMR    = 0.
+VERR   = max({QREF}-[q],0.d0)
+voel   = 0.
+
+%observables
+
+voel
+QERR
+TMR
+
+%models
+
+& algeq                    reactive power error
+[QERR]-{QREF}+[q]
+& algeq                    reactive power above the pickup level
+[NQERR]+[QERR]
+& timer1                   QT above QREF for longer than Tdelay
+NQERR
+TMR
+0.d0
+{Tdelay}
+& algeq                    OEL control logic
+[VERR]-max([QERR],0.d0)-[TMR]*min([QERR],0.d0)
+& pidlim                   PI with non-windup limits (Annex E, Figure E.7)
+VERR
+voel
+{KP}
+{KI}
+0.d0
+0.d0
+{Vmin}
+0.d0

@@ -1,0 +1,115 @@
+exc
+DC3A
+! IEEE Std 421.5-2016, clause 6.6, Figure 6: Type DC3A dc commutator exciter
+! with non-continuously acting regulators
+! DC rotating exciter: clause 6.1, Figure 3
+! Voltage transducer and load compensation: clause 5, Figure 2
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/exciters/ieee-dc/#dc3a
+!
+! The model has no stabilizer and no limiter inputs.
+! Exciter input VR = VRMAX when VERR > KV, VRH when |VERR| < KV, VRMIN when VERR < -KV,
+! where VRH is the rheostat setting.
+! KE = 0 is replaced by the value that makes the exciter input zero in the
+! initial operating point, a self-excited field with its rheostat trimmed.
+
+%data
+
+RC        ! resistive component of load compensation (pu)
+XC        ! reactance component of load compensation (pu)
+TR        ! regulator input filter time constant (s)
+KE        ! exciter field proportional constant (pu)
+TE        ! exciter field time constant (s)
+KV        ! fast raise/lower contact setting (pu)
+VRMAX     ! maximum controller output (pu)
+VRMIN     ! minimum controller output (pu)
+TRH       ! rheostat travel time (s)
+EFD1      ! exciter output voltage for saturation factor SE(EFD1) (pu)
+SEEFD1    ! exciter saturation factor at EFD1
+EFD2      ! exciter output voltage for saturation factor SE(EFD2) (pu)
+SEEFD2    ! exciter saturation factor at EFD2
+
+%parameters
+
+VC0  = vcomp([v],[p],[q],1.d0,{RC},{XC})
+KEV  = {KE}-equal({KE},0.d0)*satur([vf],{EFD1},{SEEFD1},{EFD2},{SEEFD2})
+VREF = {VC0}
+
+%states
+
+VC1    = {VC0}
+VC     = {VC0}
+VERR   = 0.d0
+VERRL  = 0.d0
+VRH    = ({KEV}+satur([vf],{EFD1},{SEEFD1},{EFD2},{SEEFD2}))*[vf]
+RANGE  = 2.d0
+VRMN   = {VRMIN}
+VRMX   = {VRMAX}
+VR     = [VRH]
+EXIN   = 0.d0
+
+%observables
+
+VC
+VERR
+VRH
+VR
+vf
+v
+p
+q
+if
+
+%models
+
+& algeq                    load compensation
+[VC1]-vcomp([v],[p],[q],1.d0,{RC},{XC})
+& tf1p                     voltage transducer
+VC1
+VC
+1.d0
+{TR}
+& algeq                    voltage error
+{VREF}-[VC]-[VERR]
+& lim                      fast raise/lower contact setting
+VERR
+VERRL
+-{KV}
+{KV}
+& inlim                    rheostat
+VERRL
+VRH
+{KV}*{TRH}/({VRMAX}-{VRMIN})
+{VRMIN}
+{VRMAX}
+& pwlin6                   regulator mode: 1 lower, 2 rheostat, 3 raise
+VERR
+RANGE
+-2.d0*{KV}
+1.d0
+-{KV}
+1.d0
+-{KV}
+2.d0
+{KV}
+2.d0
+{KV}
+3.d0
+2.d0*{KV}
+3.d0
+& algeq
+[VRMN]-{VRMIN}
+& algeq
+[VRMX]-{VRMAX}
+& switch3                  exciter input
+VRMN
+VRH
+VRMX
+RANGE
+VR
+& algeq                    input of the exciter integrator
+[EXIN]-[VR]+({KEV}+satur([vf],{EFD1},{SEEFD1},{EFD2},{SEEFD2}))*[vf]
+& int                      exciter integrator
+EXIN
+vf
+{TE}

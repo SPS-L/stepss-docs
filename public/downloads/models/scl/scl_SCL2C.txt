@@ -1,0 +1,399 @@
+scl
+SCL2C
+! IEEE Std 421.5-2016, clause 12.3, Figure 52: Type SCL2C stator current limiter
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/exciters/stabilizers-limiters/#scl2c
+!
+! Active, reactive and total stator currents IP = P/VT, IQ = Q/VT and IT = |P + jQ|/VT, in
+! per unit on the machine MVA rating. Outputs: vscloel (VSCLoel) goes to the low-value gate
+! and vscluel (VSCLuel) to the high-value gate of an exciter with take-over limiters,
+! vsclsum (VSCLsum = VSCLoel + VSCLuel) to the summing point of one with summation point
+! limiters; the exciter model reads the one its location uses, and the limits of each
+! channel are set for that location (clause 12.3).
+! The timer, ramp rate and inverse-time logic is that of OEL2C (Figure 41) on IT:
+! W = Fixedrd + IERRinv2 while Ipu <= ITFpu and W = Fixedru + IERRinv2 otherwise. Footnote
+! (c) writes the condition the other way round; the clause text and Table H.55 make Fixedrd
+! the cooling-down rate, which with the sample data (Fixedru = 0, Fixedrd = -0.001,
+! VINVmin = 0) is the only way the timer runs down.
+! Footnote (d), ramp rate logic: the rates C (up) and D (down) are KRU and KRD when SW1 = 0
+! and both IERRinv1 otherwise; I'ref ramps up while Terr >= KZRU*TSCL, otherwise down while
+! Terr <= 0 or VTfilt < VTreset, and holds in between.
+! Footnote (e), reference logic: Iref = sqrt(I'ref^2 - IPref^2) when KPref > 0 and
+! |I'ref| > |IPref|, Iref = I'ref otherwise, with IPref = KPref times the filtered active
+! current of the OEL channel.
+! Footnote (b), OEL activation logic: IOELbias = 0 (enabled) once VTfilt > VTmin and either
+! Terr <= 0 or IACToel > IrefOEL has lasted TenOEL; IOELbias = Ireset (reset) once VTfilt <
+! VTreset, or once I'ref = Iinst and IrefOEL - IACToel > ITHoff have lasted Toff. The
+! footnote tests Iref = Iinst, which never holds when KPref > 0; the integrator output I'ref,
+! resting on its limit Iinst, is tested instead.
+! Footnote (a), UEL activation logic: IUELbias = 0 once Terr <= 0 or IACTuel > IrefUEL has
+! lasted TenUEL; IUELbias = Ireset once IrefUEL >= IinstUEL and IrefUEL - IACTuel > ITHoff
+! have lasted Toff. IrefUEL is IrefOEL limited to IinstUEL (LV gate).
+! A delay of zero means no delay. The tests of Terr = 0 and I'ref = Iinst, which hold when
+! the timer and the reference rest on a limit, use a tolerance of 1e-6 so that they do not
+! depend on the solver's convergence.
+! The timer starts at Tmin, I'ref at Iinst and both channels reset, which assumes IT below
+! ITFpu and the terminal voltage above VTmin at the operating point.
+
+%data
+
+TB1oel     ! OEL denominator (lag) time constant of lead-lag 1 (s)
+TC1oel     ! OEL numerator (lead) time constant of lead-lag 1 (s)
+TB2oel     ! OEL denominator (lag) time constant of lead-lag 2 (s)
+TC2oel     ! OEL numerator (lead) time constant of lead-lag 2 (s)
+KPoel      ! OEL proportional gain of the PID
+KIoel      ! OEL integral gain of the PID (1/s)
+KDoel      ! OEL derivative gain of the PID (s)
+TDoel      ! OEL derivative time constant of the PID (s)
+VOELmax3   ! OEL upper limit of the PID output
+VOELmin3   ! OEL lower limit of the PID output
+VOELmax2   ! OEL upper limit of lead-lag 2
+VOELmin2   ! OEL lower limit of lead-lag 2
+VOELmax1   ! OEL upper limit of the output
+VOELmin1   ! OEL lower limit of the output
+TB1uel     ! UEL denominator (lag) time constant of lead-lag 1 (s)
+TC1uel     ! UEL numerator (lead) time constant of lead-lag 1 (s)
+TB2uel     ! UEL denominator (lag) time constant of lead-lag 2 (s)
+TC2uel     ! UEL numerator (lead) time constant of lead-lag 2 (s)
+KPuel      ! UEL proportional gain of the PID
+KIuel      ! UEL integral gain of the PID (1/s)
+KDuel      ! UEL derivative gain of the PID (s)
+TDuel      ! UEL derivative time constant of the PID (s)
+VUELmax3   ! UEL upper limit of the PID output
+VUELmin3   ! UEL lower limit of the PID output
+VUELmax2   ! UEL upper limit of lead-lag 2
+VUELmin2   ! UEL lower limit of lead-lag 2
+VUELmax1   ! UEL upper limit of the output
+VUELmin1   ! UEL lower limit of the output
+Ireset     ! reset reference added while a channel is inactive
+TenOEL     ! OEL activation delay (s)
+TenUEL     ! UEL activation delay (s)
+Toff       ! reset delay (s)
+ITHoff     ! reset threshold
+TIQoel     ! OEL reactive current time constant (s)
+KIQoel     ! OEL reactive current scaling
+TIPoel     ! OEL active current time constant (s)
+KIPoel     ! OEL active current scaling
+TIQuel     ! UEL reactive current time constant (s)
+KIQuel     ! UEL reactive current scaling
+TIPuel     ! UEL active current time constant (s)
+KIPuel     ! UEL active current scaling
+TITscl     ! stator current transducer time constant (s)
+ITFpu      ! reference of the inverse-time characteristics
+Iinst      ! instantaneous stator current limit
+IinstUEL   ! instantaneous stator current limit of the UEL channel
+Ilim       ! thermal stator current limit
+TAoel      ! reference filter time constant (s)
+c1         ! exponent of IERRinv1
+K1         ! gain of IERRinv1
+c2         ! exponent of IERRinv2
+K2         ! gain of IERRinv2
+VINVmax    ! upper limit of IERRinv2
+VINVmin    ! lower limit of IERRinv2
+Fixedru    ! timer input added above ITFpu
+Fixedrd    ! timer input added at or below ITFpu
+TSCL       ! timer reference
+Tmax       ! upper limit of the timer
+Tmin       ! lower limit of the timer
+KFB        ! timer feedback gain
+SW1        ! ramp rates: 0 fixed, otherwise IERRinv1
+KRD        ! ramp-down rate of the reference, SW1 = 0 (1/s)
+KRU        ! ramp-up rate of the reference, SW1 = 0 (1/s)
+KZRU       ! thermal reference release threshold
+TVTscl     ! terminal voltage transducer time constant (s)
+VTmin      ! minimum terminal voltage of the OEL channel
+VTreset    ! terminal voltage below which the OEL channel resets
+IQminOEL   ! minimum reactive current of the OEL channel
+IQmaxUEL   ! maximum reactive current of the UEL channel
+KPref      ! reference scaling by the active current
+
+%parameters
+
+%states
+
+IP     = [p]/[v]
+IQ     = [q]/[v]
+IT     = dsqrt([p]**2+[q]**2)/[v]
+IPFO   = [IP]
+XO     = {KIPoel}*[IP]
+YO     = {KIQoel}*[IQ]
+IACTO  = dsqrt([XO]**2+[YO]**2)
+XU     = {KIPuel}*[IP]
+YU     = {KIQuel}*[IQ]
+IACTU  = dsqrt([XU]**2+[YU]**2)
+IPU    = [IT]
+IE1    = {K1}*((max([IPU],0.d0)/{ITFpu})**{c1}-1.d0)
+IE2U   = {K2}*((max([IPU],0.d0)/{ITFpu})**{c2}-1.d0)
+IE2    = max(min([IE2U],{VINVmax}),{VINVmin})
+WT     = merge({Fixedrd},{Fixedru},[IPU]<={ITFpu})+[IE2]
+TLIM   = {Tmin}
+WF     = [WT]-{KFB}*{Tmin}
+TERR   = {TSCL}-{Tmin}
+VTF    = [v]
+ZR     = merge({KRU},[IE1],{SW1}==0.d0)
+IREFP  = {Iinst}
+IPREF  = {KPref}*[IP]
+IREF   = merge(dsqrt({Iinst}**2-[IPREF]**2),{Iinst},{KPref}>0.d0 .and. abs({Iinst})>abs([IPREF]))
+IREFO  = [IREF]
+IREFU  = min([IREFO],{IinstUEL})
+AONO   = [IACTO]-[IREFO]
+TONO   = 0.
+AOFO   = min(1.d-6,[IREFO]-[IACTO]-{ITHoff})
+TOFO   = 0.
+AONU   = [IACTU]-[IREFU]
+TONU   = 0.
+AOFU   = min([IREFU]-{IinstUEL}+1.d-6,[IREFU]-[IACTU]-{ITHoff})
+TOFU   = 0.
+IOBIAS = {Ireset}
+IUBIAS = {Ireset}
+EI     = [IREFO]+{Ireset}-[IACTO]
+EO     = max([EI],{IQminOEL}-[YO],{VTmin}-[v])
+Y3O    = merge(max(min({KPoel}*[EO],{VOELmax3}),{VOELmin3}),merge({VOELmax3},{VOELmin3},[EO]>0.d0),{KIoel}==0.d0)
+Y2O    = max(min([Y3O],{VOELmax2}),{VOELmin2})
+EU     = [IACTU]-[IREFU]-{Ireset}
+EUG    = min([EU],{IQmaxUEL}-[YU])
+Y3U    = merge(max(min({KPuel}*[EUG],{VUELmax3}),{VUELmin3}),merge({VUELmax3},{VUELmin3},[EUG]>0.d0),{KIuel}==0.d0)
+Y2U    = max(min([Y3U],{VUELmax2}),{VUELmin2})
+VSO    = max(min([Y2O],{VOELmax1}),{VOELmin1})
+VSU    = max(min([Y2U],{VUELmax1}),{VUELmin1})
+vsclsum= [VSO]+[VSU]
+vscloel= [VSO]
+vscluel= [VSU]
+
+%observables
+
+vsclsum
+vscloel
+vscluel
+IPU
+IREFP
+TLIM
+IOBIAS
+IUBIAS
+
+%models
+
+& algeq                    active current
+[IP]-[p]/[v]
+& algeq                    reactive current
+[IQ]-[q]/[v]
+& algeq                    stator current
+[IT]-dsqrt([p]**2+[q]**2)/[v]
+& tf1p                     OEL active current transducer
+IP
+IPFO
+1.d0
+{TIPoel}
+& algeq                    OEL active current
+[XO]-{KIPoel}*[IPFO]
+& tf1p                     OEL reactive current
+IQ
+YO
+{KIQoel}
+{TIQoel}
+& algeq                    OEL actual current
+[IACTO]-dsqrt([XO]**2+[YO]**2)
+& tf1p                     UEL active current
+IP
+XU
+{KIPuel}
+{TIPuel}
+& tf1p                     UEL reactive current
+IQ
+YU
+{KIQuel}
+{TIQuel}
+& algeq                    UEL actual current
+[IACTU]-dsqrt([XU]**2+[YU]**2)
+& tf1p                     stator current transducer
+IT
+IPU
+1.d0
+{TITscl}
+& algeq                    IERRinv1
+[IE1]-{K1}*((max([IPU],0.d0)/{ITFpu})**{c1}-1.d0)
+& algeq                    IERRinv2 before its limits
+[IE2U]-{K2}*((max([IPU],0.d0)/{ITFpu})**{c2}-1.d0)
+& lim                      IERRinv2
+IE2U
+IE2
+{VINVmin}
+{VINVmax}
+& fsa                      timer logic, footnote (c)
+merge(1,2,[IPU]<={ITFpu})
+#1
+[WT]-{Fixedrd}-[IE2]
+-> 2
+[IPU]>{ITFpu}
+#2
+[WT]-{Fixedru}-[IE2]
+-> 1
+[IPU]<={ITFpu}
+##
+& algeq                    timer input less the feedback
+[WF]-[WT]+{KFB}*[TLIM]
+& inlim                    timer
+WF
+TLIM
+1.d0
+{Tmin}
+{Tmax}
+& algeq                    timer error
+[TERR]-{TSCL}+[TLIM]
+& tf1p                     terminal voltage transducer
+v
+VTF
+1.d0
+{TVTscl}
+& fsa                      ramp rate logic, footnote (d): 1 up, 2 hold, 3 down
+merge(1,merge(3,2,[TERR]<=1.d-6 .or. [VTF]<{VTreset}),[TERR]>={KZRU}*{TSCL})
+#1
+[ZR]-merge({KRU},[IE1],{SW1}==0.d0)
+-> 2
+[TERR]<{KZRU}*{TSCL} .and. [TERR]>1.d-6 .and. [VTF]>={VTreset}
+-> 3
+[TERR]<{KZRU}*{TSCL} .and. ([TERR]<=1.d-6 .or. [VTF]<{VTreset})
+#2
+[ZR]
+-> 1
+[TERR]>={KZRU}*{TSCL}
+-> 3
+[TERR]<{KZRU}*{TSCL} .and. ([TERR]<=1.d-6 .or. [VTF]<{VTreset})
+#3
+[ZR]-merge({KRD},[IE1],{SW1}==0.d0)
+-> 1
+[TERR]>={KZRU}*{TSCL}
+-> 2
+[TERR]<{KZRU}*{TSCL} .and. [TERR]>1.d-6 .and. [VTF]>={VTreset}
+##
+& inlim                    reference I'ref
+ZR
+IREFP
+1.d0
+{Ilim}
+{Iinst}
+& algeq                    reference scaling by the active current
+[IPREF]-{KPref}*[IPFO]
+& algeq                    reference logic, footnote (e)
+[IREF]-merge(dsqrt(max([IREFP]**2-[IPREF]**2,0.d0)),[IREFP],{KPref}>0.d0 .and. abs([IREFP])>abs([IPREF]))
+& tf1p                     reference filter
+IREF
+IREFO
+1.d0
+{TAoel}
+& algeq                    UEL reference, LV gate
+[IREFU]-min([IREFO],{IinstUEL})
+& algeq                    OEL activation condition, IACToel above IrefOEL
+[AONO]-[IACTO]+[IREFO]
+& timer1                   OEL activation condition lasting TenOEL
+AONO
+TONO
+0.d0
+{TenOEL}
+& algeq                    OEL reset condition, I'ref at Iinst and IrefOEL - IACToel above ITHoff
+[AOFO]-min([IREFP]-{Iinst}+1.d-6,[IREFO]-[IACTO]-{ITHoff})
+& timer1                   OEL reset condition lasting Toff
+AOFO
+TOFO
+0.d0
+{Toff}
+& algeq                    UEL activation condition, IACTuel above IrefUEL
+[AONU]-[IACTU]+[IREFU]
+& timer1                   UEL activation condition lasting TenUEL
+AONU
+TONU
+0.d0
+{TenUEL}
+& algeq                    UEL reset condition, IrefUEL at IinstUEL and IrefUEL - IACTuel above ITHoff
+[AOFU]-min([IREFU]-{IinstUEL}+1.d-6,[IREFU]-[IACTU]-{ITHoff})
+& timer1                   UEL reset condition lasting Toff
+AOFU
+TOFU
+0.d0
+{Toff}
+& fsa                      OEL activation logic, footnote (b): 1 reset, 2 enabled
+1
+#1
+[IOBIAS]-{Ireset}
+-> 2
+[VTF]>{VTmin} .and. ([TONO]>0.5d0 .or. [TERR]<=1.d-6)
+#2
+[IOBIAS]
+-> 1
+[TOFO]>0.5d0 .or. [VTF]<{VTreset}
+##
+& fsa                      UEL activation logic, footnote (a): 1 reset, 2 enabled
+1
+#1
+[IUBIAS]-{Ireset}
+-> 2
+[TONU]>0.5d0 .or. [TERR]<=1.d-6
+#2
+[IUBIAS]
+-> 1
+[TOFU]>0.5d0
+##
+& algeq                    OEL current error
+[EI]-[IREFO]-[IOBIAS]+[IACTO]
+& algeq                    OEL HV gate of the current, reactive current and voltage errors
+[EO]-max([EI],{IQminOEL}-[YO],{VTmin}-[VTF])
+& pidlim                   OEL PID with non-windup limits (Annex E, Figure E.9)
+EO
+Y3O
+{KPoel}
+{KIoel}
+{KDoel}
+{TDoel}
+{VOELmin3}
+{VOELmax3}
+& tf1p1zlim                OEL lead-lag 2
+Y3O
+Y2O
+1.d0
+{TC2oel}
+{TB2oel}
+{VOELmin2}
+{VOELmax2}
+& tf1p1zlim                OEL lead-lag 1
+Y2O
+VSO
+1.d0
+{TC1oel}
+{TB1oel}
+{VOELmin1}
+{VOELmax1}
+& algeq                    UEL current error
+[EU]-[IACTU]+[IREFU]+[IUBIAS]
+& algeq                    UEL LV gate of the current and reactive current errors
+[EUG]-min([EU],{IQmaxUEL}-[YU])
+& pidlim                   UEL PID with non-windup limits (Annex E, Figure E.9)
+EUG
+Y3U
+{KPuel}
+{KIuel}
+{KDuel}
+{TDuel}
+{VUELmin3}
+{VUELmax3}
+& tf1p1zlim                UEL lead-lag 2
+Y3U
+Y2U
+1.d0
+{TC2uel}
+{TB2uel}
+{VUELmin2}
+{VUELmax2}
+& tf1p1zlim                UEL lead-lag 1
+Y2U
+VSU
+1.d0
+{TC1uel}
+{TB1uel}
+{VUELmin1}
+{VUELmax1}
+& algeq                    output to the summing point
+[vsclsum]-[VSO]-[VSU]
+& algeq                    output to the take-over gate in the overexcited range
+[vscloel]-[VSO]
+& algeq                    output to the take-over gate in the underexcited range
+[vscluel]-[VSU]

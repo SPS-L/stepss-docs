@@ -1,0 +1,53 @@
+tor
+TGOV1
+! IEEE PES-TR1 (2013), Dynamic Models for Turbine-Governors in Power System Studies, section 2.2, Figure 2-1
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/governors/ieee-steam/#tgov1
+
+%data
+
+R          ! permanent droop (pu)
+T1         ! steam valve time constant (s)
+VMAX       ! maximum valve position (pu)
+VMIN       ! minimum valve position (pu)
+T2         ! reheater lead time constant (s); T2/T3 is the fraction of power from the high-pressure stage
+T3         ! reheater lag time constant (s)
+Dt         ! turbine damping coefficient (pu)
+
+%parameters
+
+Ref = [tm]*{R}    ! speed reference, giving the initial power at the initial speed
+
+%states
+
+vd = [tm]   ! valve demand, (Ref - speed deviation)/R
+vp = [tm]   ! valve position
+Pt = [tm]   ! turbine power before the damping term
+Pm = [tm]   ! mechanical power
+
+%observables
+
+vp
+Pm
+
+%models
+
+& algeq    ! droop
+{R}*[vd]-{Ref}+[omega]-1.d0
+& tf1plim  ! steam valve with non-windup position limits
+vd
+vp
+1.
+{T1}
+{VMIN}
+{VMAX}
+& tf1p1z   ! reheater
+vp
+Pt
+1.
+{T2}
+{T3}
+& algeq    ! turbine damping
+[Pt]-{Dt}*([omega]-1.d0)-[Pm]
+& algeq    ! mechanical torque
+[tm]*[omega]-[Pm]

@@ -1,0 +1,84 @@
+tor
+HYGOV
+! IEEE PES-TR1 (2013), Dynamic Models for Turbine-Governors in Power System Studies, section 4.5: HYGOV combines
+! the governor of Figure 4-3 with the turbine and water column of Figures 4-10a and 4-15; governor drawn in
+! IEEE PES Task Force report "Test Systems for Voltage Stability Analysis and Security Assessment" (2015), Figure 6.18
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/governors/ieee-hydro/#hygov
+
+%data
+
+R          ! permanent droop (pu)
+r          ! temporary droop (pu)
+Tr         ! governor time constant (s)
+Tf         ! filter time constant (s), positive
+Tg         ! servo time constant (s)
+VELM       ! gate open and close velocity limit (pu/s)
+Gmax       ! maximum gate opening (pu)
+Gmin       ! minimum gate opening (pu)
+Tw         ! water time constant (s)
+At         ! turbine gain (pu)
+Dturb      ! turbine damping coefficient (pu)
+qnl        ! water flow at no load (pu)
+
+%parameters
+
+Po = ([tm]/{At})+{qnl}    ! gate opening at the initial power, also the speed reference R*Po
+
+%states
+
+x1 = 0.     ! input of the filter
+e  = 0.     ! filter output
+vg = 0.     ! gate velocity demand, (1+s*Tr)/(r*Tr) applied to e
+vl = 0.     ! gate velocity after the velocity limit
+c  = {Po}   ! desired gate opening
+g  = {Po}   ! gate opening
+q  = {Po}   ! water flow
+dH = 0.     ! H0 - h, the head below its nominal value 1
+Pm = [tm]   ! mechanical power
+
+%observables
+
+Pm
+q
+dH
+c
+g
+
+%models
+
+& algeq    ! speed error with permanent droop on the desired gate opening
+1.-[omega]-{R}*([c]-{Po})-[x1]
+& tf1p     ! filter
+x1
+e
+1.
+{Tf}
+& algeq    ! (1+s*Tr)/(r*Tr) on e, with s*e = (x1-e)/Tf from the filter
+[e]/({r}*{Tr})+([x1]-[e])/({r}*{Tf})-[vg]
+& lim      ! gate velocity limit
+vg
+vl
+-{VELM}
+{VELM}
+& inlim    ! gate position with non-windup limits
+vl
+c
+1.
+{Gmin}
+{Gmax}
+& tf1p     ! servo
+c
+g
+1.
+{Tg}
+& algeq    ! head from flow and gate opening
+1.-([q]/[g])**2-[dH]
+& int      ! water column
+dH
+q
+{Tw}
+& algeq    ! turbine power and damping
+{At}*(1.-[dH])*([q]-{qnl})-{Dturb}*([omega]-1.)*[g]-[Pm]
+& algeq    ! mechanical torque
+[tm]*[omega]-[Pm]

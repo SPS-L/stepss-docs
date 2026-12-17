@@ -48,7 +48,7 @@ Each generator is modeled as a detailed synchronous machine (`SYNC_MACH`) with:
 - **Machine model**: Subtransient model with d- and q-axis dynamics (round-rotor or salient-pole depending on unit type)
 - **Excitation system**: `EXC GENERIC1`. a generic AVR with field current limiter, OEL, and optional PSS (SPEEDIN type)
 - **Governor/turbine**:
-  - Hydro units (g1–g5, g8–g12, g19–g20): `TOR HYDRO_GENERIC1`, hydraulic turbine with governor
+  - Hydro units (g1–g5, g8–g12, g19–g20): `TOR HGOV_PID`, PID governor with servo and nonlinear hydro turbine ([Hydro Turbine Governors](/models/governors/ieee-hydro/#hgov_pid))
   - Thermal units (g6–g7, g13–g18): `TOR CONSTANT`: constant mechanical torque
 
 Loads are represented using the `INJEC vfd_load` model (variable-frequency-dependent exponential recovery load) with voltage-dependent active and reactive power characteristics.

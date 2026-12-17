@@ -1,0 +1,187 @@
+exc
+AC6C
+! IEEE Std 421.5-2016, clause 7.13, Figure 14: Type AC6C alternator-rectifier excitation system with non-controlled
+! rectifier and system supplied electronic voltage regulator
+! AC rotating exciter: clause 7.1, Figure 8; rectifier regulation: Annex D
+! Voltage transducer and load compensation: clause 5, Figure 2
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/exciters/ieee-ac/#ac6c
+!
+! Stabilizer and limiters come from the PSS, OEL, UEL and SCL slots of SYNC_MACH.
+! The stabilizer output enters the voltage error. The selectors give the input
+! location of each limiter signal, as lettered in Figure 14:
+! OEL_LOC, UEL_LOC, SCL_LOC 1 summation point (a), 2 take-over (b).
+! The exciter field voltage limits are proportional to the terminal voltage,
+! VT.EFEMAX and VT.EFEMIN. A lead-lag with a lag time constant below 0.005 s is
+! a gain.
+
+%data
+
+RC        ! resistive component of load compensation (pu)
+XC        ! reactance component of load compensation (pu)
+TR        ! regulator input filter time constant (s)
+KA        ! regulator output gain (pu)
+TA        ! regulator output time constant (s)
+TC        ! regulator numerator (lead) time constant (s)
+TB        ! regulator denominator (lag) time constant (s)
+TK        ! regulator numerator (lead) time constant (s)
+KH        ! exciter field current limiter gain (pu)
+TE        ! exciter field time constant (s)
+TH        ! exciter field current limiter denominator (lag) time constant (s)
+TJ        ! exciter field current limiter numerator (lead) time constant (s)
+KC        ! rectifier loading factor proportional to commutating reactance (pu)
+KD        ! demagnetizing factor, function of exciter alternator reactances (pu)
+KE        ! exciter field proportional constant (pu)
+VAMAX     ! maximum voltage regulator output (pu)
+VAMIN     ! minimum voltage regulator output (pu)
+EFEMAX    ! maximum exciter field voltage (pu, per pu terminal voltage)
+EFEMIN    ! minimum exciter field voltage (pu, per pu terminal voltage)
+VHMAX     ! exciter field current limiter maximum output (pu)
+VFELIM    ! exciter field current limiter reference (pu)
+VFEMAX    ! maximum exciter field current (pu)
+VEMIN     ! minimum exciter output voltage (pu)
+VE1       ! exciter output voltage for saturation factor SE(VE1) (pu)
+SEVE1     ! exciter saturation factor at VE1
+VE2       ! exciter output voltage for saturation factor SE(VE2) (pu)
+SEVE2     ! exciter saturation factor at VE2
+OEL_LOC   ! input location of the overexcitation limiter output: 1 (a) or 2 (b)
+UEL_LOC   ! input location of the underexcitation limiter output: 1 (a) or 2 (b)
+SCL_LOC   ! input location of the stator current limiter outputs: 1 (a) or 2 (b)
+
+%parameters
+
+VC0  = vcomp([v],[p],[q],1.d0,{RC},{XC})
+VE0  = vinrectif([if],[vf],{KC})
+VFE0 = {KD}*[if]+({KE}+satur({VE0},{VE1},{SEVE1},{VE2},{SEVE2}))*{VE0}
+VH0  = max(0.d0,min({KH}*({VFE0}-{VFELIM}),{VHMAX}))
+VA0  = {VFE0}+{VH0}
+VREF = {VC0}+{VA0}/{KA}-[vs]-equal({OEL_LOC},1.d0)*[voelsum]-equal({UEL_LOC},1.d0)*[vuelsum]-equal({SCL_LOC},1.d0)*[vsclsum]
+
+%states
+
+VC1    = {VC0}
+VC     = {VC0}
+VERR   = {VA0}/{KA}
+LK     = {VA0}
+VA     = {VA0}
+UB     = equal({UEL_LOC},2.d0)*[vuelto]-9999.d0*(1.d0-equal({UEL_LOC},2.d0))
+SUB    = equal({SCL_LOC},2.d0)*[vscluel]-9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+OB     = equal({OEL_LOC},2.d0)*[voelto]+9999.d0*(1.d0-equal({OEL_LOC},2.d0))
+SOB    = equal({SCL_LOC},2.d0)*[vscloel]+9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+HVB1   = {VA0}
+HVB    = {VA0}
+LVB1   = {VA0}
+LVB    = {VA0}
+EFEU   = {VFE0}
+EFEMN  = [v]*{EFEMIN}
+EFEMX  = [v]*{EFEMAX}
+EFE    = {VFE0}
+VHIN   = {KH}*({VFE0}-{VFELIM})
+VH     = {VH0}
+EXIN   = 0.d0
+VEMN   = {VEMIN}
+VEMX   = ({VFEMAX}-{KD}*[if])/({KE}+satur({VE0},{VE1},{SEVE1},{VE2},{SEVE2}))
+VE     = {VE0}
+VFE    = {VFE0}
+
+%observables
+
+VC
+VERR
+VA
+VH
+EFE
+VE
+VFE
+vf
+v
+p
+q
+if
+
+%models
+
+& algeq                    load compensation
+[VC1]-vcomp([v],[p],[q],1.d0,{RC},{XC})
+& tf1p                     voltage transducer
+VC1
+VC
+1.d0
+{TR}
+& algeq                    voltage error with the summation point inputs (a)
+{VREF}-[VC]+[vs]+equal({OEL_LOC},1.d0)*[voelsum]+equal({UEL_LOC},1.d0)*[vuelsum]+equal({SCL_LOC},1.d0)*[vsclsum]-[VERR]
+& tf1p1z                   regulator gain and first lead-lag
+VERR
+LK
+{KA}
+{TK}
+{TA}
+& tf1p1zlim                second lead-lag with non-windup limits
+LK
+VA
+1.d0
+{TC}
+{TB}
+{VAMIN}
+{VAMAX}
+& algeq                    UEL input of HV gate b
+[UB]-equal({UEL_LOC},2.d0)*[vuelto]+9999.d0*(1.d0-equal({UEL_LOC},2.d0))
+& algeq                    SCL input of HV gate b
+[SUB]-equal({SCL_LOC},2.d0)*[vscluel]+9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+& max2v                    HV gate b
+VA
+UB
+HVB1
+& max2v
+HVB1
+SUB
+HVB
+& algeq                    OEL input of LV gate b
+[OB]-equal({OEL_LOC},2.d0)*[voelto]-9999.d0*(1.d0-equal({OEL_LOC},2.d0))
+& algeq                    SCL input of LV gate b
+[SOB]-equal({SCL_LOC},2.d0)*[vscloel]-9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+& min2v                    LV gate b
+HVB
+OB
+LVB1
+& min2v
+LVB1
+SOB
+LVB
+& algeq                    exciter field current limiter output subtracted
+[EFEU]-[LVB]+[VH]
+& algeq                    lower limit of the exciter field voltage
+[EFEMN]-[v]*{EFEMIN}
+& algeq                    upper limit of the exciter field voltage
+[EFEMX]-[v]*{EFEMAX}
+& limvb                    exciter field voltage limits
+EFEU
+EFEMN
+EFEMX
+EFE
+& algeq                    exciter field current limiter input
+[VHIN]-{KH}*([VFE]-{VFELIM})
+& tf1p1zlim                exciter field current limiter lead-lag with non-windup limits
+VHIN
+VH
+1.d0
+{TJ}
+{TH}
+0.d0
+{VHMAX}
+& algeq                    input of the exciter integrator
+[EXIN]-[EFE]+[VFE]
+& algeq                    lower limit of the exciter output voltage
+[VEMN]-{VEMIN}
+& algeq                    upper limit of the exciter output voltage, from the field current limit
+[VEMX]-({VFEMAX}-{KD}*[if])/({KE}+satur([VE],{VE1},{SEVE1},{VE2},{SEVE2}))
+& invlim                   exciter integrator
+EXIN
+VEMN
+VEMX
+VE
+{TE}
+& algeq                    exciter field current
+[VFE]-{KD}*[if]-({KE}+satur([VE],{VE1},{SEVE1},{VE2},{SEVE2}))*[VE]
+& algeq                    rectifier regulation
+[vf]-vrectif([if],[VE],{KC})

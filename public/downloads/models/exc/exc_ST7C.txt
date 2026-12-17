@@ -1,0 +1,208 @@
+exc
+ST7C
+! IEEE Std 421.5-2016, clause 8.15, Figure 27: Type ST7C static potential source excitation system
+! Voltage transducer and load compensation: clause 5, Figure 2
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/exciters/ieee-st/#st7c
+!
+! Stabilizer and limiters come from the PSS, OEL, UEL and SCL slots of SYNC_MACH.
+! The stabilizer output enters at the voltage regulator input. The selectors give the
+! input location of each limiter signal, as lettered in Figure 27:
+! OEL_LOC, UEL_LOC, SCL_LOC 1 summation point at the voltage reference (a), 2 take-over at the
+! voltage reference (b), 3 take-over at the voltage regulator output (c).
+! The limited voltage reference VFB is the observable VFB.
+! The field voltage feedback FB = KIA/(1+sTIA).EFD is subtracted from the lead-lag output
+! and sets the limits of the gates after KPA: VT.VRMIN - KH.FB for the HV gate and
+! VT.VRMAX - KL.FB for the LV gate.
+
+%data
+
+RC        ! resistive component of load compensation (pu)
+XC        ! reactance component of load compensation (pu)
+TR        ! regulator input filter time constant (s)
+TG        ! lead time constant of the voltage feedback (s)
+TF        ! lag time constant of the voltage feedback (s)
+VMAX      ! maximum voltage reference (pu)
+VMIN      ! minimum voltage reference (pu)
+KPA       ! voltage regulator gain (pu)
+TB        ! voltage regulator denominator (lag) time constant (s)
+TC        ! voltage regulator numerator (lead) time constant (s)
+TA        ! thyristor bridge firing control equivalent time constant (s)
+VRMAX     ! maximum regulator output (pu)
+VRMIN     ! minimum regulator output (pu)
+KL        ! gain of the field voltage feedback to the LV gate limit (pu)
+KH        ! gain of the field voltage feedback to the HV gate limit (pu)
+KIA       ! field voltage feedback gain (pu)
+TIA       ! field voltage feedback time constant (s)
+OEL_LOC   ! input location of the overexcitation limiter output: 1 (a), 2 (b) or 3 (c)
+UEL_LOC   ! input location of the underexcitation limiter output: 1 (a), 2 (b) or 3 (c)
+SCL_LOC   ! input location of the stator current limiter outputs: 1 (a), 2 (b) or 3 (c)
+
+%parameters
+
+VC0  = vcomp([v],[p],[q],1.d0,{RC},{XC})
+FB0  = {KIA}*[vf]
+X0   = [vf]+{FB0}
+VFB0 = {X0}/{KPA}+{VC0}-[vs]
+VREF = {VFB0}-equal({OEL_LOC},1.d0)*[voelsum]-equal({UEL_LOC},1.d0)*[vuelsum]-equal({SCL_LOC},1.d0)*[vsclsum]
+
+%states
+
+VC1    = {VC0}
+VC     = {VC0}
+VCF    = {VC0}
+VREFS  = {VFB0}
+UB     = equal({UEL_LOC},2.d0)*[vuelto]-9999.d0*(1.d0-equal({UEL_LOC},2.d0))
+SUB    = equal({SCL_LOC},2.d0)*[vscluel]-9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+OB     = equal({OEL_LOC},2.d0)*[voelto]+9999.d0*(1.d0-equal({OEL_LOC},2.d0))
+SOB    = equal({SCL_LOC},2.d0)*[vscloel]+9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+HVB1   = {VFB0}
+HVB    = {VFB0}
+LVB1   = {VFB0}
+LVB    = {VFB0}
+VFB    = {VFB0}
+VERR   = {X0}/{KPA}
+XU     = {X0}
+FB     = {FB0}
+HLIM   = [v]*{VRMIN}-{KH}*{FB0}
+LLIM   = [v]*{VRMAX}-{KL}*{FB0}
+XH     = {X0}
+XL     = {X0}
+LL     = {X0}
+VRU    = [vf]
+UC     = equal({UEL_LOC},3.d0)*[vuelto]-9999.d0*(1.d0-equal({UEL_LOC},3.d0))
+SUC    = equal({SCL_LOC},3.d0)*[vscluel]-9999.d0*(1.d0-equal({SCL_LOC},3.d0))
+OC     = equal({OEL_LOC},3.d0)*[voelto]+9999.d0*(1.d0-equal({OEL_LOC},3.d0))
+SOC    = equal({SCL_LOC},3.d0)*[vscloel]+9999.d0*(1.d0-equal({SCL_LOC},3.d0))
+HVC1   = [vf]
+HVC    = [vf]
+LVC1   = [vf]
+LVC    = [vf]
+VTMIN  = [v]*{VRMIN}
+VTMAX  = [v]*{VRMAX}
+
+%observables
+
+VC
+VFB
+VERR
+XU
+LL
+FB
+LVC
+vf
+v
+p
+q
+if
+
+%models
+
+& algeq                    load compensation
+[VC1]-vcomp([v],[p],[q],1.d0,{RC},{XC})
+& tf1p                     voltage transducer
+VC1
+VC
+1.d0
+{TR}
+& tf1p1z                   voltage feedback lead-lag
+VC
+VCF
+1.d0
+{TG}
+{TF}
+& algeq                    voltage reference with the summation point inputs (a)
+{VREF}+equal({OEL_LOC},1.d0)*[voelsum]+equal({UEL_LOC},1.d0)*[vuelsum]+equal({SCL_LOC},1.d0)*[vsclsum]-[VREFS]
+& algeq                    UEL input of HV gate b
+[UB]-equal({UEL_LOC},2.d0)*[vuelto]+9999.d0*(1.d0-equal({UEL_LOC},2.d0))
+& algeq                    SCL input of HV gate b
+[SUB]-equal({SCL_LOC},2.d0)*[vscluel]+9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+& max2v                    HV gate b
+VREFS
+UB
+HVB1
+& max2v
+HVB1
+SUB
+HVB
+& algeq                    OEL input of LV gate b
+[OB]-equal({OEL_LOC},2.d0)*[voelto]-9999.d0*(1.d0-equal({OEL_LOC},2.d0))
+& algeq                    SCL input of LV gate b
+[SOB]-equal({SCL_LOC},2.d0)*[vscloel]-9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+& min2v                    LV gate b
+HVB
+OB
+LVB1
+& min2v
+LVB1
+SOB
+LVB
+& lim                      voltage reference limits
+LVB
+VFB
+{VMIN}
+{VMAX}
+& algeq                    voltage error
+[VERR]-[VFB]-[vs]+[VCF]
+& algeq                    voltage regulator gain
+[XU]-{KPA}*[VERR]
+& tf1p                     field voltage feedback
+vf
+FB
+{KIA}
+{TIA}
+& algeq                    HV gate limit
+[HLIM]-[v]*{VRMIN}+{KH}*[FB]
+& algeq                    LV gate limit
+[LLIM]-[v]*{VRMAX}+{KL}*[FB]
+& max2v                    HV gate
+XU
+HLIM
+XH
+& min2v                    LV gate
+XH
+LLIM
+XL
+& tf1p1z                   voltage regulator lead-lag
+XL
+LL
+1.d0
+{TC}
+{TB}
+& algeq                    field voltage feedback
+[VRU]-[LL]+[FB]
+& algeq                    UEL input of HV gate c
+[UC]-equal({UEL_LOC},3.d0)*[vuelto]+9999.d0*(1.d0-equal({UEL_LOC},3.d0))
+& algeq                    SCL input of HV gate c
+[SUC]-equal({SCL_LOC},3.d0)*[vscluel]+9999.d0*(1.d0-equal({SCL_LOC},3.d0))
+& max2v                    HV gate c
+VRU
+UC
+HVC1
+& max2v
+HVC1
+SUC
+HVC
+& algeq                    OEL input of LV gate c
+[OC]-equal({OEL_LOC},3.d0)*[voelto]-9999.d0*(1.d0-equal({OEL_LOC},3.d0))
+& algeq                    SCL input of LV gate c
+[SOC]-equal({SCL_LOC},3.d0)*[vscloel]-9999.d0*(1.d0-equal({SCL_LOC},3.d0))
+& min2v                    LV gate c
+HVC
+OC
+LVC1
+& min2v
+LVC1
+SOC
+LVC
+& algeq                    lower limit of the bridge output
+[VTMIN]-[v]*{VRMIN}
+& algeq                    upper limit of the bridge output
+[VTMAX]-[v]*{VRMAX}
+& tf1pvlim                 thyristor bridge
+LVC
+vf
+VTMIN
+VTMAX
+1.d0
+{TA}

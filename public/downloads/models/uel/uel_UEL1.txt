@@ -1,0 +1,82 @@
+uel
+UEL1
+! IEEE Std 421.5-2016, clause 11.2, Figure 45: Type UEL1 circular characteristic underexcitation limiter
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/exciters/stabilizers-limiters/#uel1
+!
+! With the terminal voltage phasor on the real axis, the current phasor is
+! IT = (P - jQ)/VT, so |KUC*VT - j*IT| = sqrt((KUC*VT - Q/VT)^2 + (P/VT)^2), all in
+! per unit on the machine MVA rating.
+! The stabilizing signal VF of the voltage regulator is not an input of a slot model,
+! so the KUF path of Figure 45 is not represented.
+! The PI starts at VUImin when KUI is not zero, which assumes the operating point
+! inside the limit; with KUI = 0 it is the gain KUL.
+
+%data
+
+KUC        ! centre of the limit characteristic (pu)
+KUR        ! radius of the limit characteristic (pu)
+VURmax     ! upper limit of the radius signal (pu)
+VUCmax     ! upper limit of the operating point signal (pu)
+KUI        ! integral gain (1/s)
+KUL        ! proportional gain
+VUImax     ! upper limit of the PI (pu)
+VUImin     ! lower limit of the PI (pu)
+TU1        ! lead time constant, first block (s)
+TU2        ! lag time constant, first block (s)
+TU3        ! lead time constant, second block (s)
+TU4        ! lag time constant, second block (s)
+VUELmax    ! upper limit of the output (pu)
+VUELmin    ! lower limit of the output (pu)
+
+%parameters
+
+%states
+
+VUR    = min({KUR}*[v],{VURmax})
+VUC    = min(dsqrt(({KUC}*[v]-[q]/[v])**2+([p]/[v])**2),{VUCmax})
+VUERR  = [VUC]-[VUR]
+VPI    = merge({VUImin},max(min({KUL}*[VUERR],{VUImax}),{VUImin}),{KUI}/=0.d0)
+VLL1   = [VPI]
+VLL2   = [VPI]
+vuel   = max(min([VPI],{VUELmax}),{VUELmin})
+
+%observables
+
+vuel
+VUERR
+
+%models
+
+& algeq                    radius signal
+[VUR]-min({KUR}*[v],{VURmax})
+& algeq                    operating point signal
+[VUC]-min(dsqrt(({KUC}*[v]-[q]/[v])**2+([p]/[v])**2),{VUCmax})
+& algeq                    error
+[VUERR]-[VUC]+[VUR]
+& pidlim                   PI with non-windup limits (Annex E, Figure E.7)
+VUERR
+VPI
+{KUL}
+{KUI}
+0.d0
+0.d0
+{VUImin}
+{VUImax}
+& tf1p1z                   first lead-lag
+VPI
+VLL1
+1.
+{TU1}
+{TU2}
+& tf1p1z                   second lead-lag
+VLL1
+VLL2
+1.
+{TU3}
+{TU4}
+& lim                      output limits
+VLL2
+vuel
+{VUELmin}
+{VUELmax}
