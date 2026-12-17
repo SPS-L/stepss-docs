@@ -118,16 +118,20 @@ Every block with limits switches its discrete variable by the same rule. A limit
 
 | Block | Enter when | Release when |
 |-------|------------|--------------|
-| `tf1plim`, `tf1pvlim` | $x_j > x_{max}$ | $G x_i - x_j < -tol$ |
+| `tf1plim` | $x_j > x_{max}$, twice | $G x_i - x_j < -tol$ |
+| `tf1pvlim` | $x_j > x_{max}$ | $G x_i - x_j < -tol$ |
 | `tf1p2lim` (rate) | $x_1 > T \dot{x}_{max}$ | $G x_i - x_j < T \dot{x}_{max} - tol$ |
 | `tf1p2lim` (output) | $x_j > x_{max}$ | $x_1 < -tol$ |
 | `tf1p1zlim`, `pidlim2` | $x_j > B$ | unlimited output $< B - tol$ |
 | `pidlim` (integrator) | $x_1 > B$ | $K_I x_i < -tol$ |
 | `pidlim` (output) | $x_j > B$ | unlimited output $< B - tol$ |
 | `lim`, `limvb` | $x_i > x_{max}$ | $x_i < x_{max} - tol$ |
-| `inlim`, `invlim` | $x_j > x_{max}$ | $x_i < -tol$ |
+| `inlim` | $x_j > x_{max}$ | $x_i < -tol$ |
+| `invlim` | $x_j > x_{max}$ | $x_i < -tol$, or the limit has moved away from the output by more than $tol$ |
 | `invlim`, $T < 0.005$ | $x_j > x_{max}$ | $x_i < x_{max} - tol$ |
 | `backlash` | $x_i - x_j > DB/2$ | $x_i - x_j - DB/2 < -tol$ |
+
+`tf1plim` enters a limit in two rounds: the output must still pass it after the time step has been solved again with the limits the other blocks entered, so that a limit reached only because another block's input had not yet been limited is never taken. `invlim` releases a limit that moves away from its output, which then integrates from where it was held.
 
 Two groups keep other rules. `tf1p2limr` still enters each limit only past a margin of `tol`, so its output can exceed a limit by up to `tol`. The selectors (`max1v1c`, `max2v`, `min1v1c`, `min2v`), `db`, `hyst`, `pictllim` and `pictl2lim` compare exactly, with no margin either way.
 
