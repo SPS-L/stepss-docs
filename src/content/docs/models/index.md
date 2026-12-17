@@ -20,7 +20,7 @@ A model can be in one of three states, and the tables below say which:
 | **Built in** | Handled directly by the family dispatcher, no prefix |
 | **Registered** | Compiled and mapped to a name, callable from a data file |
 | **Not compiled** | Present as source but excluded from the build, so not reachable at all |
-| **Removed** | No longer in RAMSES; a data file naming it is refused, with a message naming the replacement (see [Names Removed in 3.89](#names-removed-in-389)) |
+| **Removed** | No longer in RAMSES; a data file naming it is refused, with a message naming the replacement (see [Names Removed in 4.00](#names-removed-in-400)) |
 
 :::note[Every compiled model is reachable]
 As of 3.79 every model compiled into the library is mapped to a name and can be
@@ -39,14 +39,14 @@ route.
 | `CONSTANT` | Built in | [Basic Exciters](/models/exciters/basic/) |
 | `GENERIC1`, `GENERIC2` | Built in | [Generic Exciters](/models/exciters/generic/) |
 | `AVR_DG` | Registered, since 3.76 | [Generic Exciters](/models/exciters/generic/) |
-| `DC1C`, `DC2C`, `DC4C` | Registered, since 3.89 | [IEEE DC Exciters](/models/exciters/ieee-dc/) |
-| `DC3A` | Registered; its present data since 3.89 | [IEEE DC Exciters](/models/exciters/ieee-dc/) |
-| `AC1C` to `AC11C` | Registered, since 3.89 | [IEEE AC Exciters](/models/exciters/ieee-ac/) |
-| `ST1C` to `ST10C` | Registered, since 3.89 | [IEEE ST Exciters](/models/exciters/ieee-st/) |
-| `PSS1A`, `PSS2C` to `PSS7C` (slot `PSS`) | Registered, since 3.89 | [Stabilizers and Limiters](/models/exciters/stabilizers-limiters/) |
-| `OEL2C`, `OEL3C`, `OEL4C` (slot `OEL`) | Registered, since 3.89 | [Stabilizers and Limiters](/models/exciters/stabilizers-limiters/) |
-| `UEL1`, `UEL2C` (slot `UEL`) | Registered, since 3.89 | [Stabilizers and Limiters](/models/exciters/stabilizers-limiters/) |
-| `SCL1C`, `SCL2C` (slot `SCL`) | Registered, since 3.89 | [Stabilizers and Limiters](/models/exciters/stabilizers-limiters/) |
+| `DC1C`, `DC2C`, `DC4C` | Registered, since 4.00 | [IEEE DC Exciters](/models/exciters/ieee-dc/) |
+| `DC3A` | Registered; its present data since 4.00 | [IEEE DC Exciters](/models/exciters/ieee-dc/) |
+| `AC1C` to `AC11C` | Registered, since 4.00 | [IEEE AC Exciters](/models/exciters/ieee-ac/) |
+| `ST1C` to `ST10C` | Registered, since 4.00 | [IEEE ST Exciters](/models/exciters/ieee-st/) |
+| `PSS1A`, `PSS2C` to `PSS7C` (slot `PSS`) | Registered, since 4.00 | [Stabilizers and Limiters](/models/exciters/stabilizers-limiters/) |
+| `OEL2C`, `OEL3C`, `OEL4C` (slot `OEL`) | Registered, since 4.00 | [Stabilizers and Limiters](/models/exciters/stabilizers-limiters/) |
+| `UEL1`, `UEL2C` (slot `UEL`) | Registered, since 4.00 | [Stabilizers and Limiters](/models/exciters/stabilizers-limiters/) |
+| `SCL1C`, `SCL2C` (slot `SCL`) | Registered, since 4.00 | [Stabilizers and Limiters](/models/exciters/stabilizers-limiters/) |
 
 ## Governors
 
@@ -58,14 +58,14 @@ route.
 | `HYDRO_DG` | Registered, since 3.76 | [Basic and Generic Governors](/models/governors/generic/) |
 | `DEGOV1` | Registered, since 3.40 | [Other Governors](/models/governors/other/) |
 | `GAST`, `HYGOV` | Registered, since 3.50 | [Gas](/models/governors/ieee-gas/) and [Hydro Turbine Governors](/models/governors/ieee-hydro/) |
-| `TGOV1` | Registered, since 3.50; its present data since 3.89 | [Steam Turbine Governors](/models/governors/ieee-steam/) |
-| `IEEEG1`, `IEEEG1_LCFB1`, `IEESGO` | Registered, since 3.89 | [Steam Turbine Governors](/models/governors/ieee-steam/) |
-| `GGOV1`, `GT1`, `CIGRE_GT`, `CIGRE_CCPP` | Registered, since 3.89 | [Gas Turbine Governors](/models/governors/ieee-gas/) |
-| `HGOV_MH`, `HGOV_PID`, `HGOV_DD`, `HGOV_LL`, `HGOV_PID_KAPLAN` | Registered, since 3.89 | [Hydro Turbine Governors](/models/governors/ieee-hydro/) |
+| `TGOV1` | Registered, since 3.50; its present data since 4.00 | [Steam Turbine Governors](/models/governors/ieee-steam/) |
+| `IEEEG1`, `IEEEG1_LCFB1`, `IEESGO` | Registered, since 4.00 | [Steam Turbine Governors](/models/governors/ieee-steam/) |
+| `GGOV1`, `GT1`, `CIGRE_GT`, `CIGRE_CCPP` | Registered, since 4.00 | [Gas Turbine Governors](/models/governors/ieee-gas/) |
+| `HGOV_MH`, `HGOV_PID`, `HGOV_DD`, `HGOV_LL`, `HGOV_PID_KAPLAN` | Registered, since 4.00 | [Hydro Turbine Governors](/models/governors/ieee-hydro/) |
 
-## Names Removed in 3.89
+## Names Removed in 4.00
 
-RAMSES 3.89 replaced its exciters and governors with the models of IEEE Std 421.5-2016 and of the IEEE PES-TR1 report, and removed the models they replace. There are no aliases: a data file that names a removed model stops at load time with a message that names the replacement and links to its settings. Where the replacement reproduces the old model, the replacement's section on its family page gives the data that do so.
+RAMSES 4.00 replaced its exciters and governors with the models of IEEE Std 421.5-2016 and of the IEEE PES-TR1 report, and removed the models they replace. There are no aliases: a data file that names a removed model stops at load time with a message that names the replacement and links to its settings. Where the replacement reproduces the old model, the replacement's section on its family page gives the data that do so.
 
 | Family | Removed name | Replacement |
 |--------|--------------|-------------|

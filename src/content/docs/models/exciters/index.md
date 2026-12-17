@@ -68,7 +68,7 @@ The models are documented by family, one page each.
 | [Basic Exciters](/models/exciters/basic/) | [`CONSTANT`](/models/exciters/basic/#constant-exc_constant) |
 | [Generic Exciters](/models/exciters/generic/) | [`GENERIC1`](/models/exciters/generic/#generic1-exc_generic1), [`AVR_DG`](/models/exciters/generic/#avr_dg-exc_avr_dg), [`GENERIC2`](/models/exciters/generic/#generic2-exc_generic2) |
 
-The IEEE models are named as in the standard. Where IEEE Std 421.5-2016 supersedes an earlier model (AC1A by AC1C, ST1A by ST1C, PSS2B by PSS2C and so on), RAMSES provides only the current one, and the section of each model gives the settings that make it reproduce the model it supersedes. The superseded names are refused; [Names Removed in 3.89](/models/#names-removed-in-389) lists them with their replacements.
+The IEEE models are named as in the standard. Where IEEE Std 421.5-2016 supersedes an earlier model (AC1A by AC1C, ST1A by ST1C, PSS2B by PSS2C and so on), RAMSES provides only the current one, and the section of each model gives the settings that make it reproduce the model it supersedes. The superseded names are refused; [Names Removed in 4.00](/models/#names-removed-in-400) lists them with their replacements.
 
 ## See Also
 

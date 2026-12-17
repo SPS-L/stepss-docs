@@ -23,8 +23,8 @@ export default defineConfig({
 		'/models/exciters/ieee-ac-dc': '/models/exciters/ieee-ac/',
 		'/models/governors/ieee': '/models/governors/',
 		'/models/custom-governors': '/models/governors/',
-		// The four plant governors were removed in RAMSES 3.89.
-		'/models/governors/plant': '/models/#names-removed-in-389',
+		// The four plant governors were removed in RAMSES 4.00.
+		'/models/governors/plant': '/models/#names-removed-in-400',
 	},
 	markdown: {
 		remarkPlugins: [remarkMath],
