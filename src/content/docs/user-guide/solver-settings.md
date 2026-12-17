@@ -172,7 +172,7 @@ $EIG_MAX_STATES Number ;
 ```
 
 Default: `5000`. The reduced state matrix is solved densely, so the peak
-workspace is roughly $9N_x^2$ doubles, about 1.8 GB at the default. Above the
+workspace is roughly $10N_x^2$ doubles, about 2.0 GB at the default. Above the
 limit the analysis refuses and exits 78 rather than attempting the allocation.
 
 ### Participation Factor Floor

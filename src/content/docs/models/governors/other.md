@@ -13,7 +13,7 @@ Governor models of the commercial program libraries that IEEE PES-TR1 does not d
 
 ## DEGOV1
 
-Woodward diesel governor DEGOV1 of the commercial program libraries, as drawn in the NEPLAN V555 turbine-governor model manual (2015), p. 11; not an IEEE model. The engine dead time is a second-order Pade approximation.
+Woodward diesel governor DEGOV1 of the commercial program libraries, as drawn in the NEPLAN V555 turbine-governor model manual; not an IEEE model. The engine dead time is a second-order Pade approximation.
 
 <img src="/images/models/tor-degov1-light.svg"
      alt="DEGOV1 block diagram, drawn from the RAMSES model source."

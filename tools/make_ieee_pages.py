@@ -46,52 +46,50 @@ PAGES = {
     "exciters/ieee-dc": dict(
         title="IEEE DC Exciters",
         description="The IEEE Std 421.5-2016 dc commutator exciters DC1C, DC2C, DC3A and DC4C in RAMSES",
-        intro="The dc commutator exciters of IEEE Std 421.5-2016, clause 6.",
-        kind="exc", models=["DC1C", "DC2C", "DC3A", "DC4C"], note=H1_NOTE),
+        intro="The dc commutator exciters of IEEE Std 421.5-2016.",
+        kind="exc", models=["DC1C", "DC2C", "DC3A", "DC4C"]),
     "exciters/ieee-ac": dict(
         title="IEEE AC Exciters",
         description="The IEEE Std 421.5-2016 alternator-supplied exciters AC1C to AC11C in RAMSES",
-        intro="The alternator-supplied rectifier exciters of IEEE Std 421.5-2016, clause 7.",
+        intro="The alternator-supplied rectifier exciters of IEEE Std 421.5-2016.",
         kind="exc", models=["AC1C", "AC2C", "AC3C", "AC4C", "AC5C", "AC6C", "AC7C", "AC8C", "AC9C", "AC10C",
-                            "AC11C"], note=H1_NOTE),
+                            "AC11C"]),
     "exciters/ieee-st": dict(
         title="IEEE ST Exciters",
         description="The IEEE Std 421.5-2016 static exciters ST1C to ST10C in RAMSES",
-        intro="The static exciters of IEEE Std 421.5-2016, clause 8.",
-        kind="exc", models=["ST1C", "ST2C", "ST3C", "ST4C", "ST5C", "ST6C", "ST7C", "ST8C", "ST9C", "ST10C"],
-        note=H1_NOTE),
+        intro="The static exciters of IEEE Std 421.5-2016.",
+        kind="exc", models=["ST1C", "ST2C", "ST3C", "ST4C", "ST5C", "ST6C", "ST7C", "ST8C", "ST9C", "ST10C"]),
     "exciters/stabilizers-limiters": dict(
         title="Stabilizers and Limiters",
         description="The IEEE Std 421.5-2016 power system stabilizers, overexcitation, underexcitation and stator "
                     "current limiters in RAMSES",
-        intro="The power system stabilizers (clause 9), overexcitation limiters (clause 10), underexcitation "
-              "limiters (clause 11) and stator current limiters (clause 12) of IEEE Std 421.5-2016. Each is a "
+        intro="The power system stabilizers, overexcitation limiters, underexcitation limiters and stator current "
+              "limiters of IEEE Std 421.5-2016. Each is a "
               "model of its own, entered in the `PSS`, `OEL`, `UEL` or `SCL` slot of a `SYNC_MACH` record; the "
               "exciter decides where its output enters, through its location selectors (see "
               "[Exciter Models](/models/exciters/#stabilizer-and-limiter-slots)).",
         kind=None, models=["PSS1A", "PSS2C", "PSS3C", "PSS4C", "PSS5C", "PSS6C", "PSS7C", "OEL2C", "OEL3C",
-                           "OEL4C", "UEL1", "UEL2C", "SCL1C", "SCL2C"], note=H1_NOTE),
+                           "OEL4C", "UEL1", "UEL2C", "SCL1C", "SCL2C"]),
     "governors/ieee-steam": dict(
         title="Steam Turbine Governors",
         description="The IEEE PES-TR1 steam turbine governors TGOV1, IEEEG1, IEEEG1_LCFB1 and IEESGO in RAMSES",
         intro="The steam turbine-governor models of IEEE PES-TR1 (2013), \"Dynamic Models for Turbine-Governors "
-              "in Power System Studies\", chapter 2.",
+              "in Power System Studies\".",
         kind="tor", models=["TGOV1", "IEEEG1", "IEEEG1_LCFB1", "IEESGO"]),
     "governors/ieee-gas": dict(
         title="Gas Turbine Governors",
         description="The IEEE PES-TR1 gas turbine and combined-cycle governors GAST, GGOV1, GT1, CIGRE_GT and "
                     "CIGRE_CCPP in RAMSES",
         intro="The gas turbine and combined-cycle models of IEEE PES-TR1 (2013), \"Dynamic Models for "
-              "Turbine-Governors in Power System Studies\", chapter 3.",
+              "Turbine-Governors in Power System Studies\".",
         kind="tor", models=["GAST", "GGOV1", "GT1", "CIGRE_GT", "CIGRE_CCPP"]),
     "governors/ieee-hydro": dict(
         title="Hydro Turbine Governors",
         description="The IEEE PES-TR1 hydro governors HYGOV, HGOV_MH, HGOV_PID, HGOV_DD, HGOV_LL and "
                     "HGOV_PID_KAPLAN in RAMSES",
         intro="The hydro turbine-governor models of IEEE PES-TR1 (2013), \"Dynamic Models for Turbine-Governors "
-              "in Power System Studies\", chapter 4. The `HGOV_` models combine one of the governors of its "
-              "section 4.2 with the servo of Figure 4-9 and the turbine and water column of Figures 4-10 and "
-              "4-15, or the Kaplan turbine of Figure 4-17.",
+              "in Power System Studies\". Each `HGOV_` model combines one of its governors with the gate "
+              "servo and with the turbine and water column, or, in `HGOV_PID_KAPLAN`, a Kaplan turbine.",
         kind="tor", models=["HYGOV", "HGOV_MH", "HGOV_PID", "HGOV_DD", "HGOV_LL", "HGOV_PID_KAPLAN"]),
     "governors/other": dict(
         title="Other Governors",
@@ -175,32 +173,26 @@ EXC_SET_NOTES = {
             "grows as the exciter voltage falls; the two factors are exchanged here.",
 }
 
-TR1_2015 = ("IEEE PES-TR1 example data; where the IEEE PES report \"Test Systems for Voltage Stability Analysis "
-            "and Security Assessment\" (2015), Tables 6.31 and 6.32, gives a value, it is that value.")
-HYDRO_EX = ("Example data, with the turbine of PES-TR1 Figures 4-10b and 4-15 and a straight gate-to-effective-"
-            "gate curve, which leaves the curve out.")
+TR1_2015 = "Example data from IEEE PES-TR1."
+HYDRO_EX = "Example data, with a straight gate-to-effective-gate curve."
 # Governors: (expression in the constants of run_gov_tests.py, label).
 TOR_SETS = {
     "TGOV1": [("TGOV1", TR1_2015)],
     "GAST": [("GAST", TR1_2015)],
     "IEEEG1": [("IEEEG1", TR1_2015)],
-    "IEEEG1_LCFB1": [("IEEEG1_LCFB1", "The IEEEG1 data above, followed by the typical LCFB1 data of PES-TR1 "
-                                      "Appendix A.")],
+    "IEEEG1_LCFB1": [("IEEEG1_LCFB1", "The IEEEG1 data above, followed by typical LCFB1 data from IEEE PES-TR1.")],
     "IEESGO": [("IEESGO", "Example data.")],
-    "GGOV1": [("GGOV1", "Typical data of PES-TR1 Appendix C.")],
-    "GT1": [("GT1", "Table III of Pourbeik and Modau, with a curve fitted to it, To = 15 and T = 18 degrees C.")],
-    "CIGRE_GT": [("CIGRE_GT", "Table 4-1 of CIGRE Technical Brochure 238, with the temperature limit at 0.915 pu "
-                              "power and a flat curve F.")],
-    "CIGRE_CCPP": [("CIGRE_GT + ' ' + HRSG", "The CIGRE_GT data above, followed by Table 4-2 of CIGRE Technical "
-                                              "Brochure 238 with F(Pgt) through (0, 0.1) and (1, 1), a third of "
-                                              "the shaft power on the steam turbine, and sliding pressure.")],
+    "GGOV1": [("GGOV1", "Typical data from IEEE PES-TR1.")],
+    "GT1": [("GT1", "Data from Pourbeik and Modau (2008), at an ambient temperature of 18 degrees C.")],
+    "CIGRE_GT": [("CIGRE_GT", "Data from CIGRE Technical Brochure 238, with the temperature limit at 0.915 pu power.")],
+    "CIGRE_CCPP": [("CIGRE_GT + ' ' + HRSG", "The CIGRE_GT data above, followed by heat-recovery steam generator data from CIGRE Technical Brochure 238, with a third of the shaft power on the steam turbine and sliding pressure.")],
     "HYGOV": [("HYGOV", TR1_2015)],
     "HGOV_MH": [("HGOV_MH + SERVO + ' ' + TURB", HYDRO_EX)],
     "HGOV_PID": [("HGOV_PID + SERVO + ' ' + TURB", HYDRO_EX)],
     "HGOV_DD": [("HGOV_DD + SERVO + ' ' + TURB", HYDRO_EX)],
     "HGOV_LL": [("HGOV_LL + SERVO + ' ' + TURB", HYDRO_EX)],
     "HGOV_PID_KAPLAN": [("HGOV_PID + SERVO + ' ' + KAPLAN",
-                         "Example data, with the Kaplan turbine of PES-TR1 Figure 4-17.")],
+                         "Example data.")],
     "DEGOV1": [("DEGOV1", "Example data.")],
 }
 
@@ -421,6 +413,58 @@ def read_model(path):
     return " ".join(title), refs, paras, data
 
 
+REFNUM = r"[A-Z]?[\d.\-]*\d[a-z]?"
+REFWORD = r"(?:clauses?|Annex|section|chapter|Appendix|Tables?)"
+
+
+def user_text(text):
+    """Header prose without the bookkeeping of the standard: clause, annex and
+    table references are for the maintainer of the model, not for its user."""
+    text = re.sub(r"\s*\([^()]*\b(?:clauses?|Annex|Appendix|Tables?)\b[^()]*\)", "", text)
+    text = re.sub(r"[,;]?\s*\b(?:as )?(?:in|of|per|see|from|by)\s+(?:IEEE Std 421\.5-2016,?\s*)?%s\s+%s"
+                  r"(?:\s*(?:,|and)\s*(?:%s\s+)?%s)*" % (REFWORD, REFNUM, REFWORD, REFNUM), "", text)
+    text = re.sub(r",? as lettered in Figure \d+", "", text)
+    text = re.sub(r"\s{2,}", " ", text).replace(" .", ".").replace(" ,", ",")
+    return text
+
+
+def gov_lead(text):
+    """The reference block of a governor source as one short source line."""
+    subs = [
+        (r"IEEE PES-TR1 \(2013\), Dynamic Models for Turbine-Governors in Power System Studies, ", "IEEE PES-TR1, "),
+        (r"CIGRE Technical Brochure 238 \(2003\), Modeling of Gas Turbines and Steam Turbines in Combined-Cycle "
+         r"Power Plants, ", "CIGRE Technical Brochure 238, "),
+        (r"P\. Pourbeik and F\. Modau, Model Development and Field Testing of a Heavy-Duty Gas-Turbine Generator, "
+         r"IEEE Transactions on Power Systems, vol\. 23, no\. 2, pp\. 664-672, May 2008, Figure 15 and equation \(2\), "
+         r"with typical data in Table III", "Pourbeik and Modau (2008), Figure 15"),
+        (r"(?:and )?section [\d.]+(?:, |: )", ""),
+        (r", typical data in Appendix C", ""),
+        (r",? with typical data", ""),
+        (r" and Appendix A; deadband of type 2 of Appendix B", "; type 2 deadband"),
+        (r" and equation \(2\)", ""),
+        (r"IEEE PES Task Force report \"Test Systems for Voltage Stability Analysis and Security Assessment\" "
+         r"\(2015\)", "the IEEE PES report \"Test Systems for Voltage Stability Analysis and Security Assessment\""),
+        (r"\s*\(2015\), p\. 11", ""),
+    ]
+    for a, b in subs:
+        text = re.sub(a, b, text)
+    if text.startswith(("IEEE PES-TR1", "CIGRE")):
+        text = "Source: " + text
+    m = re.match(r"^(Source: [^:]*?Figures? [^:.]*?): (.)", text)
+    if m:
+        text = m.group(1) + ". " + m.group(2).upper() + text[m.end():]
+    return user_text(text)
+
+
+def set_kind(label):
+    """What distinguishes one sample set from another, if the label says so."""
+    m = re.search(r"\(([^()]*)\)", label)
+    if not m:
+        return None
+    k = re.sub(r"^set \d+,?\s*", "", m.group(1))
+    return k[:1].upper() + k[1:] if k else None
+
+
 def esc(text):
     return re.sub(r"([*_<>\[\]|`])", r"\\\1", text)
 
@@ -455,12 +499,11 @@ def section(name, kind, ramses, exc_env, tor_env):
     names = [d[0] for d in data]
     out = ["## %s" % name, ""]
 
-    m = re.match(r"^(IEEE Std 421\.5-2016, (?:clauses?|Annex) [^:]*?): (Type .*)$", title)
+    m = re.match(r"^(IEEE Std 421\.5-2016), (?:clauses?|Annex) [^:]*?(Figures? [^:]*?)?: (Type .*)$", title)
     if m:
-        lead = "%s. Source: %s." % (m.group(2), m.group(1))
+        lead = "%s. Source: %s%s." % (m.group(3), m.group(1), ", " + m.group(2) if m.group(2) else "")
     else:
-        lead = title if title.endswith(".") else title + "."
-    lead += "".join(" %s%s" % (r, "" if r.endswith(".") else ".") for r in refs)
+        lead = gov_lead(title if title.endswith(".") else title + ".")
     out += [esc(lead), ""]
 
     light = os.path.join(IMAGES, "%s-%s-light.svg" % (kind, name.lower()))
@@ -472,7 +515,7 @@ def section(name, kind, ramses, exc_env, tor_env):
         out.append("")
 
     for p in rest:
-        out += [esc(p), ""]
+        out += [esc(user_text(p)), ""]
 
     out += ["### Record", "", "```", record_block(KEYWORD[kind], name, names), "```", ""]
 
@@ -513,23 +556,22 @@ def section(name, kind, ramses, exc_env, tor_env):
         out.append(row)
     out.append("")
     if sets:
-        source = "Annex H of IEEE Std 421.5-2016" if kind != "tor" else "the sources named below"
-        if len(sets) == 1:
+        if kind == "tor":
             out += ["Sample data: %s" % sets[0][1], ""]
         else:
-            out += ["Sample data:", ""]
-            out += ["- Set %d: %s" % (i + 1, label) for i, (_, label) in enumerate(sets)]
-            out.append("")
-        if name in EXC_SET_NOTES:
-            out += [EXC_SET_NOTES[name], ""]
-        if kind != "tor":
-            out += ["The sample data of %s are an example of one application, not typical values." % source, ""]
+            what = "The sample data come" if len(sets) == 1 else "The sample sets come"
+            out += ["%s from IEEE Std 421.5-2016. They are an example of one application, not typical "
+                    "values." % what, ""]
+            kinds = [set_kind(label) for _, label in sets]
+            if len(sets) > 1 and all(kinds):
+                out += ["- Set %d: %s" % (i + 1, k) for i, k in enumerate(kinds)]
+                out.append("")
 
     if name in EQUIV:
         old, clause, how = EQUIV[name]
         out += ["### %s data" % old, "",
-                "%s supersedes %s, which RAMSES does not provide. Data written for %s are entered as %s with %s "
-                "(IEEE Std 421.5-2016, clause %s)." % (name, old, old, name, how, clause), ""]
+                "%s supersedes %s, which RAMSES does not provide. Data written for %s are entered as %s with %s."
+                % (name, old, old, name, how), ""]
 
     os.makedirs(os.path.join(DOWNLOADS, kind), exist_ok=True)
     shutil.copyfile(path, os.path.join(DOWNLOADS, kind, fname))
