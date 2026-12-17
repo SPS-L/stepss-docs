@@ -391,8 +391,7 @@ TOR  HYDRO_DG
 - With `KQP` and `KQI` non-zero the unit regulates reactive power rather than terminal
   voltage, which is the usual arrangement for dispersed generation connected to a
   distribution network under a connection agreement.
-- `KPSS = 0` disables the stabiliser. Note that this drives the PSS branch to its lower
-  limit, so `DVMIN` should be 0 as well, as in the example above.
+- `KPSS = 0` disables the stabiliser.
 - Pair it with [`HYDRO_DG`](/models/governors/generic/#hydro_dg-tor_hydro_dg) for a unit that
   regulates both its active and reactive power and provides no primary frequency response.
 </TabItem>
@@ -464,7 +463,7 @@ $$
 \Delta V_{PSS}(s) = \frac{K_{PSS}\, s}{1 + s T_W} \cdot \frac{1 + s T_1}{1 + s T_2} \cdot \frac{1 + s T_3}{1 + s T_4}\; u(s) \quad (W = 1)
 $$
 
-or $K_{PSS}$ in place of the washout ($W \ne 1$), clamped to $\pm Lim$. With $W = 1$ the washout gain $K_{PSS}$ is in pu·s and must be nonzero: a gain $K$ given for the form $K\,sT_W/(1+sT_W)$, as in the IEEE PSS1A stabilizer, is entered as $K_{PSS} = K\,T_W$.
+or $K_{PSS}$ in place of the washout ($W \ne 1$), clamped to $\pm Lim$. With $W = 1$ the washout gain $K_{PSS}$ is in pu·s, and $K_{PSS} = 0$ disables the stabilizer: a gain $K$ given for the form $K\,sT_W/(1+sT_W)$, as in the IEEE PSS1A stabilizer, is entered as $K_{PSS} = K\,T_W$.
 
 **Parameters from Fortran `associate` block** (39 data parameters + 4 additional):
 
@@ -611,7 +610,7 @@ EXC  GENERIC2
       1.0
       # Tf: Speed derivative filter time constant, used when typss = 3 (s)
       0.05
-      # Kpss: PSS gain; with W = 1 the washout is Kpss s/(1+sTw) and Kpss must be nonzero
+      # Kpss: PSS gain; with W = 1 the washout is Kpss s/(1+sTw); 0 disables PSS
       9.5
       # Tw: PSS washout time constant (s)
       1.40

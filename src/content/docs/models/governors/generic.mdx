@@ -198,7 +198,7 @@ f(2) = (1.d0-prm(1))*x(1) + prm(1)*(prm(4)-(omega-1.d0)/prm(3)) - x(2)
 
 i.e.:
 - `prm(1) = FHP` (HP fraction), `prm(2) = T2` (time constant), `prm(3) = R` (droop)
-- `prm(4) = Tm0` (setpoint, set at init)
+- `prm(4) = P0`, the torque setpoint, set to the initial torque $T_{m0}$ at initialisation
 
 **Implementation details:**
 - `nbxvar = 2`, `nbzvar = 0`, `nbdata = 3`
@@ -219,6 +219,8 @@ i.e.:
 | `FHP` | Fraction of torque produced by the HP turbine stage (0–1) |
 | `T2` | Governor/HP turbine time constant (s) |
 | `R` | Speed droop (pu/pu) |
+
+The additional parameter `P0` (index 4) is the torque setpoint, computed at initialisation and changed with `CHGPRM TOR <machine> P0`.
 
 ### Usage Example
 
