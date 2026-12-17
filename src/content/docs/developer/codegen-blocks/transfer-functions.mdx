@@ -1,6 +1,6 @@
 ---
 title: Transfer Function Blocks
-description: First- and second-order transfer function blocks, with and without limits
+description: First- and second-order transfer function blocks, with and without limits, and the washout
 ---
 
 Linear transfer functions in the Laplace domain, several with non-windup output or rate limits.
@@ -79,12 +79,12 @@ $$
 
 **Discrete Transitions**
 
-`tol` is the second value of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default `5e-04`). Every switch is made with that margin, so an input resting exactly on a limit does not toggle the limiter on solver noise.
+`tol` is the second value of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default `5e-04`). A limit is entered as soon as the output passes it, so the output never exceeds it, and released only once the quantity that decides it has moved back inside by more than `tol`, so that an input resting on a limit does not toggle the limiter on solver noise ([Limit Switching](/developer/codegen-blocks/#limit-switching)).
 
 ```
 if z = 0:
-  if x_j > x_max + tol:  z ← 1
-  else if x_j < x_min - tol:  z ← -1
+  if x_j > x_max:  z ← 1
+  else if x_j < x_min:  z ← -1
 else if z = 1:
   if G*x_i - x_j < -tol:  z ← 0
 else if z = -1:
@@ -145,12 +145,12 @@ $$
 
 **Discrete Transitions**
 
-`tol` is the second value of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default `5e-04`). Every switch is made with that margin, so an input resting exactly on a limit does not toggle the limiter on solver noise.
+`tol` is the second value of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default `5e-04`). A limit is entered as soon as the output passes it, so the output never exceeds it, and released only once the quantity that decides it has moved back inside by more than `tol`, so that an input resting on a limit does not toggle the limiter on solver noise ([Limit Switching](/developer/codegen-blocks/#limit-switching)).
 
 ```
 if z = 0:
-  if x_j > x_max + tol:  z ← 1
-  else if x_j < x_min - tol:  z ← -1
+  if x_j > x_max:  z ← 1
+  else if x_j < x_min:  z ← -1
 else if z = 1:
   if G*x_i - x_j < -tol:  z ← 0
 else if z = -1:
@@ -221,13 +221,13 @@ $\dot{x}_{max}$ (resp. $\dot{x}_{min}$) is the maximum (resp. Minimum) rate of c
 
 **Discrete Transitions**
 
-`tol` is the second value of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default `5e-04`). Every switch is made with that margin, so an input resting exactly on a limit does not toggle the limiter on solver noise.
+`tol` is the second value of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default `5e-04`). A limit is entered as soon as the output passes it, so the output never exceeds it, and released only once the quantity that decides it has moved back inside by more than `tol`, so that an input resting on a limit does not toggle the limiter on solver noise ([Limit Switching](/developer/codegen-blocks/#limit-switching)).
 
 ```
 # Rate limiter (z_1):
 if z_1 = 0:
-  if x_1 > T*dx_max + tol:  z_1 ← 1
-  else if x_1 < T*dx_min - tol:  z_1 ← -1
+  if T >= 0.001 and x_1 > T*dx_max:  z_1 ← 1
+  else if T >= 0.001 and x_1 < T*dx_min:  z_1 ← -1
 else if z_1 = 1:
   if G*x_i - x_j < T*dx_max - tol:  z_1 ← 0
 else if z_1 = -1:
@@ -235,8 +235,8 @@ else if z_1 = -1:
 
 # Output limiter (z_2):
 if z_2 = 0:
-  if x_j > x_max + tol:  z_2 ← 1
-  else if x_j < x_min - tol:  z_2 ← -1
+  if T >= 0.001 and x_j > x_max:  z_2 ← 1
+  else if T >= 0.001 and x_j < x_min:  z_2 ← -1
 else if z_2 = 1:
   if x_1 < -tol:  z_2 ← 0
 else if z_2 = -1:
@@ -295,6 +295,10 @@ As `tf1p2lim`.
 
 As `tf1p2lim`, plus the reset value $z_2 = 2$: the output equation becomes $0 = x_j$ while the reset is active.
 
+**Discrete Transitions**
+
+As `tf1p2lim`, except that both limiters are entered only past a margin of `tol`: the rate limiter when $x_1 > T\,\dot{x}_{max} + tol$ (or $x_1 < T\,\dot{x}_{min} - tol$), the output limiter when $x_j > x_{max} + tol$ (or $x_j < x_{min} - tol$). The output can therefore exceed a limit by up to `tol` before the limiter takes hold.
+
 ---
 
 ## `tf1p1z`
@@ -349,11 +353,11 @@ $$x_1 = x_i$$
 
 ## `tf2p2z`
 
-*Transfer function between input and output: two real zeros and two real poles.*
+*Transfer function between input and output: two zeros and two poles.*
 
 <img src="/images/codegen/tf2p2z.svg" alt="tf2p2z block diagram" style="width:60%" />
 
-The transfer function is $\displaystyle x_j = G \frac{(1 + n_1 s)(1 + n_2 s)}{(1 + d_1 s)(1 + d_2 s)} x_i$.
+The transfer function is $\displaystyle x_j = G \frac{1 + n_1 s + n_2 s^2}{1 + d_1 s + d_2 s^2} x_i$.
 
 **Syntax**
 
@@ -378,27 +382,27 @@ None.
 
 **Equations**
 
-State-space controllable canonical form:
+Whenever $d_2 > 0$, however small, the block is of second order, in controllable canonical form:
 
 $$
 \begin{aligned}
 \dot{x}_1 &= x_2 \\
 d_2 \, \dot{x}_2 &= -x_1 - d_1 x_2 + d_2 x_i \\
-0 &= G(d_2 - n_2) x_1 + G(n_1 d_2 - d_1 n_2) x_2 + G n_2 d_2 x_i - d_2^2 x_j
+0 &= G \left[ (d_2 - n_2) x_1 + (n_1 d_2 - d_1 n_2) x_2 + n_2 d_2 x_i \right] / d_2^2 - x_j
 \end{aligned}
 $$
 
+The output equation is divided by $d_2^2$ rather than $x_j$ multiplied by it, so that its scaling does not degrade as $d_2$ goes to zero.
+
 **Initialization**
 
-$$x_2 = 0, \qquad x_1 = d_2 \, x_i$$
+$$x_1 = d_2 \, x_i, \qquad x_2 = 0$$
 
 **Notes**
 
-**Exception.** If $d_2 < 0.005$, both $d_2$ and $n_2$ are set to zero and the transfer function reduces to:
-
-$$G \frac{1 + n_1 s}{1 + d_1 s}$$
-
-as in the `tf1p1z` block. If additionally $d_1 < 0.005$, both $d_1$ and $n_1$ are set to zero and the block becomes a simple gain $x_j = G x_i$.
+- With $d_2 = 0$ and $d_1 \geq 0.005$ the block is $G (1 + n_1 s)/(1 + d_1 s)$, as [`tf1p1z`](#tf1p1z): $d_1 \dot{x}_1 = x_i - x_1$, $0 = G \left( n_1 x_i + (d_1 - n_1) x_1 \right) - d_1 x_j$, $x_2 = 0$, initialized with $x_1 = x_i$. $n_2$ is ignored.
+- With $d_2 = 0$ and $d_1 < 0.005$ the block is the gain $x_j = G x_i$.
+- Up to CODEGEN 5.5 the block fell back to first order whenever $d_2 < 0.005$, which removed fast poles such as the transducer of a stabilizer.
 
 ---
 
@@ -444,6 +448,130 @@ $$x_1 = G \, x_i$$
 **Notes**
 
 The model allows $T = 0$. In this case $x_j = 0$ as expected; the second equation is formally retained but becomes redundant.
+
+---
+
+## `washout`
+
+*Washout (high-pass filter) with gain and bypass, IEEE Std 421.5-2016, clause E.7, Figure E.11.*
+
+The transfer function is $\displaystyle x_j = \frac{K\, s T_W}{1 + s T_W} x_i$.
+
+**Syntax**
+
+```
+& washout
+name of variable x_i
+name of variable x_j
+data name, parameter name or math expression for K
+data name, parameter name or math expression for T_W
+```
+
+**Internal States**
+
+$x_1$
+
+**Discrete Variables**
+
+None.
+
+**Equations**
+
+$$
+\begin{aligned}
+T_W \, \dot{x}_1 &= x_i - x_1 \\
+0 &= K \, (x_i - x_1) - x_j & \text{if } T_W \neq 0 \\
+0 &= K \, x_i - x_j & \text{if } T_W = 0
+\end{aligned}
+$$
+
+**Initialization**
+
+$$x_1 = x_i$$
+
+The output $x_j$ is initialized by the model: $0$, or $K x_i$ when $T_W = 0$.
+
+**Notes**
+
+- With $T_W = 0$ the block is bypassed, $x_j = K x_i$, as the standard requires for an unused washout (the washouts of PSS2C, for example). The first equation then becomes the algebraic $x_1 = x_i$.
+- [`tfder1p`](#tfder1p) keeps its own role, a derivative $sG/(1 + sT)$, which with $T = 0$ gives zero rather than a gain.
+
+---
+
+## `tf1p1zlim`
+
+*Lead-lag with non-windup limits on output, IEEE Std 421.5-2016, clause E.4, Figure E.6.*
+
+The transfer function is $\displaystyle x_j = K \frac{1 + s T_1}{1 + s T_2} x_i$, limited to $[A, B]$.
+
+**Syntax**
+
+```
+& tf1p1zlim
+name of variable x_i
+name of variable x_j
+data name, parameter name or math expression for K
+data name, parameter name or math expression for T_1
+data name, parameter name or math expression for T_2
+data name, parameter name or math expression for A (lower limit)
+data name, parameter name or math expression for B (upper limit)
+```
+
+**Internal States**
+
+$x_1$
+
+**Discrete Variables**
+
+$z \in \{-1, 0, 1\}$
+
+**Equations**
+
+The state $x_1$ follows the limited output with time constant $T_1$, and the unlimited output is
+
+$$y = \frac{T_1 \, K \, x_i + (T_2 - T_1) \, x_1}{T_2}$$
+
+so that $x_j = y = K (1 + sT_1)/(1 + sT_2)\, x_i$ while no limit acts, and the output leaves a limit as soon as $y$ re-enters the range. For $T_1 > 0$, $T_2 > 0$, $T_1 \neq T_2$:
+
+$$
+T_1 \, \dot{x}_1 = x_j - x_1, \qquad
+\begin{cases}
+0 = y - x_j & \text{if } z = 0 \\
+0 = x_j - B & \text{if } z = 1 \\
+0 = x_j - A & \text{if } z = -1
+\end{cases}
+$$
+
+- With $T_1 = 0$ and $T_2 > 0$ the block is the lag $K/(1 + sT_2)$ with the non-windup limits of Figure E.4: the state is the output, $T_2 \dot{x}_1 = K x_i - x_1$ when $z = 0$, $x_1$ is held on the limit otherwise, and $x_j = x_1$.
+- With $T_1 = T_2$, or $T_2 = 0$, the lead-lag is bypassed: $x_j = \max(A, \min(B, K x_i))$, and $z$ only records which limit acts.
+
+**Discrete Transitions**
+
+`tol` as in [`tf1plim`](#tf1plim). $y$ is replaced by $K x_i$ in the lag and bypassed forms.
+
+```
+if z = 0:
+  if x_j > B:  z ← 1
+  else if x_j < A:  z ← -1
+else if z = 1:
+  if y < B - tol:  z ← 0
+else if z = -1:
+  if y > A + tol:  z ← 0
+```
+
+**Initialization**
+
+$x_1 = x_j$. At equilibrium the unlimited output is $K x_i$:
+
+```
+if K*x_i > B:  z ← 1
+else if K*x_i < A:  z ← -1
+else:  z ← 0
+```
+
+**Notes**
+
+This is the realization of a limited lead-lag that IEEE Std 421.5-2016 considers closest to digital lead-lag functions.
 
 ---
 

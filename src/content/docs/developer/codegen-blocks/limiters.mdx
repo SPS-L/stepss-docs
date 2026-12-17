@@ -1,6 +1,6 @@
 ---
 title: Limiter & Switching Blocks
-description: Limiters, deadband, hysteresis, and input-selection switching blocks
+description: Limiters, deadband, hysteresis, backlash, and input-selection switching blocks
 ---
 
 Blocks that bound a signal or select between signals. Several carry discrete state and so introduce discrete transitions into the model.
@@ -42,6 +42,8 @@ $$
 
 **Discrete transitions**
 
+`tol` is the second value of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default `5e-04`); see [Limit Switching](/developer/codegen-blocks/#limit-switching).
+
 ```
 if z = 0:
     if x_i > x_max:
@@ -49,10 +51,10 @@ if z = 0:
     else if x_i < x_min:
         z ← -1
 else if z = 1:
-    if x_i < x_max:
+    if x_i < x_max - tol:
         z ← 0
 else:  # z = -1
-    if x_i > x_min:
+    if x_i > x_min + tol:
         z ← 0
 ```
 
@@ -104,6 +106,8 @@ $$
 
 **Discrete transitions**
 
+`tol` is the second value of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default `5e-04`); see [Limit Switching](/developer/codegen-blocks/#limit-switching).
+
 ```
 if z = 0:
     if x_i > x_max:
@@ -111,10 +115,10 @@ if z = 0:
     else if x_i < x_min:
         z ← -1
 else if z = 1:
-    if x_i < x_max:
+    if x_i < x_max - tol:
         z ← 0
 else:  # z = -1
-    if x_i > x_min:
+    if x_i > x_min + tol:
         z ← 0
 ```
 
@@ -367,6 +371,77 @@ else if z = 2:
 if x_k < 0:  z ← 2
 else:  z ← 1
 ```
+
+---
+
+## `backlash`
+
+*Backlash (play) of total width $DB$, followed by a servo lag of time constant $T$.*
+
+The output $x_j$ is held while the input $x_i$ stays within $DB/2$ of it, and is driven towards $x_i - DB/2$ (or $x_i + DB/2$) while the input pushes it upward (or downward). This is the backlash $db_2$ of the hydro governors of IEEE PES-TR1 (2013), Figures 4-3 to 4-7.
+
+**Syntax**
+
+```
+& backlash
+x_i
+x_j
+{DB}
+{T}
+```
+
+`x_i` is the input, `x_j` the output, `DB` the total width of the play and `T` the time constant of the servo lag (data names, parameter names, or math expressions).
+
+**Internal states:** none
+
+**Discrete variable:** $z \in \{-1, 0, 1, 2\}$
+
+**Equations**
+
+$$
+\begin{cases}
+T\,\dot{x}_j = 0 & \text{if } z = 0 \\
+T\,\dot{x}_j = x_i - x_j - DB/2 & \text{if } z = 1 \\
+T\,\dot{x}_j = x_i - x_j + DB/2 & \text{if } z = -1 \\
+0 = x_i - x_j & \text{if } z = 2
+\end{cases}
+$$
+
+**Discrete transitions**
+
+`tol` is the second value of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default `5e-04`); see [Limit Switching](/developer/codegen-blocks/#limit-switching).
+
+```
+if z = 0:
+    if x_i - x_j > DB/2:
+        z ← 1
+    else if x_i - x_j < -DB/2:
+        z ← -1
+else if z = 1:
+    if x_i - x_j - DB/2 < -tol:
+        z ← 0
+else if z = -1:
+    if x_i - x_j + DB/2 > tol:
+        z ← 0
+```
+
+**Initialization**
+
+```
+if DB <= 0:
+    z ← 2
+else if x_i - x_j > DB/2:
+    z ← 1
+else if x_i - x_j < -DB/2:
+    z ← -1
+else:
+    z ← 0
+```
+
+**Notes**
+
+- The servo lag is what makes the block computable: a model has no access to the value of its input at the previous time step, so the ideal backlash ($T = 0$) cannot be written. It is approached as $T$ goes to zero; with $DB > 0$, $T$ must be positive.
+- With $DB \le 0$ there is no play and the block is the direct connection $x_j = x_i$, without the lag ($z = 2$ throughout). A model can therefore carry a backlash that its data leave out.
 
 ---
 

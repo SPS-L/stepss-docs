@@ -29,7 +29,7 @@ Output computed directly from the inputs, with no internal dynamics.
 | [`min1v1c`](/developer/codegen-blocks/algebraic/#min1v1c) | Minimum of a state and a constant |
 | [`min2v`](/developer/codegen-blocks/algebraic/#min2v) | Minimum of two states |
 | [`nint`](/developer/codegen-blocks/algebraic/#nint) | Nearest integer |
-| [`pwlin`](/developer/codegen-blocks/algebraic/#pwlin) | Piecewise linear function |
+| [`pwlin`](/developer/codegen-blocks/algebraic/#pwlin) | Piecewise linear function, 3 to 10 points |
 
 ## [Transfer Functions](/developer/codegen-blocks/transfer-functions/)
 
@@ -43,8 +43,10 @@ Linear transfer functions, several with non-windup output or rate limits.
 | [`tf1p2lim`](/developer/codegen-blocks/transfer-functions/#tf1p2lim) | First-order with rate limits and output limits |
 | [`tf1p2limr`](/developer/codegen-blocks/transfer-functions/#tf1p2limr) | As `tf1p2lim`, with integrator reset driven by `CHGPRM` |
 | [`tf1p1z`](/developer/codegen-blocks/transfer-functions/#tf1p1z) | One zero, one pole: $G(1 + sT_z)/(1 + sT_p)$ |
+| [`tf1p1zlim`](/developer/codegen-blocks/transfer-functions/#tf1p1zlim) | One zero, one pole, with non-windup output limits |
 | [`tf2p2z`](/developer/codegen-blocks/transfer-functions/#tf2p2z) | Two zeros, two poles |
-| [`tfder1p`](/developer/codegen-blocks/transfer-functions/#tfder1p) | Derivative (washout): $sT/(1 + sT)$ |
+| [`tfder1p`](/developer/codegen-blocks/transfer-functions/#tfder1p) | Derivative: $sG/(1 + sT)$ |
+| [`washout`](/developer/codegen-blocks/transfer-functions/#washout) | Washout with bypass: $K sT_W/(1 + sT_W)$ |
 
 ## [Integrators](/developer/codegen-blocks/integrators/)
 
@@ -61,7 +63,8 @@ Linear transfer functions, several with non-windup output or rate limits.
 | [`pictl`](/developer/codegen-blocks/controllers/#pictl) | Proportional-Integral controller |
 | [`pictllim`](/developer/codegen-blocks/controllers/#pictllim) | PI with non-windup limit on integral |
 | [`pictl2lim`](/developer/codegen-blocks/controllers/#pictl2lim) | PI with limits on integral and total output |
-| [`pictlieee`](/developer/codegen-blocks/controllers/#pictlieee) | PI with non-windup limit (IEEE formulation) |
+| [`pidlim`](/developer/codegen-blocks/controllers/#pidlim) | PID with non-windup limits (IEEE Std 421.5-2016, Figure E.9) |
+| [`pidlim2`](/developer/codegen-blocks/controllers/#pidlim2) | PID with non-windup limits (IEEE Std 421.5-2016, Figure E.10) |
 
 ## [Limiters & Switching](/developer/codegen-blocks/limiters/)
 
@@ -73,6 +76,7 @@ Blocks that bound a signal or select between signals. Several carry discrete sta
 | [`limvb`](/developer/codegen-blocks/limiters/#limvb) | Limiter with variable bounds |
 | [`db`](/developer/codegen-blocks/limiters/#db) | Deadband |
 | [`hyst`](/developer/codegen-blocks/limiters/#hyst) | Hysteresis |
+| [`backlash`](/developer/codegen-blocks/limiters/#backlash) | Backlash (play) with a servo lag |
 | [`switch`](/developer/codegen-blocks/limiters/#switch) | Select one of $n$ inputs |
 | [`swsign`](/developer/codegen-blocks/limiters/#swsign) | Switch based on sign of input |
 
@@ -107,6 +111,25 @@ Helper functions available inside any model, without declaration.
 | [`vinrectif`](/developer/codegen-blocks/functions/#vinrectif) | `exc` | Inverse of `vrectif` |
 | [`vcomp`](/developer/codegen-blocks/functions/#vcomp) | `exc` | Load-compensated voltage magnitude |
 | [`satur`](/developer/codegen-blocks/functions/#satur) | `exc` | Exciter saturation characteristic |
+
+## Limit Switching
+
+Every block with limits switches its discrete variable by the same rule. A limit is **entered** as soon as the output passes it, with no margin, so the output never exceeds it. It is **released** only once the quantity that decides it has moved back inside by more than `tol`, the second value of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default `5e-04`), so that an input resting on a limit does not toggle the discrete variable on solver noise. The conditions for an upper limit are below; the lower limit is symmetric.
+
+| Block | Enter when | Release when |
+|-------|------------|--------------|
+| `tf1plim`, `tf1pvlim` | $x_j > x_{max}$ | $G x_i - x_j < -tol$ |
+| `tf1p2lim` (rate) | $x_1 > T \dot{x}_{max}$ | $G x_i - x_j < T \dot{x}_{max} - tol$ |
+| `tf1p2lim` (output) | $x_j > x_{max}$ | $x_1 < -tol$ |
+| `tf1p1zlim`, `pidlim2` | $x_j > B$ | unlimited output $< B - tol$ |
+| `pidlim` (integrator) | $x_1 > B$ | $K_I x_i < -tol$ |
+| `pidlim` (output) | $x_j > B$ | unlimited output $< B - tol$ |
+| `lim`, `limvb` | $x_i > x_{max}$ | $x_i < x_{max} - tol$ |
+| `inlim`, `invlim` | $x_j > x_{max}$ | $x_i < -tol$ |
+| `invlim`, $T < 0.005$ | $x_j > x_{max}$ | $x_i < x_{max} - tol$ |
+| `backlash` | $x_i - x_j > DB/2$ | $x_i - x_j - DB/2 < -tol$ |
+
+Two groups keep other rules. `tf1p2limr` still enters each limit only past a margin of `tol`, so its output can exceed a limit by up to `tol`. The selectors (`max1v1c`, `max2v`, `min1v1c`, `min2v`), `db`, `hyst`, `pictllim` and `pictl2lim` compare exactly, with no margin either way.
 
 ## Next Steps
 

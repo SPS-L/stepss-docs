@@ -360,7 +360,7 @@ $$z \leftarrow \text{nint}(x_i + c)$$
 
 ## `pwlin`
 
-*Piece-wise linear function of input, defined by $n$ points. Separate blocks exist for $n = 3, 4, 5$ and $6$.*
+*Piece-wise linear function of input, defined by $n$ points. Separate blocks exist for $n = 3$ to $10$ (`pwlin3` to `pwlin10`).*
 
 <img src="/images/codegen/pwlin.svg" alt="pwlin block diagram" style="width:60%" />
 
@@ -378,7 +378,7 @@ data/parameter/expression for v_x(3)
 data/parameter/expression for v_y(3)
 ```
 
-For `pwlin4`, `pwlin5`, and `pwlin6`, append additional $(v_x(k), v_y(k))$ pairs up to $k = 4$, $5$, or $6$ respectively.
+For `pwlin4` to `pwlin10`, append additional $(v_x(k), v_y(k))$ pairs up to $k = 4$ to $10$ respectively. The blocks of 7 to 10 points serve the valve and gate characteristics of IEEE PES-TR1, such as the six-point characteristic of IEEEG1 with its origin.
 
 **Internal States**
 

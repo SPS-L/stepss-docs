@@ -1,9 +1,9 @@
 ---
 title: Controller Blocks
-description: Proportional-integral controller blocks, with and without anti-windup limits
+description: Proportional-integral and PID controller blocks, with and without non-windup limits
 ---
 
-Proportional-integral controllers. The variants differ in where the limits apply and whether they follow the IEEE formulation.
+Proportional-integral and PID controllers. The variants differ in where the limits apply; `pidlim` and `pidlim2` are the non-windup controllers of IEEE Std 421.5-2016, Annex E.
 
 ---
 
@@ -202,110 +202,175 @@ else:
 
 ---
 
-## `pictlieee`
+## `pidlim`
 
-*Proportional-Integral (PI) controller with non-windup limit on the integral term, compliant with IEEE standards.*
+*PID controller with non-windup limits, IEEE Std 421.5-2016, clause E.6, Figure E.9; with $K_D = 0$, the non-windup PI of clause E.5.*
 
-<img src="/images/codegen/pictlieee.svg" alt="pictlieee block diagram" style="width:60%" />
-
-This PI controller implements the non-windup integrator specified in:
-- IEEE Std 421.5-1992, IEEE Std 421.5-2005, and IEEE Std 421.5-2016 (excitation system models for power system stability studies).
-
-The IEEE standard specifies that the integrator state $x_1$ is frozen as soon as $x_j$ reaches its lower or upper limit. To avoid limit cycles when the integrator is released, a second "open-loop" integrator tracks what $x_1$ would be if unconstrained. The lower integrator is re-activated only when $K_p x_k + x_2$ re-enters $[x_j^{min},\, x_j^{max}]$.
+The transfer function is $\displaystyle K_P + \frac{K_I}{s} + \frac{s K_D}{1 + s T_D}$, with output limits $[A, B]$.
 
 **Syntax**
 
 ```
-& pictlieee
-name of variable x_k
+& pidlim
+name of variable x_i
 name of variable x_j
-data name, parameter name or math expression for K_i
-data name, parameter name or math expression for K_p
-data name, parameter name or math expression for x_j^min
-data name, parameter name or math expression for x_j^max
+data name, parameter name or math expression for K_P
+data name, parameter name or math expression for K_I
+data name, parameter name or math expression for K_D
+data name, parameter name or math expression for T_D
+data name, parameter name or math expression for A (lower limit)
+data name, parameter name or math expression for B (upper limit)
 ```
+
+$A$ and $B$ may be expressions of data, parameters and states, as the ST and AC exciters need (limits proportional to the terminal voltage, for example).
 
 **Internal States**
 
-$x_1$ and $x_2$
+$x_1$ (integrator) and $x_2$ (derivative filter)
 
 **Discrete Variables**
 
-$z \in \{-2, -1, 0, 1, 2\}$
+$z_1 \in \{-1, 0, 1\}$ (integrator limit) and $z_2 \in \{-1, 0, 1\}$ (output limit)
 
 **Equations**
 
-$$
-\text{if } z = 0: \quad
-\begin{cases}
-0 = K_p x_k + x_1 - x_j \\
-\dot{x}_1 = K_i \, x_k \\
-0 = x_2 - x_1
-\end{cases}
-$$
+The unlimited output is $y = K_P x_i + x_1 + K_D (x_i - x_2)/T_D$, the derivative term following Figure E.12; with $T_D = 0$ it is absent.
 
 $$
-\text{if } z = 2: \quad
+T_D \, \dot{x}_2 = x_i - x_2, \qquad
 \begin{cases}
-0 = x_j^{max} - x_j \\
-\dot{x}_1 = 0 \\
-0 = x_2 - x_1
+\dot{x}_1 = K_I \, x_i & \text{if } z_1 = 0 \\
+0 = x_1 - B & \text{if } z_1 = 1 \\
+0 = x_1 - A & \text{if } z_1 = -1
 \end{cases}
 \qquad
-\text{if } z = 1: \quad
 \begin{cases}
-0 = x_j^{max} - x_j \\
-\dot{x}_1 = 0 \\
-\dot{x}_2 = K_i \, x_k
-\end{cases}
-$$
-
-$$
-\text{if } z = -2: \quad
-\begin{cases}
-0 = x_j^{min} - x_j \\
-\dot{x}_1 = 0 \\
-0 = x_2 - x_1
-\end{cases}
-\qquad
-\text{if } z = -1: \quad
-\begin{cases}
-0 = x_j^{min} - x_j \\
-\dot{x}_1 = 0 \\
-\dot{x}_2 = K_i \, x_k
+0 = y - x_j & \text{if } z_2 = 0 \\
+0 = B - x_j & \text{if } z_2 = 1 \\
+0 = A - x_j & \text{if } z_2 = -1
 \end{cases}
 $$
 
 **Discrete Transitions**
 
-The tests marked (*) use $x_2$ (the open-loop integrator) to decide when the active integrator $x_1$ can be released.
+`tol` is the second value of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default `5e-04`); see [Limit Switching](/developer/codegen-blocks/#limit-switching).
 
 ```
-if z = 0:
-  if x_j > x_j^max:  z ← 2
-  else if x_j < x_j^min:  z ← -2
-else if z = 2:
-  if K_p*x_k + x_1 < x_j^max:  z ← 1
-else if z = 1:
-  if K_p*x_k + x_1 > x_j^max:  z ← 2
-  else if K_p*x_k + x_2 < x_j^max:  z ← 0   (*)
-else if z = -2:
-  if K_p*x_k + x_1 > x_j^min:  z ← -1
-else if z = -1:
-  if K_p*x_k + x_1 < x_j^min:  z ← -2
-  else if K_p*x_k + x_2 > x_j^min:  z ← 0   (*)
+# Integrator (z_1), only when K_I ≠ 0:
+if z_1 = 0:
+  if x_1 > B:  z_1 ← 1
+  else if x_1 < A:  z_1 ← -1
+else if z_1 = 1:
+  if K_I*x_i < -tol:  z_1 ← 0
+else if z_1 = -1:
+  if K_I*x_i > tol:  z_1 ← 0
+
+# Output (z_2):
+if z_2 = 0:
+  if x_j > B:  z_2 ← 1
+  else if x_j < A:  z_2 ← -1
+else if z_2 = 1:
+  if y < B - tol:  z_2 ← 0
+else if z_2 = -1:
+  if y > A + tol:  z_2 ← 0
 ```
 
 **Initialization**
 
 ```
-if x_j >= x_j^max:
-  z ← 2;  x_1 ← x_j^max - K_p*x_k;  x_2 ← x_1
-else if x_j <= x_j^min:
-  z ← -2;  x_1 ← x_j^min - K_p*x_k;  x_2 ← x_1
+x_2 ← x_i
+if K_I ≠ 0 and (x_j > B or (x_j >= B and K_I*x_i > 0)):
+  z_1 ← 1;  x_1 ← B
+else if K_I ≠ 0 and (x_j < A or (x_j <= A and K_I*x_i < 0)):
+  z_1 ← -1;  x_1 ← A
 else:
-  z ← 0;  x_1 ← x_j;  x_2 ← x_1
+  z_1 ← 0;  x_1 ← x_j - K_P*x_i
+if x_j >= B and y >= B:  z_2 ← 1
+else if x_j <= A and y <= A:  z_2 ← -1
+else:  z_2 ← 0
 ```
+
+**Notes**
+
+- The integrator is clamped to $[A, B]$: it stops on a limit as long as $K_I x_i$ pushes it further out, and runs back as soon as $K_I x_i$ turns inward. The output is $y$ clipped to $[A, B]$. While the input pushes outward the output therefore stays on the limit whatever the proportional term does, and a step of the input while it is held passes to the output only through $K_P$, from the limit. This is the behaviour of the alternative PI of Figure E.8, whose state follows the limited output.
+- Figure E.7 read literally freezes the integrator wherever it stands when the output reaches a limit: a PI with $K_P = K_D = 0$ then never leaves the limit, and with $K_P > 0$ the output leaves it as soon as the proportional term falls, while $K_I x_i$ still pushes out. The block does not do this.
+- With $K_P = K_D = 0$ the block is the non-windup integrator of Figure E.5. With $K_I = 0$ there is no integrator to clamp and $x_1$ keeps its initial value.
+
+---
+
+## `pidlim2`
+
+*PID controller with non-windup limits, IEEE Std 421.5-2016, clause E.6, Figure E.10, the form used by AC11C.*
+
+The transfer function is $\displaystyle \left( K_P + \frac{K_P}{s T_I} \right) \left( 1 + \frac{s K_B T_B}{K_B + s T_B} \right)$, with output limits $[A, B]$.
+
+**Syntax**
+
+```
+& pidlim2
+name of variable x_i
+name of variable x_j
+data name, parameter name or math expression for K_P
+data name, parameter name or math expression for T_I
+data name, parameter name or math expression for K_B
+data name, parameter name or math expression for T_B
+data name, parameter name or math expression for A (lower limit)
+data name, parameter name or math expression for B (upper limit)
+```
+
+$A$ and $B$ may be expressions of data, parameters and states.
+
+**Internal States**
+
+$x_1$ (integrator) and $x_2$ (derivative state)
+
+**Discrete Variables**
+
+$z \in \{-1, 0, 1\}$
+
+**Equations**
+
+With $v = K_P x_i + x_1$ the PI part, the unlimited output is $y = v + K_B (v - x_2)$, where
+
+$$T_B \, \dot{x}_2 = K_B \, (v - x_2)$$
+
+The integrator stops while the output is on a limit:
+
+$$
+\begin{cases}
+\dot{x}_1 = (K_P / T_I) \, x_i, & 0 = y - x_j \qquad \text{if } z = 0 \\
+\dot{x}_1 = 0, & 0 = B - x_j \qquad \text{if } z = 1 \\
+\dot{x}_1 = 0, & 0 = A - x_j \qquad \text{if } z = -1
+\end{cases}
+$$
+
+**Discrete Transitions**
+
+`tol` as in [`pidlim`](#pidlim).
+
+```
+if z = 0:
+  if x_j > B:  z ← 1
+  else if x_j < A:  z ← -1
+else if z = 1:
+  if y < B - tol:  z ← 0
+else if z = -1:
+  if y > A + tol:  z ← 0
+```
+
+**Initialization**
+
+```
+x_1 ← x_j - K_P*x_i;  x_2 ← x_j
+if x_j > B:  z ← 1
+else if x_j < A:  z ← -1
+else:  z ← 0
+```
+
+**Notes**
+
+- With $T_B = 0$ or $K_B = 0$ the derivative part is absent: $0 = v - x_2$ and $y = v$.
+- With $T_I = 0$ the integral part is absent.
 
 ---
 

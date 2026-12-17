@@ -73,6 +73,8 @@ $$
 
 **Discrete transitions**
 
+`tol` is the second value of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default `5e-04`); see [Limit Switching](/developer/codegen-blocks/#limit-switching).
+
 ```
 if z = 0:
     if x_j > x_max:
@@ -80,10 +82,10 @@ if z = 0:
     else if x_j < x_min:
         z ← -1
 else if z = 1:
-    if x_i < 0:
+    if x_i < -tol:
         z ← 0
 else:  # z = -1
-    if x_i > 0:
+    if x_i > tol:
         z ← 0
 ```
 
@@ -141,6 +143,8 @@ $$
 
 **Discrete transitions**
 
+`tol` is the second value of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default `5e-04`); see [Limit Switching](/developer/codegen-blocks/#limit-switching).
+
 ```
 if z = 0:
     if x_j > x_max:
@@ -148,10 +152,10 @@ if z = 0:
     else if x_j < x_min:
         z ← -1
 else if z = 1:
-    if x_i < 0:
+    if x_i < -tol:
         z ← 0
 else:  # z = -1
-    if x_i > 0:
+    if x_i > tol:
         z ← 0
 ```
 
@@ -172,7 +176,7 @@ Unlike **inlim**, the bounds $x_{min}$ and $x_{max}$ are model states (variables
 
 The non-windup behaviour is identical to **inlim**: integration halts when a limit is reached and resumes once the input drives the output away from that limit.
 
-$T = 0$ is not allowed. If $T$ is too small, the solver may encounter a singularity and the simulation may fail.
+With $T < 0.005$ the block is a limiter on its input rather than an integrator: $0 = x_i - x_j$ when $z = 0$, with the same limits, and a limit is released when $x_i < x_{max} - tol$ (or $x_i > x_{min} + tol$), as in [`limvb`](/developer/codegen-blocks/limiters/#limvb).
 
 ---
 
