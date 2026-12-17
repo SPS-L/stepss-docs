@@ -412,7 +412,7 @@ $$x_1 = d_2 \, x_i, \qquad x_2 = 0$$
 
 <img src="/images/codegen/tfder1p.svg" alt="tfder1p block diagram" style="width:60%" />
 
-The transfer function is $\displaystyle x_j = \frac{G s}{1 + sT} x_i$.
+The transfer function is $\displaystyle x_j = G \frac{sT}{1 + sT} x_i$.
 
 **Syntax**
 
@@ -494,7 +494,7 @@ The output $x_j$ is initialized by the model: $0$, or $K x_i$ when $T_W = 0$.
 **Notes**
 
 - With $T_W = 0$ the block is bypassed, $x_j = K x_i$, as the standard requires for an unused washout (the washouts of PSS2C, for example). The first equation then becomes the algebraic $x_1 = x_i$.
-- [`tfder1p`](#tfder1p) keeps its own role, a derivative $sG/(1 + sT)$, which with $T = 0$ gives zero rather than a gain.
+- [`tfder1p`](#tfder1p) keeps its own role, a derivative $G sT/(1 + sT)$, which with $T = 0$ gives zero rather than a gain.
 
 ---
 
