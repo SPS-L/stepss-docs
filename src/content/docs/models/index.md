@@ -20,6 +20,7 @@ A model can be in one of three states, and the tables below say which:
 | **Built in** | Handled directly by the family dispatcher, no prefix |
 | **Registered** | Compiled and mapped to a name, callable from a data file |
 | **Not compiled** | Present as source but excluded from the build, so not reachable at all |
+| **Removed** | No longer in RAMSES; a data file naming it is refused, with a message naming the replacement (see [Names Removed in 3.89](#names-removed-in-389)) |
 
 :::note[Every compiled model is reachable]
 As of 3.79 every model compiled into the library is mapped to a name and can be
@@ -35,10 +36,8 @@ route.
 
 | Data-file name | State | Documented on |
 |----------------|-------|---------------|
-| `CONSTANT`, `1ST_ORDER` | Built in | [Basic Exciters](/models/exciters/basic/) |
+| `CONSTANT` | Built in | [Basic Exciters](/models/exciters/basic/) |
 | `GENERIC1`, `GENERIC2` | Built in | [Generic Exciters](/models/exciters/generic/) |
-| `GENERIC` | Registered, since 3.57 | [Generic Exciters](/models/exciters/generic/) |
-| `kundur` | Registered | [Basic Exciters](/models/exciters/basic/) |
 | `AVR_DG` | Registered, since 3.76 | [Generic Exciters](/models/exciters/generic/) |
 | `DC1C`, `DC2C`, `DC4C` | Registered, since 3.89 | [IEEE DC Exciters](/models/exciters/ieee-dc/) |
 | `DC3A` | Registered; its present data since 3.89 | [IEEE DC Exciters](/models/exciters/ieee-dc/) |
@@ -56,7 +55,6 @@ route.
 | Data-file name | State | Documented on |
 |----------------|-------|---------------|
 | `CONSTANT`, `1ST_ORDER` | Built in | [Basic and Generic Governors](/models/governors/generic/) |
-| `HYDRO_GENERIC1`, `THERMAL_GENERIC1` | Built in | [Basic and Generic Governors](/models/governors/generic/) |
 | `HYDRO_DG` | Registered, since 3.76 | [Basic and Generic Governors](/models/governors/generic/) |
 | `DEGOV1` | Registered, since 3.40 | [Other Governors](/models/governors/other/) |
 | `GAST`, `HYGOV` | Registered, since 3.50 | [Gas](/models/governors/ieee-gas/) and [Hydro Turbine Governors](/models/governors/ieee-hydro/) |
@@ -64,7 +62,33 @@ route.
 | `IEEEG1`, `IEEEG1_LCFB1`, `IEESGO` | Registered, since 3.89 | [Steam Turbine Governors](/models/governors/ieee-steam/) |
 | `GGOV1`, `GT1`, `CIGRE_GT`, `CIGRE_CCPP` | Registered, since 3.89 | [Gas Turbine Governors](/models/governors/ieee-gas/) |
 | `HGOV_MH`, `HGOV_PID`, `HGOV_DD`, `HGOV_LL`, `HGOV_PID_KAPLAN` | Registered, since 3.89 | [Hydro Turbine Governors](/models/governors/ieee-hydro/) |
-| `GASTURBM`, `GOVCLASM`, `GOVHYDR`, `GOVNUC` | Built in, since 3.79 | [Plant Governors](/models/governors/plant/) |
+
+## Names Removed in 3.89
+
+RAMSES 3.89 replaced its exciters and governors with the models of IEEE Std 421.5-2016 and of the IEEE PES-TR1 report, and removed the models they replace. There are no aliases: a data file that names a removed model stops at load time with a message that names the replacement and links to its settings. Where the replacement reproduces the old model, the replacement's section on its family page gives the data that do so.
+
+| Family | Removed name | Replacement |
+|--------|--------------|-------------|
+| Exciter | `ST1A` | [`ST1C`](/models/exciters/ieee-st/#st1a-data) |
+| Exciter | `ST1A_PSS2B`, `ST1A_PSS3B`, `ST1A_PSS4B` | `ST1C` with [`PSS2C`](/models/exciters/stabilizers-limiters/#pss2b-data), [`PSS3C`](/models/exciters/stabilizers-limiters/#pss3b-data) or [`PSS4C`](/models/exciters/stabilizers-limiters/#pss4b-data) in the `PSS` slot |
+| Exciter | `ST1A_IEEEST`, `ST1A_lim`, `ST1A_IEEEST_MAXEX2`, `ST1A_PSS2B_MAXEX2`, `ST1A_PSS4B_MAXEX2` | `ST1C` with models in the [stabilizer and limiter slots](/models/exciters/stabilizers-limiters/) |
+| Exciter | `ST2A` | [`ST2C`](/models/exciters/ieee-st/#st2a-data) |
+| Exciter | `AC1A` | [`AC1C`](/models/exciters/ieee-ac/#ac1a-data); `AC1A_MAXEX2` is `AC1C` with an `OEL` slot model |
+| Exciter | `AC4A` | [`AC4C`](/models/exciters/ieee-ac/#ac4a-data) |
+| Exciter | `AC8B`, `AC8B_lim`, `AC8B_PSS3B_lim` | [`AC8C`](/models/exciters/ieee-ac/#ac8b-data), with slot models for the limiters and the stabilizer |
+| Exciter | `IEEET5` | [`DC3A`](/models/exciters/ieee-dc/#dc3a) |
+| Exciter | `SEXS`, `1ST_ORDER` | [`AC4C`](/models/exciters/ieee-ac/#ac4c) |
+| Exciter | `SEXS_IEEEST`, `SEXS_STAB3_lim`, `ENTSOE_simp` | `AC4C` with slot models (`ENTSOE_simp`: `PSS2C`) |
+| Exciter | `kundur` | [`ST1C`](/models/exciters/ieee-st/#st1c) with `PSS1A` |
+| Exciter | `GENERIC` | [`AC4C`](/models/exciters/ieee-ac/#ac4c) with `PSS1A` and `OEL3C` |
+| Exciter | `AC1A_RETRO`, `AC1A_RETRO_PSS4B` | None; the nearest is [`ST3C`](/models/exciters/ieee-st/#st3c) |
+| Exciter | `EXPIC1`, `EXPIC1_PSS2B`, `EXPIC1_PSS2B_MAXEX2` | None; the nearest is [`ST2C`](/models/exciters/ieee-st/#st2c) |
+| Governor | `ENTSOE_simp` | [`TGOV1`](/models/governors/ieee-steam/#tgov1) |
+| Governor | `THERMAL_GENERIC1` | [`IEEEG1`](/models/governors/ieee-steam/#ieeeg1) |
+| Governor | `HYDRO_GENERIC1` | [`HGOV_PID`](/models/governors/ieee-hydro/#hgov_pid) |
+| Governor | `GOVCLASM`, `GOVNUC` | None; the nearest is [`IEEEG1`](/models/governors/ieee-steam/#ieeeg1) |
+| Governor | `GASTURBM` | None; the nearest is [`GGOV1`](/models/governors/ieee-gas/#ggov1) |
+| Governor | `GOVHYDR` | None; the nearest is [`HGOV_PID`](/models/governors/ieee-hydro/#hgov_pid) |
 
 ## Injectors
 

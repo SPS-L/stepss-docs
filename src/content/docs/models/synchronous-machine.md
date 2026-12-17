@@ -401,11 +401,11 @@ NUMBER OF SYNCHRONOUS MACHINES :    1
 machine              at bus                 V            P           Q        delta    sat    island  br
                      excit model          vf(pu)   torque model               Tm(pu)
 
-G5                   5                    1.0000    450.00186     68.49769    70.99   1.0000       1    1
-                     exc_GENERIC          2.3680   THERMAL_GENERIC1          0.97826
+G                    5                    1.0000    450.00186     68.49769    70.99   1.0000       1    1
+                     AC4C                 2.3680   IEEEG1                    0.97826
 ```
 
-Here the machine G5, connected to bus 5, is in service (`br = 1`) and injects about 450 MW and 68 Mvar into the grid under a bus voltage of 1 pu.
+Here the machine G of the [5-bus test system](/test-systems/5bus/), connected to bus 5, is in service (`br = 1`) and injects about 450 MW and 68 Mvar into the grid under a bus voltage of 1 pu.
 
 - `delta` is the initial value of the rotor angle $\delta$, in **degrees**.
 - `sat` is the saturation factor

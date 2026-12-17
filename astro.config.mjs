@@ -23,6 +23,8 @@ export default defineConfig({
 		'/models/exciters/ieee-ac-dc': '/models/exciters/ieee-ac/',
 		'/models/governors/ieee': '/models/governors/',
 		'/models/custom-governors': '/models/governors/',
+		// The four plant governors were removed in RAMSES 3.89.
+		'/models/governors/plant': '/models/#names-removed-in-389',
 	},
 	markdown: {
 		remarkPlugins: [remarkMath],
@@ -149,7 +151,6 @@ export default defineConfig({
 								{ label: 'Hydro Turbine Governors', slug: 'models/governors/ieee-hydro' },
 								{ label: 'Other Governors', slug: 'models/governors/other' },
 								{ label: 'Basic and Generic Governors', slug: 'models/governors/generic' },
-								{ label: 'Plant Governors', slug: 'models/governors/plant' },
 							],
 						},
 						{

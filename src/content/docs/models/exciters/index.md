@@ -37,7 +37,7 @@ Each slot is optional and appears at most once; the slots may come in any order,
 
 Where a signal enters the exciter is a datum of the exciter, not of the slot. The exciters carry the selectors `PSS_LOC`, `OEL_LOC`, `UEL_LOC` and `SCL_LOC`, one per signal the standard lets the user place, and their values follow the letters of the exciter's figure in the standard: in most models 1 is the summation point (a), 2 the take-over gate at the voltage error (b), and 3, where the figure has it, the take-over gate at the regulator output (c). The section of each exciter lists what its selectors mean. Signals that the standard draws at a single place have no selector.
 
-The slots feed the IEEE Std 421.5-2016 exciters of the [DC](/models/exciters/ieee-dc/), [AC](/models/exciters/ieee-ac/) and [ST](/models/exciters/ieee-st/) pages; `DC3A`, whose figure has none of these inputs, ignores them. Of the other exciters only [`kundur`](/models/exciters/basic/#kundur-exc_kundur) reads a slot, the `PSS` one; the others ignore all four.
+The slots feed the IEEE Std 421.5-2016 exciters of the [DC](/models/exciters/ieee-dc/), [AC](/models/exciters/ieee-ac/) and [ST](/models/exciters/ieee-st/) pages; `DC3A`, whose figure has none of these inputs, ignores them. The other exciters ignore all four.
 
 The generator of the [5-bus test system](/test-systems/5bus/), with an AC4C exciter, a PSS1A stabilizer and an OEL3C limiter:
 
@@ -65,10 +65,10 @@ The models are documented by family, one page each.
 | [IEEE AC Exciters](/models/exciters/ieee-ac/) | [`AC1C`](/models/exciters/ieee-ac/#ac1c), [`AC2C`](/models/exciters/ieee-ac/#ac2c), [`AC3C`](/models/exciters/ieee-ac/#ac3c), [`AC4C`](/models/exciters/ieee-ac/#ac4c), [`AC5C`](/models/exciters/ieee-ac/#ac5c), [`AC6C`](/models/exciters/ieee-ac/#ac6c), [`AC7C`](/models/exciters/ieee-ac/#ac7c), [`AC8C`](/models/exciters/ieee-ac/#ac8c), [`AC9C`](/models/exciters/ieee-ac/#ac9c), [`AC10C`](/models/exciters/ieee-ac/#ac10c), [`AC11C`](/models/exciters/ieee-ac/#ac11c) |
 | [IEEE ST Exciters](/models/exciters/ieee-st/) | [`ST1C`](/models/exciters/ieee-st/#st1c), [`ST2C`](/models/exciters/ieee-st/#st2c), [`ST3C`](/models/exciters/ieee-st/#st3c), [`ST4C`](/models/exciters/ieee-st/#st4c), [`ST5C`](/models/exciters/ieee-st/#st5c), [`ST6C`](/models/exciters/ieee-st/#st6c), [`ST7C`](/models/exciters/ieee-st/#st7c), [`ST8C`](/models/exciters/ieee-st/#st8c), [`ST9C`](/models/exciters/ieee-st/#st9c), [`ST10C`](/models/exciters/ieee-st/#st10c) |
 | [Stabilizers and Limiters](/models/exciters/stabilizers-limiters/) | the models of the four slots above |
-| [Basic Exciters](/models/exciters/basic/) | [`CONSTANT`](/models/exciters/basic/#constant-exc_constant), [`1ST_ORDER`](/models/exciters/basic/#1st_order-exc_1storder), [`kundur`](/models/exciters/basic/#kundur-exc_kundur) |
-| [Generic Exciters](/models/exciters/generic/) | [`GENERIC1`](/models/exciters/generic/#generic1-exc_generic1), [`AVR_DG`](/models/exciters/generic/#avr_dg-exc_avr_dg), [`GENERIC2`](/models/exciters/generic/#generic2-exc_generic2), [`GENERIC`](/models/exciters/generic/#generic-exc_generic) |
+| [Basic Exciters](/models/exciters/basic/) | [`CONSTANT`](/models/exciters/basic/#constant-exc_constant) |
+| [Generic Exciters](/models/exciters/generic/) | [`GENERIC1`](/models/exciters/generic/#generic1-exc_generic1), [`AVR_DG`](/models/exciters/generic/#avr_dg-exc_avr_dg), [`GENERIC2`](/models/exciters/generic/#generic2-exc_generic2) |
 
-The IEEE models are named as in the standard. Where IEEE Std 421.5-2016 supersedes an earlier model (AC1A by AC1C, ST1A by ST1C, PSS2B by PSS2C and so on), RAMSES provides only the current one, and the section of each model gives the settings that make it reproduce the model it supersedes.
+The IEEE models are named as in the standard. Where IEEE Std 421.5-2016 supersedes an earlier model (AC1A by AC1C, ST1A by ST1C, PSS2B by PSS2C and so on), RAMSES provides only the current one, and the section of each model gives the settings that make it reproduce the model it supersedes. The superseded names are refused; [Names Removed in 3.89](/models/#names-removed-in-389) lists them with their replacements.
 
 ## See Also
 
