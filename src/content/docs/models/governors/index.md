@@ -12,8 +12,14 @@ Governor/torque models in RAMSES are defined as sub-records within a `SYNC_MACH`
 SYNC_MACH name bus FP FQ P Q SNOM Pnom H D IBRATIO
                     XT  Xl  Xd  X'd  X"d  Xq  X'q  X"q  m  n  Ra  T'do  T"do  T'qo  T"qo
               EXC model_name  param1  param2  ...
+              [PSS model_name  param1  param2  ...]
+              [OEL model_name  param1  param2  ...]
+              [UEL model_name  param1  param2  ...]
+              [SCL model_name  param1  param2  ...]
               TOR model_name  param1  param2  ... ;
 ```
+
+The optional `PSS`, `OEL`, `UEL` and `SCL` lines fill the stabilizer and limiter slots of the excitation system; they are described under [Stabilizer and limiter slots](/models/exciters/#stabilizer-and-limiter-slots). The `TOR` line always comes last.
 
 RAMSES adds the `tor_` prefix to the model name automatically, so both `TGOV1` and `tor_TGOV1` resolve to the same model. The built-in governors (`CONSTANT`, `1ST_ORDER`) take no prefix and are written in uppercase.
 :::
