@@ -523,6 +523,88 @@ Under normal convergence, $\varphi$ decreases at each iteration; an increase sig
 
 Only a converged run gives a valid power-flow solution. A run that reaches the maximum number of iterations, diverges, meets a singular Jacobian or ends in one of the two [AC-DC outcomes](#solver-outcomes) may still have written results, but they are not a solution. STEPSS GUI reports the status in the Power Flow Simulation pane and in the status bar; from Python, `pf.converged` and `pf.solver_status` give it, and a data or usage error raises `HeliosError`, see [Power Flow with Helios](/python/helios/).
 
+## Contingency Screening
+
+Contingency screening re-solves the power flow once for each outage in a list and reports, for every outage, whether the post-contingency operating point stays within the voltage and loading limits you set. The list is either generated automatically (one outage per in-service branch, generator or SVC, see [Power Flow with Helios](/python/helios/#contingency-screening)) or read from a contingency file, described here.
+
+### Contingency File
+
+A contingency file is a plain-text file holding one or more contingency blocks. Each block has a name line, one or more actions, and a closing `end_contingency` line:
+
+```
+NAME
+ACTION
+ELEMENT
+...
+end_contingency
+```
+
+| Line | Content |
+|------|---------|
+| `NAME` | Free text naming the contingency, reported with its results. The first non-blank line of a block is its name |
+| `ACTION` | One of the action codes in the table below, alone on its line. Codes are case-insensitive |
+| `ELEMENT` | The name of the element the action applies to, alone on the line **directly after** the action code, written as in the data file but without quotes |
+| `end_contingency` | Closes the block |
+
+A block with several actions is an N-k contingency: all its actions are applied together before the power flow is solved. Blank lines between blocks and between actions are skipped, but the element name must follow its action code with no blank line in between.
+
+| Action | Effect | Lines after the code |
+|--------|--------|----------------------|
+| `BT` | Branch trip: opens a branch defined by a `LINE`, `TRANSFO`, `TRFO`, `SWITCH` or `NRTP` record | Branch name |
+| `GT` | Generator trip: disconnects a generator defined by a `GENER` record. The slack generator cannot be tripped | Generator name |
+| `ST` | SVC trip: disconnects an SVC defined by an `SVC` record | SVC name |
+| `HC` | Shunt change: adds a value to the `BSHUNT` field of a bus, so the change is a constant-susceptance shunt and its reactive power varies with the square of the voltage | Bus name, then the change in Mvar under nominal voltage (positive = capacitor, negative = reactor) on the following line |
+
+`BT1` is also accepted and acts as `BT`; the line after its branch name is read and ignored.
+
+**Example:** three contingencies for the [6-bus microgrid](https://github.com/SPS-L/stepss-6-bus-MG): a line outage, a generator outage, and a double outage of both with a 0.5 Mvar capacitor switched in at bus `B`.
+
+```
+Trip line B-C
+BT
+B-C
+end_contingency
+
+Trip generator F
+GT
+F
+end_contingency
+
+Trip line B-C and generator F, switch capacitor at B
+BT
+B-C
+GT
+F
+HC
+B
+0.5
+end_contingency
+```
+
+:::caution[Check the warnings after every run]
+An element name that does not match any element of the network is skipped with a warning, and the contingency is still run without that action. A misspelt name therefore produces the base case, which is usually reported as accepted. An unknown action code is skipped in the same way. From Python, read `pf.last_error` after the run to see these warnings.
+:::
+
+### How Each Contingency Is Run
+
+Every contingency starts from the operating point at which screening was launched, and the network is returned to that point when screening ends. For each contingency:
+
+1. The actions of the block are applied.
+2. Any part of the network left without a connection to a slack bus, or to a converter acting as the reference of an AC island (see [DC Grids and AC Islands](#dc-grids-and-ac-islands)), is removed for this contingency, and its buses are left out of the checks.
+3. The active power lost with tripped generators and removed islands is redistributed over the generators that have a participation factor, in proportion to their `PART` and within their `PMIN`/`PMAX` limits (12/13-field `GENER` records, see [Generator Data](#generator-data)).
+4. The power flow is solved, starting from the base-case voltages and transformer ratios.
+5. The solution is checked against the limits, and every violation is listed.
+
+| Check | Violation when |
+|-------|----------------|
+| Voltage band | A bus voltage is below the minimum or above the maximum voltage (pu) |
+| Voltage drop | A bus voltage has dropped from its base-case value by at least the maximum drop (pu) |
+| Branch loading | The apparent power at either end of a branch exceeds the given percentage of its `SNOM`. Branches with no `SNOM` are not checked |
+
+A contingency is **accepted** when its power flow converges with no violation, and **refused** otherwise. A contingency whose power flow does not converge is refused and reported as diverged.
+
+In Python, the contingency file is passed to `pf.run_contingencies(file=...)`, together with the limits; see [Power Flow with Helios](/python/helios/#contingency-screening). STEPSS GUI does not offer contingency screening.
+
 ## Record Sharing Between Power Flow and RAMSES
 
 The following table summarises which records are used by the power flow and by RAMSES respectively.

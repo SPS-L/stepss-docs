@@ -102,7 +102,7 @@ pf.reset()                             # back to the state saved at load
 
 ## Contingency Screening
 
-Run automatic N-1 over selected equipment classes, or a contingency file (`BT`/`GT`/`ST`/`HC` actions). Each result is a dataclass with convergence, acceptance, voltage/loading extremes, and violation strings; the base case is untouched afterwards:
+Run automatic N-1 over selected equipment classes, or a contingency file, whose format and screening steps are described under [Contingency Screening](/user-guide/power-flow/#contingency-screening). Each result is a dataclass with convergence, acceptance, voltage/loading extremes, and violation strings; the base case is untouched afterwards:
 
 ```python
 results = pf.run_contingencies(branches=True, generators=True,
@@ -111,8 +111,12 @@ for r in results:
     if not r.accepted:
         print(r.name, r.violations)
 
+pf.clear_last_error()
 results = pf.run_contingencies(file='contingencies.txt')
+print(pf.last_error)                   # unknown element names and action codes
 ```
+
+The automatic N-1 contingencies are named after the element they trip, prefixed `BR: `, `GN: ` or `SV: `. `v_min` and `v_max` (pu) bound the voltage band, `overload` is the branch loading limit in percent of `SNOM`, and `dv_max` is the largest allowed voltage drop from the base case in pu (999, the default, turns that check off).
 
 ## Exporting Results
 
