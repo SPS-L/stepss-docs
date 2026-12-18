@@ -484,7 +484,7 @@ A model file is built into the engine in STEPSS GUI, on the [Codegen tab](/gui/i
 2. Run CODEGEN, which translates it into Fortran 2003 code.
 3. Press **Compile**, which builds the generated Fortran and links it against the engine, giving a custom simulator that recognises the model's name in a data file.
 
-The **Compile** button registers models of type `exc`, `tor`, `inj`, `twop` and `dctl`. A `pss`, `oel`, `uel` or `scl` model is registered by hand in the URAMSES kit: copy its `.f90` into the kit's `custom_models` folder and add it to the routine `assoc_excaux_ptr` in `src/usr_exc_models.f90`, which carries a commented example (`pss_MYPSS`): an `external ::` line and a `case('pss_MYPSS')` entry that sets `aux_ptr=>pss_MYPSS`. Then build the kit.
+The **Compile** button registers models of every type, `pss`, `oel`, `uel` and `scl` included (STEPSS 4.00.1 and later).
 
 Compiling needs a Fortran toolchain on the machine; [Installation](/getting-started/installation/#installing-stepss) says which routes bring it.
 
