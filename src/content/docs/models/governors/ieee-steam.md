@@ -53,6 +53,13 @@ Model description: [download `tor_TGOV1.txt`](/downloads/models/tor/tor_TGOV1.tx
 
 Source: IEEE PES-TR1, Figure 2-3 (lower part); type 2 deadband. The high-pressure (K1, K3, K5, K7) and low-pressure (K2, K4, K6, K8) outputs both drive the shaft of the machine, so the model represents a tandem-compound unit.
 
+<img src="/images/models/tor-ieeeg1-light.svg"
+     alt="IEEEG1 block diagram, drawn from the RAMSES model source."
+     class="dark:sl-hidden" />
+<img src="/images/models/tor-ieeeg1-dark.svg"
+     alt="IEEEG1 block diagram, drawn from the RAMSES model source."
+     class="light:sl-hidden" />
+
 ### Record
 
 ```
@@ -94,6 +101,13 @@ Model description: [download `tor_IEEEG1.txt`](/downloads/models/tor/tor_IEEEG1.
 ## IEEEG1_LCFB1
 
 Source: IEEE PES-TR1, Figure 2-3 (lower part); type 2 deadband. The high-pressure (K1, K3, K5, K7) and low-pressure (K2, K4, K6, K8) outputs both drive the shaft of the machine, so the model represents a tandem-compound unit. The outer-loop MW controller LCFB1 of the upper part of Figure 2-3 shifts the load reference. Its deadband is of type 2 and is followed by the error limit emax; its integrator is limited to +-Irmax without windup and so is its output.
+
+<img src="/images/models/tor-ieeeg1_lcfb1-light.svg"
+     alt="IEEEG1_LCFB1 block diagram, drawn from the RAMSES model source."
+     class="dark:sl-hidden" />
+<img src="/images/models/tor-ieeeg1_lcfb1-dark.svg"
+     alt="IEEEG1_LCFB1 block diagram, drawn from the RAMSES model source."
+     class="light:sl-hidden" />
 
 ### Record
 
@@ -144,6 +158,13 @@ Model description: [download `tor_IEEEG1_LCFB1.txt`](/downloads/models/tor/tor_I
 ## IEESGO
 
 Source: IEEE PES-TR1, Figure 2-2. The power limits act on the output of the controller and do not wind up anything, as drawn in the figure.
+
+<img src="/images/models/tor-ieesgo-light.svg"
+     alt="IEESGO block diagram, drawn from the RAMSES model source."
+     class="dark:sl-hidden" />
+<img src="/images/models/tor-ieesgo-dark.svg"
+     alt="IEESGO block diagram, drawn from the RAMSES model source."
+     class="light:sl-hidden" />
 
 ### Record
 

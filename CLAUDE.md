@@ -171,6 +171,13 @@ Every page requires YAML frontmatter with `title` and `description`. The landing
   model source repeats (the stabilizer and limiter slots, the 0.005 s lead-lag
   rule) are listed in `COMMON_SENTENCES`, removed from the sections and stated
   once in the page intro.
+  Each model's block diagram is drawn by `tools/ieee_exc.py`, `ieee_slots.py` and
+  `ieee_tor.py` (helpers in `ieee_diagrams.py`), written to `public/images/models/` by
+  `tools/make_diagrams.py` and checked by `tools/check_diagrams.py`, which must report
+  0 findings; the page script embeds a diagram whenever its SVG exists. The diagrams
+  are drawn from the model source, mark the stabilizer and limiter input locations
+  (a) to (d) in the accent colour, and carry in their notes whatever a reader needs
+  without the standard.
   Edit the model source or the script and rerun it
   (`python3 tools/make_ieee_pages.py ../stepss-ramses`); an edit to the page is
   lost on the next run. The anchors (`#ac1c`, `#pss2c`, `#tgov1`) are the URLs the

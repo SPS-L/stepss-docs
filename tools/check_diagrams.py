@@ -61,7 +61,9 @@ def main() -> int:
     md.Canvas.box, md.Canvas.path, md.Canvas.label = box, path, label
 
     findings = 0
+    ieee = set(md.ieee_diagrams.build(md.Canvas))
     for stem, fn in md.DIAGRAMS.items():
+        strict = stem in ieee
         boxes.clear()
         segs.clear()
         labels.clear()
@@ -73,7 +75,9 @@ def main() -> int:
             for bx1, by1, bx2, by2, name in boxes:
                 ox = min(hix, bx2 - MARGIN) - max(lox, bx1 + MARGIN)
                 oy = min(hiy, by2 - MARGIN) - max(loy, by1 + MARGIN)
-                if ox > 0 and oy > 0:
+                # The IEEE diagrams also count a wire lying along a box's centre line.
+                hit = (ox >= 0 and oy >= 0 and (ox > 0 or oy > 0)) if strict else (ox > 0 and oy > 0)
+                if hit:
                     print(f"{stem}: wire ({x1:.0f},{y1:.0f})-({x2:.0f},{y2:.0f}) "
                           f"runs through box [{name[:44]}]")
                     findings += 1

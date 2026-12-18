@@ -50,8 +50,9 @@ COMMON_SENTENCES = [
 EXC_INTRO = (" The stabilizer and the limiters are entered in the `PSS`, `OEL`, `UEL` and `SCL` slots of the "
              "`SYNC_MACH` record (see [Exciter Models](/models/exciters/#stabilizer-and-limiter-slots)), and the "
              "stabilizer output enters the voltage error. A lead-lag with a lag time constant below 0.005 s acts "
-             "as a gain. The sample data of IEEE Std 421.5-2016 are an example of one application, not typical "
-             "values.")
+             "as a gain. In each block diagram the places where these signals can enter are marked (a) to (d) in "
+             "colour; the `PSS_LOC`, `OEL_LOC`, `UEL_LOC` and `SCL_LOC` parameters choose among them. The sample "
+             "data of IEEE Std 421.5-2016 are an example of one application, not typical values.")
 
 # ------------------------------------------------------------------ pages
 

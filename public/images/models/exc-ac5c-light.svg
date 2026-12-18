@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 915 509" width="915" height="509" role="img">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#4b5162"/></marker><marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#2b6cb0"/></marker></defs>
+<g transform="translate(0 32)">
+<text x="14" y="74" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#23262f">VT, IT</text>
+<rect x="70" y="46.0" width="209" height="48" rx="4" fill="#f2f4f8" stroke="#b6becd" stroke-width="1.2"/>
+<text x="174.5" y="66.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#23262f">Load compensation</text>
+<text x="174.5" y="81.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#23262f">VC1 = |VT + (RC + jXC)·IT|</text>
+<rect x="309" y="46.0" width="72" height="48" rx="4" fill="#f2f4f8" stroke="#b6becd" stroke-width="1.2"/>
+<text x="345.0" y="66.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#23262f">1</text>
+<text x="345.0" y="81.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#23262f">1 + sTR</text>
+<path d="M 315.8 69.5 L 374.2 69.5" stroke="#23262f" stroke-width="1"/>
+<path d="M 279 70.0 L 309 70.0" fill="none" stroke="#4b5162" stroke-width="1.3" marker-end="url(#arrow)"/>
+<circle cx="434" cy="70" r="13" fill="#f2f4f8" stroke="#b6becd" stroke-width="1.2"/>
+<path d="M 427.5 70 L 440.5 70 M 434 63.5 L 434 76.5" stroke="#b6becd" stroke-width="1"/>
+<text x="414" y="64" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#23262f">&#8722;</text>
+<text x="443" y="54" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#23262f">+</text>
+<text x="443" y="95" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#23262f">&#8722;</text>
+<path d="M 381 70.0 L 421 70.0" fill="none" stroke="#4b5162" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="386" y="63.0" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#23262f">VC</text>
+<circle cx="500" cy="70" r="13" fill="#f2f4f8" stroke="#b6becd" stroke-width="1.2"/>
+<path d="M 493.5 70 L 506.5 70 M 500 63.5 L 500 76.5" stroke="#b6becd" stroke-width="1"/>
+<text x="509" y="54" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#23262f">+</text>
+<path d="M 447 70.0 L 487 70.0" fill="none" stroke="#4b5162" stroke-width="1.3" marker-end="url(#arrow)"/>
+<circle cx="566" cy="70" r="13" fill="#f2f4f8" stroke="#b6becd" stroke-width="1.2"/>
+<path d="M 559.5 70 L 572.5 70 M 566 63.5 L 566 76.5" stroke="#b6becd" stroke-width="1"/>
+<text x="575" y="54" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#23262f">+</text>
+<path d="M 513 70.0 L 553 70.0" fill="none" stroke="#4b5162" stroke-width="1.3" marker-end="url(#arrow)"/>
+<path d="M 64 70 L 70 70" fill="none" stroke="#4b5162" stroke-width="1.3" marker-end="url(#arrow)"/>
+<path d="M 434.0 27 L 434.0 57" fill="none" stroke="#4b5162" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="434.0" y="22" text-anchor="middle" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#23262f">VREF</text>
+<path d="M 500.0 27 L 500.0 57" fill="none" stroke="#4b5162" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="500.0" y="22" text-anchor="middle" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#23262f">VS</text>
+<path d="M 566.0 -7 L 566.0 57" fill="none" stroke="#4b5162" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="556.0" y="-12" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#2b6cb0" font-weight="600">VOEL, VUEL, VSCL (a)</text>
+<rect x="615" y="46.0" width="72" height="48" rx="4" fill="#f2f4f8" stroke="#b6becd" stroke-width="1.2"/>
+<text x="651.0" y="66.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#23262f">KA</text>
+<text x="651.0" y="81.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#23262f">1 + sTA</text>
+<path d="M 621.8 69.5 L 680.2 69.5" stroke="#23262f" stroke-width="1"/>
+<text x="689" y="43.0" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#4b5162">VAMAX</text>
+<text x="617" y="106.0" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#4b5162">VAMIN</text>
+<rect x="747" y="48.0" width="50" height="44" rx="4" fill="#f2f4f8" stroke="#b6becd" stroke-width="1.2"/>
+<text x="772.0" y="66.7" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#23262f">HV</text>
+<text x="772.0" y="80.7" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#23262f">gate</text>
+<path d="M 687 70.0 L 747 70.0" fill="none" stroke="#4b5162" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="827" y="48.0" width="50" height="44" rx="4" fill="#f2f4f8" stroke="#b6becd" stroke-width="1.2"/>
+<text x="852.0" y="66.7" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#23262f">LV</text>
+<text x="852.0" y="80.7" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#23262f">gate</text>
+<path d="M 797 70.0 L 827 70.0" fill="none" stroke="#4b5162" stroke-width="1.3" marker-end="url(#arrow)"/>
+<path d="M 579 70.0 L 615 70.0" fill="none" stroke="#4b5162" stroke-width="1.3" marker-end="url(#arrow)"/>
+<path d="M 772.0 122.0 L 772.0 92.0" fill="none" stroke="#4b5162" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="772.0" y="135.0" text-anchor="middle" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#2b6cb0" font-weight="600">VUEL, VSCL (b)</text>
+<path d="M 852.0 18.0 L 852.0 48.0" fill="none" stroke="#4b5162" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="852.0" y="13.0" text-anchor="middle" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#2b6cb0" font-weight="600">VOEL, VSCL (b)</text>
+<circle cx="169" cy="290" r="13" fill="#f2f4f8" stroke="#b6becd" stroke-width="1.2"/>
+<path d="M 162.5 290 L 175.5 290 M 169 283.5 L 169 296.5" stroke="#b6becd" stroke-width="1"/>
+<text x="149" y="284" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#23262f">+</text>
+<text x="178" y="315" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#23262f">&#8722;</text>
+<rect x="212" y="266.0" width="48" height="48" rx="4" fill="#f2f4f8" stroke="#b6becd" stroke-width="1.2"/>
+<text x="236.0" y="286.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#23262f">1</text>
+<text x="236.0" y="301.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#23262f">sTE</text>
+<path d="M 221.2 289.5 L 250.8 289.5" stroke="#23262f" stroke-width="1"/>
+<path d="M 182 290.0 L 212 290.0" fill="none" stroke="#4b5162" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="262" y="263.0" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#4b5162">VEMAX</text>
+<text x="214" y="326.0" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#4b5162">VEMIN</text>
+<rect x="290" y="266.0" width="187" height="48" rx="4" fill="#f2f4f8" stroke="#b6becd" stroke-width="1.2"/>
+<text x="383.5" y="286.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#23262f">Rectifier</text>
+<text x="383.5" y="301.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#23262f">EFD = VE·FEX(KC·IFD/VE)</text>
+<path d="M 260 290.0 L 290 290.0" fill="none" stroke="#4b5162" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="265" y="283.0" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#23262f">VE</text>
+<path d="M 110 290.0 L 156 290.0" fill="none" stroke="#4b5162" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="115" y="283.0" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#23262f">EFE</text>
+<path d="M 477 290.0 L 517 290.0" fill="none" stroke="#4b5162" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="522" y="294.0" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#23262f">EFD</text>
+<rect x="99.0" y="354.0" width="153.0" height="48" rx="4" fill="#f2f4f8" stroke="#b6becd" stroke-width="1.2"/>
+<text x="175.5" y="374.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#23262f">(KE + SE(VE))·VE</text>
+<text x="175.5" y="389.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#23262f">+ KD·IFD</text>
+<circle cx="274" cy="290" r="2.6" fill="#4b5162"/>
+<path d="M 274.0 290.0 L 274.0 378.0 L 252.0 378.0" fill="none" stroke="#4b5162" stroke-width="1.3" marker-end="url(#arrow)"/>
+<path d="M 169.0 354.0 L 169.0 303" fill="none" stroke="#4b5162" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="175.0" y="346.0" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#23262f">VFE</text>
+<path d="M 877.0 70.0 L 893.0 70.0 L 893.0 205.0 L 92.0 205.0 L 92.0 290.0 L 110.0 290.0" fill="none" stroke="#4b5162" stroke-width="1.3" marker-end="url(#arrow)"/>
+<circle cx="697" cy="70" r="2.6" fill="#4b5162"/>
+<rect x="477.0" y="146.0" width="166" height="48" rx="4" fill="#f2f4f8" stroke="#b6becd" stroke-width="1.2"/>
+<text x="560.0" y="166.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#23262f">sKF·(1 + sTF3)</text>
+<text x="560.0" y="181.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#23262f">(1 + sTF1)(1 + sTF2)</text>
+<path d="M 697.0 70.0 L 697.0 170.0 L 643.0 170.0" fill="none" stroke="#4b5162" stroke-width="1.3" marker-end="url(#arrow)"/>
+<path d="M 477.0 170.0 L 434.0 170.0 L 434.0 83.0" fill="none" stroke="#4b5162" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="455.5" y="163" text-anchor="middle" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#23262f">VF</text>
+<text x="14" y="428.0" text-anchor="start" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#4b5162" font-style="italic">The upper limit of VE is (VFEMAX − KD·IFD) / (KE + SE(VE)).</text>
+</g>
+<text x="903" y="499" text-anchor="end" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5162" opacity="0.7">Generated automatically from the RAMSES source. Report an error at github.com/SPS-L/stepss-docs/issues</text>
+</svg>

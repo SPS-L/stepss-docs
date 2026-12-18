@@ -56,6 +56,13 @@ Model description: [download `tor_GAST.txt`](/downloads/models/tor/tor_GAST.txt)
 
 Source: IEEE PES-TR1, Figure 3-5. The notes of the NEPLAN V555 turbine-governor manual (GGOV1) settle what the figure leaves open: the governor error and the damping Dm \> 0 use the speed deviation; flag = 1 and Dm \< 0 use the speed itself; rselect is 1 (electrical power), -1 (valve stroke), -2 (governor output fsr) or 0 (isochronous); a PI controller with a zero proportional gain integrates its error directly instead of tracking fsr; the load limiter integral is then held at the upper limit 1 of the load limiter output, where it starts. The three controllers track the selected fuel demand fsr as drawn. The acceleration limiter of the figure adds Ka\*Dt\*(aset - acceleration) to the value fsr had one time step Dt earlier, so that it integrates with gain Ka when selected; here that earlier value is fsr through a lag of time constant Tacc, which gives the same integral gain. The deadband is of type 2 and is followed by the error limits. The rate limits rup and rdown on the load limiter output are a lag of time constant Trl with rate limits; the engine delay Teng is a second-order Pade approximation. All per unit values are on the base of the machine.
 
+<img src="/images/models/tor-ggov1-light.svg"
+     alt="GGOV1 block diagram, drawn from the RAMSES model source."
+     class="dark:sl-hidden" />
+<img src="/images/models/tor-ggov1-dark.svg"
+     alt="GGOV1 block diagram, drawn from the RAMSES model source."
+     class="light:sl-hidden" />
+
 ### Record
 
 ```
@@ -112,6 +119,13 @@ Model description: [download `tor_GGOV1.txt`](/downloads/models/tor/tor_GGOV1.tx
 ## GT1
 
 Source: IEEE PES-TR1, Figure 3-8; Pourbeik and Modau (2008), Figure 15. Speed/load governor and temperature controller ahead of a low value select. The droop D acts on the speed error after the intentional deadband dbd, of type 2 with half width dbd. The governor input is limited to +-lim2 while the speed deviation exceeds del in magnitude and to +-lim1 otherwise. The simple tracking logic of the figure is the one the paper states: the upper limit of the temperature controller is Tlimit\*F and that of the governor Tlimit\*F + 0.025, where Tlimit = 1/Kt + Wfo. Each controller integrates its error within its own limits and its output is limited to the same range. F is equation (2) of the speed and of the ambient temperature T; the factor uo is the speed correction u at nominal speed, so that the maximum power at nominal speed is m(T). Lset makes the governor input zero at the initial point and MWset is the initial electrical power. The model starts with the governor selected: the initial power must be below the maximum power. Every per unit value is on the base of the machine.
+
+<img src="/images/models/tor-gt1-light.svg"
+     alt="GT1 block diagram, drawn from the RAMSES model source."
+     class="dark:sl-hidden" />
+<img src="/images/models/tor-gt1-dark.svg"
+     alt="GT1 block diagram, drawn from the RAMSES model source."
+     class="light:sl-hidden" />
 
 ### Record
 
@@ -170,6 +184,13 @@ Model description: [download `tor_GT1.txt`](/downloads/models/tor/tor_GT1.txt).
 ## CIGRE_GT
 
 Source: IEEE PES-TR1, Figure 3-7; CIGRE Technical Brochure 238, Figure 4-1. Speed/load governor, acceleration and temperature controllers ahead of a low value select. The brochure leaves the anti-windup logic of the select to the manufacturer and draws it as the select output fed back to the three controllers: a controller with a proportional gain follows that output with its integral term, so that its output is the selected value plus its proportional term while another controller is selected; a controller without one integrates its error within the limits min and max and rests on max while it is not selected. Each controller output is limited to \[min, max\]. The intentional deadband dbd is of type 2 with half width dbd, followed by the error limit +-err. Lset makes the speed error zero at the initial point and MWset is the initial electrical power. The function y = F(x) of the speed, by which the heat is divided before the temperature measurement, is a five-point curve in increasing order extended linearly beyond the first and the last; points with y = 1 leave it out. Fm = 0 sets the fuel multiplier to 1, Fm = 1 to the speed. The model starts with the speed/load governor selected: the initial power must be below the temperature limit and the acceleration set point aset positive. Every per unit value is on the base of the machine.
+
+<img src="/images/models/tor-cigre_gt-light.svg"
+     alt="CIGRE_GT block diagram, drawn from the RAMSES model source."
+     class="dark:sl-hidden" />
+<img src="/images/models/tor-cigre_gt-dark.svg"
+     alt="CIGRE_GT block diagram, drawn from the RAMSES model source."
+     class="light:sl-hidden" />
 
 ### Record
 
@@ -238,6 +259,13 @@ Model description: [download `tor_CIGRE_GT.txt`](/downloads/models/tor/tor_CIGRE
 ## CIGRE_CCPP
 
 Source: IEEE PES-TR1, Figures 3-7 and 3-9; CIGRE Technical Brochure 238, Figures 4-1, 4-2 and 4-3. Single-shaft combined-cycle plant: the gas turbine of Figure 4-1, as in the model CIGRE\_GT, the heat recovery steam generator and steam turbine of Figure 4-2 driven by the gas turbine power Pgt, and the shaft power (1 - KST)\*Pgt + KST\*Pst of Figure 4-3. Pgt and Pst are per unit of the rating of their own turbine, KST is the fraction of the shaft rating developed by the steam turbine, and the shaft power and the electrical power fed back to the gas turbine controls are on the base of the machine. Gas turbine: the brochure leaves the anti-windup logic of the low value select to the manufacturer and draws it as the select output fed back to the three controllers: a controller with a proportional gain follows that output with its integral term, so that its output is the selected value plus its proportional term while another controller is selected; a controller without one integrates its error within the limits min and max and rests on max while it is not selected. Each controller output is limited to \[min, max\]. The intentional deadband dbd is of type 2 with half width dbd, followed by the error limit +-err. Lset makes the speed error zero at the initial point and MWset is the initial electrical power. The function y = F(x) of the speed is a five-point curve in increasing order extended linearly beyond the first and the last; points with y = 1 leave it out. Fm = 0 sets the fuel multiplier to 1, Fm = 1 to the speed. The model starts with the speed/load governor selected: the initial power must be below the temperature limit and aset positive. Steam generator and turbine: the heat F(Pgt) is a five-point curve of the same kind. The supplementary firing Qs and the bypass valve opening Bv are constant. The over- and under-frequency controls ahead of the low value select are not represented, so the select passes the pressure controller output. The pressure controller integrates its error within \[0, 1\] and its output is limited to the same range; with the inlet pressure above Pref it rests on 1 and the plant runs in sliding pressure. The model starts in steady state from the shaft power, which sets Pgt.
+
+<img src="/images/models/tor-cigre_ccpp-light.svg"
+     alt="CIGRE_CCPP block diagram, drawn from the RAMSES model source."
+     class="dark:sl-hidden" />
+<img src="/images/models/tor-cigre_ccpp-dark.svg"
+     alt="CIGRE_CCPP block diagram, drawn from the RAMSES model source."
+     class="light:sl-hidden" />
 
 ### Record
 

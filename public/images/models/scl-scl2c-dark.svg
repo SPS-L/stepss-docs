@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1203 630" width="1203" height="630" role="img">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a8b0bf"/></marker><marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#78aeea"/></marker></defs>
+<g transform="translate(0 32)">
+<text x="14" y="84" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#e5e7eb">IP, IQ</text>
+<rect x="70" y="56.0" width="266" height="48" rx="4" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
+<text x="203.0" y="76.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">IACToel = |KIPoel·IP/(1 + sTIPoel)</text>
+<text x="203.0" y="91.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">+ j·KIQoel·IQ/(1 + sTIQoel)|</text>
+<circle cx="389" cy="80" r="13" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
+<path d="M 382.5 80 L 395.5 80 M 389 73.5 L 389 86.5" stroke="#4a5160" stroke-width="1"/>
+<text x="369" y="74" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">&#8722;</text>
+<text x="398" y="64" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">+</text>
+<text x="398" y="105" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">+</text>
+<path d="M 336 80.0 L 376 80.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="432" y="48.5" width="151" height="63" rx="4" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
+<text x="507.5" y="69.0" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">HV gate</text>
+<text x="507.5" y="84.0" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">with IQminOEL − YO</text>
+<text x="507.5" y="99.0" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">and VTmin − VTfilt</text>
+<path d="M 402 80.0 L 432 80.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="613" y="56.0" width="209" height="48" rx="4" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
+<text x="717.5" y="76.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">PID</text>
+<text x="717.5" y="91.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">KPoel, KIoel, KDoel, TDoel</text>
+<path d="M 583 80.0 L 613 80.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="824" y="53.0" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#b8bdc9">VOELmax3</text>
+<text x="615" y="116.0" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#b8bdc9">VOELmin3</text>
+<rect x="852" y="56.0" width="194" height="48" rx="4" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
+<text x="949.0" y="76.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">Lead-lags TC2oel/TB2oel,</text>
+<text x="949.0" y="91.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">TC1oel/TB1oel</text>
+<path d="M 822 80.0 L 852 80.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="1048" y="53.0" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#b8bdc9">VOELmax2, VOELmax1</text>
+<text x="854" y="116.0" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#b8bdc9">VOELmin2, VOELmin1</text>
+<path d="M 58 80 L 70 80" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<path d="M 389.0 37 L 389.0 67" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="389.0" y="32" text-anchor="middle" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#e5e7eb">IOELbias</text>
+<path d="M 389.0 127 L 389.0 93" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="389.0" y="140" text-anchor="middle" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#e5e7eb">IrefOEL</text>
+<path d="M 1046 80.0 L 1086 80.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="1091" y="84.0" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#e5e7eb">VSCLoel</text>
+<text x="14" y="234" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#e5e7eb">IP, IQ</text>
+<rect x="70" y="206.0" width="266" height="48" rx="4" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
+<text x="203.0" y="226.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">IACTuel = |KIPuel·IP/(1 + sTIPuel)</text>
+<text x="203.0" y="241.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">+ j·KIQuel·IQ/(1 + sTIQuel)|</text>
+<circle cx="389" cy="230" r="13" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
+<path d="M 382.5 230 L 395.5 230 M 389 223.5 L 389 236.5" stroke="#4a5160" stroke-width="1"/>
+<text x="369" y="224" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">+</text>
+<text x="398" y="214" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">&#8722;</text>
+<text x="398" y="255" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">&#8722;</text>
+<path d="M 336 230.0 L 376 230.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="432" y="206.0" width="151" height="48" rx="4" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
+<text x="507.5" y="226.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">LV gate</text>
+<text x="507.5" y="241.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">with IQmaxUEL − YU</text>
+<path d="M 402 230.0 L 432 230.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="613" y="206.0" width="209" height="48" rx="4" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
+<text x="717.5" y="226.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">PID</text>
+<text x="717.5" y="241.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">KPuel, KIuel, KDuel, TDuel</text>
+<path d="M 583 230.0 L 613 230.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="824" y="203.0" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#b8bdc9">VUELmax3</text>
+<text x="615" y="266.0" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#b8bdc9">VUELmin3</text>
+<rect x="852" y="206.0" width="194" height="48" rx="4" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
+<text x="949.0" y="226.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">Lead-lags TC2uel/TB2uel,</text>
+<text x="949.0" y="241.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">TC1uel/TB1uel</text>
+<path d="M 822 230.0 L 852 230.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="1048" y="203.0" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#b8bdc9">VUELmax2, VUELmax1</text>
+<text x="854" y="266.0" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#b8bdc9">VUELmin2, VUELmin1</text>
+<path d="M 58 230 L 70 230" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<path d="M 389.0 183 L 389.0 217" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="389.0" y="178" text-anchor="middle" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#e5e7eb">IrefUEL</text>
+<path d="M 389.0 273 L 389.0 243" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="389.0" y="286" text-anchor="middle" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#e5e7eb">IUELbias</text>
+<path d="M 1046 230.0 L 1086 230.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="1091" y="234.0" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#e5e7eb">VSCLuel</text>
+<text x="14" y="364" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#e5e7eb">IT</text>
+<rect x="56" y="336.0" width="101" height="48" rx="4" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
+<text x="106.5" y="356.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">1</text>
+<text x="106.5" y="371.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">1 + sTITscl</text>
+<path d="M 62.9 359.5 L 150.1 359.5" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="187" y="336.0" width="245" height="48" rx="4" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
+<text x="309.5" y="356.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">Timer and ramp rate logic</text>
+<text x="309.5" y="371.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">as OEL2C, with TSCL and VTreset</text>
+<path d="M 157 360.0 L 187 360.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="462" y="336.0" width="48" height="48" rx="4" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
+<text x="486.0" y="356.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">1</text>
+<text x="486.0" y="371.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">s</text>
+<path d="M 478.4 359.5 L 493.6 359.5" stroke="#e5e7eb" stroke-width="1"/>
+<path d="M 432 360.0 L 462 360.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="437" y="353.0" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#e5e7eb">rate</text>
+<text x="512" y="333.0" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#b8bdc9">Iinst</text>
+<text x="464" y="396.0" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#b8bdc9">Ilim</text>
+<rect x="540" y="336.0" width="173" height="48" rx="4" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
+<text x="626.5" y="356.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">Reference logic</text>
+<text x="626.5" y="371.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">KPref, active current</text>
+<path d="M 510 360.0 L 540 360.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="515" y="353.0" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#e5e7eb">I′ref</text>
+<rect x="743" y="336.0" width="94" height="48" rx="4" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
+<text x="790.0" y="356.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">1</text>
+<text x="790.0" y="371.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">1 + sTAoel</text>
+<path d="M 750.0 359.5 L 830.0 359.5" stroke="#e5e7eb" stroke-width="1"/>
+<path d="M 713 360.0 L 743 360.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<path d="M 32 360 L 56 360" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<path d="M 837 360.0 L 877 360.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="882" y="364.0" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#e5e7eb">IrefOEL; IrefUEL = min(IrefOEL, IinstUEL)</text>
+<text x="14" y="430" text-anchor="start" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#b8bdc9" font-style="italic">IP = P/VT, IQ = Q/VT, IT = √(P² + Q²) / VT. YO and YU are the filtered reactive currents of each channel.</text>
+<text x="14" y="447" text-anchor="start" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#b8bdc9" font-style="italic">Timer and ramp rate logic as for OEL2C, with TSCL in place of TFCL; I′ref also falls while VTfilt &lt; VTreset.</text>
+<text x="14" y="464" text-anchor="start" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#b8bdc9" font-style="italic">Reference logic: Iref = √(I′ref² − IPref²) when KPref > 0 and |I′ref| > |IPref|, Iref = I′ref otherwise,</text>
+<text x="14" y="481" text-anchor="start" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#b8bdc9" font-style="italic">with IPref = KPref times the filtered active current of the OEL channel.</text>
+<text x="14" y="498" text-anchor="start" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#b8bdc9" font-style="italic">IOELbias = 0 (enabled) once VTfilt > VTmin and either Terr ≤ 0 or IACToel > IrefOEL has lasted TenOEL; Ireset once</text>
+<text x="14" y="515" text-anchor="start" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#b8bdc9" font-style="italic">VTfilt &lt; VTreset, or once I′ref = Iinst and IrefOEL − IACToel > ITHoff have lasted Toff. IUELbias alike, with TenUEL</text>
+<text x="14" y="532" text-anchor="start" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#b8bdc9" font-style="italic">and IrefUEL = IinstUEL, without the voltage conditions.</text>
+<text x="14" y="549" text-anchor="start" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#b8bdc9" font-style="italic">VSCLoel goes to the LV gate and VSCLuel to the HV gate of a take-over exciter; their sum goes to the summation point.</text>
+</g>
+<text x="1191" y="620" text-anchor="end" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#b8bdc9" opacity="0.7">Generated automatically from the RAMSES source. Report an error at github.com/SPS-L/stepss-docs/issues</text>
+</svg>

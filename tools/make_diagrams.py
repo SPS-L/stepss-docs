@@ -2237,6 +2237,12 @@ DIAGRAMS = {
     "twop-dcl-vsc-topology": dcl_vsc,
 }
 
+import sys as _sys
+_sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import ieee_diagrams  # noqa: E402
+
+DIAGRAMS.update(ieee_diagrams.build(Canvas))
+
 
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)

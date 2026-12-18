@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1009 465" width="1009" height="465" role="img">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a8b0bf"/></marker><marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#78aeea"/></marker></defs>
+<g transform="translate(0 32)">
+<text x="14" y="84" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#e5e7eb">Δω</text>
+<rect x="50" y="56.0" width="79" height="48" rx="4" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
+<text x="89.5" y="76.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">Deadband</text>
+<text x="89.5" y="91.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">db1</text>
+<rect x="159" y="56.0" width="72" height="48" rx="4" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
+<text x="195.0" y="76.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">1</text>
+<text x="195.0" y="91.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">1 + sTd</text>
+<path d="M 165.8 79.5 L 224.2 79.5" stroke="#e5e7eb" stroke-width="1"/>
+<path d="M 129 80.0 L 159 80.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="261" y="56.0" width="72" height="48" rx="4" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
+<text x="297.0" y="76.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">1 + sT1</text>
+<text x="297.0" y="91.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">1 + sT2</text>
+<path d="M 267.8 79.5 L 326.2 79.5" stroke="#e5e7eb" stroke-width="1"/>
+<path d="M 231 80.0 L 261 80.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="363" y="56.0" width="72" height="48" rx="4" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
+<text x="399.0" y="76.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">1 + sT3</text>
+<text x="399.0" y="91.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">1 + sT4</text>
+<path d="M 369.8 79.5 L 428.2 79.5" stroke="#e5e7eb" stroke-width="1"/>
+<path d="M 333 80.0 L 363 80.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="465" y="56.0" width="72" height="48" rx="4" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
+<text x="501.0" y="76.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">1 + sT5</text>
+<text x="501.0" y="91.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">1 + sT6</text>
+<path d="M 471.8 79.5 L 530.2 79.5" stroke="#e5e7eb" stroke-width="1"/>
+<path d="M 435 80.0 L 465 80.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<circle cx="590" cy="80" r="13" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
+<path d="M 583.5 80 L 596.5 80 M 590 73.5 L 590 86.5" stroke="#4a5160" stroke-width="1"/>
+<text x="570" y="74" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">&#8722;</text>
+<text x="599" y="64" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">+</text>
+<text x="599" y="105" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">&#8722;</text>
+<path d="M 537 80.0 L 577 80.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="633" y="59.0" width="50" height="42" rx="4" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
+<text x="658.0" y="84.0" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">Ki/s</text>
+<path d="M 603 80.0 L 633 80.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<path d="M 40 80 L 50 80" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<path d="M 590.0 37 L 590.0 67" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="590.0" y="32" text-anchor="middle" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#e5e7eb">Pref</text>
+<path d="M 590.0 123 L 590.0 93" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="598.0" y="136" text-anchor="end" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#e5e7eb">Rp·(Fpe·PE/(1 + sTt) + (1 − Fpe)·u)</text>
+<circle cx="123" cy="230" r="13" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
+<path d="M 116.5 230 L 129.5 230 M 123 223.5 L 123 236.5" stroke="#4a5160" stroke-width="1"/>
+<text x="103" y="224" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">+</text>
+<text x="132" y="255" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">&#8722;</text>
+<rect x="166" y="206.0" width="108" height="48" rx="4" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
+<text x="220.0" y="226.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">1</text>
+<text x="220.0" y="241.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">Tg·(1 + sTp)</text>
+<path d="M 172.8 229.5 L 267.2 229.5" stroke="#e5e7eb" stroke-width="1"/>
+<path d="M 136 230.0 L 166 230.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="276" y="203.0" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#b8bdc9">VELop</text>
+<text x="168" y="266.0" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#b8bdc9">VELcl</text>
+<rect x="304" y="206.0" width="48" height="48" rx="4" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
+<text x="328.0" y="226.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">1</text>
+<text x="328.0" y="241.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">s</text>
+<path d="M 320.4 229.5 L 335.6 229.5" stroke="#e5e7eb" stroke-width="1"/>
+<path d="M 274 230.0 L 304 230.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="354" y="203.0" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#b8bdc9">Pmax</text>
+<text x="306" y="266.0" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#b8bdc9">Pmin</text>
+<rect x="382" y="206.0" width="79" height="48" rx="4" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
+<text x="421.5" y="226.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">Backlash</text>
+<text x="421.5" y="241.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">db2</text>
+<path d="M 352 230.0 L 382 230.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<path d="M 683.0 80.0 L 699.0 80.0 L 699.0 150.0 L 92.0 150.0 L 92.0 230.0 L 110.0 230.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="688" y="73" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#e5e7eb">u</text>
+<circle cx="477" cy="230" r="2.6" fill="#a8b0bf"/>
+<path d="M 477.0 230.0 L 477.0 290.0 L 123.0 290.0 L 123.0 243.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="481" y="223" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#e5e7eb">g</text>
+<rect x="507" y="206.0" width="94" height="48" rx="4" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
+<text x="554.0" y="226.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">Gate curve</text>
+<text x="554.0" y="241.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">gv(g)</text>
+<rect x="631" y="198.5" width="151" height="63" rx="4" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
+<text x="706.5" y="219.0" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">Water column</text>
+<text x="706.5" y="234.0" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">h = (q/gv)² − β·Δω</text>
+<text x="706.5" y="249.0" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">Tw·dq/dt = Ho − h</text>
+<path d="M 601 230.0 L 631 230.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="606" y="223.0" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#e5e7eb">gv</text>
+<rect x="812" y="206.0" width="122" height="48" rx="4" fill="#252a33" stroke="#4a5160" stroke-width="1.2"/>
+<text x="873.0" y="226.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">At·h·(q − qnl)</text>
+<text x="873.0" y="241.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#e5e7eb">− Dt·Δω·g</text>
+<path d="M 782 230.0 L 812 230.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<path d="M 934 230.0 L 974 230.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="979" y="234.0" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#e5e7eb">Pm</text>
+<path d="M 461 230 L 507 230" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="14" y="316.0" text-anchor="start" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#b8bdc9" font-style="italic">q is the water flow and h the head at the turbine.</text>
+<text x="14" y="333.0" text-anchor="start" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#b8bdc9" font-style="italic">The gate curve gv(g) has five points and is extended linearly beyond them; on the line gv = g it has no effect.</text>
+<text x="14" y="350.0" text-anchor="start" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#b8bdc9" font-style="italic">The gate position has non-windup limits Pmin, Pmax and its velocity is limited to VELcl, VELop.</text>
+<text x="14" y="367.0" text-anchor="start" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#b8bdc9" font-style="italic">Deadband: no output within ±db of zero, the input less ±db outside.</text>
+<text x="14" y="384.0" text-anchor="start" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#b8bdc9" font-style="italic">The machine receives the torque Tm = Pm / ω. Δω = ω − 1 is the speed deviation.</text>
+</g>
+<text x="997" y="455" text-anchor="end" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#b8bdc9" opacity="0.7">Generated automatically from the RAMSES source. Report an error at github.com/SPS-L/stepss-docs/issues</text>
+</svg>
