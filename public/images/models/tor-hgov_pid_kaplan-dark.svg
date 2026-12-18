@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1176 576" width="1176" height="576" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1176 462" width="1176" height="462" role="img">
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a8b0bf"/></marker><marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#78aeea"/></marker></defs>
 <g transform="translate(0 32)">
 <text x="14" y="84" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#e5e7eb">Δω</text>
@@ -83,12 +83,6 @@
 <path d="M 32 360 L 50 360" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
 <path d="M 296.0 360.0 L 654.0 360.0 L 654.0 243.0" fill="none" stroke="#a8b0bf" stroke-width="1.3" marker-end="url(#arrow)"/>
 <text x="301" y="353" text-anchor="start" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#e5e7eb">b</text>
-<text x="14" y="410.0" text-anchor="start" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#b8bdc9" font-style="italic">q is the water flow and h the head at the turbine. qg(g), bs(u) and eff(g) are five-point curves, extended linearly beyond their first and last points.</text>
-<text x="14" y="427.0" text-anchor="start" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#b8bdc9" font-style="italic">The efficiency drops by Keff·(bs − b)² while the blades lag their setting.</text>
-<text x="14" y="444.0" text-anchor="start" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#b8bdc9" font-style="italic">Backlash: g holds while its input stays within db2/2 of it, and follows the input at a distance db2/2 when pushed beyond.</text>
-<text x="14" y="461.0" text-anchor="start" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#b8bdc9" font-style="italic">The gate position has non-windup limits Pmin, Pmax and its velocity is limited to VELcl, VELop.</text>
-<text x="14" y="478.0" text-anchor="start" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#b8bdc9" font-style="italic">Deadband: no output within ±db of zero, the input less ±db outside.</text>
-<text x="14" y="495.0" text-anchor="start" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#b8bdc9" font-style="italic">The machine receives the torque Tm = Pm / ω. Δω = ω − 1 is the speed deviation.</text>
 </g>
-<text x="1164" y="566" text-anchor="end" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#b8bdc9" opacity="0.7">Generated automatically from the RAMSES source. Report an error at github.com/SPS-L/stepss-docs/issues</text>
+<text x="1164" y="452" text-anchor="end" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#b8bdc9" opacity="0.7">Generated automatically from the RAMSES source. Report an error at github.com/SPS-L/stepss-docs/issues</text>
 </svg>

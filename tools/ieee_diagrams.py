@@ -49,9 +49,9 @@ def build(Canvas):
             self.label(x, y, text, anchor="start", size=11, muted=True, italic=True)
 
         def notes(self, x, y, lines, step=17):
-            y = max(y, self.maxy + 26)
-            for i, line in enumerate(lines):
-                self.note(x, y + i * step, line)
+            """Notes are not drawn: at page width they would shrink below a
+            readable size. make_ieee_pages.py prints them under the figure."""
+            self.note_lines = getattr(self, "note_lines", []) + list(lines)
 
         # -- elements --------------------------------------------------------
         def blk(self, x, cy, lines, w=None, h=None, accent=False, size=12, frac=False):

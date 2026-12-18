@@ -176,8 +176,17 @@ Every page requires YAML frontmatter with `title` and `description`. The landing
   `tools/make_diagrams.py` and checked by `tools/check_diagrams.py`, which must report
   0 findings; the page script embeds a diagram whenever its SVG exists. The diagrams
   are drawn from the model source, mark the stabilizer and limiter input locations
-  (a) to (d) in the accent colour, and carry in their notes whatever a reader needs
-  without the standard.
+  (a) to (d) in the accent colour, and link to their full-size SVG.
+  The text under each diagram is a short list, not the model source's header
+  comments, which are written for the maintainer (figure, footnote and table
+  numbers of the standard, reasons behind the implementation). It merges two
+  sources: the model's entry in `tools/ieee_prose.py` (what each switch does,
+  which data remove a part, what the initial operating point must satisfy) and
+  the diagram's notes (the formulas of its blocks), which `notes()` in
+  `ieee_diagrams.py` collects rather than draws, because at page width an 11 px
+  note shrinks to about 7 px. When a model source changes, check its
+  `ieee_prose.py` entry by hand: nothing derives one from the other, and a fact
+  stated in both places shows up twice on the page.
   Edit the model source or the script and rerun it
   (`python3 tools/make_ieee_pages.py ../stepss-ramses`); an edit to the page is
   lost on the next run. The anchors (`#ac1c`, `#pss2c`, `#tgov1`) are the URLs the

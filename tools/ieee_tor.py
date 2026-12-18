@@ -221,7 +221,6 @@ def governors(D, M):
         return t
 
     CIGRE_NOTES = [
-        "While a controller is not selected, its integral term follows the select output fsr.",
         "F(ω) is a five-point curve of the speed, extended linearly beyond its first and last points; Fm is 0 or 1.",
         DB + " The error is then limited to ±errlim."]
 

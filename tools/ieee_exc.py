@@ -243,7 +243,6 @@ def exciters(D, M):
             "VB1 = min(VE1·FEX1(KC1·VFE/VE1), VB1MAX), " + VE_SRC.replace("VE =", "VE1 =").replace("VE = KP", "VE1 = KP"),
             "VB2 = min(VI·FEX2(KC2·VFE/VI), VB2MAX), VI = |KI2·IT| not below 0.001.",
             "VF = KF·VFE / (1 + sTF), the exciter field current feedback.",
-            "Power stage: SCT not 0, VR = VCT; SCT = 0, a chopper driven by VAVR against VLIM1 and VLIM2.",
             AC_VEMAX])
         return c
 
@@ -359,9 +358,6 @@ def exciters(D, M):
                          f"VB2 = min(VI·FEX2(KC2·VFE/VI), VB2MAX), VI = {vi} not below 0.001"
                          + (", while VT is below VBOOST." if kind == "AC11C" else "."),
                          AC_VEMAX]
-                if kind == "AC10C":
-                    notes.insert(0, "Current control subsystem: exciter field current regulator (KCR, TF1, TF2, "
-                                    "feedback EFD or VFE by SWEXC) and limiter (KLIM, VFELIM), through an LV gate.")
             c.notes(14, (y3 + 135) if kind != "ST5C" else y3 + 60, notes)
             return c
         return f

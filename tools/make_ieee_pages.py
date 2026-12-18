@@ -28,6 +28,10 @@ import re
 import shutil
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ieee_prose import PROSE, SOURCE  # noqa: E402
+import make_diagrams  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.dirname(HERE)
 PAGES_DIR = os.path.join(DOCS, "src", "content", "docs", "models")
@@ -47,12 +51,15 @@ COMMON_SENTENCES = [
     "A lead-lag with a lag time constant below 0.005 s is a gain.",
 ]
 
-EXC_INTRO = (" The stabilizer and the limiters are entered in the `PSS`, `OEL`, `UEL` and `SCL` slots of the "
-             "`SYNC_MACH` record (see [Exciter Models](/models/exciters/#stabilizer-and-limiter-slots)), and the "
-             "stabilizer output enters the voltage error. A lead-lag with a lag time constant below 0.005 s acts "
-             "as a gain. In each block diagram the places where these signals can enter are marked (a) to (d) in "
-             "colour; the `PSS_LOC`, `OEL_LOC`, `UEL_LOC` and `SCL_LOC` parameters choose among them. The sample "
-             "data of IEEE Std 421.5-2016 are an example of one application, not typical values.")
+EXC_INTRO = ("\n\n"
+             "- The stabilizer and the limiters are entered in the `PSS`, `OEL`, `UEL` and `SCL` slots of the "
+             "`SYNC_MACH` record (see [Exciter Models](/models/exciters/#stabilizer-and-limiter-slots)). Unless a "
+             "model says otherwise, the stabilizer output enters the voltage error.\n"
+             "- In each block diagram the places where these signals can enter are marked (a) to (d) in colour; "
+             "the `PSS_LOC`, `OEL_LOC`, `UEL_LOC` and `SCL_LOC` parameters choose among them.\n"
+             "- A lead-lag with a lag time constant below 0.005 s acts as a gain.\n"
+             "- The sample data of IEEE Std 421.5-2016 are an example of one application, not typical values.\n"
+             "- Click a diagram to open it at full size.")
 
 # ------------------------------------------------------------------ pages
 
@@ -78,11 +85,12 @@ PAGES = {
         description="The IEEE Std 421.5-2016 power system stabilizers, overexcitation, underexcitation and stator "
                     "current limiters in RAMSES",
         intro="The power system stabilizers, overexcitation limiters, underexcitation limiters and stator current "
-              "limiters of IEEE Std 421.5-2016. Each is a "
-              "model of its own, entered in the `PSS`, `OEL`, `UEL` or `SCL` slot of a `SYNC_MACH` record; the "
-              "exciter decides where its output enters, through its location selectors (see "
-              "[Exciter Models](/models/exciters/#stabilizer-and-limiter-slots)). The sample data of IEEE Std "
-              "421.5-2016 are an example of one application, not typical values.",
+              "limiters of IEEE Std 421.5-2016.\n\n"
+              "- Each is a model of its own, entered in the `PSS`, `OEL`, `UEL` or `SCL` slot of a `SYNC_MACH` "
+              "record; the exciter decides where its output enters, through its location selectors (see "
+              "[Exciter Models](/models/exciters/#stabilizer-and-limiter-slots)).\n"
+              "- The sample data of IEEE Std 421.5-2016 are an example of one application, not typical values.\n"
+              "- Click a diagram to open it at full size.",
         kind=None, models=["PSS1A", "PSS2C", "PSS3C", "PSS4C", "PSS5C", "PSS6C", "PSS7C", "OEL2C", "OEL3C",
                            "OEL4C", "UEL1", "UEL2C", "SCL1C", "SCL2C"]),
     "governors/ieee-steam": dict(
@@ -495,7 +503,7 @@ def fmt(v):
 # ------------------------------------------------------------------ writing
 
 
-def record_block(keyword, name, names, width=96):
+def record_block(keyword, name, names, width=80):
     first = "%s %s " % (keyword, name)
     lines, cur = [], first
     for n in names:
@@ -505,6 +513,22 @@ def record_block(keyword, name, names, width=96):
         cur += n + " "
     lines.append(cur.rstrip())
     return "\n".join(lines)
+
+
+def diagram_notes(kind, name):
+    """The notes of the block diagram, joined into sentences. They are printed
+    under the figure rather than drawn in it, where they would be too small."""
+    fn = make_diagrams.DIAGRAMS.get("%s-%s" % (kind, name.lower()))
+    if fn is None:
+        return []
+    lines = getattr(fn(make_diagrams.THEMES["light"]), "note_lines", [])
+    notes = []
+    for line in lines:
+        if notes and not notes[-1].endswith("."):
+            notes[-1] += " " + line
+        else:
+            notes.append(line)
+    return [re.sub(r"([*_<>\[\]|`])", r"\\\1", n) for n in notes]
 
 
 def section(name, kind, ramses, exc_env, tor_env):
@@ -519,16 +543,34 @@ def section(name, kind, ramses, exc_env, tor_env):
         lead = "%s. Source: %s%s." % (m.group(3), m.group(1), ", " + m.group(2) if m.group(2) else "")
     else:
         lead = gov_lead(title if title.endswith(".") else title + ".")
+        if name in SOURCE:
+            lead = SOURCE[name]
+        elif name in PROSE:
+            lead = re.split(r"(?<=\.) (?=[A-Z])", lead)[0].replace("; type 2 deadband", "")
     out += [esc(lead), ""]
 
     light = os.path.join(IMAGES, "%s-%s-light.svg" % (kind, name.lower()))
     if os.path.exists(light):
         alt = "%s block diagram, drawn from the RAMSES model source." % name
         for theme, hide in (("light", "dark:sl-hidden"), ("dark", "light:sl-hidden")):
-            out += ['<img src="/images/models/%s-%s-%s.svg"' % (kind, name.lower(), theme),
-                    '     alt="%s"' % alt, '     class="%s" />' % hide]
+            svg = "/images/models/%s-%s-%s.svg" % (kind, name.lower(), theme)
+            out += ['<a href="%s" title="Open the diagram at full size"><img src="%s"' % (svg, svg),
+                    '     alt="%s"' % alt, '     class="%s" /></a>' % hide]
         out.append("")
 
+    if name in PROSE or diagram_notes(kind, name):
+        prose = PROSE.get(name, [])
+        k = next((i for i, x in enumerate(prose) if x.startswith("- ")), len(prose))
+        lead_paras = [x for x in prose[:k] if x]
+        for x in lead_paras:
+            out += [x, ""]
+        tail = ("- Initial operating point", "- Every per unit", "- Speed deviations are per unit")
+        first = [x for x in prose[k:] if x and not x.startswith(tail)]
+        last = [x for x in prose[k:] if x.startswith(tail)]
+        items = first + ["- " + n for n in diagram_notes(kind, name)] + last
+        if items:
+            out += items + [""]
+        rest = []
     for p in rest:
         text = user_text(p)
         for common in COMMON_SENTENCES:
@@ -608,7 +650,8 @@ def main():
     for slug, page in PAGES.items():
         out = ["---", "title: %s" % page["title"], "description: %s" % page["description"], "---", "",
                "<!-- Generated by tools/make_ieee_pages.py from the RAMSES model sources: edit that script or the "
-               "sources, not this file. -->", "", page["intro"], ""]
+               "sources, not this file. -->", "", page["intro"] + (
+                   "" if "Click a diagram" in page["intro"] else "\n\nClick a diagram to open it at full size."), ""]
         if page.get("note"):
             out += [":::note[Sample data]", page["note"], ":::", ""]
         out += ["| Model | Description |", "|---|---|"]

@@ -1,7 +1,5 @@
 """IEEE stabilizer, OEL, UEL and SCL diagrams. See ieee_diagrams.py."""
 
-SIG = "VSI1, VSI2: rotor speed deviation (IC1, IC2 = 1) or electrical power PT (= 2)."
-ONOFF = "PSS on: output switched on above PPSSon and off below PPSSoff (always on with PPSSon = PPSSoff = 0)."
 TRANS = ("1 + 0.001759 s", "1 + 0.017823 s + 0.00012739 s²")
 
 
@@ -34,7 +32,6 @@ def slots(D, M):
                           fr("1 + sT3", "1 + sT4"), lim("VSTmax", "VSTmin")])
         c.arrow(44, y, 56, y)
         c.out(n[-1], "VS", 40)
-        c.notes(14, 140, ["VSI: rotor speed deviation (IC = 1) or electrical power PT (IC = 2)."])
         return c
 
     def dual_front(c, y1, y2):
@@ -67,7 +64,6 @@ def slots(D, M):
                             lim("VSTmax", "VSTmin")])
         c.wrap(s2, n[0], y2 + 70)
         onoff(c, n[-1], y3)
-        c.notes(14, 360, [SIG, "Ramp-tracking filter: M from 1 to 5, N from 0 to 4 (N = 0 bypasses it).", ONOFF])
         return c
 
     def pss3c(t):
@@ -84,7 +80,7 @@ def slots(D, M):
                             fr("1 + A5·s + A6·s²", "1 + A7·s + A8·s²"), lim("VSTmax", "VSTmin")])
         c.wrap(a[-1], n[0], y2 + 45)
         onoff(c, n[-1], y3)
-        c.notes(14, 340, [SIG, ONOFF])
+
         return c
 
     def pss4c(t):
@@ -219,8 +215,6 @@ def slots(D, M):
         k, l = c.row(so.r + 30, so.cy, [{"t": ["KS"]}, lim("VSTmax", "VSTmin")])
         c.link(so, k, "Y")
         onoff(c, l, so.cy)
-        c.notes(14, 440, [SIG, "Ki3, Ki4 = 1 or 0; 0 removes that integrator.",
-                          ONOFF])
         return c
 
     def pss7c(t):
@@ -234,8 +228,6 @@ def slots(D, M):
         l, = c.row(so.r + 30, so.cy, [lim("VSTmax", "VSTmin")])
         c.link(so, l, "Y")
         onoff(c, l, so.cy)
-        c.notes(14, 480, [SIG, "Ramp-tracking filter: M from 1 to 5, N from 0 to 4 (N = 0 bypasses it). "
-                          "Ki3, Ki4 = 1 or 0; 0 removes that integrator.", ONOFF])
         return c
 
     # ---------------------------------------------------------------- OEL
@@ -285,7 +277,6 @@ def slots(D, M):
         k = c.blk(tx + 20, y + 80, ["KPOEL while the", "integrator &lt; 0"], w=a[4].cx - 24 - (tx + 20))
         c.poly([(tx, y), (tx, k.cy), (k.l, k.cy)])
         c.poly([(k.r, k.cy), (a[4].cx, k.cy), (a[4].cx, a[4].b)])
-        c.notes(14, 170, ["IN selects the input: 1 field current, 2 field voltage. K1 = 1 linear, K1 = 2 quadratic."])
         return c
 
     def oel4c(t):

@@ -7,6 +7,8 @@ description: The DEGOV1 diesel governor in RAMSES
 
 Governor models of the commercial program libraries that IEEE PES-TR1 does not draw.
 
+Click a diagram to open it at full size.
+
 | Model | Description |
 |---|---|
 | [`DEGOV1`](#degov1) | Woodward diesel governor |
@@ -15,12 +17,14 @@ Governor models of the commercial program libraries that IEEE PES-TR1 does not d
 
 Woodward diesel governor DEGOV1 of the commercial program libraries, as drawn in the NEPLAN V555 turbine-governor model manual; not an IEEE model. The engine dead time is a second-order Pade approximation.
 
-<img src="/images/models/tor-degov1-light.svg"
+<a href="/images/models/tor-degov1-light.svg" title="Open the diagram at full size"><img src="/images/models/tor-degov1-light.svg"
      alt="DEGOV1 block diagram, drawn from the RAMSES model source."
-     class="dark:sl-hidden" />
-<img src="/images/models/tor-degov1-dark.svg"
+     class="dark:sl-hidden" /></a>
+<a href="/images/models/tor-degov1-dark.svg" title="Open the diagram at full size"><img src="/images/models/tor-degov1-dark.svg"
      alt="DEGOV1 block diagram, drawn from the RAMSES model source."
-     class="light:sl-hidden" />
+     class="light:sl-hidden" /></a>
+
+- The actuator integrator has non-windup limits TMIN, TMAX. The output is the mechanical torque Tm, and Pm = Tm·ω. The dead time is a second-order Padé approximation. Δω = ω − 1.
 
 ### Record
 
