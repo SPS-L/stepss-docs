@@ -79,14 +79,13 @@ Results are computed at the instant the event fires, so where you pause
 determines what you get. Small-signal results are only meaningful at an
 operating point: pausing mid-swing linearises about a non-equilibrium.
 
-### Required settings
+### Integration scheme
 
-| Setting | Why |
-|---|---|
-| `$SCHEME DE` | Under the integrated scheme the pure differential-algebraic values exist only briefly inside the Newton loop |
-
-The integrated scheme is refused rather than approximated. See
-[Refusals](#refusals) below.
+The analysis runs only under the decomposed scheme, `$SCHEME DE`.
+`ssa.run()` and the GUI's **Run small-signal stability analysis** set it for
+the run themselves, whatever the case's solver settings say, so neither needs
+an edit to the case. Only a case you run yourself with an `EIG` record in its
+disturbance file must set `$SCHEME DE` in its own solver settings.
 
 ### Reference frame
 
@@ -111,7 +110,7 @@ is not an instability.
 
 One optional setting, [`$PF_THRES`](/user-guide/solver-settings/), sets the floor below which a participation entry is not written; see [`<name>_pf.dat`](#name_pfdat) below.
 
-`ssa.run()` and the GUI's **Run small-signal stability analysis** set `$SCHEME DE` themselves, so the case files need no edit, and neither changes the reference frame of the case.
+Neither `ssa.run()` nor the GUI changes the reference frame of the case.
 
 ## Output files
 
@@ -205,24 +204,37 @@ The `smp` column is 1 when the gap from this eigenvalue to every other exceeds
 `gap_tol` (default `1e-6`, recorded in the header), and 0 otherwise. **Do not
 interpret participation factors or mode shapes for a mode flagged 0.**
 
-## Refusals
+## When no results are produced
 
-The analysis refuses rather than returning a result it cannot justify. Every
-refusal writes no results files and states the reason in the log of the GUI and through
-[`getLastErr()`](/python/api-reference/) in Python.
+Some cases have no spectrum that can be trusted. RAMSES then stops at the
+`EIG` event instead of writing results that would look normal but be wrong.
+When that happens:
 
-| Condition | Reason |
+- none of the three results files is written;
+- the simulation ends at the `EIG` event, so nothing after it in the
+  disturbance file runs;
+- the reason is the last message the engine prints.
+
+Where that message reaches you depends on how you ran the analysis:
+
+| You ran it from | What you see |
 |---|---|
-| `$SCHEME IN` | The pure DAE values are not available at that point |
-| States above `$EIG_MAX_STATES` | The dense solve is not practical at that size |
-| Singular $g_y$ | The model is not index-1 |
-| `EIG` carrying parameters | The record takes a basename and nothing else. Remove the extra fields; the participation floor is set with `$PF_THRES` |
+| STEPSS GUI | A warning above the tabs saying no results were produced. The engine's reason is at the end of the run output below it |
+| `ssa.run()` in Python | A `RAMSESError` carrying the engine's reason, which [`getLastErr()`](/python/api-reference/) also returns |
+| A case of your own | The reason at the end of the log |
 
-The size ceiling is
-[`$EIG_MAX_STATES`](/user-guide/solver-settings/#small-signal-analysis-size-limit),
-default 5000. Systems beyond it need sparse shift-invert methods, which
-`scipy.sparse.linalg.eigs` can drive from the descriptor matrices
-[`getJac()`](/python/api-reference/#getjac) returns.
+The message names the cause. The ones you can meet, and what to do about each:
+
+| The message says | What it means | What to do |
+|---|---|---|
+| the system has *N* states, above the `$EIG_MAX_STATES` limit | The system is too large for the dense eigensolver at the current limit, 5000 states by default | Raise [`$EIG_MAX_STATES`](/user-guide/solver-settings/#small-signal-analysis-size-limit) if the machine has the memory, or compute selected modes with `scipy.sparse.linalg.eigs` from the descriptor matrices that [`getJac()`](/python/api-reference/#getjac) returns |
+| the system has no differential states to analyse | The case has no dynamic models with states | Check that the dynamic data file is loaded |
+| the algebraic block gy could not be factorized | The network and algebraic equations cannot be solved for the algebraic variables at this operating point, so no state matrix exists | Check that the case starts from a converged power flow in steady state, and that the operating point is not at a voltage stability limit |
+| `EIG`: takes a basename only | The `EIG` record carries more than a basename | Write it as `EIG 'name'`. The participation floor is set with [`$PF_THRES`](/user-guide/solver-settings/) |
+| `EIG`: small-signal analysis needs `$SCHEME DE` | A case of your own runs under `$SCHEME IN` | Add `$SCHEME DE ;` to its solver settings |
+
+Any other message comes from the eigensolver itself failing on the state
+matrix. That is not something a setting fixes; report it with the case.
 
 ## Worked example
 
