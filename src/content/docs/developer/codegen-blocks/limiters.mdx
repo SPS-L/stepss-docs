@@ -42,7 +42,7 @@ $$
 
 **Discrete transitions**
 
-`tol` is the second value of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default `5e-04`); see [Limit Switching](/developer/codegen-blocks/#limit-switching).
+`tol` is the second value of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default `5e-04`); see [Limit Switching](#limit-switching).
 
 ```
 if z = 0:
@@ -106,7 +106,7 @@ $$
 
 **Discrete transitions**
 
-`tol` is the second value of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default `5e-04`); see [Limit Switching](/developer/codegen-blocks/#limit-switching).
+`tol` is the second value of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default `5e-04`); see [Limit Switching](#limit-switching).
 
 ```
 if z = 0:
@@ -409,7 +409,7 @@ $$
 
 **Discrete transitions**
 
-`tol` is the second value of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default `5e-04`); see [Limit Switching](/developer/codegen-blocks/#limit-switching).
+`tol` is the second value of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default `5e-04`); see [Limit Switching](#limit-switching).
 
 ```
 if z = 0:
@@ -444,6 +444,29 @@ else:
 - With $DB \le 0$ there is no play and the block is the direct connection $x_j = x_i$, without the lag ($z = 2$ throughout). A model can therefore carry a backlash that its data leave out.
 
 ---
+
+## Limit Switching
+
+Every block with limits switches its discrete variable by the same rule. A limit is **entered** as soon as the output passes it, with no margin, so the output never exceeds it. It is **released** only once the quantity that decides it has moved back inside by more than `tol`, the second value of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default `5e-04`), so that an input resting on a limit does not toggle the discrete variable on solver noise. The conditions for an upper limit are below; the lower limit is symmetric.
+
+| Block | Enter when | Release when |
+|-------|------------|--------------|
+| `tf1plim` | $x_j > x_{max}$, twice | $G x_i - x_j < -tol$ |
+| `tf1pvlim` | $x_j > x_{max}$ | $G x_i - x_j < -tol$ |
+| `tf1p2lim` (rate) | $x_1 > T \dot{x}_{max}$ | $G x_i - x_j < T \dot{x}_{max} - tol$ |
+| `tf1p2lim` (output) | $x_j > x_{max}$ | $x_1 < -tol$ |
+| `tf1p1zlim`, `pidlim2` | $x_j > B$ | unlimited output $< B - tol$ |
+| `pidlim` (integrator) | $x_1 > B$ | $K_I x_i < -tol$ |
+| `pidlim` (output) | $x_j > B$ | unlimited output $< B - tol$ |
+| `lim`, `limvb` | $x_i > x_{max}$ | $x_i < x_{max} - tol$ |
+| `inlim` | $x_j > x_{max}$ | $x_i < -tol$ |
+| `invlim` | $x_j > x_{max}$ | $x_i < -tol$, or the limit has moved away from the output by more than $tol$ |
+| `invlim`, $T < 0.005$ | $x_j > x_{max}$ | $x_i < x_{max} - tol$ |
+| `backlash` | $x_i - x_j > DB/2$ | $x_i - x_j - DB/2 < -tol$ |
+
+`tf1plim` enters a limit in two rounds: the output must still pass it after the time step has been solved again with the limits the other blocks entered, so that a limit reached only because another block's input had not yet been limited is never taken. `invlim` releases a limit that moves away from its output, which then integrates from where it was held.
+
+Two groups keep other rules. `tf1p2limr` still enters each limit only past a margin of `tol`, so its output can exceed a limit by up to `tol`. The selectors (`max1v1c`, `max2v`, `min1v1c`, `min2v`), `db`, `hyst`, `pictllim` and `pictl2lim` compare exactly, with no margin either way.
 
 ## See Also
 

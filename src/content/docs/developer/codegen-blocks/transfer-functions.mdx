@@ -79,7 +79,7 @@ $$
 
 **Discrete Transitions**
 
-`tol` is the second value of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default `5e-04`). A limit is entered in two rounds of the discrete update. When the output passes a limit, $z$ goes to $\pm 2$ and the block keeps its free equation while the time step is solved again with the limits the other blocks have entered in the same round. If the output still passes the limit, the block takes it; otherwise $z$ returns to 0. A limit is therefore never entered on an input that another block's limit changes within the same time step. A limit is released only once the quantity that decides it has moved back inside by more than `tol`, so that an input resting on a limit does not toggle the limiter on solver noise ([Limit Switching](/developer/codegen-blocks/#limit-switching)).
+`tol` is the second value of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default `5e-04`). A limit is entered in two rounds of the discrete update. When the output passes a limit, $z$ goes to $\pm 2$ and the block keeps its free equation while the time step is solved again with the limits the other blocks have entered in the same round. If the output still passes the limit, the block takes it; otherwise $z$ returns to 0. A limit is therefore never entered on an input that another block's limit changes within the same time step. A limit is released only once the quantity that decides it has moved back inside by more than `tol`, so that an input resting on a limit does not toggle the limiter on solver noise ([Limit Switching](/developer/codegen-blocks/limiters/#limit-switching)).
 
 ```
 if z = 0:
@@ -151,7 +151,7 @@ $$
 
 **Discrete Transitions**
 
-`tol` is the second value of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default `5e-04`). A limit is entered as soon as the output passes it, so the output never exceeds it, and released only once the quantity that decides it has moved back inside by more than `tol`, so that an input resting on a limit does not toggle the limiter on solver noise ([Limit Switching](/developer/codegen-blocks/#limit-switching)).
+`tol` is the second value of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default `5e-04`). A limit is entered as soon as the output passes it, so the output never exceeds it, and released only once the quantity that decides it has moved back inside by more than `tol`, so that an input resting on a limit does not toggle the limiter on solver noise ([Limit Switching](/developer/codegen-blocks/limiters/#limit-switching)).
 
 ```
 if z = 0:
@@ -227,7 +227,7 @@ $\dot{x}_{max}$ (resp. $\dot{x}_{min}$) is the maximum (resp. Minimum) rate of c
 
 **Discrete Transitions**
 
-`tol` is the second value of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default `5e-04`). A limit is entered as soon as the output passes it, so the output never exceeds it, and released only once the quantity that decides it has moved back inside by more than `tol`, so that an input resting on a limit does not toggle the limiter on solver noise ([Limit Switching](/developer/codegen-blocks/#limit-switching)).
+`tol` is the second value of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default `5e-04`). A limit is entered as soon as the output passes it, so the output never exceeds it, and released only once the quantity that decides it has moved back inside by more than `tol`, so that an input resting on a limit does not toggle the limiter on solver noise ([Limit Switching](/developer/codegen-blocks/limiters/#limit-switching)).
 
 ```
 # Rate limiter (z_1):
