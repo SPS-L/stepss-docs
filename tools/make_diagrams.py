@@ -674,12 +674,13 @@ def exc_ac1a(t):
         (132, ["HV gate VUEL", "LV gate VOEL"]),
         (128, ["Limiter", "VRMIN, VRMAX"]),
     ])
-    c.arrow(x2, sy, x2 + 40, sy)
-    c.wire(x2 + 22, sy, "VR")
+    xr = x2 + 40
+    c.path(f"M {x2} {sy} L {xr} {sy}", arrow=False)
+    c.wire(x2 + 20, sy, "VR")
 
     ry = y + 176
-    c.path(f"M {x2 + 40} {sy} L 1146 {sy} L 1146 {ry + 27}", arrow=False)
-    c.arrow(1146, ry + 27, 1074, ry + 27)
+    c.path(f"M {xr} {sy} L {xr} {ry + 27}", arrow=False)
+    c.arrow(xr, ry + 27, 1074, ry + 27)
     c.box(908, ry, 166, 54, ["Exciter integrator", "1 / sTE, VE &#8805; 0"], "accent")
     c.arrow(908, ry + 27, 840, ry + 27)
     c.wire(874, ry + 27, "VE", dy=-10)
@@ -690,10 +691,11 @@ def exc_ac1a(t):
     # demagnetisation and saturation, and the rate feedback
     c.box(908, ry + 84, 166, 46, ["VFE = KD&#183;Ifd + (KE + SE)&#183;VE"], size=11)
     c.path(f"M 991 {ry + 84} L 991 {ry + 54}", arrow=True)
-    c.box(320, ry, 200, 54, ["Rate feedback", "sKF / TF / (1 + sTF)"])
-    c.path(f"M 908 {ry + 107} L 420 {ry + 107} L 420 {ry + 54}", arrow=True)
-    c.path(f"M 320 {ry + 27} L {sx} {ry + 27} L {sx} {sy + 13}", arrow=True)
-    c.wire(sx + 34, sy + 46, "VF", dy=0)
+    fl = sx - 250
+    c.box(fl, ry, 200, 54, ["Rate feedback", "sKF / TF / (1 + sTF)"])
+    c.path(f"M 908 {ry + 107} L {fl + 100} {ry + 107} L {fl + 100} {ry + 54}", arrow=True)
+    c.path(f"M {fl + 200} {ry + 27} L {sx} {ry + 27} L {sx} {sy + 13}", arrow=True)
+    c.wire(sx + 20, sy + 60, "VF", dy=0)
     return c
 
 
@@ -833,8 +835,9 @@ def exc_st1a(t):
 
     ry = y + 188
     c.box(x2 + 44, y, 158, 54, ["Amplifier KA / (1+sTA)", "limits VAMIN, VAMAX"])
-    c.path(f"M {x2 + 202} {sy} L 1146 {sy} L 1146 {ry + 27}", arrow=False)
-    c.arrow(1146, ry + 27, 1064, ry + 27)
+    xr = x2 + 232
+    c.path(f"M {x2 + 202} {sy} L {xr} {sy} L {xr} {ry + 27}", arrow=False)
+    c.arrow(xr, ry + 27, 1064, ry + 27)
     c.wire(1104, ry + 27, "VA", dy=-10)
     c.box(920, ry, 144, 54, ["Field current limiter", "VLR"])
     c.arrow(920, ry + 27, 856, ry + 27)
@@ -935,7 +938,15 @@ def exc_entsoe_simp(t):
     c = Canvas(1180, 290, t)
     y = 26
     c.label(14, y + 33, "Vt", anchor="start", mono=True, size=12)
-    sx, sy = 740, y + 27
+    py = y + 160
+    boxes2, x2 = c.chain(70, py, [
+        (128, ["Washout", "sTW1 / (1+sTW1)"]),
+        (128, ["Washout", "sTW2 / (1+sTW2)"]),
+        (92, ["Gain KS1"]),
+        (140, ["Lead-lag", "(1+sT1) / (1+sT2)"]),
+        (140, ["Lead-lag", "(1+sT3) / (1+sT4)"]),
+    ], gap=24)
+    sx, sy = x2 + 60, y + 27
     c.arrow(48, sy, sx - 13, sy)
     c.summing(sx, sy, ("&#8722;", "+"))
     c.label(sx, sy - 46, "Vo", size=11, muted=True, mono=True)
@@ -947,15 +958,7 @@ def exc_entsoe_simp(t):
     c.arrow(x, sy, x + 44, sy)
     c.label(x + 52, sy + 5, "Efd", anchor="start", mono=True, size=12)
 
-    py = y + 160
     c.label(14, py + 33, "&#969; &#8722; 1", anchor="start", mono=True, size=12)
-    boxes2, x2 = c.chain(70, py, [
-        (128, ["Washout", "sTW1 / (1+sTW1)"]),
-        (128, ["Washout", "sTW2 / (1+sTW2)"]),
-        (92, ["Gain KS1"]),
-        (140, ["Lead-lag", "(1+sT1) / (1+sT2)"]),
-        (140, ["Lead-lag", "(1+sT3) / (1+sT4)"]),
-    ], gap=24)
     c.wire(x2 + 30, py + 27, "VPSS")
     c.path(f"M {x2} {py + 27} L {sx} {py + 27} L {sx} {sy + 13}", arrow=True)
     return c

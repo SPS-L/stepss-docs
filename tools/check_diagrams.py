@@ -63,7 +63,7 @@ def main() -> int:
     findings = 0
     ieee = set(md.ieee_diagrams.build(md.Canvas))
     for stem, fn in md.DIAGRAMS.items():
-        strict = stem in ieee
+        strict = stem in ieee or stem in ("exc-ac1a", "exc-st1a", "exc-entsoe-simp")
         boxes.clear()
         segs.clear()
         labels.clear()

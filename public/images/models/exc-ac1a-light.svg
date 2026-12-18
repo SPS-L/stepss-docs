@@ -33,10 +33,10 @@
 <rect x="1097" y="26" width="128" height="54" rx="4" fill="#f2f4f8" stroke="#b6becd" stroke-width="1.2"/>
 <text x="1161.0" y="49.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#23262f">Limiter</text>
 <text x="1161.0" y="64.5" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#23262f">VRMIN, VRMAX</text>
-<path d="M 1225 53 L 1265 53" fill="none" stroke="#4b5162" stroke-width="1.3" marker-end="url(#arrow)"/>
-<text x="1247" y="45" text-anchor="middle" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#4b5162">VR</text>
-<path d="M 1265 53 L 1146 53 L 1146 229" fill="none" stroke="#4b5162" stroke-width="1.3"/>
-<path d="M 1146 229 L 1074 229" fill="none" stroke="#4b5162" stroke-width="1.3" marker-end="url(#arrow)"/>
+<path d="M 1225 53 L 1265 53" fill="none" stroke="#4b5162" stroke-width="1.3"/>
+<text x="1245" y="45" text-anchor="middle" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#4b5162">VR</text>
+<path d="M 1265 53 L 1265 229" fill="none" stroke="#4b5162" stroke-width="1.3"/>
+<path d="M 1265 229 L 1074 229" fill="none" stroke="#4b5162" stroke-width="1.3" marker-end="url(#arrow)"/>
 <rect x="908" y="202" width="166" height="54" rx="4" fill="#e7f0fa" stroke="#7ba7d4" stroke-width="1.2"/>
 <text x="991.0" y="225.3" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#23262f">Exciter integrator</text>
 <text x="991.0" y="241.3" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#23262f">1 / sTE, VE &#8805; 0</text>
@@ -50,11 +50,11 @@
 <rect x="908" y="286" width="166" height="46" rx="4" fill="#f2f4f8" stroke="#b6becd" stroke-width="1.2"/>
 <text x="991.0" y="312.7" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#23262f">VFE = KD&#183;Ifd + (KE + SE)&#183;VE</text>
 <path d="M 991 286 L 991 256" fill="none" stroke="#4b5162" stroke-width="1.3" marker-end="url(#arrow)"/>
-<rect x="320" y="202" width="200" height="54" rx="4" fill="#f2f4f8" stroke="#b6becd" stroke-width="1.2"/>
-<text x="420.0" y="225.3" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#23262f">Rate feedback</text>
-<text x="420.0" y="241.3" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#23262f">sKF / TF / (1 + sTF)</text>
-<path d="M 908 309 L 420 309 L 420 256" fill="none" stroke="#4b5162" stroke-width="1.3" marker-end="url(#arrow)"/>
-<path d="M 320 229 L 500 229 L 500 66" fill="none" stroke="#4b5162" stroke-width="1.3" marker-end="url(#arrow)"/>
-<text x="534" y="99" text-anchor="middle" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#4b5162">VF</text>
+<rect x="250" y="202" width="200" height="54" rx="4" fill="#f2f4f8" stroke="#b6becd" stroke-width="1.2"/>
+<text x="350.0" y="225.3" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#23262f">Rate feedback</text>
+<text x="350.0" y="241.3" text-anchor="middle" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#23262f">sKF / TF / (1 + sTF)</text>
+<path d="M 908 309 L 350 309 L 350 256" fill="none" stroke="#4b5162" stroke-width="1.3" marker-end="url(#arrow)"/>
+<path d="M 450 229 L 500 229 L 500 66" fill="none" stroke="#4b5162" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="520" y="113" text-anchor="middle" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#4b5162">VF</text>
 <text x="1269" y="368" text-anchor="end" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5162" opacity="0.7">Generated automatically from the RAMSES source. Report an error at github.com/SPS-L/stepss-docs/issues</text>
 </svg>
