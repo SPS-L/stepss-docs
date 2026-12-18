@@ -366,7 +366,9 @@ def governors(D, M):
 
     HNOTES = ["q is the water flow and h the head at the turbine.",
               "The gate curve gv(g) has five points and is extended linearly beyond them; on the line gv = g it has no effect.",
-              "The gate position has non-windup limits Pmin, Pmax and its velocity is limited to VELcl, VELop.", DB, TM]
+              "The gate position has non-windup limits Pmin, Pmax and its velocity is limited to VELcl, VELop.",
+              "Backlash: g holds while its input stays within db2/2 of it, and follows the input at a distance db2/2 when pushed beyond.",
+              DB, TM]
 
     def hydro(t, lead, fb=None, droop="Rp·(Fpe·PE/(1 + sTt) + (1 − Fpe)·u)", pid=None):
         c = D(600, 100, t)
@@ -446,6 +448,7 @@ def governors(D, M):
         c.notes(14, 0, [
             "q is the water flow and h the head at the turbine. qg(g), bs(u) and eff(g) are five-point curves, extended linearly beyond their first and last points.",
             "The efficiency drops by Keff·(bs − b)² while the blades lag their setting.",
+            "Backlash: g holds while its input stays within db2/2 of it, and follows the input at a distance db2/2 when pushed beyond.",
             "The gate position has non-windup limits Pmin, Pmax and its velocity is limited to VELcl, VELop.", DB, TM])
         return c
 

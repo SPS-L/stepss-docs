@@ -138,6 +138,8 @@ def slots(D, M):
         sj = b1[3]
         c.poly([(b2[-1].r, y4), (sj.cx, y4), (sj.cx, sj.b)])
         c.out(b1[-1], "VVL", 40)
+        c.notes(14, 0, ["Δω: rotor speed deviation (pu); PE: electrical power (pu). The two transducers give ωLI and ωH.",
+                        "Each notch filter is (s² + WN²) / (s² + BW·s + WN²), WN and BW in rad/s; WN = 0 removes it."])
         return c
 
     def pss5c(t):

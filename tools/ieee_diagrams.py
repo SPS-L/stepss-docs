@@ -250,10 +250,26 @@ def build(Canvas):
     from ieee_exc import exciters
     from ieee_slots import slots
     from ieee_tor import governors
+    pid = "PID: KPR + KIR/s + s·KDR / (1 + s·TDR), its output held within the limits shown."
+    extra = {s: [pid] for s in ("exc-dc4c", "exc-ac3c", "exc-ac7c", "exc-ac8c", "exc-ac9c")}
+    extra["exc-ac11c"] = [
+        "PID: (KPA + KPA / (s·TIA))·(1 + s·KB·TB / (KB + s·TB)), likewise with KPU and TIU for the UEL regulator;",
+        "PI: KPO + KPO / (s·TIO). Each output is held within VRMIN, VRMAX (VRSMIN, VRSMAX on the stabilizer path)."]
+    for s in ("oel-oel2c", "scl-scl2c"):
+        extra[s] = ["PID: KPoel + KIoel/s + s·KDoel / (1 + s·TDoel), its output held within the limits shown."]
+    extra["scl-scl2c"].append("The UEL PID is the same with KPuel, KIuel, KDuel and TDuel.")
+
+    def with_notes(fn, lines):
+        def g(t):
+            c = fn(t)
+            c.notes(14, 0, lines)
+            return c
+        return g
+
     out = {}
     for group in (exciters, slots, governors):
         for stem, fn in group(D, MINUS).items():
-            out[stem] = fn
+            out[stem] = with_notes(fn, extra[stem]) if stem in extra else fn
     return out
 
 
