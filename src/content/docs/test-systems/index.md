@@ -15,6 +15,12 @@ order in which they are worth meeting.
 | [GB Network](/test-systems/gb-network/) | 87 | 36 | 50 Hz | HVDC, wide-area monitoring |
 | [Victorian](/test-systems/victorian/) | 125 | 14 | 50 Hz | Fast frequency response, high renewable shares |
 
+## Bundled with STEPSS GUI
+
+STEPSS GUI carries four test systems, opened from **File**, then **Open Examples** (see [First Run](/gui/first-run/#start-from-a-bundled-example)): the 5-bus, Kundur and Nordic systems above, and a 6-bus microgrid.
+
+The [6-bus microgrid](https://github.com/SPS-L/stepss-6-bus-MG) (6 buses, 2 generators, 6/11 kV) is a power-flow-only case: two lines, four transformers, loads at buses D and E, and generators at A (slack) and F. It carries no dynamic data, so it runs on **Power Flow Simulation** only. Its `6bus.svg` is the template of the [annotated one-line diagram](/user-guide/power-flow/#annotated-one-line-diagram), filled in with the solved values by every **Run power flow**.
+
 ## Which One to Start With
 
 - **New to STEPSS**: the [5-bus system](/test-systems/5bus/) is small enough to
@@ -38,7 +44,7 @@ order in which they are worth meeting.
 
 ## Power-Flow Benchmarks
 
-**MatACDC cases.** The four DC test cases published with MatACDC 1.0 (J. Beerten, KU Leuven), converted for the Helios [AC/DC converter](/user-guide/power-flow/#acdc-converters-acdc) model, with MatACDC's own solution of each: a point-to-point link and a three-terminal grid with a DC slack and with droop, all on the 5-bus Stagg and El-Abiad system, and two DC grids joining the three zones of the IEEE RTS-96. Each case comes as published, with converter stations, quadratic losses and droop, and as a lossless twin. They are power-flow cases only, with no dynamic data, and are the regression check of the converter model. MatACDC's licence forbids redistributing works derived from it without permission, so the repository, [SPS-L/stepss-MatACDC-Cases](https://github.com/SPS-L/stepss-MatACDC-Cases), is private.
+**MatACDC cases.** The four DC test cases published with MatACDC 1.0 (J. Beerten, KU Leuven), converted for the Helios [AC/DC converter](/user-guide/power-flow/#acdc-converters-acdc) model, with MatACDC's own solution of each: a point-to-point link and a three-terminal grid with a DC slack and with droop, all on the 5-bus Stagg and El-Abiad system, and two DC grids joining the three zones of the IEEE RTS-96. Each case comes as published, with converter stations, quadratic losses and droop, and as a lossless twin. They are power-flow cases only, with no dynamic data. MatACDC's licence forbids redistributing works derived from it without permission, so these cases are not distributed.
 
 ## Running Any of Them
 

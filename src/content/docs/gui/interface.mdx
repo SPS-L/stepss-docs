@@ -67,8 +67,14 @@ A quantity may be followed by extra gnuplot commands, separated by `/`. They are
 passed through into the `.plt` script the engine writes, for anyone who opens
 that file in gnuplot. They have no effect on the curves STEPSS draws.
 
-Live plotting needs nothing installed; see
-[First Run](/gui/first-run/#real-time-plotting).
+STEPSS GUI draws the run-time curves itself, with nothing to install. Each runtime observable gets a panel of its own, stacked on a shared time axis, and the window keeps drawing until the run ends. **Save PNG** and **Save CSV** keep the picture or the samples behind it, and **Reset zoom** returns to the full horizon after a drag.
+
+<img src="/images/screenshots/gui-runtime-curves-light.png"
+     alt="The Run-time curves window at the end of a Kundur run, titled Run-time curves (finished). Two stacked panels share a time axis running to 60 seconds: Machine G1 speed in per unit on top, dipping at the load step and settling just below 0.9996, and the voltage of bus 9 below it, dipping to 0.957 and recovering towards 0.965. Save PNG, Save CSV and Reset zoom sit above them, and the foot reads 6004 samples."
+     class="dark:sl-hidden" />
+<img src="/images/screenshots/gui-runtime-curves-dark.png"
+     alt="The Run-time curves window at the end of a Kundur run, titled Run-time curves (finished). Two stacked panels share a time axis running to 60 seconds: Machine G1 speed in per unit on top, dipping at the load step and settling just below 0.9996, and the voltage of bus 9 below it, dipping to 0.957 and recovering towards 0.965. Save PNG, Save CSV and Reset zoom sit above them, and the foot reads 6004 samples."
+     class="light:sl-hidden" />
 
 ### Recording to file
 
@@ -126,7 +132,7 @@ Seven buttons enable once a run succeeds:
      alt="The Power Flow Simulation tab after a successful run on the Kundur case. The pane shows the Helios log: three data files loaded, status CONVERGED in one iteration, and six result files exported. The inspection buttons below, Bus overview, Branch flows, Generators and SVCs, Adjustable transformers and Global power balance, are enabled, and the status bar reads Power flow finished, 3.0 s."
      class="light:sl-hidden" />
 
-Each of the four inspection buttons writes its table into the same pane, so the
+Each of the five inspection buttons writes its table into the same pane, so the
 run's log and the answer you asked for stay in one place.
 
 <Tabs>
@@ -164,12 +170,10 @@ run's log and the answer you asked for stay in one place.
 </TabItem>
 </Tabs>
 
-**Adjustable transformers** has no tab above it because the Kundur case has no
-adjustable transformer to report; on a case that has them, it lists each one's
-ratio and marks any that Helios moved.
+**Adjustable transformers** lists each adjustable transformer's ratio and marks any that Helios moved.
 
-A case that also loaded a one-line diagram gets a window of its own on every
-run, with the solved values substituted into the drawing.
+A case that also loaded a one-line diagram template gets a window of its own on every
+run, with the solved values substituted into the drawing; the template format is described under [Annotated one-line diagram](/user-guide/power-flow/#annotated-one-line-diagram). Each run opens a new window, offset from the last one, so two runs can be compared side by side. The window offers Fit, Zoom in and Zoom out as buttons; the wheel zooms anchored at the pointer; dragging pans; double-click returns to Fit; and Save as PNG and Save as SVG save the whole diagram. A run that does not converge still opens a window, with a banner carrying the status shown in the status bar.
 
 <img src="/images/screenshots/gui-one-line-diagram-light.png"
      alt="The one-line diagram window for the Kundur case, titled One-line diagram, kundur.svg, run 1. The two areas are drawn with their four machines, eleven buses and the double tie between buses 7 and 9, and every placeholder in the drawing has been replaced by a solved value: active powers in blue, reactive powers in green, voltage magnitudes in red and phase angles in orange, with a key at the top right. Fit, Zoom in and Zoom out sit at the bottom left, Save as PNG and Save as SVG at the bottom right."
@@ -187,10 +191,7 @@ early.
 The first press of **Stop simulation** asks RAMSES to finish the time step it is
 on and close its files, so everything computed up to that instant can still be
 plotted. A second press terminates the engine at once, for a run that does not
-answer. The request travels to the engine directly and no file is written for
-it, so nothing is left behind in the working directory. An engine from an older
-release cannot be asked to stop cleanly: the interface says so on the first
-press and terminates it on the second.
+answer.
 
 The pane reports the settings in force, the integration method and tolerances,
 whether parallelism is active, and on completion the elapsed time, the number of
@@ -225,31 +226,19 @@ trajectory. **Load trajectory** reads a trajectory from an earlier run.
 instant. Point it at a results directory, set a basename and the analysis time,
 then **Run small-signal stability analysis**.
 
-There are no thresholds here. There used to be a real-part limit and a
-participation factor threshold, and both decided what the engine would
-write; every mode is written now, and the thresholds live in the results window
-where changing one re-filters what is already on screen. See
+Every mode is computed, and the filters are in the results window, see
 [Eigenanalysis](/user-guide/eigenanalysis/#filtering-and-zooming). Each run opens its own results window and
 leaves any already up alone, so two runs can be compared side by side. **Save dynamic
 Jacobian...** and **Load dynamic Jacobian...** write that run out as an archive
 and open it again later, each load in a window of its own too.
 
-The analysis needs `$SCHEME DE`, and the button supplies it: it writes the
-record into one small data file read after your own, where being last is what
-makes it win. So a case set up for time-domain runs analyses as it stands, and
-your own solver settings are neither edited nor left changed afterwards. The
-reference frame stays the one your case sets; both `$OMEGA_REF SYN` and
-`$OMEGA_REF COI` are analysed and give the same spectrum. With an engine older
-than RAMSES 3.88, which refuses the centre-of-inertia frame, the button also
-writes `$OMEGA_REF SYN`.
+The analysis needs `$SCHEME DE`, and the button sets it for the run without editing your case files. The reference frame stays the one your case sets.
 
 **Output**, below both sections, is where the tools on this tab report. The
 engine's small-signal run and both DYNGRAPH invocations behind **Extract
 curves** write here, so a run that produced nothing says why on the tab that
 started it. **Save output...** writes the pane to a file and **Clear output**
-empties it. Before STEPSS 3.81 the engine wrote to the **Dynamic Simulation**
-tab instead, underneath whatever an earlier time-domain run had left there, and
-DYNGRAPH reported nothing at all unless it failed.
+empties it.
 
 This is performed by RAMSES itself.
 [Eigenanalysis](/user-guide/eigenanalysis/) explains the method, the settings and
@@ -312,30 +301,12 @@ Examples** and **Exit**.
      alt="The File menu open, holding Save configuration with Ctrl+S, Load configuration with Ctrl+L, Open Examples, and Exit with Ctrl+Q."
      class="light:sl-hidden" />
 
-**Save configuration** writes a `.cfg` holding everything a run is made of: the
-ten system data rows, the disturbance and observables files, the three runtime
-observable rows, and the four recording checkboxes. **Load configuration** puts
-them back, so a case set up once can be reopened and run in two clicks. A path
-inside the `.cfg`'s own folder is stored relative to it, which means the folder
-can be moved, copied or sent to a colleague whole; anything outside that folder
-is stored as an absolute path and stays tied to the machine that saved it.
-
-The file is plain text and documented key by key in
-[Scenario File](/user-guide/file-formats/#scenario-file-cfg), so one can be
-written by hand or generated by a script.
-
-Two things the file does not carry. The observable dialog's five picker lists
-are not saved, so a configuration saved with **Show observable dialog** ticked
-says so when it loads and the lists need filling in again. And `.cfg` files
-written by STEPSS releases before this format are refused rather than loaded:
-they hold absolute paths belonging to whoever last saved them, so what they
-name almost never exists on the machine opening them. Set the case up and save
-it again.
+**Save configuration** writes a `.cfg` scenario file holding the files and settings a run is made of, and **Load configuration** puts them back, so a case set up once can be reopened and run in two clicks. Paths inside the `.cfg`'s own folder are stored relative to it, so the folder can be moved or shared whole. The [Scenario File](/gui/scenario-file/) page documents the file key by key; a `.cfg` in an older format is refused, so set the case up and save it again.
 
 **Tools** holds **Select external simulator** and **Close all curve windows**;
 and, below a separator, the **Dark theme** toggle and **Check for updates at
-startup**. The last two are ticks rather than
-actions, and both are remembered between sessions.
+startup**. The last two are ticks rather than actions, and both are remembered
+between sessions, along with the window's size and position.
 
 <img src="/images/screenshots/gui-tools-menu-light.png"
      alt="The Tools menu open, holding Select external simulator with Ctrl+R and Close all curve windows with Ctrl+G, then below a separator the Dark theme and Check for updates at startup ticks, both unticked."
@@ -344,10 +315,7 @@ actions, and both are remembered between sessions.
      alt="The Tools menu open, holding Select external simulator with Ctrl+R and Close all curve windows with Ctrl+G, then below a separator the Dark theme tick, which is ticked, and Check for updates at startup."
      class="light:sl-hidden" />
 
-A case is saved and reopened through **File > Save configuration**, which
-writes the [scenario file](/user-guide/file-formats/#scenario-file-cfg).
-[Quick Start](/getting-started/quickstart/) compares the two ways to drive the
-engines.
+[Quick Start](/getting-started/quickstart/) compares the two ways to drive the engines.
 
 ## The status bar
 

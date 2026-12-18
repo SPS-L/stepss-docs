@@ -20,7 +20,7 @@ share the sequence below, and differ only in how the delay is computed.
      alt="Tap changer timing diagram. The monitored voltage starts inside a deadband around the setpoint, a disturbance drives it below, and after delay_first the first tap change is made. Two further changes follow, each after delay_next, raising the voltage step by step until it is back inside the deadband, after which the tap holds. A second trace shows the tap position rising as a staircase at those same instants."
      class="light:sl-hidden" />
 
-## LTC (`dctl_ltc`): Load Tap Changer (Standard)
+## LTC: Load Tap Changer (Standard)
 
 ### Description
 
@@ -49,24 +49,24 @@ $$
 
 where $\tau_{delay} = \tau_{first}$ for the first operation, $\tau_{next}$ thereafter, and the tap is clamped to $[r_{\min}, r_{\max}]$.
 
-**State variable** `w(13)`:
+The controller state is:
 - `0`: voltage within deadband
 - `+1`: $V < V_{set} - \delta V$ (tap must increase)
 - `−1`: $V > V_{set} + \delta V$ (tap must decrease)
 
 ### Parameters
 
-| Field | Working variable | Description |
-|-------|-----------------|-------------|
-| `branch_name` | `w(1)` | Transformer branch name (must be type `trfo`) |
-| `bus_name` | `w(2)` | Monitored (controlled) bus name |
-| `direction` | `w(3)` | Sign convention: >0 means increasing ratio raises voltage |
-| `ratio_min` | `w(4)` | Minimum transformer ratio (**% of nominal**, e.g. `85.` for 0.85 pu) |
-| `ratio_max` | `w(5)` | Maximum transformer ratio (**% of nominal**, e.g. `115.` for 1.15 pu) |
-| `nb_positions` | `w(6)` | Number of tap positions (step = (max−min)/(nb−1)) |
-| `half_deadband` | `w(7)` | Voltage half-deadband $\delta V$ (pu) |
-| `delay_first` | `w(8)` | Delay before first tap change (s) |
-| `delay_next` | `w(9)` | Delay between subsequent tap changes (s) |
+| Field | Description |
+|-------|-------------|
+| `branch_name` | Transformer branch name (must be type `trfo`) |
+| `bus_name` | Monitored (controlled) bus name |
+| `direction` | Sign convention: >0 means increasing ratio raises voltage |
+| `ratio_min` | Minimum transformer ratio (**% of nominal**, e.g. `85.` for 0.85 pu) |
+| `ratio_max` | Maximum transformer ratio (**% of nominal**, e.g. `115.` for 1.15 pu) |
+| `nb_positions` | Number of tap positions (step = (max−min)/(nb−1)) |
+| `half_deadband` | Voltage half-deadband $\delta V$ (pu) |
+| `delay_first` | Delay before first tap change (s) |
+| `delay_next` | Delay between subsequent tap changes (s) |
 
 :::caution
 The ratio limits are given in **percent**, not per unit: the model divides `ratio_min` and `ratio_max` by 100 when reading the data. A record with `0.85 1.15` would silently produce limits of 0.0085/0.0115 pu.
@@ -104,15 +104,15 @@ DCTL  LTC  LTC_TR1
 
 ---
 
-## LTC2 (`dctl_ltc2`): Load Tap Changer (Variant 2)
+## LTC2: Load Tap Changer (Variant 2)
 
 ### Description
 
-Identical logic to `dctl_ltc` but the **voltage setpoint is an explicit input parameter** rather than being taken from the initial operating point. This allows prescribing a setpoint different from the initial bus voltage, which is useful when the initial load-flow voltage differs from the desired operating voltage.
+Identical logic to `LTC` but the **voltage setpoint is an explicit input parameter** rather than being taken from the initial operating point. This allows prescribing a setpoint different from the initial bus voltage, which is useful when the initial load-flow voltage differs from the desired operating voltage.
 
 ### Logic Description
 
-Same deadband, direction, and timer logic as `dctl_ltc`. The voltage setpoint $V_{set}$ is read directly from the data field `Vset` instead of being captured at $t = 0$.
+Same deadband, direction, and timer logic as `LTC`. The voltage setpoint $V_{set}$ is read directly from the data field `Vset` instead of being captured at $t = 0$.
 
 $$
 \text{if } |V - V_{set}| > \delta V \text{ and } (t - t_{last}) \ge \tau_{delay}: \quad \text{tap change}
@@ -120,18 +120,18 @@ $$
 
 ### Parameters
 
-| Field | Working variable | Description |
-|-------|-----------------|-------------|
-| `branch_name` | `w(1)` | Transformer branch (type `trfo`) |
-| `bus_name` | `w(2)` | Monitored bus |
-| `direction` | `w(3)` | >0: ratio increase raises voltage |
-| `ratio_min` | `w(4)` | Minimum ratio (% of nominal) |
-| `ratio_max` | `w(5)` | Maximum ratio (% of nominal) |
-| `nb_positions` | `w(6)` | Number of tap positions |
-| `half_deadband` | `w(7)` | Voltage half-deadband (pu) |
-| `Vset` | `w(8)` | Voltage setpoint (pu) |
-| `delay_first` | `w(9)` | First tap change delay (s) |
-| `delay_next` | `w(10)` | Subsequent tap change delay (s) |
+| Field | Description |
+|-------|-------------|
+| `branch_name` | Transformer branch (type `trfo`) |
+| `bus_name` | Monitored bus |
+| `direction` | >0: ratio increase raises voltage |
+| `ratio_min` | Minimum ratio (% of nominal) |
+| `ratio_max` | Maximum ratio (% of nominal) |
+| `nb_positions` | Number of tap positions |
+| `half_deadband` | Voltage half-deadband (pu) |
+| `Vset` | Voltage setpoint (pu) |
+| `delay_first` | First tap change delay (s) |
+| `delay_next` | Subsequent tap change delay (s) |
 
 ### Usage Example
 
@@ -167,7 +167,7 @@ DCTL  LTC2  LTC2_TR1
 
 ---
 
-## LTCINV (`dctl_ltcinv`): Inverse-Time Load Tap Changer
+## LTCINV: Inverse-Time Load Tap Changer
 
 ### Description
 
@@ -191,22 +191,22 @@ $$
 
 where $\tau_{max}$ is the maximum delay and `accel` is the acceleration factor (smaller value = faster response).
 
-**State variable** `w(13)`: same coding as `dctl_ltc`.
+The controller state uses the same coding as `LTC`.
 
 ### Parameters
 
-| Field | Working variable | Description |
-|-------|-----------------|-------------|
-| `branch_name` | `w(1)` | Transformer branch |
-| `bus_name` | `w(2)` | Monitored bus |
-| `direction` | `w(3)` | Sign convention |
-| `ratio_min` | `w(4)` | Minimum ratio (% of nominal) |
-| `ratio_max` | `w(5)` | Maximum ratio (% of nominal) |
-| `nb_positions` | `w(6)` | Number of tap positions |
-| `half_deadband` | `w(7)` | Voltage half-deadband (pu) |
-| `Vset` | `w(8)` | Voltage setpoint (pu) |
-| `delay_max` | `w(9)` | Maximum delay before tap change (s) |
-| `accel` | `w(10)` | Acceleration factor (s), smaller = faster |
+| Field | Description |
+|-------|-------------|
+| `branch_name` | Transformer branch |
+| `bus_name` | Monitored bus |
+| `direction` | Sign convention |
+| `ratio_min` | Minimum ratio (% of nominal) |
+| `ratio_max` | Maximum ratio (% of nominal) |
+| `nb_positions` | Number of tap positions |
+| `half_deadband` | Voltage half-deadband (pu) |
+| `Vset` | Voltage setpoint (pu) |
+| `delay_max` | Maximum delay before tap change (s) |
+| `accel` | Acceleration factor (s), smaller = faster |
 
 ### Usage Example
 
@@ -242,7 +242,7 @@ DCTL  LTCINV  LTCINV_TR1
 
 ---
 
-## OLTC2 (`dctl_oltc2`): On-Load Tap Changer Type 2
+## OLTC2: On-Load Tap Changer Type 2
 
 ### Description
 
@@ -260,25 +260,25 @@ $$
 
 where $I_{re}, I_{im}$ are the real and imaginary components of the transformer current. The deadband check and timer logic then operate on $V_{comp}$.
 
-End-stop flags `w(15)` and `w(16)` prevent further tap changes when the ratio is already at its limit and the requested change would move it beyond.
+End-stop flags prevent further tap changes when the ratio is already at its limit and the requested change would move it beyond.
 
 ### Parameters
 
-| Field | Working variable | Description |
-|-------|-----------------|-------------|
-| `branch_name` | `w(1)` | Transformer branch |
-| `bus_name` | `w(2)` | Controlled bus |
-| `direction` | `w(3)` | Sign convention |
-| `ratio_min` | `w(4)` | Minimum ratio (pu) |
-| `ratio_max` | `w(5)` | Maximum ratio (pu) |
-| `nb_positions` | `w(6)` | Number of tap positions |
-| `half_deadband` | `w(7)` | Voltage half-deadband (pu) |
-| `Vset` | `w(8)` | Voltage setpoint (pu) |
-| `delay_first` | `w(9)` | First tap change delay (s) |
-| `delay_next` | `w(10)` | Subsequent tap change delay (s) |
-| `R_comp` | `w(17)` | Line drop compensation resistance (pu) |
-| `X_comp` | `w(18)` | Line drop compensation reactance (pu) |
-| `ratio2_factor` | `w(20)` | Secondary ratio correction factor (pu) |
+| Field | Description |
+|-------|-------------|
+| `branch_name` | Transformer branch |
+| `bus_name` | Controlled bus |
+| `direction` | Sign convention |
+| `ratio_min` | Minimum ratio (pu) |
+| `ratio_max` | Maximum ratio (pu) |
+| `nb_positions` | Number of tap positions |
+| `half_deadband` | Voltage half-deadband (pu) |
+| `Vset` | Voltage setpoint (pu) |
+| `delay_first` | First tap change delay (s) |
+| `delay_next` | Subsequent tap change delay (s) |
+| `R_comp` | Line drop compensation resistance (pu) |
+| `X_comp` | Line drop compensation reactance (pu) |
+| `ratio2_factor` | Secondary ratio correction factor (pu) |
 
 14 fields required (includes from-bus, to-bus, circuit ID for PSS/E format).
 

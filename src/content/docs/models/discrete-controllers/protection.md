@@ -17,7 +17,7 @@ that recovers first resets the timer, so a transient dip passes without action.
      alt="Definite-time relay timing diagram. The monitored voltage dips below the threshold and a timer starts, but the voltage recovers before the delay expires and the timer resets with no trip. A second, deeper dip keeps the voltage below the threshold for the full delay, and the output goes to trip when the timer completes."
      class="light:sl-hidden" />
 
-## UVPROT (`dctl_uvprot`): Under-Voltage Protection Relay
+## UVPROT: Under-Voltage Protection Relay
 
 ### Description
 
@@ -34,18 +34,16 @@ $$
 \text{if timer} \ge T_{delay}: \quad \text{trip generator}, \quad \text{state} \leftarrow -1 \text{ (latched)}
 $$
 
-Once tripped (`w(8) = -1`), the controller is permanently latched and takes no further action.
+Once tripped, the controller is permanently latched and takes no further action.
 
 ### Parameters
 
-| Field | Working variable | Description |
-|-------|-----------------|-------------|
-| `bus_name` | `w(1)` | Monitored bus name |
-| `gen_name` | `w(2)` | Synchronous machine to trip |
-| `Vmin` | `w(3)` | Under-voltage pickup threshold (pu) |
-| `T_delay` | `w(4)` | Time delay before tripping (s) |
-
-Internal variables: `w(5)` = measured voltage, `w(6)` = start time of violation, `w(7)` = simulation time, `w(8)` = controller state.
+| Field | Description |
+|-------|-------------|
+| `bus_name` | Monitored bus name |
+| `gen_name` | Synchronous machine to trip |
+| `Vmin` | Under-voltage pickup threshold (pu) |
+| `T_delay` | Time delay before tripping (s) |
 
 ### Usage Example
 
@@ -69,7 +67,7 @@ DCTL  UVPROT  UV_GEN1
 
 ---
 
-## UVLS (`dctl_uvls`): Under-Voltage Load Shedding
+## UVLS: Under-Voltage Load Shedding
 
 ### Description
 
@@ -101,21 +99,19 @@ Controller terminates when total shedding reaches the fraction `frac_load` of in
 
 ### Parameters
 
-| Field | Working variable | Description |
-|-------|-----------------|-------------|
-| `bus_name` | `w(1)` | Monitored bus |
-| `load_name` | `w(2)` | Controlled load (injector) |
-| `V_th` | `w(3)` | Voltage threshold (pu) |
-| `C` | `w(4)` | Maximum area $\int(V_{th}-V) \, dt$ before shedding (pu·s) |
-| `T_min` | `w(5)` | Minimum delay between steps (s) |
-| `T_max` | `w(6)` | Maximum delay between steps (s) |
-| `frac_load` | `w(7)` | Maximum fraction of load that may be shed |
-| `K` | `w(8)` | Gain: area → shed amount |
-| `P_min_step` | `w(9)` | Minimum load shedding per step (MW) |
-| `P_max_step` | `w(10)` | Maximum load shedding per step (MW) |
-| `max_steps` | `w(11)` | Maximum number of shedding steps |
-
-Internal variables: `w(12)`–`w(18)` (previous voltage, timers, area accumulator, step counter, total shed).
+| Field | Description |
+|-------|-------------|
+| `bus_name` | Monitored bus |
+| `load_name` | Controlled load (injector) |
+| `V_th` | Voltage threshold (pu) |
+| `C` | Maximum area $\int(V_{th}-V) \, dt$ before shedding (pu·s) |
+| `T_min` | Minimum delay between steps (s) |
+| `T_max` | Maximum delay between steps (s) |
+| `frac_load` | Maximum fraction of load that may be shed |
+| `K` | Gain: area → shed amount |
+| `P_min_step` | Minimum load shedding per step (MW) |
+| `P_max_step` | Maximum load shedding per step (MW) |
+| `max_steps` | Maximum number of shedding steps |
 
 ### Usage Example
 
@@ -153,7 +149,7 @@ DCTL  UVLS  UVLS1
 
 ---
 
-## `FRT` (`dctl_FRT`): Fault Ride-Through Controller
+## FRT: Fault Ride-Through Controller
 
 ### Description
 
@@ -173,20 +169,20 @@ Timer 1 covers deep dips and timer 2 covers shallow ones. Let $V$ be the monitor
 | $\tau_2 \ge t_3$ and $V < V_{al4}$ | Trip |
 | $V > V_{al4}$ | Clear both timers |
 
-Timer 2 is checked only while timer 1 is not running. Once timer 1 has started, only $V_{al1}$ and $V_{al2}$ can trip the unit until the voltage rises above $V_{al4}$ and both timers are cleared. The thresholds must satisfy $V_{al3} < V_{al4}$. The timers are held in `w(8)` and `w(9)`, and the trip is latched.
+Timer 2 is checked only while timer 1 is not running. Once timer 1 has started, only $V_{al1}$ and $V_{al2}$ can trip the unit until the voltage rises above $V_{al4}$ and both timers are cleared. The thresholds must satisfy $V_{al3} < V_{al4}$. The trip is latched.
 
 ### Parameters
 
-| Field | Working variable | Description |
-|-------|-----------------|-------------|
-| `inj_name` | `w(10)` | Controlled injector |
-| `Val1` | `w(1)` | Trip voltage on timer 1 between `t1` and `t2` (pu) |
-| `t1` | `w(2)` | End of the no-trip period of timer 1 (s) |
-| `Val2` | `w(3)` | Trip voltage on timer 1 after `t2` (pu) |
-| `t2` | `w(4)` | Time on timer 1 from which `Val2` applies (s) |
-| `Val3` | `w(5)` | Voltage below which timer 1 starts (pu) |
-| `t3` | `w(6)` | Time on timer 2 after which the unit trips if the voltage is still below `Val4` (s) |
-| `Val4` | `w(7)` | Voltage below which timer 2 starts; both timers clear above it (pu) |
+| Field | Description |
+|-------|-------------|
+| `inj_name` | Controlled injector |
+| `Val1` | Trip voltage on timer 1 between `t1` and `t2` (pu) |
+| `t1` | End of the no-trip period of timer 1 (s) |
+| `Val2` | Trip voltage on timer 1 after `t2` (pu) |
+| `t2` | Time on timer 1 from which `Val2` applies (s) |
+| `Val3` | Voltage below which timer 1 starts (pu) |
+| `t3` | Time on timer 2 after which the unit trips if the voltage is still below `Val4` (s) |
+| `Val4` | Voltage below which timer 2 starts; both timers clear above it (pu) |
 
 8 fields required. Field 1 is the injector name, fields 2–8 map to `Val1, t1, Val2, t2, Val3, t3, Val4`.
 
@@ -220,11 +216,7 @@ DCTL  FRT  FRT_WTG1
 
 ---
 
-## dctl_injprot: Injector Protection
-
-:::note
-Callable since 3.79. Earlier releases compiled this model under no name, so a data file referring to it was rejected.
-:::
+## injprot: Injector Protection
 
 ### Description
 
@@ -241,20 +233,20 @@ $$
 \text{if timer} \ge T_{trip}: \quad \text{trip injector}, \quad \text{state} \leftarrow -1
 $$
 
-The controller latches once tripped and cannot reset. State variable `w(7)`:
+The controller latches once tripped and cannot reset. Its state is:
 - `1` = active (monitoring)
 - `0` = idle (within bounds)
 - `−1` = already tripped
 
 ### Parameters
 
-| Field | Working variable | Description |
-|-------|-----------------|-------------|
-| `inj_name` | `w(1)` | Monitored/controlled injector name |
-| `var_name` | `w(2)` | Observable variable name (from injector's observable list) |
-| `lower_bound` | `w(3)` | Lower bound for the variable |
-| `upper_bound` | `w(4)` | Upper bound for the variable |
-| `T_trip` | `w(5)` | Time out-of-bounds before tripping (s) |
+| Field | Description |
+|-------|-------------|
+| `inj_name` | Monitored/controlled injector name |
+| `var_name` | Observable variable name (from injector's observable list) |
+| `lower_bound` | Lower bound for the variable |
+| `upper_bound` | Upper bound for the variable |
+| `T_trip` | Time out-of-bounds before tripping (s) |
 
 5 fields required.
 
@@ -282,11 +274,7 @@ DCTL  injprot  PROT_WTG1
 
 ---
 
-## dctl_losprot: Loss-of-Synchronism Protection
-
-:::note
-Callable since 3.79. Earlier releases compiled this model under no name, so a data file referring to it was rejected.
-:::
+## LOSPROT: Loss-of-Synchronism Protection
 
 ### Description
 
@@ -305,13 +293,13 @@ The timer resets if the speed returns within bounds. The controller latches perm
 
 ### Parameters
 
-| Field | Working variable | Description |
-|-------|-----------------|-------------|
-| `gen_name` | `w(1)` | Controlled synchronous generator name |
-| `omega_max` | `w(2)` | Maximum rotor speed threshold (pu) |
-| `T_delay` | `w(3)` | Time delay before tripping (s) |
+| Field | Description |
+|-------|-------------|
+| `gen_name` | Controlled synchronous generator name |
+| `omega_max` | Maximum rotor speed threshold (pu) |
+| `T_delay` | Time delay before tripping (s) |
 
-3 fields required. Internal variables: `w(4)` = measured speed, `w(5)` = violation start time, `w(6)` = current time, `w(7)` = state.
+3 fields required.
 
 ### Usage Example
 
@@ -333,15 +321,13 @@ DCTL  LOSPROT  LOS_GEN2
 
 ---
 
-## line_prot (`dctl_line_prot`): Line Overcurrent Protection
-
-The data-file model name is `line_prot` (or `dctl_line_prot`). RAMSES adds the `dctl_` prefix automatically.
+## line_prot: Line Overcurrent Protection
 
 ### Description
 
 Monitors the **apparent power flow on a set of lines** and trips them if they exceed their thermal rating (with a configurable oversize factor). It is designed to protect multiple lines simultaneously and disconnects any line whose flow exceeds `oversize_factor × S_max`.
 
-The controller uses RAMSES' internal `smax_bra` array (maximum apparent power ratings from the network data) and reads real-time power flows via `pqbra`.
+The controller compares each line's apparent power flow with the branch rating `SNOM` given in the network data.
 
 ### Logic Description
 
@@ -355,11 +341,11 @@ The action is immediate (no time delay); the oversize factor allows temporary ov
 
 ### Parameters
 
-| Field | Working variable | Description |
-|-------|-----------------|-------------|
-| `oversize_factor` | `w(1)` | Allowed overload factor (e.g., 1.05 = 5% overload permitted) |
-| `nb_lines` | `w(2)` | Number of protected lines |
-| `line_1`, ... | `w(3-)` | Names of protected branches (space-separated) |
+| Field | Description |
+|-------|-------------|
+| `oversize_factor` | Allowed overload factor (e.g., 1.05 = 5% overload permitted) |
+| `nb_lines` | Number of protected lines |
+| `line_1`, ... | Names of protected branches (space-separated) |
 
 ### Usage Example
 
@@ -383,11 +369,11 @@ DCTL  line_prot  LINEPROT1
 
 ---
 
-## `PST` (`dctl_pst`): Phase-Shifting Transformer Control
+## PST: Phase-Shifting Transformer Control
 
 ### Description
 
-Controls the phase angle of a phase-shifting transformer (PST) to hold the **active power flow** on a monitored branch, which may be the PST itself or another branch. It is structurally identical to `dctl_ltc` but acts on the PST angle rather than on voltage: the deadband is in MW (or pu power), and the controller moves the tap to keep active power within a band around the setpoint.
+Controls the phase angle of a phase-shifting transformer (PST) to hold the **active power flow** on a monitored branch, which may be the PST itself or another branch. It is structurally identical to `LTC` but acts on the PST angle rather than on voltage: the deadband is in MW (or pu power), and the controller moves the tap to keep active power within a band around the setpoint.
 
 ### Logic Description
 
@@ -404,19 +390,19 @@ The direction parameter defines whether increasing the tap increases or decrease
 
 ### Parameters
 
-| Field | Working variable | Description |
-|-------|-----------------|-------------|
-| `pst_branch` | `w(1)` | PST branch name (must be type `trfo`) |
-| `mon_branch` | `w(2)` | Branch whose active power flow is held at the setpoint |
-| `direction` | `w(3)` | Sign convention for power vs. Angle |
-| `ratio_min` | `w(4)` | Minimum PST ratio (pu) |
-| `ratio_max` | `w(5)` | Maximum PST ratio (pu) |
-| `nb_positions` | `w(6)` | Number of positions |
-| `half_deadband` | `w(7)` | Power half-deadband (pu) |
-| `delay_first` | `w(8)` | First change delay (s) |
-| `delay_next` | `w(9)` | Subsequent change delay (s) |
+| Field | Description |
+|-------|-------------|
+| `pst_branch` | PST branch name (must be type `trfo`) |
+| `mon_branch` | Branch whose active power flow is held at the setpoint |
+| `direction` | Sign convention for power vs. Angle |
+| `ratio_min` | Minimum PST ratio (pu) |
+| `ratio_max` | Maximum PST ratio (pu) |
+| `nb_positions` | Number of positions |
+| `half_deadband` | Power half-deadband (pu) |
+| `delay_first` | First change delay (s) |
+| `delay_next` | Subsequent change delay (s) |
 
-9 fields required. Internal variables: `w(10)` = power setpoint, `w(11)` = time of last change, `w(12)` = active delay, `w(13)` = state.
+9 fields required.
 
 ### Usage Example
 
@@ -450,7 +436,76 @@ DCTL  PST  PST_L1
 
 ---
 
-## `RT` (`dctl_rt`): Real-Time Simulation Control
+## MAIS: Automatic Shunt Reactor Switching
+
+### Description
+
+Switches shunt compensation at one bus in steps to keep its voltage within limits, in the manner of the automatic shunt reactor switching scheme used by Hydro-Québec. Low voltage increases the shunt susceptance (reactors out), high voltage decreases it (reactors in). The bus needs at least one in-service `SHUNT`, and the steps are applied to its susceptance.
+
+### Logic Description
+
+Seven tests run on the monitored bus voltage $V$, each with its own threshold, delay and susceptance step:
+
+| Test | Condition | Step |
+|------|-----------|------|
+| Undervoltage 1, 2 | $V < SO_k$ | $+PXL$ |
+| Voltage drop 1, 2, 3 | $V_0 - V > SH_k$, with $V_0$ the initial voltage | $+PXL$ |
+| Overvoltage 1, 2 | $V > SU_k$ | $PXL < 0$ |
+
+A test starts its timer when its condition becomes true and resets it when the condition clears. When the timer reaches the delay, the step is applied, provided the total change since the start of the simulation stays within `LMLN` (increase) and `LMLP` (decrease). These two limits are also capped by what the shunts present at the bus can provide.
+
+Each test acts at most once. After a step, the timers of the other tests that are running restart from zero, so the next step waits a full delay. The controller does nothing while its bus is de-energised.
+
+### Parameters
+
+| Field | Description |
+|-------|-------------|
+| `bus_name` | Monitored and controlled bus |
+| `SO1`, `TC1`, `PXL1` | First undervoltage test: threshold (pu), delay (s), step (Mvar, $\ge 0$) |
+| `SO2`, `TC2`, `PXL2` | Second undervoltage test: threshold (pu), delay (s), step (Mvar, $\ge 0$) |
+| `SH1`, `TC3`, `PXL3` | First voltage-drop test: drop from the initial voltage (pu), delay (s), step (Mvar, $\ge 0$) |
+| `SH2`, `TC4`, `PXL4` | Second voltage-drop test, as above |
+| `SH3`, `TC5`, `PXL5` | Third voltage-drop test, as above |
+| `SU1`, `TC6`, `PXL6` | First overvoltage test: threshold (pu), delay (s), step (Mvar, $\le 0$) |
+| `SU2`, `TC7`, `PXL7` | Second overvoltage test: threshold (pu), delay (s), step (Mvar, $\le 0$) |
+| `LMLN` | Maximum total increase of the susceptance (Mvar, $\ge 0$) |
+| `LMLP` | Maximum total decrease of the susceptance (Mvar, $\le 0$) |
+
+24 fields required. Steps and limits are reactive powers at nominal voltage, as `QNOM` of a [`SHUNT`](/user-guide/network/). A test is effectively disabled by a very long delay.
+
+### Usage Example
+
+<details>
+<summary>Show the data record</summary>
+
+```
+DCTL  MAIS  MAIS701
+      # bus: monitored and controlled bus
+      701
+      # SO1, TC1, PXL1: first undervoltage test
+      0.965  11.0  330.0
+      # SO2, TC2, PXL2: second undervoltage test
+      0.965  16.0  330.0
+      # SH1, TC3, PXL3: first voltage-drop test
+      0.035  11.0  330.0
+      # SH2, TC4, PXL4: second voltage-drop test
+      0.035  999.0  330.0
+      # SH3, TC5, PXL5: third voltage-drop test
+      0.000  999.0  330.0
+      # SU1, TC6, PXL6: first overvoltage test
+      1.035  12.0  -330.0
+      # SU2, TC7, PXL7: second overvoltage test
+      1.07  1.5  -330.0
+      # LMLN, LMLP: limits on the total change
+      660.0  -660.0
+;
+```
+
+</details>
+
+---
+
+## RT: Real-Time Simulation Control
 
 ### Description
 
@@ -460,10 +515,10 @@ At each time step, simulated time $t$ is due at wall-clock time $(t - \text{lead
 
 ### Parameters
 
-| Field | Working variable | Description |
-|-------|-----------------|-------------|
-| `ratio` | `w(1)` | Ratio to real time (1.0 = real time, >1 = faster) |
-| `lead_time` | `w(2)` | How far simulated time may run ahead of scaled wall-clock time (s), optional, default 0 |
+| Field | Description |
+|-------|-------------|
+| `ratio` | Ratio to real time (1.0 = real time, >1 = faster) |
+| `lead_time` | How far simulated time may run ahead of scaled wall-clock time (s), optional, default 0 |
 
 1 or 2 fields. Only one `DCTL RT` controller may be active per simulation.
 
@@ -487,15 +542,11 @@ DCTL  RT  RT_CTL
 
 ---
 
-## `dctl_hvdc_lim`: HVDC LCC Limiter/Controller
-
-:::note
-Callable since 3.79. Earlier releases compiled this model under no name, so a data file referring to it was rejected.
-:::
+## HVDC_LIM: HVDC LCC Limiter/Controller
 
 ### Description
 
-A discrete controller that **supervises and adjusts an LCC-HVDC link** (`twop_HVDC_LCC`) by:
+A discrete controller that **supervises and adjusts an LCC-HVDC link** (`HVDC_LCC`) by:
 - Moving rectifier and inverter transformer tap changers to maintain firing and extinction angles within desired ranges
 - Triggering reduced-current or blocked operation when AC voltages are too low for normal commutation
 - Setting the `alphamin`, `gammamin`, and `Idred` parameters of the HVDC model
@@ -514,28 +565,28 @@ It interacts directly with the HVDC two-port model's internal parameters.
 
 ### Parameters
 
-| Field | Working variable | Description |
-|-------|-----------------|-------------|
-| `hvdc_name` | `w(1)` | Target HVDC two-port device name |
-| `nr_min` | `w(2)` | Minimum rectifier transformer ratio |
-| `nr_max` | `w(3)` | Maximum rectifier transformer ratio |
-| `nr_step` | `w(4)` | Rectifier tap step size |
-| `ni_min` | `w(5)` | Minimum inverter transformer ratio |
-| `ni_max` | `w(6)` | Maximum inverter transformer ratio |
-| `ni_step` | `w(7)` | Inverter tap step size |
-| `alpha_min_des` | `w(8)` | Desired minimum firing angle (degrees) |
-| `alpha_max_des` | `w(9)` | Desired maximum firing angle (degrees) |
-| `gamma_min_des` | `w(10)` | Desired minimum extinction angle (degrees) |
-| `gamma_max_des` | `w(11)` | Desired maximum extinction angle (degrees) |
-| `V_min_des` | `w(12)` | Minimum desired DC voltage (kV) |
-| `V_max_des` | `w(13)` | Maximum desired DC voltage (kV) |
-| `delay_rect` | `w(14)` | Delay between rectifier tap changes (s) |
-| `delay_inv` | `w(15)` | Delay between inverter tap changes (s) |
-| `alphamin` | `w(16)` | Minimum firing angle limit (degrees) |
-| `Idred` | `w(17)` | Reduced DC current (kA) |
-| `gammamin` | `w(18)` | Minimum extinction angle (degrees) |
+| Field | Description |
+|-------|-------------|
+| `hvdc_name` | Target HVDC two-port device name |
+| `nr_min` | Minimum rectifier transformer ratio |
+| `nr_max` | Maximum rectifier transformer ratio |
+| `nr_step` | Rectifier tap step size |
+| `ni_min` | Minimum inverter transformer ratio |
+| `ni_max` | Maximum inverter transformer ratio |
+| `ni_step` | Inverter tap step size |
+| `alpha_min_des` | Desired minimum firing angle (degrees) |
+| `alpha_max_des` | Desired maximum firing angle (degrees) |
+| `gamma_min_des` | Desired minimum extinction angle (degrees) |
+| `gamma_max_des` | Desired maximum extinction angle (degrees) |
+| `V_min_des` | Minimum desired DC voltage (kV) |
+| `V_max_des` | Maximum desired DC voltage (kV) |
+| `delay_rect` | Delay between rectifier tap changes (s) |
+| `delay_inv` | Delay between inverter tap changes (s) |
+| `alphamin` | Minimum firing angle limit (degrees) |
+| `Idred` | Reduced DC current (kA) |
+| `gammamin` | Minimum extinction angle (degrees) |
 
-18 fields required. Internal variables: `w(19)`–`w(22)` (operation modes and tap-change timers).
+18 fields required.
 
 ### Usage Example
 

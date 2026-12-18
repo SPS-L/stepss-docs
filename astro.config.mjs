@@ -24,7 +24,9 @@ export default defineConfig({
 		'/models/governors/ieee': '/models/governors/',
 		'/models/custom-governors': '/models/governors/',
 		// The four plant governors were removed in RAMSES 4.00.
-		'/models/governors/plant': '/models/#names-removed-in-400',
+		'/models/governors/plant': '/resources/migrating-4-00/',
+		// The Python overview was merged into the section's introduction.
+		'/python/overview': '/python/',
 	},
 	markdown: {
 		remarkPlugins: [remarkMath],
@@ -92,13 +94,13 @@ export default defineConfig({
 						{ label: 'First Run',            slug: 'gui/first-run' },
 						{ label: 'The Interface',        slug: 'gui/interface' },
 						{ label: 'Running a Simulation', slug: 'gui/running' },
+						{ label: 'Scenario File',        slug: 'gui/scenario-file' },
 					],
 				},
 				{
 					label: 'Python API',
 					items: [
 						{ label: 'Introduction', slug: 'python' },
-						{ label: 'Overview',      slug: 'python/overview' },
 						{ label: 'Installation',  slug: 'python/installation' },
 						{ label: 'Examples',      slug: 'python/examples' },
 						{ label: 'API Reference', slug: 'python/api-reference' },
@@ -222,7 +224,9 @@ export default defineConfig({
 						{ label: 'Video Tutorials', slug: 'resources/videos' },
 						{ label: 'Repositories',  slug: 'resources/repositories' },
 						{ label: 'Releases',      slug: 'resources/releases' },
+						{ label: 'Migrating to 4.00', slug: 'resources/migrating-4-00' },
 						{ label: 'Publications',  slug: 'resources/references' },
+						{ label: 'About',         slug: 'resources/about' },
 						{ label: 'User Guide (PDF)', link: '/stepss_docs.pdf',
 						  attrs: { download: true } },
 					],

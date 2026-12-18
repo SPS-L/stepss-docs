@@ -49,9 +49,7 @@ $$
 \omega_{coi} = \frac{\sum_{i=1}^m M_i \omega_i}{\sum_{i=1}^m M_i}
 $$
 
-where $m$ is the total number of synchronous machines, $\omega_i$ is the rotor speed of the $i$-th machine, and $S_{Ni}$ is its nominal apparent power (in MVA).
-
-$M_i = 2H_i \frac{S_{Ni}}{S_B}$ is the inertia coefficient of the $i$-th machine.
+where $m$ is the total number of synchronous machines, $\omega_i$ is the rotor speed of the $i$-th machine, and $M_i = 2H_i \frac{S_{Ni}}{S_B}$ is its inertia coefficient, with $S_{Ni}$ its nominal apparent power (in MVA) and $S_B$ the system base.
 
 When the system reaches equilibrium at frequency $f$, all phasor components tend to constant values, enabling larger time steps. The COI reference is well suited for **long-term simulations**.
 
@@ -67,13 +65,7 @@ The COI frequency can be used as an average system frequency in injector and two
 
 ### Specifying the Reference Frame
 
-The reference is specified in [Solver Settings](/user-guide/solver-settings/) via:
-```
-$OMEGA_REF SYN ;    # Synchronous reference
-$OMEGA_REF COI ;    # Center of inertia reference
-```
-
-The presence of a Thévenin equivalent (infinite bus) forces the synchronous reference.
+The reference is chosen with `$OMEGA_REF`, described in [Solver Settings](/user-guide/solver-settings/#reference-frame). The presence of a Thévenin equivalent (infinite bus) forces the synchronous reference.
 
 ## Network Equations
 
@@ -117,7 +109,7 @@ $$
 P_i^r = P^{inj}_i - \sum_{j=1}^{n} P^c_j \qquad Q_i^r = Q^{inj}_i - \sum_{j=1}^{n} Q^c_j
 $$
 
-   If the unassigned power is above an internal tolerance, an automatic constant-admittance load (named `M_bus`) is created:
+   If the current corresponding to the unassigned power exceeds the network tolerance of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default $10^{-3}$ pu), an automatic constant-admittance load named `M_` followed by the bus name is created, so a bus that balances exactly gains no extra load:
 
 $$
 (G_i^r - jB_i^r) \cdot V_i(0)^2 = -(P_i^r + jQ_i^r)
@@ -130,7 +122,7 @@ For a single component taking the whole bus injection, set $f_P = 1$, $P^{c0} = 
 :::
 
 :::note
-Names starting with `M_` are reserved for automatic impedance loads. Check their values through the "Load Initialization" menu in the STEPSS GUI.
+Names starting with `M_` are reserved for automatic impedance loads. In STEPSS GUI, tick **initialization data** under Recording to file, run the simulation, and press **Load initialization** on the Dynamic Simulation tab to see them.
 :::
 
 ### Initialization Output Example

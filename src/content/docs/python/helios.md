@@ -5,7 +5,7 @@ description: Running AC power flows from Python with stepss.helios.HeliosSession
 
 The `stepss.helios` module wraps [Helios](/user-guide/power-flow/), the STEPSS AC power-flow engine. Pre-compiled libraries are bundled with the package for Windows, Linux, and macOS, so no separate installation is required.
 
-Unlike the RAMSES classes (which follow the historical camelCase conventions), this module uses PEP 8 snake_case naming. Errors are raised as `stepss.HeliosError`, carrying the engine's diagnostic message.
+This module uses snake_case naming. Errors are raised as `stepss.HeliosError`, carrying the engine's diagnostic message.
 
 ## Basic Workflow
 
@@ -55,7 +55,7 @@ Per-element dataclasses are available via `get_bus_info()`, `get_branch_info()`,
 
 ## AC/DC Converters
 
-A case with `BUSDC` and `ACDC` records (see [AC/DC Converters (ACDC)](/user-guide/power-flow/#acdc-converters-acdc)) solves like any other, and its DC buses appear in `bus_names()` with `bus_type` `BusType.DC`. The converters have their own getters, which need `stepss` 3.85.2 or later (Helios 1.7.0):
+A case with `BUSDC` and `ACDC` records (see [AC/DC Converters (ACDC)](/user-guide/power-flow/#acdc-converters-acdc)) solves like any other, and its DC buses appear in `bus_names()` with `bus_type` `BusType.DC`. The converters have their own getters:
 
 ```python
 from stepss.helios import ConverterMode
@@ -87,8 +87,6 @@ with HeliosSession() as pf:
 
 An out-of-service converter reports zero powers. A case that fails on its DC side ends with `pf.solver_status` set to `SolverStatus.NO_DC_REGULATION` or `SolverStatus.CONVERTER_INFEASIBLE`, and `pf.last_error` names the element (see [Solver Outcomes](/user-guide/power-flow/#solver-outcomes)).
 
-With an older bundled Helios, `pf.has_converter_api` is `False` and the converter getters raise `HeliosError`; the rest of the session works as before.
-
 ## Modifying the System
 
 Modifications accumulate an active-power imbalance that `apply_changes()` settles: connectivity check, redispatch onto the remaining generators, and a re-solve (the same workflow as the interactive modify menu). `change_*` methods apply increments; `set_load()` sets absolute values:
@@ -104,7 +102,7 @@ pf.reset()                             # back to the state saved at load
 
 ## Contingency Screening
 
-Run automatic N-1 over selected equipment classes, or a Fortran-format contingency file (`BT`/`GT`/`ST`/`HC` actions). Each result is a dataclass with convergence, acceptance, voltage/loading extremes, and violation strings; the base case is untouched afterwards:
+Run automatic N-1 over selected equipment classes, or a contingency file (`BT`/`GT`/`ST`/`HC` actions). Each result is a dataclass with convergence, acceptance, voltage/loading extremes, and violation strings; the base case is untouched afterwards:
 
 ```python
 results = pf.run_contingencies(branches=True, generators=True,

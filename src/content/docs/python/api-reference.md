@@ -362,9 +362,7 @@ ram.execSim(case, 10.0)    # start and pause at t = 10 s
 
 Calling `execSim()` with another case while this one is paused ends the paused
 case first, as `endSim()` would, and then runs the new one with its own data and
-settings files. Up to RAMSES 3.88 the call resumed the paused case instead, and
-the new case's files were never read; call `endSim()` before the next
-`execSim()` when the engine is that old.
+settings files.
 
 #### `contSim(t)`: continue to time t
 
@@ -634,7 +632,7 @@ RAMSES do the analysis instead, schedule an `EIG` disturbance; see
 [Eigenanalysis](/user-guide/eigenanalysis/).
 
 :::note
-Under `$SCHEME DE` the matrices are the linearised model the small-signal analysis reduces, in both reference frames. The last rows and columns are the centre-of-inertia speed equations, one per island, labelled `COI` in `py_eqs.dat` and `py_var.dat`. They are algebraic, so their rows of `E` are empty, and the order of `A` and `E` is the number of device and network equations plus the number of islands. Up to RAMSES 3.87 these rows were absent under `$OMEGA_REF SYN`.
+Under `$SCHEME DE` the matrices are the linearised model the small-signal analysis reduces, in both reference frames. The last rows and columns are the centre-of-inertia speed equations, one per island, labelled `COI` in `py_eqs.dat` and `py_var.dat`. They are algebraic, so their rows of `E` are empty, and the order of `A` and `E` is the number of device and network equations plus the number of islands.
 :::
 
 ---
@@ -1040,9 +1038,6 @@ RAMSES performs the analysis itself and writes three files named from a
 basename. `stepss.ssa` drives that run and reads them back, so no parsing is
 needed.
 
-Needs RAMSES 3.79 or newer, which is what writes the v2 files this module
-reads.
-
 ---
 
 ### Running
@@ -1051,13 +1046,9 @@ reads.
 
 Run one analysis and return its results. `t` is when to linearise, in
 seconds; left at `None` it defaults to the earliest instant the engine
-accepts, 0.001 s. The case is copied rather than modified, and the copy is
-given `$SCHEME DE` in a generated file read last, because the engine refuses
-the analysis under the integrated scheme. The reference frame is left as the
-case set it: both `$OMEGA_REF SYN` and `$OMEGA_REF COI` are accepted and give
-the same spectrum. Anything already on disk under `basename` is
-cleared first, since the only evidence a run produced results is that its
-modes file is there afterwards.
+accepts, 0.001 s. The case is copied rather than modified, and the copy is run
+with `$SCHEME DE`; the reference frame is left as the case set it. Results
+already on disk under `basename` are cleared first.
 
 ```python
 import stepss
@@ -1110,18 +1101,7 @@ The return value is the member names that were **not** on disk, which for a run
 made without `jacobian=True` is the four Jacobian tables. An empty list means
 every one of the seven was archived.
 
-Two refusals worth knowing. A run whose modes file is gone is refused, because
-there is no analysis to archive. And a basename of 45 characters or more is
-refused on the tar path alone: member names would pass the 100-byte limit that
-format allows, and the resulting archive is one the Java reader mangles without
-saying so. Save as `.zip`, or shorten the basename.
-
-The archive is written through a `.part` file and moved into place, so a failure
-partway through leaves no truncated file that looks like an archive until
-someone opens it.
-
-`ssa.save` is kept as an alias for the same function, because releases 3.81.1
-and 3.81.2 shipped under that name.
+A run whose modes file is gone is refused, because there is no analysis to archive. Basenames of 45 characters or more must be saved as `.zip`.
 
 ---
 
@@ -1133,9 +1113,7 @@ The rotor band, one member of each conjugate pair, sorted by frequency.
 
 #### `res.dominant(real_limit=-1.0)`
 
-The modes whose real part is above the limit, strictly greater than. This is
-the filter that used to be a parameter of the run, and it is now a question
-asked of results already in hand: widening it costs nothing.
+The modes whose real part is above the limit, strictly greater than.
 
 Both return a `ModeView`, which composes and carries `.rows`, `.lam`,
 `.table()` and `.to_frame()`:

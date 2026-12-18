@@ -4,28 +4,13 @@ description: Record syntax for machines, injectors, two-ports, and discrete cont
 ---
 
 This page is the reference for the **record syntax** of the dynamic data file: which
-records exist, what their fields mean, and how a model name is resolved. The models
+records exist and what their fields mean. The models
 themselves (names, parameters, equations) are documented in the
 [Model Reference](/models/), one page per family.
 
-## Model Names and Prefixes
+## Model Names
 
-Every device record names a model. RAMSES adds the family prefix automatically, so
-both forms resolve to the same model:
-
-| Record | Prefix added | Example, equivalent forms |
-|--------|--------------|---------------------------|
-| `EXC` | `exc_` | `AC1C`, `exc_AC1C` |
-| `TOR` | `tor_` | `HYGOV`, `tor_HYGOV` |
-| `INJEC` | `inj_` | `GFOL`, `inj_GFOL` |
-| `TWOP` | `twop_` | `HVDC_LCC`, `twop_HVDC_LCC` |
-| `DCTL` | none | `LTC` |
-
-Model names are **case sensitive**. A name that is compiled into RAMSES but not
-registered in the dispatcher is rejected at load time; see
-[User-Defined Models](/developer/user-models/) for building your own model into
-the engine. The [Model Reference index](/models/) marks which models are callable
-out of the box and which are not.
+Every device record names a model. Write the name as the [Model Reference](/models/) gives it, for example `AC1C`, `HYGOV`, `GFOL`, `HVDC_LCC` or `LTC`. Names are **case sensitive**, and an unknown name is rejected at load time. A model of your own is built into the engine as described in [User-Defined Models](/developer/user-models/).
 
 ## Common Injection Fields
 
@@ -94,16 +79,12 @@ The trailing fields are the model's data parameters in declaration order. For th
 catalogue of injector models and their parameters, see
 [Injector Models](/models/injectors/).
 
-Two injectors are worth noting here because they affect the whole simulation rather
-than one bus:
-
-- **`THEVEQ`** imposes a constant-frequency voltage source and forces the
-  synchronous reference frame. Its single data parameter is the three-phase
-  short-circuit power of the equivalent network, in MVA, which RAMSES converts to
-  the Thévenin reactance at initialization. See
-  [Thévenin Equivalent](/models/injectors/loads/#theveq-inj_theveq-thévenin-equivalent).
-- **`VFAULT`** is added automatically by RAMSES to apply voltage faults; you do not
-  write it yourself.
+One injector affects the whole simulation rather than one bus:
+**`THEVEQ`** imposes a constant-frequency voltage source and forces the
+synchronous reference frame. Its single data parameter is the three-phase
+short-circuit power of the equivalent network, in MVA, which RAMSES converts to
+the Thévenin reactance at initialization. See
+[Thévenin Equivalent](/models/injectors/loads/#theveq-thévenin-equivalent).
 
 ## Impedance Loads
 
@@ -119,10 +100,7 @@ initial voltage, so its power varies with the square of the bus voltage. The rec
 has exactly six fields; the `FP`/`FQ`/`P`/`Q` group behaves as described in
 [Common Injection Fields](#common-injection-fields).
 
-Any bus injection left unclaimed after all `INJEC` and `IMPLOAD` records are
-processed is converted into an impedance load automatically, named with an `M_`
-prefix. Only residuals whose current magnitude exceeds `$NETTOL` are converted, so
-a bus that balances exactly gains no extra load.
+Any bus injection left unclaimed after all records are processed becomes an automatic impedance load; see [Initialization Procedure](/user-guide/reference-frames/#initialization-procedure).
 
 ## Two-Port Components
 
@@ -135,10 +113,10 @@ TWOP MODEL_NAME TWOP_NAME BUS1 BUS2 IND FP1 FQ1 P1 Q1 FP2 FQ2 P2 Q2 DATA1 DATA2 
 
 | Field | Description |
 |-------|-------------|
-| `MODEL_NAME` | Two-port model name, with or without the `twop_` prefix |
+| `MODEL_NAME` | Two-port model name |
 | `TWOP_NAME` | Name of this device |
 | `BUS1`, `BUS2` | Names of the two connected buses |
-| `IND` | Connection indicator |
+| `IND` | `S` keeps the two buses in the same electrical island, as for an AC link; `A` makes the link asynchronous, so the two ends can run at different frequencies, as an HVDC link must |
 | `FP1` … `Q1` | Injection group for end 1, as in [Common Injection Fields](#common-injection-fields) |
 | `FP2` … `Q2` | Injection group for end 2 |
 | `DATA1 DATA2 …` | Model data parameters, in declaration order |
@@ -155,7 +133,7 @@ differential equations:
 DCTL CTRL_TYPE CTLNAME parameters ;
 ```
 
-`DCTL` takes no prefix and the names are uppercase. For the catalogue, the field
+For the catalogue, the field
 lists, and the switching logic of each controller, see
 [Discrete Controller Models](/models/discrete-controllers/).
 

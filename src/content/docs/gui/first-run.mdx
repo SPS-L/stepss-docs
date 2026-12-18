@@ -5,9 +5,7 @@ description: What happens the first time you open STEPSS GUI, and the fastest ro
 
 import { Steps } from '@astrojs/starlight/components';
 
-STEPSS GUI is the desktop edition: the one an installer puts on your machine, and
-the one that carries every engine plus CODEGEN. This page covers the first launch
-and gets you to a working simulation without you supplying any data of your own.
+This page covers the first launch of STEPSS GUI and gets you to a working simulation without any data of your own.
 
 If it is not installed yet, start at
 [Installing STEPSS](/getting-started/installation/#installing-stepss).
@@ -16,15 +14,7 @@ If it is not installed yet, start at
 
 The first launch shows a licence and will not continue until you accept it.
 
-The licence on that screen is **RAMSES's**, not the interface's. The two user
-interfaces are Apache 2.0, while the dynamic simulator is the property of the
-University of Liège and free for non-commercial use only, so the dialog names the
-component rather than the application. The free version is also capped, in ways
-worth knowing before you build a large case.
-
-[License](/getting-started/license/) is the one page that states the terms, the
-caps and which component each applies to. Read it there rather than inferring
-them from the dialog.
+The licence on that screen is the one of RAMSES, the dynamic simulator, which is free for non-commercial use and limited in model size and cores. [License](/getting-started/license/) gives the terms of every component.
 
 <img src="/images/screenshots/gui-license-light.png"
      alt="The License Agreement dialog on first launch. It is headed License Agreement, RAMSES simulation engine, University of Liege, and the scrolling panel below shows the RAMSES licence beginning with the University of Liege copyright and the statement that RAMSES is not covered by the Apache License 2.0 that governs the STEPSS user interfaces. A line at the foot points to Help then About for the other components' licences, beside Decline and Accept buttons."
@@ -53,8 +43,7 @@ and fills in every file slot, so **Run** works immediately.
 4. Click **Open example**.
 
 5. Answer **Choose a directory to keep examples in**. This is asked once per
-   session rather than once ever, because the choice is not remembered between
-   launches. Any directory you can write to will do, and the same one every
+   session. Any directory you can write to will do, and the same one every
    time keeps your cases together.
 
 </Steps>
@@ -80,76 +69,16 @@ every file slot is already filled in.
 The dialog appears on startup by default. Clear **Show this at startup** to stop
 that, and reach it from **File, Open Examples** whenever you want it back.
 
-## The four bundled systems
-
-| System | Size | What it is for |
-|---|---|---|
-| [5-bus tutorial](/test-systems/5bus/) | 5 buses, 1 machine | The teaching case from EEN452 at the Cyprus University of Technology, and the one to open first. One generator with detailed machine, governor and AVR models, a composite load, and an external grid, small enough to read end to end. Its disturbance file is deliberately empty, ready for you to add the records of the study you want. |
-| [Kundur two-area](/test-systems/kundur/) | 11 buses, 4 machines, 60 Hz | The standard benchmark for inter-area oscillations. Two symmetric areas joined by a weak tie. The shipped disturbance steps a load and the resulting inter-area mode is the object of the study. A second dynamic file with the stabiliser disabled ships beside the first, so the same run can be repeated with the PSS out and the damping compared. |
-| [IEEE Nordic](/test-systems/nordic/) | 74 buses, 20 machines, 400/220/130 kV | The reference system for long-term voltage stability, from IEEE PES technical report PES-TR19. It opens on the tripped-branch case it is best known for, with further disturbances, a second operating point and a set of load-increase variants shipped alongside. |
-| [6-bus microgrid](https://github.com/SPS-L/stepss-6-bus-MG) | 6 buses, 2 generators, 6/11 kV | A power-flow-only case: two lines, four transformers, loads at buses D and E, and generators at A (slack) and F. It carries no dynamic data and no disturbance scenario, so it runs on **Power Flow Simulation** and not on **Dynamic Simulation**. It is the case the [annotated one-line diagram](/user-guide/power-flow/#annotated-one-line-diagram) is demonstrated with: `6bus.svg` is a template of placeholder codes that **Run power flow** fills in with the solved values. |
-
-The first three link to their own page here, which carries the network, the
-models and the studies the system is used for. The microgrid has no page of its
-own, because everything it demonstrates belongs to
-[Power Flow](/user-guide/power-flow/), so its name links to
-[its repository](https://github.com/SPS-L/stepss-6-bus-MG) instead.
-**Documentation** in the dialog opens the system's source repository in every
-case.
+The four bundled systems, the 5-bus tutorial, the Kundur two-area system, the IEEE Nordic system and the 6-bus microgrid, are described under [Test Systems](/test-systems/#bundled-with-stepss-gui). **Documentation** in the dialog opens the system's source repository.
 
 ## Where the files go
 
-Two directories are kept separately, and the distinction matters once you open
-more than one example.
-
-- The **examples directory** is where copies are unpacked. You are asked for it
-  the first time you open an example, and it is kept for as long as the
-  application stays open. Opening a second example puts it beside the first
-  rather than inside it.
-- The **working directory** is where a run reads and writes. Opening an example
-  moves it into that example.
-
-Neither survives quitting, and neither is set from a menu: opening an example
-is what chooses them. The banner that reports where the copy landed has an
-**Open folder** button for getting at the files directly.
-
-An example is copied rather than run in place, so editing it is safe and the
-copy survives quitting. That is the point of copying: work on it freely.
-
-## Real-time plotting
-
-STEPSS GUI plots curves while a simulation runs, which is covered on
-[The Interface](/gui/interface/). It draws them itself: nothing has to be
-installed on any platform, and no external plotting program is involved.
-
-Each runtime observable you filled in gets a panel of its own, stacked on a
-shared time axis, and the window keeps drawing until the run ends. **Save
-PNG** and **Save CSV** keep the picture or the samples behind it, and **Reset
-zoom** returns to the full horizon after a drag.
-
-<img src="/images/screenshots/gui-runtime-curves-light.png"
-     alt="The Run-time curves window at the end of a Kundur run, titled Run-time curves (finished). Two stacked panels share a time axis running to 60 seconds: Machine G1 speed in per unit on top, dipping at the load step and settling just below 0.9996, and the voltage of bus 9 below it, dipping to 0.957 and recovering towards 0.965. Save PNG, Save CSV and Reset zoom sit above them, and the foot reads 6004 samples."
-     class="dark:sl-hidden" />
-<img src="/images/screenshots/gui-runtime-curves-dark.png"
-     alt="The Run-time curves window at the end of a Kundur run, titled Run-time curves (finished). Two stacked panels share a time axis running to 60 seconds: Machine G1 speed in per unit on top, dipping at the load step and settling just below 0.9996, and the voltage of bus 9 below it, dipping to 0.957 and recovering towards 0.965. Save PNG, Save CSV and Reset zoom sit above them, and the foot reads 6004 samples."
-     class="light:sl-hidden" />
-
-Run-time curves need a RAMSES release that writes a column map into the header
-of its observable file. Against an engine that does not, the window says so
-rather than drawing. Extracting curves after a run is independent of this: that
-path reads DYNGRAPH's output, which carries no header.
+An example is copied into the **examples directory** you chose, beside any example opened before it, and the **working directory**, where a run reads and writes, moves into that copy. Neither is remembered after quitting. Editing the copy is safe, and it stays on disk.
 
 :::caution[Could not prepare the simulation toolchain]
-The engines ship inside the application and are unpacked to a temporary
-directory each time it starts. A **Toolchain error** on launch means that
-unpacking failed, almost always because the temporary directory is not
-writable. Fix that and start again.
+A **Toolchain error** on launch almost always means that the system's temporary
+directory is not writable. Fix that and start again.
 :::
-
-## Choosing a theme
-
-**Tools**, then **Dark theme**. The choice is remembered between sessions, along
-with the window's size and position.
 
 ## Next steps
 

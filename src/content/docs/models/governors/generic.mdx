@@ -5,26 +5,18 @@ description: The CONSTANT, 1ST_ORDER and HYDRO_DG turbine-governor models in RAM
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-This page documents the two governors built into every RAMSES distribution, `CONSTANT` and `1ST_ORDER`, which take no prefix and are written in uppercase, together with `HYDRO_DG`, registered since 3.76. The generic thermal and hydro governors `THERMAL_GENERIC1` and `HYDRO_GENERIC1` were removed in RAMSES 4.00; `IEEEG1` and `HGOV_PID` replace them (see [Names Removed in 4.00](/models/#names-removed-in-400)).
+This page documents the basic governors `CONSTANT` and `1ST_ORDER`, and the diesel governor `HYDRO_DG`.
 
 The `TOR` sub-record these models are entered with is described on the [Governor Models](/models/governors/) page.
 
-## CONSTANT (`tor_constant`)
-
-The data-file model name is `CONSTANT`.
+## CONSTANT
 
 ### Scientific Description
 
-The `tor_constant` model provides a **constant mechanical torque** source. The mechanical torque is fixed at its initialisation value and does not respond to speed deviations or load changes:
+The `CONSTANT` model provides a **constant mechanical torque** source. The mechanical torque is fixed at its initialisation value and does not respond to speed deviations or load changes:
 
 $$
 T_m(t) = T_{m0} \quad \forall t
-$$
-
-The single algebraic state satisfies:
-
-$$
-f(1) = x(1) - T_{m0} = 0
 $$
 
 The observable output is mechanical power:
@@ -32,11 +24,6 @@ The observable output is mechanical power:
 $$
 P_m = T_m \cdot \omega
 $$
-
-**Implementation details:**
-- `nbxvar = 1`, `nbzvar = 0`, `nbdata = 0`
-- One additional parameter: `prm(1) = Tm0` (set at initialisation from load-flow)
-- Observable: `Pm = x(1) * omega`
 
 ### Parameters
 
@@ -159,13 +146,11 @@ TOR  CONSTANT
 
 ---
 
-## 1ST_ORDER (`tor_1storder`)
-
-The data-file model name is `1ST_ORDER` (uppercase, with the underscore).
+## 1ST_ORDER
 
 ### Scientific Description
 
-The `tor_1storder` model is a **first-order speed governor** with droop and a two-mass (HP/LP) turbine representation. It captures the primary frequency response through a proportional-droop speed controller with a first-order lag.
+The `1ST_ORDER` model is a **first-order speed governor** with droop and a two-mass (HP/LP) turbine representation. It captures the primary frequency response through a proportional-droop speed controller with a first-order lag.
 
 **Speed controller with droop $R$:**
 
@@ -189,21 +174,9 @@ $$
 
 where $F_{HP}$ is the fraction of power generated in the HP stage.
 
-From the Fortran equations:
+The torque setpoint $T_{set}$ starts at the initial torque $T_{m0}$.
 
-```fortran-free-form
-f(1) = (-x(1) + (prm(4) - (omega-1.d0)/prm(3))) / prm(2)
-f(2) = (1.d0-prm(1))*x(1) + prm(1)*(prm(4)-(omega-1.d0)/prm(3)) - x(2)
-```
-
-i.e.:
-- `prm(1) = FHP` (HP fraction), `prm(2) = T2` (time constant), `prm(3) = R` (droop)
-- `prm(4) = P0`, the torque setpoint, set to the initial torque $T_{m0}$ at initialisation
-
-**Implementation details:**
-- `nbxvar = 2`, `nbzvar = 0`, `nbdata = 3`
-- State 1 = HP torque `x(1)`, State 2 = LP torque `x(2)`
-- Observables: `HP torque`, `LP torque`
+**Observables:** `HP torque`, `LP torque`.
 
 <img src="/images/models/tor-1storder-light.svg"
      alt="1ST_ORDER governor block diagram. The speed deviation omega minus one is subtracted from the initial torque Tm0 through the droop one over R to give the torque setpoint Tset. Tset passes a first-order lag of time constant T2 to give the high-pressure torque x1, and the shaft torque is one minus FHP times x1 plus FHP times Tset."
@@ -220,7 +193,7 @@ i.e.:
 | `T2` | Governor/HP turbine time constant (s) |
 | `R` | Speed droop (pu/pu) |
 
-The additional parameter `P0` (index 4) is the torque setpoint, computed at initialisation and changed with `CHGPRM TOR <machine> P0`.
+The torque setpoint `P0` is computed at initialisation and can be changed during a simulation with `CHGPRM TOR <machine> P0`.
 
 ### Usage Example
 
@@ -343,9 +316,7 @@ TOR  1ST_ORDER
 
 ---
 
-## HYDRO_DG (`tor_HYDRO_DG`)
-
-The data-file model name is `HYDRO_DG`. Registered since 3.76.
+## HYDRO_DG
 
 ### Scientific Description
 
@@ -392,10 +363,9 @@ $$
 | `LIMZDOT` | 5 | Gate velocity limit (pu/s) |
 | `TW` | 6 | Water starting time (s) |
 
-**Implementation details:**
-- `nbxvar = 5`, `nbzvar = 2`, `nbdata = 6`, `nbaddpar = 1`
-- Additional: `prm(7) = Pset`, the initial electrical power, captured at initialisation
-- Observables: `z`, `Q`, `H`, `Pm`, `Pset`
+The power set-point `Pset` is the initial electrical power, computed at initialisation.
+
+**Observables:** `z`, `Q`, `H`, `Pm`, `Pset`.
 
 <img src="/images/models/tor-hydro-dg-light.svg"
      alt="HYDRO_DG block diagram. The error is the power setpoint minus the instantaneous electrical power, with no droop and no speed term, and drives a PI regulator with gains Kp and Ki. The gate demand is rate-limited, position-limited between zero and one, and follows a servo of time constant Tsm. The penstock relates flow and head through the water-starting time TW, and the turbine power follows from the head and flow."

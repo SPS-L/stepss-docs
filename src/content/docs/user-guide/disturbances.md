@@ -3,7 +3,7 @@ title: Disturbances
 description: Specifying disturbances and actions in dynamic simulations
 ---
 
-Disturbances define the sequence of events during a dynamic simulation. Disturbances need to have a continuity. All disturbance commands follow the format:
+Disturbances define the sequence of events during a dynamic simulation, listed in order of increasing time. All disturbance commands follow the format:
 
 ```
 time(s) COMMAND parameters
@@ -121,7 +121,7 @@ The fault has an impedance of `rfault + j*xfault` to ground:
 
 ## Three-Phase Short-Circuit (Voltage)
 
-Apply a fault where the post-fault voltage is specified. Internally, RAMSES creates a temporary shunt admittance $B_{fault}$ at the faulted bus and iteratively adjusts it using a secant method until the bus voltage matches the target value to within $\pm 0.5\%$. The injected currents are $i_x = B_{fault}\, v_x$ and $i_y = -B_{fault}\, v_y$. Up to 10 correction steps are attempted; if convergence is not reached, the simulation halts with an error message.
+Apply a fault where the post-fault voltage is specified. Internally, RAMSES creates a temporary shunt admittance $B_{fault}$ at the faulted bus and iteratively adjusts it using a secant method until the bus voltage matches the target value to within $\pm 0.5\%$. The injected currents are $i_x = B_{fault}\, v_x$ and $i_y = -B_{fault}\, v_y$. Up to 10 correction steps are attempted; if convergence is not reached, the simulation halts with an error message. The device that applies the fault is added automatically; there is no record to write for it.
 
 ```
 time(s) VFAULT BUS name_of_bus Voltage_after_fault(pu)
@@ -213,18 +213,12 @@ time(s) JAC 'name_of_filename'
 Under `$SCHEME DE` the export works in both reference frames, and the matrix
 written is exactly the linearised model that [`EIG`](#run-small-signal-analysis)
 reduces. Its last rows and columns are the centre-of-inertia speed equations,
-one per island: the linearised model carries $\omega_{coi}$ of each island as an
-algebraic variable with its own equation, under `$OMEGA_REF SYN` and
-`$OMEGA_REF COI` alike, together with the sensitivity of every device that
-reads it. These rows are labelled `COI` in `<name>_eqs.dat` and
-`<name>_var.dat` (variable `omegaCOI1`, `omegaCOI2`, ...), so the matrix has as
-many rows as there are device and network equations plus the number of
-islands. Up to RAMSES 3.87 they were missing under `SYN`, and under `COI` the
-export was skipped with a warning.
+one per island, labelled `COI` in `<name>_eqs.dat` and `<name>_var.dat`
+(variable `omegaCOI1`, `omegaCOI2`, ...); see [Reference frame](/user-guide/eigenanalysis/#reference-frame).
 
-Under `$SCHEME IN` the export is the older one: it has no centre-of-inertia
-equations, and under `$OMEGA_REF COI` RAMSES logs a warning and writes nothing.
-Use `$SCHEME DE` for anything that feeds an eigenanalysis.
+Under `$SCHEME IN` the export has no centre-of-inertia equations, and under
+`$OMEGA_REF COI` RAMSES logs a warning and writes nothing. Use `$SCHEME DE` for
+anything that feeds an eigenanalysis.
 
 The number of files written depends on the integration scheme:
 
@@ -247,27 +241,7 @@ Reduces the linearised model to a state matrix, solves the eigenproblem, and
 writes `<name>_modes.dat`, `<name>_pf.dat` and `<name>_ms.dat`, all three
 carrying every mode.
 
-The record takes a basename and nothing else. It used to accept an optional
-`real_limit` and `pf_threshold` pair; `real_limit` chose which modes got
-participation and mode-shape output, which is now decided when the results are
-read, and `pf_threshold` became the
-[`$PF_THRES`](/user-guide/solver-settings/#participation-factor-floor) solver
-setting. A record still carrying either is refused rather than having it
-ignored.
-
-Required solver setting:
-```
-$SCHEME DE ;
-```
-
-Both reference frames are accepted and give the same spectrum. Up to RAMSES
-3.87 the analysis was refused under `$OMEGA_REF COI`.
-
-`EIG` **refuses** when it cannot
-produce a result it can justify: it writes nothing, states the reason in the
-log, and exits with code 78. See
-[Eigenanalysis](/user-guide/eigenanalysis/) for the output format, the
-`$EIG_MAX_STATES` limit and the full list of refusal conditions.
+The record takes a basename and nothing else, and needs `$SCHEME DE` in the solver settings. [Eigenanalysis](/user-guide/eigenanalysis/) describes the output files, the reference frames and the conditions under which the analysis refuses to run.
 
 ## Export Load Flow Snapshot
 

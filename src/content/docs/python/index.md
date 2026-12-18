@@ -3,25 +3,35 @@ title: Python API
 description: stepss, the Python package that scripts RAMSES and Helios from Python
 ---
 
-**STEPSS in Python** is one of the platform's [two editions](/getting-started/overview/#two-editions),
-distributed as the `stepss` package on PyPI. The other is STEPSS GUI, a
-desktop application; both drive the same engines and read the same data files,
-so a case built in one runs unchanged in the other.
-
-This edition is not a simulator itself. It is a scriptable interface to the
-RAMSES dynamic simulation engine and the Helios AC power-flow engine, bundling
-both engines' pre-compiled binaries so no separate installation is required.
-Trajectory plotting is built in, implemented in Python on top of Matplotlib
-rather than by launching the DYNGRAPH viewer the GUI uses. CODEGEN is
-the one capability carried only by the GUI.
+**STEPSS in Python** is the `stepss` package on PyPI, one of the platform's [two editions](/getting-started/overview/#two-editions). It scripts the RAMSES dynamic simulator and the Helios power flow, whose binaries it carries, and plots trajectories with Matplotlib.
 
 | Page | Covers |
 |------|--------|
-| [Overview](/python/overview/) | What the package provides, package-level attributes, main classes |
-| [Installation](/python/installation/) | Installing stepss, version numbering, platform prerequisites |
+| [Installation](/python/installation/) | Installing stepss, choosing a version, platform prerequisites |
 | [Examples](/python/examples/) | Worked simulation scripts |
-| [API Reference](/python/api-reference/) | Complete reference for `cfg`, `sim`, and `extractor` |
+| [API Reference](/python/api-reference/) | Complete reference for `cfg`, `sim`, `extractor` and `monitor` |
 | [Helios Power-Flow API](/python/helios/) | Running AC power flows from Python with `HeliosSession` |
+
+## Package-Level Attributes
+
+| Attribute | Description |
+|-----------|-------------|
+| `stepss.__version__` | Current version string |
+| `stepss.__ramses_version__` | Version of the bundled RAMSES library |
+| `stepss.__helios_version__` | Version of the bundled Helios library |
+| `stepss.__url__` | Documentation URL |
+
+## Main Classes
+
+| Class | Description |
+|-------|-------------|
+| `stepss.cfg` | Defines a test case: data files, disturbance file, output files, observables, and runtime options. |
+| `stepss.sim` | Runs simulations. Supports start/pause/continue, runtime queries, and disturbance injection. |
+| `stepss.extractor` | Extracts and visualises time-series results from trajectory files produced by a simulation. |
+| `stepss.monitor` | Plots chosen quantities while a simulation runs, one panel per observable. |
+| `stepss.helios.HeliosSession` | Runs AC power flows with the Helios engine: load, modify with redispatch, solve, contingency screening, and file exports. |
+
+Source code: [SPS-L/stepss-python-ui](https://github.com/SPS-L/stepss-python-ui)
 
 ## Watch it
 

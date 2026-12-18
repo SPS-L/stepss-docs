@@ -484,7 +484,7 @@ A model file is built into the engine in STEPSS GUI, on the [Codegen tab](/gui/i
 2. Run CODEGEN, which translates it into Fortran 2003 code.
 3. Press **Compile**, which builds the generated Fortran and links it against the engine, giving a custom simulator that recognises the model's name in a data file.
 
-The **Compile** button registers models of every type, `pss`, `oel`, `uel` and `scl` included (STEPSS 4.00.1 and later).
+The **Compile** button registers models of every type, `pss`, `oel`, `uel` and `scl` included.
 
 Compiling needs a Fortran toolchain on the machine; [Installation](/getting-started/installation/#installing-stepss) says which routes bring it.
 

@@ -15,7 +15,7 @@ For the block reference, see [CODEGEN Blocks](/developer/codegen-blocks/). For t
 
 The IEEE Std 421.5-2016 ST1C is a potential-source controlled-rectifier excitation system. This model demonstrates the typical structure of an `exc`-type CODEGEN file: load compensation, a voltage regulator with two lead-lag stages, a field current limiter, a field voltage clamp that depends on the terminal voltage, and the inputs an exciter takes from the stabilizer and limiter slots of `SYNC_MACH`. Its parameters and data are documented on the [ST1C](/models/exciters/ieee-st/#st1c) model page.
 
-**Source:** `models/exc/ieee/exc_ST1C.txt` (from the RAMSES model library)
+**Download:** [`exc_ST1C.txt`](/downloads/models/exc/exc_ST1C.txt)
 
 <Tabs>
 <TabItem label="Full Model File">
@@ -273,7 +273,7 @@ States that can be recorded during simulation.
 
 A hydraulic turbine-governor model with speed droop, a filter, a gate velocity limit, a gate servo and a non-linear turbine and water column. This demonstrates a `tor`-type model with both differential and algebraic equations. Its parameters and data are documented on the [HYGOV](/models/governors/ieee-hydro/#hygov) model page.
 
-**Source:** `models/tor/ieee/tor_HYGOV.txt` (from the RAMSES model library)
+**Download:** [`tor_HYGOV.txt`](/downloads/models/tor/tor_HYGOV.txt)
 
 <Tabs>
 <TabItem label="Full Model File">
@@ -370,7 +370,7 @@ q
 
 ```
 tor          ← model type (torque/governor)
-HYGOV        ← model name (used as `TOR HYGOV` in the data file; dispatcher case is `tor_HYGOV`)
+HYGOV        ← model name (used as `TOR HYGOV` in the data file)
 ```
 
 ### Input/Output States
@@ -418,7 +418,7 @@ HYGOV        ← model name (used as `TOR HYGOV` in the data file; dispatcher ca
 
 A voltage- and frequency-dependent load model with exponential characteristics and low-voltage protection (constant admittance below a threshold). This is the most widely used load model in RAMSES. It demonstrates an `inj`-type model with current injection equations.
 
-**Source:** custom_models/inj_vfd_load.txt (from the RAMSES model library)
+**File:** `inj_vfd_load.txt`
 
 <Tabs>
 <TabItem label="Full Model File">
@@ -565,7 +565,7 @@ vfd_load     ← model name (used as INJEC vfd_load in the data file)
 
 A Line-Commutated Converter (LCC) HVDC link model connecting two AC buses through a DC line. This demonstrates a `twop`-type model with complex AC/DC interaction, multiple control modes (current control, voltage control, gamma control), and non-linear commutation equations.
 
-**Source:** custom_models/twop_HVDC_LCC.txt (from the RAMSES model library)
+**File:** `twop_HVDC_LCC.txt`
 
 <Tabs>
 <TabItem label="Full Model File">

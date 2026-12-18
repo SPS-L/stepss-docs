@@ -30,7 +30,7 @@ sim = stepss.sim()
 sim.execSim(case)
 ```
 
-The disturbance file contains ready-made (commented) templates for line and machine trips, bus faults, and HVDC parameter changes; uncomment and adapt them as needed. Alternatively, run the RAMSES executable directly with the included `cmd.txt`.
+The disturbance file contains ready-made (commented) templates for line and machine trips, bus faults, and HVDC parameter changes; uncomment and adapt them as needed. The included `cmd.txt` lists the same files, so `stepss.cfg('cmd.txt')` loads the case in one line, and `GB-Network.cfg` opens it in STEPSS GUI with **File > Load configuration**.
 
 ---
 

@@ -7,7 +7,7 @@ Injector models for converter-interfaced units other than the WECC ones: a gener
 
 The `INJEC` record these models are entered with, and the rules on model names, are on the [Injector Models](/models/injectors/) page.
 
-## IBG (`inj_IBG`): Inverter-Based Generator (Generic IBR)
+## IBG: Inverter-Based Generator (Generic IBR)
 
 ### Description
 
@@ -176,13 +176,7 @@ INJEC  IBG  IBG1  BUS_GEN
 
 ---
 
-## PV (`inj_PV`): Photovoltaic Generator
-
-The data-file model name is `PV` (or `inj_PV`).
-
-:::note
-Callable since 3.79. Earlier releases compiled this model under no name, so a data file referring to it was rejected.
-:::
+## PV: Photovoltaic Generator
 
 ### Description
 
@@ -308,9 +302,7 @@ INJEC  PV  PV1  BUS_PV
 
 ---
 
-## GFOR (`inj_GFOR`): Grid-Forming Converter (VSM)
-
-The data-file model name is `GFOR` (or `inj_GFOR`).
+## GFOR: Grid-Forming Converter (VSM)
 
 ### Description
 
@@ -330,7 +322,7 @@ with the analogous transformation for the converter-side currents $i_{xt} = k\, 
 
 $$v_{md} = \frac{v_d}{r} + R\, i_d - \omega_m L\, i_q, \qquad v_{mq} = \frac{v_q}{r} + R\, i_q + \omega_m L\, i_d$$
 
-**PLL.** The PLL only serves to estimate the grid angular frequency $\tilde{\omega}_g$ for the damping term. It is the same model as in the grid-following converter (see the [PLL diagram there](#gfol-inj_gfol-grid-following-converter)), with PI gains derived from the time constant $T_{\mathrm{pll}}$:
+**PLL.** The PLL only serves to estimate the grid angular frequency $\tilde{\omega}_g$ for the damping term. It is the same model as in the grid-following converter (see the [PLL diagram there](#gfol-grid-following-converter)), with PI gains derived from the time constant $T_{\mathrm{pll}}$:
 
 $$K_{p\omega} = \frac{10}{\omega_N T_{\mathrm{pll}}}, \qquad K_{i\omega} = \frac{25}{\omega_N T_{\mathrm{pll}}^2}, \qquad \omega_N = 2\pi f_N$$
 
@@ -461,9 +453,7 @@ At operating points where the initial current is below $I_{\mathrm{max}}$, RAMSE
 
 ---
 
-## GFOL (`inj_GFOL`): Grid-Following Converter
-
-The data-file model name is `GFOL` (or `inj_GFOL`).
+## GFOL: Grid-Following Converter
 
 ### Description
 

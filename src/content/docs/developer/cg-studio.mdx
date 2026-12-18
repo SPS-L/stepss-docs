@@ -5,14 +5,18 @@ description: Visual block diagram editor for building CODEGEN DSL models, creati
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-CODEGEN Studio is a browser-based visual editor for assembling [User-Defined Models](/developer/user-models/) using the [CODEGEN block library](/developer/codegen-blocks/). Instead of writing DSL files by hand, you drag blocks onto a canvas, connect them, fill in metadata, and export a valid `.txt` file ready for the `codegen` binary.
+CODEGEN Studio is a browser-based visual editor for assembling [User-Defined Models](/developer/user-models/) using the [CODEGEN block library](/developer/codegen-blocks/). Instead of writing DSL files by hand, you drag blocks onto a canvas, connect them, fill in metadata, and export a valid `.txt` file ready for CODEGEN.
 
 ## Installation
 
-`pip install stepss-cg-studio`, then run `cg-studio`. See
-[Installing CODEGEN Studio](/getting-started/installation/#installing-codegen-studio)
-for the Python version it needs, the address it serves, and why the **Run
-Codegen** button needs a `codegen` executable you supply yourself.
+CODEGEN Studio needs Python 3.10 or later. Install and start it with:
+
+```bash
+pip install stepss-cg-studio
+cg-studio
+```
+
+The editor opens in your browser at `http://127.0.0.1:8765`. CODEGEN is included in the package for Linux x86-64, Windows x86-64 and macOS Apple Silicon, so **Run Codegen** works without further setup. On macOS, also run `brew install gcc`.
 
 ### CLI options
 
@@ -22,14 +26,9 @@ cg-studio --host 0.0.0.0    # allow network access
 cg-studio --no-browser      # start server without opening browser
 ```
 
-### Install from source (development)
-
-```bash
-git clone https://github.com/SPS-L/stepss-cg-studio
-cd stepss-cg-studio
-pip install -e ".[dev]"
-cg-studio
-```
+:::caution
+`--host 0.0.0.0` makes the editor reachable by anyone on your network, with no password. Use it only on a network you trust.
+:::
 
 ## Interface Overview
 
@@ -325,27 +324,18 @@ master copy.
 
 ## Running CODEGEN
 
-Click **"Run Codegen"** (the accent-coloured button with the play icon) to compile the model into Fortran.
+Click **"Run Codegen"** (the accent-coloured button with the play icon) to translate the model with CODEGEN.
 
 The same mandatory-output validation runs first. If validation passes:
 
 1. The editor generates the DSL text
-2. The backend writes it to a temporary file and invokes the bundled CODEGEN
+2. CODEGEN translates it
 3. On **success**, a modal displays the generated `.f90` source code with options to **"Download .f90"** or **"Close"**
 4. On **failure**, a modal shows the error output from CODEGEN
 
 The downloaded `.f90` file follows the naming convention `exc_simple_avr.f90` (type prefix + model name) and is ready to compile and link with RAMSES.
 
-:::note[Nothing to install or configure]
-CODEGEN ships inside the wheel, for Linux x86-64, Windows x86-64 and macOS
-Apple Silicon, so this works on a fresh `pip install stepss-cg-studio`. There
-is no binary to obtain and no path to set; Settings shows which CODEGEN release
-this install runs, and the package version names it too.
-
-macOS is the one platform that needs anything else: `brew install gcc`, because
-Apple does not support fully static executables and that build links against
-`libgfortran`.
-:::
+Settings shows which CODEGEN release the editor runs.
 
 ---
 
@@ -390,13 +380,7 @@ Click the **gear icon** in the topbar to configure:
 
 Changes to host and port require a server restart.
 
-**Bundled CODEGEN is not a setting.** It reports what the wheel carries, and
-the two leading components of the package's own version name the same release:
-`stepss-cg-studio` 5.3.0 and 5.3.1 both run CODEGEN 5.3, and 5.4.0 is the first
-release on CODEGEN 5.4. Running a different generator therefore means
-installing a different `stepss-cg-studio`, not repointing the editor. Earlier
-versions had a "Codegen binary path" field, which existed only because no
-CODEGEN was shipped; an upgrade drops it from `config.json` automatically.
+The CODEGEN release is fixed by the package version: `stepss-cg-studio` 5.3.0 and 5.3.1 both run CODEGEN 5.3. To use another CODEGEN release, install the matching `stepss-cg-studio`.
 
 Settings are stored in a platform-specific config file:
 

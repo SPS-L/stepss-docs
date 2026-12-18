@@ -24,5 +24,4 @@ description: Academic publications and suggested reading
 
 ## External Resources
 
-- [Python API Documentation](/python/overview/), API reference and examples
 - [Sustainable Power Systems Lab](https://sps-lab.org/), Research group homepage

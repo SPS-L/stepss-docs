@@ -8,12 +8,6 @@ linearised differential-algebraic model to a state matrix, solves the dense
 eigenproblem, and writes eigenvalues, damping ratios, participation factors and
 mode shapes to file. No external tool is involved.
 
-:::note[Requires a RAMSES newer than v3.60]
-An older engine accepts the `EIG` disturbance and writes no results files. The
-`stepss` package version's leading components name the bundled RAMSES, so
-`stepss.__version__` tells you directly.
-:::
-
 ## Watch it
 
 Episode 7 of the [video series](/resources/videos/), *Small Signal Stability and Eigenanalysis*, covers this page.
@@ -115,42 +109,19 @@ rotor angle. It is computed more accurately under `COI`, where the angles stay
 bounded; under `SYN` it can appear as a small real number of either sign, which
 is not an instability.
 
-Up to RAMSES 3.87 the analysis was refused under `$OMEGA_REF COI`, and under
-`SYN` it held the centre-of-inertia speed constant. With a damping coefficient
-$D \neq 0$ on a machine, results of the two versions therefore differ; see the
-[synchronous machine model](/models/synchronous-machine/#rotor-motion).
+One optional setting, [`$PF_THRES`](/user-guide/solver-settings/), sets the floor below which a participation entry is not written; see [`<name>_pf.dat`](#name_pfdat) below.
 
-One optional setting, `$PF_THRES x`, sets the floor below which a participation
-entry is not written, default `1e-3`. It is a size guard on the one output that
-is quadratic in the state count, in the same family as `$EIG_MAX_STATES`, and
-not a threshold anyone is meant to tune per analysis; see
-[`<name>_pf.dat`](#name_pfdat) below.
-
-`ssa.run()` above writes `$SCHEME DE` into a generated file read last, so the
-case itself needs no edit. The graphical interface's
-**Run small-signal stability analysis** does the same, into an extra data
-file read after the case's own, so a case configured for time-domain runs
-analyses without being edited. Neither changes the reference frame of the
-case. Settings are applied in the order they are
-read and the last of each kind wins, which is what makes that an override rather
-than a conflict.
+`ssa.run()` and the GUI's **Run small-signal stability analysis** set `$SCHEME DE` themselves, so the case files need no edit, and neither changes the reference frame of the case.
 
 ## Output files
 
 Three files per analysis, named from the basename given to `EIG`, each starting
 with a `#` comment header. `<name>_modes.dat` is numeric throughout, so
 `numpy.loadtxt` reads it directly. `<name>_pf.dat` and `<name>_ms.dat` also
-carry a device name, written as the engine stored it rather than justified for
-splitting, so a name may carry a leading or embedded blank and splitting on
-whitespace misreads those columns silently. Both are read by fixed column
-offset instead, and `stepss.ssa` does this for you.
+carry a device name, which may contain blanks, so read them by fixed column
+offset; `stepss.ssa` does this for you.
 
-**All three carry every mode.** Nothing the engine writes decides which modes
-are worth looking at; that is the reader's job, and both interfaces filter live
-against the full set. The only floor anywhere is `$PF_THRES`, on participation
-alone, and its reason is size rather than significance.
-
-The first line of each file is a version banner, and these three are at **v2**.
+All three carry every mode, and both interfaces filter the modes for display.
 
 ### `<name>_modes.dat`
 
@@ -167,15 +138,6 @@ One line per mode, every mode written.
 The header records `nstates`, `nalg`, the time, `gap_tol`, and `pf_floor`, the
 participation floor the run applied.
 
-:::caution[Reading a v1 file]
-v1 carried a `dom` column between `freq_hz` and `smp`, holding the engine's
-verdict on whether the mode passed the `real_limit` it was given, and recorded
-`real_limit` and `pf_threshold` in the header instead of `pf_floor`. The two
-layouts have the same field widths, so a reader that ignores the banner does
-not fail on the wrong one: it reads `smp` out of the `dom` column and answers
-wrongly. Check the first line.
-:::
-
 ### `<name>_pf.dat`
 
 Participation factors, one line per mode and state:
@@ -188,15 +150,7 @@ entry is 1.
 
 Written for every mode, and for every entry above
 [`$PF_THRES`](/user-guide/solver-settings/), so a state that is absent is below
-that floor rather than exactly zero. This is the one output quadratic in the
-state count: one row per (mode, state) pair, so at the `$EIG_MAX_STATES` ceiling
-of 5000 states an unfloored file would be 25 million rows and roughly 2 GB,
-nearly all of it entries too small to read. At the default the same run writes
-on the order of a hundred thousand.
-
-**No mode can be emptied by the floor** for any value below 1, because
-normalisation puts one entry at exactly 1 in every mode. Raise it to bound the
-file on a large system; lower it to see smaller entries.
+that floor rather than exactly zero. Without the floor, a system at the `$EIG_MAX_STATES` ceiling of 5000 states would write 25 million rows. No mode is emptied by the floor, because normalisation puts one entry at exactly 1 in every mode. Raise it to bound the file on a large system; lower it to see smaller entries.
 
 ### `<name>_ms.dat`
 
@@ -205,9 +159,7 @@ Mode shapes, one line per mode and machine:
 
 Rotor-speed components for every mode, normalised so the largest magnitude in
 each mode is 1, with **angles relative to that largest entry**, because an
-eigenvector's absolute phase is arbitrary. No floor applies: this carries one
-row per machine per mode, which is linear in the state count rather than
-quadratic.
+eigenvector's absolute phase is arbitrary. No floor applies.
 
 ## Saving a run as one archive
 
@@ -223,7 +175,7 @@ by side.
 
 | In the archive | |
 |---|---|
-| `stepss-ssa.txt` | The manifest: the basename, the engine version and `t` (older archives also carry the `real_limit` and `pf_threshold` their run was given) |
+| `stepss-ssa.txt` | The manifest: the basename, the engine version and `t` |
 | `<name>_modes.dat`, `<name>_pf.dat`, `<name>_ms.dat` | The results above |
 | `<name>_eqs.dat`, `<name>_var.dat`, `<name>_val.dat`, `<name>_struc.dat` | The unreduced Jacobian |
 
@@ -233,19 +185,10 @@ not in it. It is something to hand to a colleague, attach to an issue, or come
 back to in a year and still be able to read; re-running the analysis needs the
 case, which is a separate thing to keep.
 
-The manifest is what makes it readable that much later. None of the results
-files records which engine wrote them, so an archive analysed by an older build
-is otherwise indistinguishable from one made today: STEPSS names the recorded
-version when it opens one, and says so when it differs from the engine now in
-use. An archive carrying no manifest is refused with a reason rather than opened
-into an empty window.
+When it opens an archive, STEPSS names the engine version recorded in the manifest, and says so when it differs from the engine now in use. An archive carrying no manifest is refused with a reason.
 
 Both formats are ordinary archives that `unzip` and `tar xzf` read, and
-everything sits under one directory named for the run. The archive is also the
-only way back into the interface: results sitting loose in a directory, from a
-run made at a terminal for instance, are read by `ssa.load()` rather than by
-STEPSS GUI, which opens a run either by producing it or by loading one of
-these.
+everything sits under one directory named for the run. Results sitting loose in a directory are read by `ssa.load()` in Python; STEPSS GUI opens a run either by producing it or by loading an archive.
 
 ## Degenerate modes, and why the `smp` column matters
 
@@ -265,27 +208,15 @@ interpret participation factors or mode shapes for a mode flagged 0.**
 ## Refusals
 
 The analysis refuses rather than returning a result it cannot justify. Every
-refusal writes no results files, states the reason in the log and through
-[`getLastErr()`](/python/api-reference/), and exits with code **78**.
+refusal writes no results files and states the reason in the log of the GUI and through
+[`getLastErr()`](/python/api-reference/) in Python.
 
 | Condition | Reason |
 |---|---|
 | `$SCHEME IN` | The pure DAE values are not available at that point |
 | States above `$EIG_MAX_STATES` | The dense solve is not practical at that size |
 | Singular $g_y$ | The model is not index-1 |
-| `EIG` carrying parameters | The record takes a basename and nothing else |
-
-That last one is a migration, not a mistake in the usual sense. `EIG` used to
-accept an optional `real_limit` and `pf_threshold` pair; `real_limit` decided
-which modes got participation and mode-shape output, and `pf_threshold` became
-the `$PF_THRES` solver setting. A `.dst` still carrying them is refused rather
-than having them ignored, because the values changed what the old engine wrote
-and accepting one silently would produce a results set that looks entirely
-normal and answers a different question. Remove the parameters; if you want the
-old participation floor, write `$PF_THRES 0.05 ;` in your solver settings.
-
-A run that produced nothing and exited **0** is a different problem, most likely
-an engine older than v3.60.
+| `EIG` carrying parameters | The record takes a basename and nothing else. Remove the extra fields; the participation floor is set with `$PF_THRES` |
 
 The size ceiling is
 [`$EIG_MAX_STATES`](/user-guide/solver-settings/#small-signal-analysis-size-limit),
@@ -313,11 +244,6 @@ Control*, Example 12.6.
 Participation factors separate the two local modes without any prior knowledge
 of the topology: the 1.085 Hz mode lists only G1 and G2, the 1.116 Hz mode only
 G3 and G4, and the inter-area mode lists all four.
-
-Every one of those numbers is available for every mode, which was not always
-true: the engine used to write participation factors and mode shapes only for
-modes above a `real_limit` fixed before the run, so answering a question about
-a mode outside it meant running the case again.
 
 In STEPSS GUI the same run is read from the small-signal results window, which
 **Run small-signal stability analysis** on the
@@ -354,11 +280,9 @@ hand. None requires the analysis to be run again.
 | **damping ray $\zeta$** | Moves the dashed ray on the s-plane to another damping ratio. A display option: it hides nothing |
 | **participation factor at least** | Trims the Participation panel to entries at or above the value beside it |
 
-The count underneath says how many modes survive, so a filter that empties the
-table reads as a filter rather than as a broken load.
+The count underneath says how many modes are shown.
 
-**real part above** is the one that used to be the `real_limit` parameter of the
-run. It is worth reaching for on a full spectrum: this case is 70 states, most
+**real part above** is worth reaching for on a full spectrum: this case is 70 states, most
 of them fast controller and network dynamics that no rotor participates in, and
 a handful of them sit far enough to the left to stretch the s-plane's real axis
 until everything worth reading is squashed against the boundary. The plot refits
@@ -387,22 +311,7 @@ same damping.
 
 It is drawn at **0.05** by default, the usual planning criterion, and the box
 beside **real part above** moves it. Type any value from 0 up to (but not
-including) 1; anything else is refused and the box returns to what it was.
-
-:::note
-Earlier releases drew two rays, at 0.05 and 0.10. On any window wide enough to
-hold a real spectrum they are indistinguishable, because $\arcsin 0.05$ and
-$\arcsin 0.10$ are 2.87° and 5.74°: both arrive as a single smudge beside the
-boundary. One adjustable ray answers more questions than two fixed ones.
-:::
-
-:::note
-This screenshot is light in both site themes. The window itself follows the
-application's theme from v3.74.20, plot panels included; before that release the
-s-plane and the mode shape stayed white under the dark theme. A plot saved with
-**Save plot...** is drawn on white whatever theme is in use, since it is meant
-for a report rather than the screen.
-:::
+including) 1; anything else is refused and the box returns to what it was. A plot saved with **Save plot...** is drawn on white whatever theme is in use.
 
 ## See Also
 

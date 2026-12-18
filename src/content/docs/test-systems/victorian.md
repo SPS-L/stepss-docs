@@ -50,5 +50,5 @@ If you use this test system in your research, please cite the publications it wa
 - [Test Systems](/test-systems/), the other benchmark networks
 - [IEEE AC Exciters](/models/exciters/ieee-ac/#ac4c), [IEEE ST Exciters](/models/exciters/ieee-st/#st1c) and [Stabilizers and Limiters](/models/exciters/stabilizers-limiters/#pss2c), the `AC4C` and `ST1C` exciters and the `PSS2C` stabilizer used here
 - [Steam Turbine Governors](/models/governors/ieee-steam/#tgov1) and [Hydro Turbine Governors](/models/governors/ieee-hydro/#hygov), the `TGOV1` and `HYGOV` governors
-- [WECC Models](/models/injectors/wecc/#wt4-inj_wt4-type-4-wind-turbine-full-converter), the `WT4` converter plants
+- [WECC Models](/models/injectors/wecc/#wt4-type-4-wind-turbine-full-converter), the `WT4` converter plants
 - [Power Flow](/user-guide/power-flow/), the Helios input format the operating-point scripts write

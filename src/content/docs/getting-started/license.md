@@ -14,8 +14,7 @@ STEPSS is not under one license. The interfaces and tools are open source. The t
 | STEPSS GUI | Apache License 2.0 | [SPS-L/stepss-java-ui](https://github.com/SPS-L/stepss-java-ui) |
 | stepss | Apache License 2.0 | [SPS-L/stepss-python-ui](https://github.com/SPS-L/stepss-python-ui) |
 | CODEGEN Studio | Apache License 2.0 | [SPS-L/stepss-cg-studio](https://github.com/SPS-L/stepss-cg-studio) |
-| stepss-dyngraph | Apache License 2.0 | SPS-L/stepss-dyngraph (private) |
-| RamsesNN | MIT License | [SPS-L/stepss-RamsesNN](https://github.com/SPS-L/stepss-RamsesNN) |
+| DYNGRAPH (trajectory viewer) | Apache License 2.0 | bundled with STEPSS GUI |
 
 **Engines**
 
@@ -46,7 +45,7 @@ The free-of-charge version is limited to:
 - power system models of up to **1000 buses** (or nodes);
 - execution with parallelization on no more than **2 cores**.
 
-For larger models or execution on more than two cores, write to **stepss@sps-lab.org**.
+For larger models or execution on more than two cores, see [Requesting a Commercial License](#requesting-a-commercial-license).
 
 ### Helios License
 
@@ -65,8 +64,6 @@ Some open-source components ship engine executables. Installing one means accept
 | STEPSS GUI | Helios, RAMSES and CODEGEN |
 | `stepss` (PyPI) | RAMSES and Helios |
 | CODEGEN Studio (PyPI, `stepss-cg-studio`) | CODEGEN |
-
-The CODEGEN Studio wheel bundles the CODEGEN executables for Linux, Windows and macOS so that its Run Codegen action works on a fresh install. The license text ships inside the wheel as `cg_studio/bin/LICENSE-CODEGEN`, and the two leading components of the package's version name the CODEGEN release it carries: every `stepss-cg-studio` X.Y.z runs CODEGEN X.Y.
 
 ## Requesting a Commercial License
 
@@ -94,5 +91,3 @@ STEPSS has been developed by:
 
 - **Dr. Petros Aristidou**
 - **Dr. Thierry Van Cutsem**
-
-For any inquiry, write to **stepss@sps-lab.org**.

@@ -7,34 +7,13 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 
 Two-port models in RAMSES connect **two AC (or AC/DC) buses** and inject currents at both ends simultaneously. Each model receives the voltage and current phasors at bus 1 ($v_{x1}, v_{y1}, i_{x1}, i_{y1}$) and bus 2 ($v_{x2}, v_{y2}, i_{x2}, i_{y2}$) and computes the algebraic or differential equations governing the device.
 
-The RAMSES data keyword is `TWOP`:
-
-```
-TWOP model_name twop_name bus_orig bus_extr S_or_A
-     FP_ORIG FQ_ORIG P_ORIG Q_ORIG
-     FP_EXTR FQ_EXTR P_EXTR Q_EXTR
-     param1 param2 ... ;
-```
-
-:::note[Usage in Dynamic Data Files]
-The record fields, in order, are:
-
-- `model_name`: two-port model type (e.g., `HVDC_LCC`, `DCL_WCL`, `HVDC_VSC_SC`). The `twop_` prefix is added automatically if omitted, so both `HVDC_LCC` and `twop_HVDC_LCC` are accepted.
-- `twop_name`: unique instance name.
-- `bus_orig`, `bus_extr`: origin and extremity bus names.
-- `S_or_A`: synchronizing mode. `S` keeps the two buses in the same electrical island, appropriate for an AC link; `A` makes the link asynchronous, so island detection stops at it and the two ends can run at different frequencies, as an HVDC link must. Any other value is a hard error.
-- `FP_ORIG`/`FQ_ORIG`/`P_ORIG`/`Q_ORIG`: initial active/reactive power injection at the origin bus. Either the fraction (`FP_ORIG`/`FQ_ORIG`, of the load at that bus) or the absolute power (`P_ORIG`/`Q_ORIG`, in MW/Mvar) must be zero.
-- `FP_EXTR`/`FQ_EXTR`/`P_EXTR`/`Q_EXTR`: same pattern for the extremity bus.
-- Remaining fields are the model-specific parameter list.
-
-Four two-port models are available in every RAMSES distribution (both the standalone executable and the shared library used by stepss): `HVDC_LCC` / `twop_HVDC_LCC`, `DCL_WCL` / `twop_DCL_WCL`, and `HVDC_VSC_SC` / `twop_HVDC_VSC_SC`. `HVDC_VSC` / `twop_HVDC_VSC`, also documented below, has been callable since 3.79; before that it was compiled under no name.
-:::
+A two-port is a `TWOP` record of its own in the dynamic data file; [Dynamic Data Records](/user-guide/dynamic-models/#two-port-components) gives the record. The models are `HVDC_LCC`, `HVDC_VSC`, `HVDC_VSC_SC` and `DCL_WCL`.
 
 ---
 
 ## HVDC Models
 
-### HVDC_LCC (`twop_HVDC_LCC`): Line-Commutated Converter HVDC
+### HVDC_LCC: Line-Commutated Converter HVDC
 
 #### Description
 
@@ -43,7 +22,7 @@ Models a **point-to-point Line-Commutated Converter (LCC) HVDC link** consisting
 The model includes:
 - Configurable rectifier control modes: constant current, constant power, minimum firing angle ($\alpha_{\min}$), or blocked
 - Configurable inverter control modes: constant voltage, constant extinction angle ($\gamma$), minimum $\gamma$, reduced current, or blocked
-- Transformer tap changers on both sides (handled via `dctl_hvdc_lim`)
+- Transformer tap changers on both sides (handled via `HVDC_LIM`)
 - Reactive power compensation shunts on both sides
 
 #### Scientific Description
@@ -202,10 +181,10 @@ TWOP  HVDC_LCC  HVDClink  BUS_RECT  BUS_INV
 
 ---
 
-### twop_HVDC_VSC: Voltage Source Converter HVDC
+### HVDC_VSC: Voltage Source Converter HVDC
 
 :::note
-Callable since 3.79. Earlier releases compiled this model under no name, so a data file referring to it was rejected. `twop_HVDC_VSC_SC` is a separate, simplified VSC-HVDC model and remains available.
+`HVDC_VSC_SC` is a separate, simplified VSC-HVDC model.
 :::
 
 #### Description
@@ -392,13 +371,13 @@ TWOP  HVDC_VSC  VSC1  AC_BUS  DC_BUS
 
 ---
 
-### HVDC_VSC_SC (`twop_HVDC_VSC_SC`): VSC-HVDC with Self-Commutation (Grid-Forming)
+### HVDC_VSC_SC: VSC-HVDC with Self-Commutation (Grid-Forming)
 
 #### Description
 
-An enhanced VSC-HVDC model with **self-commutation capability and synchronous machine emulation**. Unlike the standard `twop_HVDC_VSC`, this variant includes a frequency droop loop (via `Kwi`, the virtual synchronous machine inertia gain) in the outer active power control, enabling the converter to participate in primary frequency regulation as if it were a synchronous machine. It is suited for modelling converters operating as **grid-forming** or **frequency-supporting** devices.
+An enhanced VSC-HVDC model with **self-commutation capability and synchronous machine emulation**. Unlike the standard `HVDC_VSC`, this variant includes a frequency droop loop (via `Kwi`, the virtual synchronous machine inertia gain) in the outer active power control, enabling the converter to participate in primary frequency regulation as if it were a synchronous machine. It is suited for modelling converters operating as **grid-forming** or **frequency-supporting** devices.
 
-Key differences from `twop_HVDC_VSC`:
+Key differences from `HVDC_VSC`:
 - Outer active power loop uses **frequency droop**: $N_1 = (1-\omega_1) K_{wi} + (P_0 + \Delta P - P)(S_{base}/S_{nom})$
 - The integrator output is accumulated (not driven to zero), producing a continuous $i_{d,ref}$
 - External power correction signal $\Delta P$ allows participation in hub-level coordination
@@ -423,7 +402,7 @@ $$
 N_2 = (Q_0 - Q) \cdot \frac{S_{nom}}{...} + N_{1a}
 $$
 
-The inner current loop equations, PLL, phase reactor, and DC capacitor dynamics are identical to `twop_HVDC_VSC`.
+The inner current loop equations, PLL, phase reactor, and DC capacitor dynamics are identical to `HVDC_VSC`.
 
 **Current limits** (priority to active current):
 
@@ -515,7 +494,7 @@ TWOP  HVDC_VSC_SC  VSC_SC1  AC_BUS  DC_BUS
 
 ---
 
-### DCL_WCL (`twop_DCL_WCL`): DC Link with Wind Converter Link (Offshore Wind HVDC)
+### DCL_WCL: DC Link with Wind Converter Link (Offshore Wind HVDC)
 
 #### Description
 

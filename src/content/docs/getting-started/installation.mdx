@@ -5,7 +5,7 @@ description: How to install STEPSS and its dependencies
 
 import { Tabs, TabItem, Aside, LinkButton } from '@astrojs/starlight/components';
 
-STEPSS comes in [two editions](/getting-started/overview/#two-editions). **STEPSS GUI** is the desktop application. **STEPSS in Python** is the `stepss` package, which drives the same engines from a script or a notebook and needs no Java. Both read the same data files, so a case built in one runs unchanged in the other.
+STEPSS comes in [two editions](/getting-started/overview/#two-editions): **STEPSS GUI**, the desktop application, and **STEPSS in Python**, the `stepss` package.
 
 ## Watch it
 
@@ -106,9 +106,11 @@ sudo apt update
 sudo apt install stepss
 ```
 
-`Architectures: amd64` is needed: without it, apt on an arm64 machine looks for an index that does not exist and errors on every `apt update`. `Components: non-free` is accurate, since RAMSES is proprietary.
+`Architectures: amd64` is needed: without it, apt on an arm64 machine looks for an index that does not exist and errors on every `apt update`.
 
-:::caution[If `apt update` says `NO_PUBKEY 3600A756077AD061`]
+<details>
+<summary>If <code>apt update</code> says <code>NO_PUBKEY 3600A756077AD061</code></summary>
+
 apt could not find the key, for one of three reasons: the keyring file is **not there** (the download failed, and `curl` writes nothing when it does), the `Signed-By` line is missing from your `.sources` file, or the file holds another key. Check it with:
 
 ```bash
@@ -116,7 +118,8 @@ gpg --show-keys /etc/apt/keyrings/sps-l-archive-keyring.asc
 ```
 
 It should print fingerprint `125ABE6917ED2F2965D6545B3600A756077AD061` for `SPS-L Packaging <stepss@sps-lab.org>`. If it reports no such file, or complains about `add_keyblock_resource` (an empty file), run the `curl` command again.
-:::
+
+</details>
 
 **Installer.** Download `stepss_<version>_amd64.deb` from the release's assets and install it with apt rather than `dpkg -i`, so that its dependencies come with it:
 
@@ -144,14 +147,18 @@ The package carries pre-compiled RAMSES and Helios binaries for Windows, Linux a
 </TabItem>
 </Tabs>
 
-<Aside type="caution" title="What the package manager routes are and are not">
-- **They serve the current release only.** To install an older build, take its installer from the [releases page](https://github.com/SPS-L/stepss-java-ui/releases).
-- **They are ours, not the distributions'.** The APT repository, the Scoop bucket and the Homebrew tap are not official, and nothing in them has been through Canonical's, Debian's, Scoop's or Homebrew's review.
-- **Installing through them agrees to nothing.** STEPSS is not free software taken as a whole: the licence appears the first time you launch it. Read [License](/getting-started/license/) before you run it, and do not mirror the packages, since the licence granted for RAMSES is non-transferable.
-</Aside>
+The package managers serve the current release only; older builds are on the [releases page](https://github.com/SPS-L/stepss-java-ui/releases). These channels are maintained by SPS-L, and the licence appears the first time you launch STEPSS: see [License](/getting-started/license/).
 
 ## Installing CODEGEN Studio
 
-[CODEGEN Studio](/developer/cg-studio/) is the browser-based visual editor for building models: drag blocks onto a canvas, connect them, and export a model file instead of writing one by hand. It is its own Python package, `stepss-cg-studio`, tied to neither edition, and needs **Python 3.10 or newer**. [CODEGEN Studio](/developer/cg-studio/) gives the install command, the command-line options and a source install.
+[CODEGEN Studio](/developer/cg-studio/) is the browser-based visual editor for building models. It is its own Python package, `stepss-cg-studio`, tied to neither edition; its page gives the install command and requirements.
 
-Its wheel carries the CODEGEN executables for Linux, Windows and macOS, so it generates Fortran on a fresh install. On macOS it also needs Homebrew's `gcc`, which either macOS route above already installs. CODEGEN is not Apache 2.0 like the editor around it: see [License](/getting-started/license/#codegen-license).
+## Platform Support
+
+| Edition | Platforms |
+|---------|-----------|
+| **STEPSS GUI** | Windows (x86-64), Linux (Debian and Ubuntu, x86-64) and macOS (Apple Silicon), Java bundled |
+| **STEPSS in Python** | Windows (x86-64), Linux (x86-64) and macOS (Apple Silicon), Python 3 |
+| **Compiling your own models** | gfortran, GNU make and OpenBLAS (MSYS2 on Windows), as set up in the tabs above |
+
+The free version of RAMSES has limits on model size and cores, stated on the [License](/getting-started/license/#ramses-solver-license) page.

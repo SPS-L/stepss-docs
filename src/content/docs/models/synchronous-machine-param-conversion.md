@@ -18,9 +18,7 @@ Two details that break hand calculations against STEPSS:
 
 ---
 
-## Authoritative Field Order
-
-From the RAMSES source (`sync.f90`, `get_sync_mach`):
+## Field Order
 
 ```
 SYNC_MACH NAME BUS FP FQ P Q SNOM PNOM H D IBRATIO

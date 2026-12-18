@@ -214,10 +214,6 @@ where $H$ is the inertia constant (in s), $T_m$ the mechanical torque produced b
 
 The reference frame decides the angle equation only. The damping torque is $D(\omega - \omega_{coi})$ in both frames, where $\omega_{coi}$ is the centre-of-inertia speed of the island the machine belongs to (see [Reference Frames](/user-guide/reference-frames/)). $D$ stands for the damper windings that are not represented, so it acts on the speed of the machine relative to the rest of its island: it damps the oscillations between machines and leaves their common motion, which the governors and the loads determine, alone. In an island with an infinite bus $\omega_{coi} = 1$ pu, and the term is $D(\omega - 1)$.
 
-:::caution[Changed in RAMSES 3.88]
-Up to RAMSES 3.87 the damping torque was $D(\omega - 1)$ under `$OMEGA_REF SYN` and $D(\omega - \omega_{coi})$ under `$OMEGA_REF COI`, so the same data gave different results in the two frames. From 3.88 it is $D(\omega - \omega_{coi})$ in both. Time-domain results under `$OMEGA_REF SYN` change for any machine with $D \neq 0$ whenever the frequency of its island leaves nominal; results under `$OMEGA_REF COI`, and any case with $D = 0$ on all machines, are unchanged.
-:::
-
 The electromagnetic torque $T_e$ is:
 
 $$
@@ -422,7 +418,7 @@ Here the machine G of the [5-bus test system](/test-systems/5bus/), connected to
 
 For a detailed derivation of how STEPSS converts the `XT` standard parameters
 (reactances and open-circuit time constants) to the `RL` Park parameters
-(inductances and resistances), including the exact algorithm from the source,
+(inductances and resistances), including the exact algorithm,
 known conversion pitfalls when cross-checking against EMT simulators, and a
 reference Python implementation, see:
 

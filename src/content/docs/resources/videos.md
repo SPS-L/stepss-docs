@@ -7,9 +7,6 @@ Ten episodes, in order, from a clean machine to a full study. Each one is ten to
 fourteen minutes and is recorded against the current release, so what you see on
 screen is what you get when you install it.
 
-Every episode is also embedded on the page that owns its subject, so you can
-watch the relevant one where you are reading.
-
 :::note[About the narration]
 Narration uses a synthetic voice.
 :::

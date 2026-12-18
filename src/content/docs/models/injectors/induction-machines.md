@@ -7,7 +7,7 @@ Injector models for induction machines, used as motors or generators.
 
 The `INJEC` record these models are entered with, and the rules on model names, are on the [Injector Models](/models/injectors/) page.
 
-## INDMACH1 (`inj_indmach1`): Single-Cage Induction Machine
+## INDMACH1: Single-Cage Induction Machine
 
 ### Description
 
@@ -109,11 +109,11 @@ INJEC  INDMACH1  MTR1  BUS_MV
 
 ---
 
-## INDMACH2 (`inj_indmach2`): Double-Cage Induction Machine
+## INDMACH2: Double-Cage Induction Machine
 
 ### Description
 
-A double-cage (double-rotor-circuit) induction machine model following the Eurostag formulation. Two parallel rotor cages allow more accurate representation of the machine's impedance-vs-frequency characteristic, which is especially important for the starting transient. The model structure mirrors `inj_indmach1` but includes a second set of rotor flux states.
+A double-cage (double-rotor-circuit) induction machine model following the Eurostag formulation. Two parallel rotor cages allow more accurate representation of the machine's impedance-vs-frequency characteristic, which is especially important for the starting transient. The model structure mirrors `INDMACH1` but includes a second set of rotor flux states.
 
 <img src="/images/models/inj-indmach2-light.svg"
      alt="Double-cage induction machine block diagram. The structure is that of INDMACH1 with the rotor doubled: the stator equations give the machine currents, two rotor cages carry their own flux linkages, and the electromagnetic torque sums a contribution from each. The load torque is subtracted and the difference integrated through twice the inertia constant to give the rotor speed, which returns to the load torque and to both cages as slip."
@@ -134,7 +134,7 @@ where $L_A = L_m + L_2$ and $L_B = L_m + L_3$. The total electromagnetic torque 
 
 $$T_e = \frac{L_m}{L_A}\left(-\psi_{dr1} i_{xm} + \psi_{qr1} i_{ym}\right) + \frac{L_m}{L_B}\left(-\psi_{dr2} i_{xm} + \psi_{qr2} i_{ym}\right)$$
 
-The swing equation is identical to `inj_indmach1`.
+The swing equation is identical to `INDMACH1`.
 
 ### Parameters
 
@@ -207,21 +207,19 @@ INJEC  INDMACH2  MTR2  BUS_MV
 
 ---
 
-## INDM1 (`inj_INDM1`): Alternative Induction Machine
-
-The data-file model name is `INDM1` (or `inj_INDM1`).
+## INDM1: Alternative Induction Machine
 
 :::note
-Callable since 3.79. Earlier releases compiled this model under no name, so a data file referring to it was rejected. For built-in single-cage motors, use `INDMACH1` instead.
+For single-cage motors, `INDMACH1` is the usual choice.
 :::
 
 ### Description
 
-An alternative single-cage induction machine model that uses the `INI_indmach1` helper function for initialization. It is equivalent in physics to `inj_indmach1` but implements the equations using RAMSES `.txt`-style model syntax with explicit state initialization calls. This can simplify parameterization when the helper function's output is directly used.
+An alternative single-cage induction machine model, equivalent in physics to `INDMACH1` but with a different initialization: the shunt susceptance, the initial mechanical torque, the initial flux linkages and the rotor speed are computed from the parameters before the simulation starts.
 
 ### Scientific Description
 
-The model equations match those of [`inj_indmach1`](#indmach1-inj_indmach1-single-cage-induction-machine), whose block diagram applies here unchanged. The key distinction is the use of the `INI_indmach1` function at parameter-evaluation time to pre-compute $B_{\mathrm{sh}}$, $T_{m0}$, and the initial flux linkages and rotor speed, rather than solving the initialization system in Fortran. With $L_{ss} = L_{sr} + L_{ls}$ and $L_{rr} = L_{sr} + L_{lr}$, the rotor flux equations are:
+The model equations match those of [`INDMACH1`](#indmach1-single-cage-induction-machine), whose block diagram applies here unchanged. With $L_{ss} = L_{sr} + L_{ls}$ and $L_{rr} = L_{sr} + L_{lr}$, the rotor flux equations are:
 
 $$\frac{d\psi_{dr}}{dt} = 2\pi f_0 \left[ -\frac{R_R}{L_{rr}}\psi_{dr} + \frac{L_{SR} R_R}{L_{rr}} i_{ym} - (\omega - \omega_m)\psi_{qr} \right]$$
 

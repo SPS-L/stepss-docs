@@ -45,10 +45,7 @@ $GP_REFRESH_RATE time_interval(s) ;
 
 ### Gnuplot Invocation
 
-Accepted and ignored, so that settings files carrying it still load. The engine
-writes the observable file and the `.plt` script beside it and never runs
-Gnuplot; the STEPSS interfaces draw the curves themselves. Up to RAMSES 3.88,
-`T` piped the curves to Gnuplot.
+Accepted for compatibility, with no effect: the STEPSS interfaces draw the curves themselves.
 
 ```
 $CALL_GP T/F ;
@@ -173,7 +170,7 @@ $EIG_MAX_STATES Number ;
 
 Default: `5000`. The reduced state matrix is solved densely, so the peak
 workspace is roughly $10N_x^2$ doubles, about 2.0 GB at the default. Above the
-limit the analysis refuses and exits 78 rather than attempting the allocation.
+limit the analysis refuses to run.
 
 ### Participation Factor Floor
 
@@ -184,16 +181,7 @@ Floor below which a participation entry is not written to `<name>_pf.dat` by
 $PF_THRES Number ;
 ```
 
-Default: `1e-3`. This is a size guard rather than a parameter of the analysis,
-which is why it sits here beside `$EIG_MAX_STATES` and not on the `EIG` record.
-Participation is the one output quadratic in the state count, one row per
-(mode, state) pair, so at the `$EIG_MAX_STATES` default an unfloored file would
-be 25 million rows and roughly 2 GB.
-
-No mode can be emptied by it for any value below 1: each mode's column is
-normalised so its largest entry is exactly 1. Raise it to bound the file on a
-large system; lower it to see smaller entries. Which entries are worth reading
-is decided by whoever reads the file, not here.
+Default: `1e-3`. Its effect on the file is described under [`<name>_pf.dat`](/user-guide/eigenanalysis/#name_pfdat).
 
 ### Latency Settings
 
@@ -254,9 +242,7 @@ The branch flows reported as observables, shown in the run-time display, and rea
 $NB_THREADS Number ;
 ```
 
-:::note
-The free academic version is limited to **2 threads**.
-:::
+The free version is limited in the number of threads; see [License](/getting-started/license/#ramses-solver-license).
 
 ### Thread Distribution Strategy
 
@@ -274,7 +260,7 @@ $OMP STA/DYN/GUI chunk ;
 
 ## License
 
-Provide the licensee e-mail and the 64-character license key. A valid key unlocks the full version, removing the free-tier limit of 1000 buses:
+Provide the licensee e-mail and the 64-character license key. A valid key lifts the limits of the free version; [License](/getting-started/license/#requesting-a-commercial-license) says how to obtain one:
 
 ```
 $LICENSE email license_key ;

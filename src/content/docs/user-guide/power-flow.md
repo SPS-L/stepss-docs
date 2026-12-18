@@ -14,8 +14,6 @@ Helios is reached two ways, both reading the same data files:
 - **Run power flow** on the [Power Flow Simulation tab](/gui/interface/#power-flow-simulation) of STEPSS GUI, which carries the engine rather than asking you to download it;
 - `stepss.helios.HeliosSession` from Python, see [Power Flow with Helios](/python/helios/).
 
-A C API shared library (`libhelios_api`) exists underneath both, for embedding the engine in another tool.
-
 The power flow uses the following network records documented in [Network Modeling](/user-guide/network/): BUS, BUSDC, LINE, SWITCH, TRANSFO, TRFO, NRTP.
 
 The additional records specific to power flow computations are documented below.
@@ -308,7 +306,7 @@ Two outcomes are specific to AC-DC cases. Both end the solve as not converged an
 | `NO_DC_REGULATION` | A DC grid has no converter regulating its voltage: no constant-voltage converter, and every droop converter is inside its deadband or at `PMIN` or `PMAX` | `the DC grid containing BUSDC '<name>' has no converter regulating its voltage` |
 | `CONVERTER_INFEASIBLE` | A converter cannot deliver the `PDC` it must through its losses and station, or free converter powers form a ring | `ACDC '<name>' cannot deliver PDC = <p> MW: its losses and station allow at most <pmax> MW at the PCC voltage reached` (for the first cause) |
 
-In non-interactive use both exit with status `2`, see [Exit Status](#exit-status). In the C API, `helios_get_solver_status` returns `5` for `NO_DC_REGULATION` and `6` for `CONVERTER_INFEASIBLE`, and `helios_get_last_error` carries the message. A DC bus reports bus type `4` (DC). From Helios 1.7.0 the C API also reports each converter (`helios_get_converter_info`, `helios_get_converter_state` and `helios_copy_converter_outputs`), with the columns of the converter table.
+STEPSS GUI shows the status and the message in the Power Flow Simulation pane; from Python they are `pf.solver_status` and `pf.last_error`, see [AC/DC Converters](/python/helios/#acdc-converters).
 
 ### Example
 
@@ -322,9 +320,7 @@ ACDC C1 2 D1 60 -40 * * * * * * * * * * 1.103 0.887 4.371 2.885 345 0.0015 0.112
 ACDC C2 3 D2 0 * 1 * 1 * * * * * * * 1.103 0.887 4.371 2.885 345 0.0015 0.1121 0.0887 0.0001 0.16428 1 ;
 ```
 
-### Validation and Converting MatACDC Data
-
-The Helios AC-DC power flow is validated against MatACDC 1.0 (J. Beerten, KU Leuven) on its four published DC cases, run as published with converter stations, quadratic losses and droop: `case5_stagg_HVDCptp`, `case5_stagg_MTDCslack`, `case5_stagg_MTDCdroop` and `case24_ieee_rts1996_MTDC`. The largest differences are $9.1\times10^{-13}$ pu on AC, DC and converter-node voltages, $8.8\times10^{-11}$ degrees, $6.7\times10^{-12}$ MW and $1.2\times10^{-10}$ Mvar. The converted cases are listed under [Test Systems](/test-systems/#power-flow-benchmarks).
+### Importing MatACDC Cases
 
 A MatACDC case maps onto the ACDC record field by field:
 
@@ -421,10 +417,7 @@ A transformer cannot be controlled by both an LTC-V and a PSHIFT-P record.
 A detailed form with per-tap data (10 + 4k fields) is also accepted.
 
 :::caution[Records that are not supported]
-Two records of the historical Fortran engine are rejected with a hard error rather than silently ignored:
-
-- **`PSHIFT-I`** (current-controlled phase shifter): never adjusted by the old engine either, so nothing is lost by removing it from the data.
-- **`TURLIM`** (legacy active power limit record): use the 12/13-field GENER variant above, which carries PMIN, PMAX and PART.
+`PSHIFT-I` and `TURLIM` are not supported and are rejected with an error. For active power limits, use the 12/13-field GENER variant above, which carries PMIN, PMAX and PART.
 
 Records that are not part of the power-flow format at all (`SYNC_MACH`, `INJEC`, `DCTL`, and the rest of the dynamic data) are skipped with a warning, so a combined data file can be handed to the power flow unchanged.
 :::
@@ -526,33 +519,9 @@ Under normal convergence, $\varphi$ decreases at each iteration; an increase sig
 
 `$PLIM` only affects 12/13-field GENER records, the only ones that carry real active power limits.
 
-## Exit Status
+## Run Outcome
 
-In non-interactive use (`-t` command file mode and pipe mode), Helios reports the outcome of the run through its process exit status:
-
-| Exit | Meaning |
-|------|---------|
-| `0` | Converged, the results are usable |
-| `1` | Input or usage error: bad command file, unreadable data file, parse failure, unknown command |
-| `2` | The solve ran but did not converge: maximum iterations, divergence, a singular Jacobian, or one of the two [AC-DC outcomes](#solver-outcomes). Results may still have been written, but they are **not** a valid power-flow solution |
-
-Only `0` means the results can be trusted. Where a command file modifies the system and re-solves, the status reflects the final solve. The interactive TUI always exits `0`.
-
-Each non-interactive run also writes one machine-readable line to stderr:
-
-```
-helios: status: CONVERGED (2 iterations)
-helios: status: NOT_CONVERGED (max iterations)
-helios: status: NOT_CONVERGED (diverged)
-helios: status: NOT_CONVERGED (singular)
-helios: status: NOT_CONVERGED (no DC voltage regulation)
-helios: status: NOT_CONVERGED (converter power infeasible)
-helios: status: NOT_RUN
-```
-
-`NOT_RUN` means no solve was requested (for example `$NBITMA 0`), which exits `0`. Scripts should use the exit status and this line rather than parsing stdout.
-
-These values are shared with the Helios C API, where `HELIOS_OK` is `0` and `HELIOS_NOT_CONVERGED` is `2` (`1` is reserved and never returned by the API). `HELIOS_NOT_CONVERGED` is `2` from Helios 1.4.1 onward; in 1.3.0 and earlier it was `1`. The `stepss.helios.HeliosSession` wrapper exposes convergence as the boolean `pf.converged` and the `pf.solver_status` enum, neither of which is affected by the numbering.
+Only a converged run gives a valid power-flow solution. A run that reaches the maximum number of iterations, diverges, meets a singular Jacobian or ends in one of the two [AC-DC outcomes](#solver-outcomes) may still have written results, but they are not a solution. STEPSS GUI reports the status in the Power Flow Simulation pane and in the status bar; from Python, `pf.converged` and `pf.solver_status` give it, and a data or usage error raises `HeliosError`, see [Power Flow with Helios](/python/helios/).
 
 ## Record Sharing Between Power Flow and RAMSES
 
@@ -602,16 +571,14 @@ A **template** is an SVG file with placeholder codes typed into its text element
 | `%U` | generator | breaker status, blank or `X` |
 
 :::caution[Codes that are not supported]
-`%I` and `%M` through `%Q` are recognised but not implemented: they need zone and sensitivity data the model does not carry, and render as the literal word `unknown`. They are documented here, not omitted, so that a code written into a template by mistake has something explaining the `unknown` it produces rather than nothing.
+`%I` and `%M` through `%Q` are recognised but not implemented, and render as the literal word `unknown`.
 :::
 
 Every **Run power flow** in the GUI runs this substitution; from Python, `pf.write_diagram('template.svg', 'diagram.svg')` does the same, see [Power Flow with Helios](/python/helios/).
 
 ### In STEPSS GUI
 
-The template is an optional third slot on the *System Data* tab, alongside the data and disturbance files (the disturbance file on that tab is optional too, which is what makes a power-flow-only case a normal thing to load). Its button opens the named file in the platform's default SVG viewer or editor, for authoring or checking placeholders.
-
-Every **Run Power Flow** renders the template with the solved values and opens the result in a window of its own. Each run opens a new window, offset from the last one, so two runs can be compared side by side. The window offers Fit, Zoom in and Zoom out as buttons; the wheel zooms anchored at the pointer; dragging pans; double-click returns to Fit; and Save as PNG and Save as SVG save the result. Save as PNG saves the whole diagram, not only what is currently in view. A run that does not converge still opens a window, with a banner carrying the same status the main window's status bar shows.
+The template goes in the one-line diagram slot of the *System Data* tab, whose button opens the file in the platform's default SVG viewer or editor. Every **Run power flow** opens the rendered diagram in a window of its own, described under [The Interface](/gui/interface/#power-flow-simulation).
 
 **Worked example:** [SPS-L/stepss-6-bus-MG](https://github.com/SPS-L/stepss-6-bus-MG), bundled in STEPSS GUI under *File > Open Examples*, ships `6bus.svg`, a template carrying these placeholder codes; Run Power Flow fills it in with the solved voltages, angles and flows.
 

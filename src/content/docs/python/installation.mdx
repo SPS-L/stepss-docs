@@ -5,9 +5,7 @@ description: Installing stepss and its dependencies
 
 import { Tabs, TabItem, Steps, Aside } from '@astrojs/starlight/components';
 
-stepss is a Python interface to the RAMSES dynamic simulator and the Helios AC power-flow engine, enabling users to define test cases, run simulations, extract results, and perform post-processing, all within Python scripts or Jupyter notebooks.
-
-stepss supports Windows, Linux, and macOS, for both dynamic simulation and the bundled [Helios power-flow engine](/python/helios/), and integrates with standard scientific Python libraries (NumPy, SciPy, Matplotlib).
+This page installs `stepss` and checks that it imports. The platforms it runs on are listed under [Platform Support](/getting-started/installation/#platform-support).
 
 ## Installation
 
@@ -25,20 +23,12 @@ For a minimal installation (no plotting or notebook support):
 pip install stepss
 ```
 
-### Version numbers
+### Choosing a version
 
-A stepss version is the bundled RAMSES version, optionally followed by a
-counter: version `3.59` carries RAMSES 3.59. The counter is appended when
-stepss is released without a new RAMSES behind it, so a `3.59.1` would bundle
-RAMSES 3.59 as well. A new RAMSES release restarts the sequence with a bare
-version.
-
-`stepss` on PyPI starts at `3.59`; nothing below that can be installed.
-
-To pin an engine version, pin the matching stepss release:
+A `stepss` version names the RAMSES release it bundles, see [Releases](/resources/releases/#what-the-version-number-means). To pin an engine version, pin the matching release:
 
 ```bash
-pip install "stepss~=3.59.0"    # any 3.59.x, all bundling RAMSES 3.59
+pip install "stepss~=4.00.0"    # any 4.00.x, all bundling RAMSES 4.00
 ```
 
 Check what an installed copy carries:
@@ -47,7 +37,6 @@ Check what an installed copy carries:
 import stepss
 print(stepss.__version__, stepss.__ramses_version__, stepss.__helios_version__)
 ```
-
 
 ## Linux System Prerequisites
 
@@ -77,50 +66,7 @@ brew install gcc openblas
 
 These provide the `libgfortran`, `libgomp`, and `libopenblas` dylibs that the bundled arm64 binaries link against. Intel Macs are not supported.
 
-## Run-time observables
-
-`case.addRunObs(...)` asks the engine to record chosen quantities while a
-simulation runs, and RAMSES writes them to a curve file as it goes. Nothing has
-to be installed for this.
-
-The file is plain text, with a `#` header naming the columns and time in column
-one, so any reader takes it:
-
-```python
-import numpy as np
-data = np.loadtxt('temp_display.cur')
-```
-
-## Live plotting
-
-`stepss.monitor` plots chosen quantities *while* the simulation runs, one panel
-per observable:
-
-```python
-import stepss
-
-ram = stepss.sim()
-case = stepss.cfg('cmd.txt')
-ram.execSim(case, 0.0)                  # initialise, paused at t = 0
-
-mon = stepss.monitor(ram, ['BV 4044', 'MS g6'])
-curves = mon.run(step=0.5)              # run to the end of the scenario
-```
-
-It polls the engine in process and draws with matplotlib, which pip installs
-with the package, so nothing further is needed. The
-[API reference](/python/api-reference/) lists the descriptor vocabulary and the
-rest of the methods.
-
-## Platform Support
-
-| Platform | Library | Notes |
-|----------|---------|-------|
-| **Windows** | `ramses.dll` | Primary platform, full support |
-| **Linux** | `ramses.so` | Full support (requires the [system libraries above](#linux-system-prerequisites)) |
-| **macOS** | `ramses.so` | Apple Silicon (arm64) only; requires the [Homebrew runtimes above](#macos-system-prerequisites) |
-
 ## Next Steps
 
 - [API Reference](/python/api-reference/), Full API documentation
-- [Examples](/python/examples/), Practical usage examples
+- [Examples](/python/examples/), Practical usage examples, including live plotting

@@ -3,24 +3,9 @@ title: Exciter Models
 description: Excitation system, stabilizer and limiter models available in RAMSES
 ---
 
-RAMSES excitation models cover the excitation systems of IEEE Std 421.5-2016 with its stabilizers and limiters, and a set of simpler and generic regulators. The IEEE models are written in the CODEGEN language and compiled into Fortran; the basic and generic ones are implemented directly in Fortran.
+RAMSES excitation models cover the excitation systems of IEEE Std 421.5-2016 with its stabilizers and limiters, and a set of simpler and generic regulators.
 
-:::note[Usage in Dynamic Data Files]
-Exciter models in RAMSES are defined as sub-records within a `SYNC_MACH` block using the `EXC` keyword, followed by the model name and its parameters. They are not standalone records. The `EXC` line appears after the machine parameters and before the `TOR` (torque/governor) line. The entire block ends with a single `;` after the `TOR` record.
-
-```
-SYNC_MACH name bus FP FQ P Q SNOM Pnom H D IBRATIO
-                    XT  Xl  Xd  X'd  X"d  Xq  X'q  X"q  m  n  Ra  T'do  T"do  T'qo  T"qo
-              EXC model_name  param1  param2  ...
-              [PSS model_name  param1  param2  ...]
-              [OEL model_name  param1  param2  ...]
-              [UEL model_name  param1  param2  ...]
-              [SCL model_name  param1  param2  ...]
-              TOR model_name  param1  param2  ... ;
-```
-
-RAMSES adds the `exc_` prefix to the model name automatically, so both `AC1C` and `exc_AC1C` are accepted. Which names exist, and since which release, is stated once, on the [Model Index](/models/#exciters).
-:::
+An exciter is the `EXC` line of a `SYNC_MACH` record, and its stabilizer and limiters are the optional `PSS`, `OEL`, `UEL` and `SCL` lines after it; [Dynamic Data Records](/user-guide/dynamic-models/#synchronous-machines) gives the record. The [Model Index](/models/#exciters) lists every name.
 
 ## Stabilizer and limiter slots
 
@@ -65,10 +50,10 @@ The models are documented by family, one page each.
 | [IEEE AC Exciters](/models/exciters/ieee-ac/) | [`AC1C`](/models/exciters/ieee-ac/#ac1c), [`AC2C`](/models/exciters/ieee-ac/#ac2c), [`AC3C`](/models/exciters/ieee-ac/#ac3c), [`AC4C`](/models/exciters/ieee-ac/#ac4c), [`AC5C`](/models/exciters/ieee-ac/#ac5c), [`AC6C`](/models/exciters/ieee-ac/#ac6c), [`AC7C`](/models/exciters/ieee-ac/#ac7c), [`AC8C`](/models/exciters/ieee-ac/#ac8c), [`AC9C`](/models/exciters/ieee-ac/#ac9c), [`AC10C`](/models/exciters/ieee-ac/#ac10c), [`AC11C`](/models/exciters/ieee-ac/#ac11c) |
 | [IEEE ST Exciters](/models/exciters/ieee-st/) | [`ST1C`](/models/exciters/ieee-st/#st1c), [`ST2C`](/models/exciters/ieee-st/#st2c), [`ST3C`](/models/exciters/ieee-st/#st3c), [`ST4C`](/models/exciters/ieee-st/#st4c), [`ST5C`](/models/exciters/ieee-st/#st5c), [`ST6C`](/models/exciters/ieee-st/#st6c), [`ST7C`](/models/exciters/ieee-st/#st7c), [`ST8C`](/models/exciters/ieee-st/#st8c), [`ST9C`](/models/exciters/ieee-st/#st9c), [`ST10C`](/models/exciters/ieee-st/#st10c) |
 | [Stabilizers and Limiters](/models/exciters/stabilizers-limiters/) | the models of the four slots above |
-| [Basic Exciters](/models/exciters/basic/) | [`CONSTANT`](/models/exciters/basic/#constant-exc_constant) |
-| [Generic Exciters](/models/exciters/generic/) | [`GENERIC1`](/models/exciters/generic/#generic1-exc_generic1), [`AVR_DG`](/models/exciters/generic/#avr_dg-exc_avr_dg), [`GENERIC2`](/models/exciters/generic/#generic2-exc_generic2) |
+| [Basic Exciters](/models/exciters/basic/) | [`CONSTANT`](/models/exciters/basic/#constant) |
+| [Generic Exciters](/models/exciters/generic/) | [`GENERIC1`](/models/exciters/generic/#generic1), [`AVR_DG`](/models/exciters/generic/#avr_dg), [`GENERIC2`](/models/exciters/generic/#generic2) |
 
-The IEEE models are named as in the standard. Where IEEE Std 421.5-2016 supersedes an earlier model (AC1A by AC1C, ST1A by ST1C, PSS2B by PSS2C and so on), RAMSES provides only the current one, and the section of each model gives the settings that make it reproduce the model it supersedes. The superseded names are refused; [Names Removed in 4.00](/models/#names-removed-in-400) lists them with their replacements.
+The IEEE models are named as in the standard. Where IEEE Std 421.5-2016 supersedes an earlier model (AC1A by AC1C, ST1A by ST1C, PSS2B by PSS2C and so on), the section of the current model gives the settings that make it reproduce the earlier one.
 
 ## See Also
 

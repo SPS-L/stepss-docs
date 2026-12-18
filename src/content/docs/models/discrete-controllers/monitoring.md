@@ -5,7 +5,7 @@ description: Discrete controllers that monitor speed and voltage and stop or ann
 
 The `DCTL` record these models are entered with, and the rules on model names, are on the [Discrete Controller Models](/models/discrete-controllers/) page.
 
-## SIM_MINMAXSPEED (`dctl_sim_minmaxspeed`): Speed Monitoring (Min/Max)
+## SIM_MINMAXSPEED: Speed Monitoring (Min/Max)
 
 ### Description
 
@@ -24,14 +24,14 @@ $$
 
 ### Parameters
 
-| Field | Working variable | Description |
-|-------|-----------------|-------------|
-| `omega_max` | `w(1)` | Upper speed limit (pu) |
-| `omega_min` | `w(2)` | Lower speed limit (pu) |
-| `deadtime` | `w(3)` | Deadtime before action (s) |
-| `stop_sim` | `w(4)` | 1 = stop simulation on violation, 0 = warn only |
+| Field | Description |
+|-------|-------------|
+| `omega_max` | Upper speed limit (pu) |
+| `omega_min` | Lower speed limit (pu) |
+| `deadtime` | Deadtime before action (s) |
+| `stop_sim` | 1 = stop simulation on violation, 0 = warn only |
 
-4 fields required. Internal: `w(5)` = last violation time.
+4 fields required.
 
 Parameter names exported: `SPEEDMIN`, `SPEEDMAX`, `DEADTIME`.
 
@@ -57,11 +57,11 @@ DCTL  SIM_MINMAXSPEED  SPEEDMON
 
 ---
 
-## SIM_MINMAXVOLT (`dctl_sim_minmaxvolt`): Voltage Monitoring (Min/Max)
+## SIM_MINMAXVOLT: Voltage Monitoring (Min/Max)
 
 ### Description
 
-Analogous to `dctl_sim_minmaxspeed` but for **bus voltages**. The controller scans all buses and checks whether any voltage violates the specified bounds. If the violation persists for longer than the deadtime, a warning is logged or the simulation is terminated.
+Analogous to `SIM_MINMAXSPEED` but for **bus voltages**. The controller scans all buses and checks whether any voltage violates the specified bounds. If the violation persists for longer than the deadtime, a warning is logged or the simulation is terminated.
 
 ### Logic Description
 
@@ -74,14 +74,14 @@ $$
 
 ### Parameters
 
-| Field | Working variable | Description |
-|-------|-----------------|-------------|
-| `V_max` | `w(1)` | Upper voltage limit (pu) |
-| `V_min` | `w(2)` | Lower voltage limit (pu) |
-| `deadtime` | `w(3)` | Deadtime before action (s) |
-| `stop_sim` | `w(4)` | 1 = stop on violation, 0 = warn only |
+| Field | Description |
+|-------|-------------|
+| `V_max` | Upper voltage limit (pu) |
+| `V_min` | Lower voltage limit (pu) |
+| `deadtime` | Deadtime before action (s) |
+| `stop_sim` | 1 = stop on violation, 0 = warn only |
 
-4 fields required. Internal: `w(5)` = last violation time.
+4 fields required.
 
 Parameter names exported: `VMIN`, `VMAX`, `DEADTIME`.
 
@@ -107,9 +107,7 @@ DCTL  SIM_MINMAXVOLT  VOLTMON
 
 ---
 
-## VOLT_VAR (`dctl_voltage_variability`): Voltage Variability Monitor
-
-The data-file model name is `VOLT_VAR`.
+## VOLT_VAR: Voltage Variability Monitor
 
 ### Description
 
@@ -130,7 +128,7 @@ The controller accumulates per-bus variances and a system-wide sum.
 | `aver_time_window` | Averaging time window (s) for EMA computation |
 | `nb_list` | Number of buses to monitor (bus names follow in subsequent RAMSES data records) |
 
-2 fields required. Only one `VOLT_VAR` controller may exist per simulation. Parameters are stored in module-level variables (`volt_var_mod`) rather than `w(*)`.
+2 fields required. Only one `VOLT_VAR` controller may exist per simulation. 
 
 ### Usage Example
 

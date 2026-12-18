@@ -190,9 +190,8 @@ A keyword is read all-uppercase or all-lowercase, so `Bus` is neither and is
 rejected. Dynamic loads are injectors and belong under `INJEC`; `IMPLOAD` is
 for the impedance loads alone.
 
-DYNGRAPH lists three of these categories under other names: `IMPLOAD` appears
-as `LOAD`, `INJEC` as `INJ` and `TWOP` as `LINK`. Those spellings belong to the
-listing, not to this file.
+The curve picker lists three of these categories under other names: `IMPLOAD` appears
+as `LOAD`, `INJEC` as `INJ` and `TWOP` as `LINK`. Write the keywords above in this file.
 
 :::caution
 An unknown keyword, and a name matching no equipment in the case, are both
@@ -216,9 +215,7 @@ recorded numbers mean:
 The suffix does not change how many values are recorded, only what they are.
 
 :::caution
-`BUS-REC *` does not do what it reads like. The wildcard sets polar coordinates
-outright and never looks at the suffix, so rectangular coordinates have to be
-asked for one bus at a time. `BRANCH-CUR *` has no such problem and is honoured.
+`BUS-REC *` records polar coordinates for every bus; rectangular coordinates have to be asked for one bus at a time. `BRANCH-CUR *` records currents for every branch.
 :::
 
 ### Comments and an example
@@ -240,188 +237,7 @@ trajectory without a header, and nothing is recorded.
 
 ## Scenario File (`.cfg`)
 
-A scenario file records **which files a case is made of**, not what is in them.
-STEPSS GUI writes one with **File > Save configuration** and reads it back with
-**Load configuration**, so a case set up once reopens in two clicks. It is a
-plain text file and is meant to be writable by hand or by a script.
-
-It carries exactly what the two engines are told to read: the ten system data
-rows, the disturbance file, the one-line diagram, the observables file, the
-three run-time observable rows, and the four recording checkboxes. Nothing
-else, and what is left out is left out on purpose; see [What the file
-deliberately does not carry](#what-the-file-deliberately-does-not-carry).
-
-### Syntax
-
-`key = value`, one per line, UTF-8, with `#` starting a comment line. Blank
-lines are ignored. A key that appears twice keeps the last value.
-
-Values are read with Java's properties parser, so a hand-written file has three
-rules to respect:
-
-- `=` and `:` both separate a key from its value. A key containing either must
-  escape it; no key defined below does.
-- `#` and `!` start a comment only at the beginning of a line.
-- A backslash escapes: write `\\` for a literal backslash, and `\t`, `\n`,
-  `\r`, `\f` for the control characters. A **leading** space in a value must
-  be written `\ `; spaces anywhere else are literal, which is why
-  `runtime.1.type = Bus Voltage` needs no quoting.
-
-Windows paths are the case that bites: write `C:/cases/lf.dat` or
-`C:\\cases\\lf.dat`, never `C:\cases\lf.dat`.
-
-### Keys
-
-**`stepss.format` is the only mandatory key.** Without it the file is refused
-outright, and no other key in it is read. Every other key is optional *to the
-loader*: an absent key means an empty field or a cleared tick, and the load
-still succeeds. Whether the scenario that comes back can be **run** is a
-separate question, answered under [What a runnable scenario
-needs](#what-a-runnable-scenario-needs).
-
-| Key | Required | Value |
-|---|---|---|
-| `stepss.format` | **Yes** | Format number. **`1`** today |
-| `data.1` … `data.10` | To run | The ten system data rows, in order. Empty rows are not written |
-| `disturbance` | To simulate | The disturbance `.dst` |
-| `observables.file` | If recording | The [observables file](#observables-file) |
-| `diagram` | No | The annotated one-line diagram SVG |
-| `runtime.1.type` … `runtime.3.type` | No | Run-time plot row: the observable type, **by its label** (see below) |
-| `runtime.1.name` … `runtime.3.name` | No | Run-time plot row: the bus, machine, branch or injector name |
-| `record.trajectory` | No | `true` to write the output trajectory (`output.trj`) |
-| `record.continuous` | No | `true` to write the continuous trace (`cont.trace`) |
-| `record.discrete` | No | `true` to write the discrete trace (`disc.trace`) |
-| `record.init` | No | `true` to write the initialisation trace (`init.trace`) |
-
-The four `record.*` keys default to `false`, so a file that omits them loads
-with all four ticks cleared and the run writes nothing but its log. The three
-`runtime.N` rows default to empty, which is a row that plots nothing; a type
-with no name, or a name with no type, is an incomplete row rather than an
-error, and it is simply not plotted.
-
-Booleans are `true` or `false`. Anything else is reported and the field is left
-at its default.
-
-`runtime.N.type` stores the **label** shown in the dropdown, not a code: one of
-`Bus Voltage`, `Machine Speed`, `Omega-delta of machine`, `Active power-delta
-of machine`, `Center of Inertia`, `Wall Time`, `Injector solutions`,
-`Latency`, `Branch Active Power Origin`, `Branch Active Power
-Extremity`, `Branch Reactive Power Origin`, `Branch Reactive Power Extremity`,
-`Injector Observable`, `Two-port injector Observable`. A label this build does
-not know is reported and that row is left empty.
-
-### What a runnable scenario needs
-
-Loading is tolerant; running is not. These are checked when you press **Run**,
-not when the file is loaded, so a `.cfg` missing one of them loads without a
-word and then refuses to start:
-
-- **At least one `data.N`.** Both the dynamic simulation and the power flow
-  refuse a case with no system data at all.
-- **`disturbance`, to simulate.** A dynamic run needs one; a power flow does
-  not. The `.dst` must also end in a `STOP` record, which is checked when the
-  run starts rather than when the path is set, because the file can be edited
-  in between.
-- **`observables.file`, whenever `record.trajectory` is `true`.** The
-  trajectory needs something to say which quantities it should contain. Setting
-  `record.trajectory = true` with no observables file is the one combination
-  that is refused outright.
-
-`diagram` is needed only by the power flow's one-line diagram output, and only
-when it is set; an unreadable template stops that run, an absent one does not.
-
-### What the file deliberately does not carry
-
-A scenario records **which files a case is made of**, and nothing about the
-session it was saved in. Absent by design, not by omission:
-
-- **The Analysis tab's small-signal parameters**, the working directory and the
-  window geometry. A run does not depend on them.
-- **Show observable dialog**, and the eight picker lists behind it. The lists
-  are session state that no `.cfg` has ever carried, so saving the tick alone
-  restored a choice whose other half was gone: the tab came back ticked over
-  eight empty lists. The tick is left exactly as you set it when a
-  configuration is loaded.
-
-Two key names retired with that last change. A file saved by STEPSS 3.81 or
-earlier may carry them, and both now get one sentence in the load report and
-are otherwise ignored:
-
-| Retired key | What happened to it |
-|---|---|
-| `record.dump` | Renamed `record.init`, matching the `init.trace` it writes |
-| `observables.wizard` | Dropped; see above |
-
-Nothing else about such a file is affected, and re-saving the scenario writes
-it without them.
-
-### Paths
-
-**A path inside the `.cfg`'s own folder is stored relative to it, with forward
-slashes on every platform.** Anything outside that folder is stored absolute.
-Relative paths are resolved against the `.cfg`'s directory, never against the
-working directory, and never leave the file: everything downstream of a load
-sees an absolute path.
-
-That rule is what makes a case folder portable. Keep the `.cfg` beside the data
-it names and the whole folder can be moved, copied or sent to a colleague. A
-path that would need `..` to express is stored absolute instead, so a file
-outside the folder is never silently repointed at a different one after a move.
-
-### Example
-
-A Kundur two-area case, saved beside its data:
-
-```ini
-# STEPSS scenario. Save configuration wrote this; Load configuration reads it.
-# Paths inside this file's own directory are stored relative to it, so the
-# folder can be moved or copied whole. Everything else is absolute.
-# Saved by STEPSS 3.81
-
-stepss.format = 1
-
-# System data
-data.1 = lf.dat
-data.2 = dyn.dat
-data.3 = solveroptions.dat
-disturbance = disturb.dst
-diagram = kundur.svg
-
-# Observables
-observables.file = obs.dat
-runtime.1.type = Bus Voltage
-runtime.1.name = 9
-runtime.2.type = Machine Speed
-runtime.2.name = G1
-runtime.3.type = 
-runtime.3.name = 
-
-# Recording
-record.trajectory = true
-record.continuous = false
-record.discrete = false
-record.init = false
-```
-
-The section comments and the blank lines are for the reader. Nothing depends on
-them and a file without them loads identically.
-
-### What a loader should do with a bad file
-
-Loading is deliberately tolerant, and a hand-written file benefits from the same
-rule: **apply every key you understand and report the rest**, rather than
-refusing the file over one bad line. A key nobody knows, a boolean that is not
-a boolean, an observable label that has been retired, a file that has since been
-deleted: each is one sentence to the user, and the rest of the scenario still
-loads.
-
-Only three things are fatal, and all three are about the format number:
-
-| `stepss.format` | Outcome |
-|---|---|
-| Absent | Refused, as not being a scenario file |
-| Not a number | Refused, as not being a scenario file |
-| Higher than this build reads | Refused, naming the version needed |
+STEPSS GUI saves the list of files a case is made of in a scenario file, described on its own page: [Scenario File](/gui/scenario-file/).
 
 ## Next Steps
 

@@ -8,8 +8,8 @@ RAMSES_DIR is a checkout of stepss-ramses. For every model listed in PAGES the
 script reads models/<kind>/ieee/<kind>_<NAME>.txt, the CODEGEN source RAMSES is
 built from, and writes one section: what the model is (the header comments of
 the source), the record, the parameter table with units and sample data, the
-settings that make it reproduce the model it supersedes, and the source itself,
-shown and downloadable. Everything but the sample data and the equivalence
+settings that make it reproduce the model it supersedes, and a download link
+to the source. Everything but the sample data and the equivalence
 settings comes from the source, so the pages follow the implementation.
 
 The sample data of the exciters and governors are the data sets of the RAMSES
@@ -40,24 +40,37 @@ H1_NOTE = ("The stabilizer data of Annex H were tuned for the synchronous genera
            "1.2 pu, Ra = 0.004 pu. Like every sample set of the standard, they are an example of one application "
            "and not typical values; a stabilizer in particular has to be tuned for the machine it serves.")
 
+# Sentences that the model sources repeat; each page intro states them once instead.
+COMMON_SENTENCES = [
+    "Stabilizer and limiters come from the PSS, OEL, UEL and SCL slots of SYNC_MACH.",
+    "The stabilizer output enters the voltage error.",
+    "A lead-lag with a lag time constant below 0.005 s is a gain.",
+]
+
+EXC_INTRO = (" The stabilizer and the limiters are entered in the `PSS`, `OEL`, `UEL` and `SCL` slots of the "
+             "`SYNC_MACH` record (see [Exciter Models](/models/exciters/#stabilizer-and-limiter-slots)), and the "
+             "stabilizer output enters the voltage error. A lead-lag with a lag time constant below 0.005 s acts "
+             "as a gain. The sample data of IEEE Std 421.5-2016 are an example of one application, not typical "
+             "values.")
+
 # ------------------------------------------------------------------ pages
 
 PAGES = {
     "exciters/ieee-dc": dict(
         title="IEEE DC Exciters",
         description="The IEEE Std 421.5-2016 dc commutator exciters DC1C, DC2C, DC3A and DC4C in RAMSES",
-        intro="The dc commutator exciters of IEEE Std 421.5-2016.",
+        intro="The dc commutator exciters of IEEE Std 421.5-2016." + EXC_INTRO,
         kind="exc", models=["DC1C", "DC2C", "DC3A", "DC4C"]),
     "exciters/ieee-ac": dict(
         title="IEEE AC Exciters",
         description="The IEEE Std 421.5-2016 alternator-supplied exciters AC1C to AC11C in RAMSES",
-        intro="The alternator-supplied rectifier exciters of IEEE Std 421.5-2016.",
+        intro="The alternator-supplied rectifier exciters of IEEE Std 421.5-2016." + EXC_INTRO,
         kind="exc", models=["AC1C", "AC2C", "AC3C", "AC4C", "AC5C", "AC6C", "AC7C", "AC8C", "AC9C", "AC10C",
                             "AC11C"]),
     "exciters/ieee-st": dict(
         title="IEEE ST Exciters",
         description="The IEEE Std 421.5-2016 static exciters ST1C to ST10C in RAMSES",
-        intro="The static exciters of IEEE Std 421.5-2016.",
+        intro="The static exciters of IEEE Std 421.5-2016." + EXC_INTRO,
         kind="exc", models=["ST1C", "ST2C", "ST3C", "ST4C", "ST5C", "ST6C", "ST7C", "ST8C", "ST9C", "ST10C"]),
     "exciters/stabilizers-limiters": dict(
         title="Stabilizers and Limiters",
@@ -67,7 +80,8 @@ PAGES = {
               "limiters of IEEE Std 421.5-2016. Each is a "
               "model of its own, entered in the `PSS`, `OEL`, `UEL` or `SCL` slot of a `SYNC_MACH` record; the "
               "exciter decides where its output enters, through its location selectors (see "
-              "[Exciter Models](/models/exciters/#stabilizer-and-limiter-slots)).",
+              "[Exciter Models](/models/exciters/#stabilizer-and-limiter-slots)). The sample data of IEEE Std "
+              "421.5-2016 are an example of one application, not typical values.",
         kind=None, models=["PSS1A", "PSS2C", "PSS3C", "PSS4C", "PSS5C", "PSS6C", "PSS7C", "OEL2C", "OEL3C",
                            "OEL4C", "UEL1", "UEL2C", "SCL1C", "SCL2C"]),
     "governors/ieee-steam": dict(
@@ -515,7 +529,12 @@ def section(name, kind, ramses, exc_env, tor_env):
         out.append("")
 
     for p in rest:
-        out += [esc(user_text(p)), ""]
+        text = user_text(p)
+        for common in COMMON_SENTENCES:
+            text = text.replace(common, "").strip()
+        text = re.sub(r"  +", " ", text)
+        if text:
+            out += [esc(text), ""]
 
     out += ["### Record", "", "```", record_block(KEYWORD[kind], name, names), "```", ""]
 
@@ -560,8 +579,7 @@ def section(name, kind, ramses, exc_env, tor_env):
             out += ["Sample data: %s" % sets[0][1], ""]
         else:
             what = "The sample data come" if len(sets) == 1 else "The sample sets come"
-            out += ["%s from IEEE Std 421.5-2016. They are an example of one application, not typical "
-                    "values." % what, ""]
+            out += ["%s from IEEE Std 421.5-2016." % what, ""]
             kinds = [set_kind(label) for _, label in sets]
             if len(sets) > 1 and all(kinds):
                 out += ["- Set %d: %s" % (i + 1, k) for i, k in enumerate(kinds)]
@@ -570,17 +588,13 @@ def section(name, kind, ramses, exc_env, tor_env):
     if name in EQUIV:
         old, clause, how = EQUIV[name]
         out += ["### %s data" % old, "",
-                "%s supersedes %s, which RAMSES does not provide. Data written for %s are entered as %s with %s."
+                "%s supersedes %s. Data written for %s are entered as %s with %s."
                 % (name, old, old, name, how), ""]
 
     os.makedirs(os.path.join(DOWNLOADS, kind), exist_ok=True)
     shutil.copyfile(path, os.path.join(DOWNLOADS, kind, fname))
     out += ["### Source", "",
-            "The model is written in the CODEGEN language and compiled into RAMSES: "
-            "[download `%s`](/downloads/models/%s/%s)." % (fname, kind, fname), "",
-            "<details>", "<summary><code>%s</code></summary>" % fname, "", "```text"]
-    out += open(path).read().rstrip("\n").splitlines()
-    out += ["```", "", "</details>", ""]
+            "Model description: [download `%s`](/downloads/models/%s/%s)." % (fname, kind, fname), ""]
     return out
 
 

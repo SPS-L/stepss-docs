@@ -5,34 +5,23 @@ description: The CONSTANT excitation model in RAMSES
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-The simplest excitation model: a constant field voltage. `CONSTANT` is built in and written in uppercase with no prefix. The first-order regulator `1ST_ORDER` and the Kundur regulator `kundur` were removed in RAMSES 4.00; `AC4C` and `ST1C` with `PSS1A` replace them (see [Names Removed in 4.00](/models/#names-removed-in-400)).
+The simplest excitation model: a constant field voltage.
 
 The `EXC` sub-record these models are entered with, and the table of IEEE model variants, are on the [Exciter Models](/models/exciters/) page.
 
-## CONSTANT (`exc_constant`)
-
-The data-file model name is `CONSTANT`.
+## CONSTANT
 
 ### Scientific Description
 
-The `exc_constant` model provides a **constant field voltage** source. The field voltage $V_f$ is fixed at its load-flow initialisation value and does not respond to any input:
+The `CONSTANT` model provides a **constant field voltage** source. The field voltage $V_f$ is fixed at its load-flow initialisation value and does not respond to any input:
 
 $$
 V_f(t) = V_{f0} \quad \forall t
 $$
 
-The single algebraic state satisfies:
-
-$$
-f(1) = x(1) - V_{f0} = 0
-$$
-
 This model is useful for open-loop tests, for machines that are not equipped with a voltage regulator, or as a placeholder during model development.
 
-**Implementation details (from Fortran source):**
-- `nbxvar = 1`, `nbzvar = 0`, `nbdata = 0`
-- One additional parameter: `prm(1) = Vf0` (set at initialisation from the load-flow field voltage)
-- Observables: `vf`, `if`
+**Observables:** `vf`, `if`.
 
 ### Parameters
 
@@ -103,6 +92,5 @@ TOR  CONSTANT
 <TabItem label="Notes">
 - No parameters need to be supplied; the model self-initialises to the load-flow $V_f$ value.
 - Useful for simulation of machines operating in manual excitation mode.
-- The model name in the data file is `CONSTANT` (not `exc_constant`).
 </TabItem>
 </Tabs>

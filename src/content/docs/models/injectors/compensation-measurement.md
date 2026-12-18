@@ -7,9 +7,7 @@ Two injector models that are neither loads nor generators: a static var compensa
 
 The `INJEC` record these models are entered with, and the rules on model names, are on the [Injector Models](/models/injectors/) page.
 
-## SVC_GENERIC1 (`inj_svc_generic1`): Generic Static Var Compensator
-
-The data-file model name is `SVC_GENERIC1`. It takes no prefix.
+## SVC_GENERIC1: Generic Static Var Compensator
 
 ### Description
 
@@ -72,9 +70,7 @@ One additional parameter is computed at initialisation:
 
 ---
 
-## PMU (`inj_PMU`): Phasor Measurement Unit
-
-The data-file model name is `PMU` (or `inj_PMU`).
+## PMU: Phasor Measurement Unit
 
 ### Description
 

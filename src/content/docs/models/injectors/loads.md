@@ -7,7 +7,7 @@ Injector models for loads (exponential, restorative, constant power, variable fr
 
 The `INJEC` record these models are entered with, and the rules on model names, are on the [Injector Models](/models/injectors/) page.
 
-## LOAD (`inj_load`): Exponential Recovery Load
+## LOAD: Exponential Recovery Load
 
 ### Description
 
@@ -107,7 +107,7 @@ INJEC  LOAD  LOAD1  BUS1
 
 ---
 
-## vfd_load (`inj_vfd_load`): Variable Frequency Drive Load
+## vfd_load: Variable Frequency Drive Load
 
 ### Description
 
@@ -223,7 +223,7 @@ INJEC  vfd_load  VFD1  BUS_IND
 
 ---
 
-## RESTLD (`inj_restld`): Restorative Load
+## RESTLD: Restorative Load
 
 ### Description
 
@@ -315,7 +315,7 @@ INJEC  RESTLD  RESTLD1  BUS2
 
 ---
 
-## PQ (`inj_PQ`): Constant PQ Load
+## PQ: Constant PQ Load
 
 ### Description
 
@@ -378,7 +378,7 @@ INJEC  inj_PQ  LOAD_PQ  BUS3
 
 ---
 
-## THEVEQ (`inj_theveq`): Thévenin Equivalent
+## THEVEQ: Thévenin Equivalent
 
 ### Description
 

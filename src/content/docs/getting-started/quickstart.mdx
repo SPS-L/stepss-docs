@@ -5,26 +5,18 @@ description: Run your first STEPSS simulation
 
 import { Tabs, TabItem, Steps } from '@astrojs/starlight/components';
 
-You drive STEPSS one of two ways, and both are covered here.
+This page shows the shortest path through a study in each [edition](/getting-started/overview/#two-editions). New to STEPSS? [First Run](/gui/first-run/) opens a bundled test system and simulates it without any data of your own.
 
-| Edition | Dynamic Simulator (RAMSES) | Power Flow (Helios) | CODEGEN | Use it for |
-|---|:---:|:---:|:---:|---|
-| **STEPSS GUI** | yes | yes | yes | Interactive work: load a case, run it, watch curves, build models |
-| **STEPSS in Python** | yes | yes | | Scripting, parameter sweeps, and the scientific Python stack |
+## Typical Workflow
 
-Those two are what you install; see
-[Installation](/getting-started/installation/). Pick the GUI if you want to see
-the system respond, Python if you want to automate. Neither wraps the other, so a
-case built in one runs unchanged in the other.
-
-New to STEPSS? [First Run](/gui/first-run/) opens a bundled test system and
-simulates it without your having to prepare any data.
-
-The engines can also be invoked directly from a shell, which is what the
-**Command line** tab on each section below documents. It is not a third thing to
-install and most readers will not need it: the executables are not published
-separately, they ship inside STEPSS GUI, which unpacks them while it runs. It
-matters when you are wiring STEPSS into a job scheduler or another program.
+1. **Define the network**: Specify buses, lines, transformers, and shunts
+2. **Set up power flow data**: Define generators, loads, and the slack bus
+3. **Run the power flow**: compute the initial operating point and export the LFRESV file
+4. **Add dynamic models**: Specify synchronous machines, excitation systems, speed governors, loads, and controllers
+5. **Configure solver**: Set integration method, time steps, and tolerances
+6. **Define disturbances**: Specify faults, line trips, parameter changes, etc.
+7. **Run the dynamic simulation**: from **Dynamic Simulation** in the GUI, or `sim.execSim(case)` in Python
+8. **Analyze results**: Extract and visualize trajectories of voltages, frequencies, and powers
 
 ---
 
@@ -45,7 +37,7 @@ The window is six tabs, used left to right:
 
 1. **Launch STEPSS**, from your applications
 
-2. **Get a case.** **File**, then **Open Examples** ships three complete test
+2. **Get a case.** **File**, then **Open Examples** offers four complete test
    systems and fills in every file slot. Otherwise load your own on the **System
    Data** tab, which takes the system data files and the disturbance file
 
@@ -124,12 +116,7 @@ See the [Python API Reference](/python/api-reference/) for the complete interfac
    voltages and angles, the generator table with its limits, and the system power
    balance
 
-3. Inspect the result through **Bus overview**, **Branch flows**, **Generators &
-   SVCs**, **Adjustable transformers** and **Global power balance**, which enable
-   once the run succeeds
-
-4. **Add Helios results to data** feeds the solution back into the loaded case,
-   ready for the dynamic simulation
+3. Inspect the result with the buttons below the pane, and press **Add Helios results to data** to feed the solution into the dynamic simulation
 
 </Steps>
 
@@ -161,17 +148,6 @@ redispatch and contingency screening.
 </Tabs>
 
 ---
-
-## Typical Workflow
-
-1. **Define the network**: Specify buses, lines, transformers, and shunts
-2. **Set up power flow data**: Define generators, loads, and the slack bus
-3. **Run the power flow**: compute the initial operating point and export the LFRESV file
-4. **Add dynamic models**: Specify synchronous machines, excitation systems, speed governors, loads, and controllers
-5. **Configure solver**: Set integration method, time steps, and tolerances
-6. **Define disturbances**: Specify faults, line trips, parameter changes, etc.
-7. **Run the dynamic simulation**: from **Dynamic Simulation** in the GUI, or `sim.execSim(case)` in Python
-8. **Analyze results**: Extract and visualize trajectories of voltages, frequencies, and powers
 
 ## Next Steps
 

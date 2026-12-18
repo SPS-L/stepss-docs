@@ -124,9 +124,9 @@ results window (`user-guide/eigenanalysis.md`, "Filtering and zooming"), and
 `pf_threshold` became the `$PF_THRES` solver setting, owned by
 `user-guide/solver-settings.md`. The Analysis tab has no threshold fields, so
 do not describe any on `gui/interface.mdx`. Both parameters appear on this site
-only as migration notes saying where they went, because a `.dst` still carrying
-either is refused rather than ignored and a reader hitting that needs to be
-told what to do.
+only as one row of the refusal table on `user-guide/eigenanalysis.md`, because a
+`.dst` still carrying either is refused rather than ignored and a reader hitting
+that needs to be told what to do.
 
 Check with:
 
@@ -166,7 +166,11 @@ Every page requires YAML frontmatter with `title` and `description`. The landing
   from `tools/make_ieee_pages.py`, which reads each model's CODEGEN source in
   stepss-ramses (header comments, `%data` names, descriptions and units), the
   sample data of the RAMSES test harnesses and the Annex H tables transcribed in
-  the script, and copies each source to `public/downloads/models/` for download.
+  the script, and copies each source to `public/downloads/models/`; the page
+  links that download and does not show the source inline. Sentences that every
+  model source repeats (the stabilizer and limiter slots, the 0.005 s lead-lag
+  rule) are listed in `COMMON_SENTENCES`, removed from the sections and stated
+  once in the page intro.
   Edit the model source or the script and rerun it
   (`python3 tools/make_ieee_pages.py ../stepss-ramses`); an edit to the page is
   lost on the next run. The anchors (`#ac1c`, `#pss2c`, `#tgov1`) are the URLs the
@@ -194,9 +198,11 @@ The division that holds today:
 | Topic | Owner |
 |---|---|
 | Record **syntax** (`SYNC_MACH`, `INJEC`, `IMPLOAD`, `TWOP`, `DCTL`) | `user-guide/dynamic-models.md` |
-| Which model names exist and their state | `models/index.md` |
+| Which model names exist | `models/index.md` |
+| Names removed in 4.00 and their replacements | `resources/migrating-4-00.md` |
 | A model's parameters, equations, examples | its family page under `models/` |
-| Power-flow records, settings, menu, exit status | `user-guide/power-flow.md` |
+| Power-flow records, settings, menu, run outcome | `user-guide/power-flow.md` |
+| The `.cfg` scenario file | `gui/scenario-file.md` |
 | The Python API for any of the above | the matching `python/` page |
 
 Before adding a table or explanation, check whether its owner already has one. If
@@ -273,13 +279,13 @@ Three traps this has produced before:
 
 - **A model's subroutine name is not necessarily a valid data-file name.** They
   are two separate strings and they did diverge: `TGOV1` was implemented by
-  `tor_TGOV1D` up to 3.88, and writing `TGOV1D` in a data file failed. On the
-  hand-written pages, head each section `## NAME (\`tor_impl\`)` so both are
-  visible and any difference is obvious; the generated IEEE pages need no suffix,
-  because every IEEE model's subroutine is its name with the prefix.
+  `tor_TGOV1D` up to 3.88, and writing `TGOV1D` in a data file failed. Section
+  headings carry the data-file name only (`## LTC: Load Tap Changer`), never the
+  subroutine name, so check that name against the `case(...)` labels before
+  writing the heading.
 - **Compiled ≠ reachable.** A model can be in the library yet registered under
   no name (`tor_gasturbm`, `tor_govclasm`, `tor_govhydr`, `tor_govnuc`). Those
-  need an explicit caution, not a silent listing beside working models.
+  are not listed on the site at all.
 - **The `.txt` model description can disagree with the generated `.f90`.** The
   `.f90` is what runs, so document that; but a disagreement is usually a bug in
   the `.f90`, so report it rather than just writing it down. `tor_ENTSOE_simp`
@@ -287,10 +293,17 @@ Three traps this has produced before:
   same block was missing `parname(1..6)` altogether, fixed in RAMSES rather
   than documented around.
 
-State a version floor whenever a model is not in every release: the IEEE
-governors do not exist before 3.50, and a user on an older build otherwise
-reads a page describing models their binary cannot load. `git ls-tree <tag>`
-and `git show <tag>:<file>` in `stepss-ramses` date a model precisely.
+### The site describes the current release, for its users
+
+The site documents the current release only, as it behaves for a person using
+it. Do not add version floors ("since 3.79", "callable since", "available from"),
+changelog or migration narration, the reasons behind a design decision, exit
+codes, or implementation details: internal variable indices (`w(n)`, `prm(n)`,
+`nbxvar`), Fortran snippets, subroutine and module names, or source paths in the
+engine repositories. Version history belongs in the release notes; the names
+removed in 4.00 live on `resources/migrating-4-00.md`, and nowhere else. A model
+parameter that can be changed during a run is named, with the `CHGPRM` record
+that changes it, not located by its index.
 
 ## Deployment
 
