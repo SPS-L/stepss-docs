@@ -15,7 +15,11 @@ Episode 6 of the [video series](/resources/videos/), *Writing Your Own Model wit
 
 | Category | Acronym | Description |
 |----------|---------|-------------|
-| Excitation controller | `EXC` | Excitation system and AVR (including PSS) |
+| Excitation controller | `EXC` | Excitation system and AVR |
+| Power system stabilizer | `PSS` | Stabilizer feeding the exciter of the same machine |
+| Overexcitation limiter | `OEL` | Limiter feeding the exciter of the same machine |
+| Underexcitation limiter | `UEL` | Limiter feeding the exciter of the same machine |
+| Stator current limiter | `SCL` | Limiter feeding the exciter of the same machine |
 | Torque controller | `TOR` | Turbine and speed governor |
 | Injector | `INJ` | Component connected to a single AC bus |
 | Two-port | `TWOP` | Component connecting two buses |
@@ -34,7 +38,11 @@ Every model has three categories of states:
 
 | Model Type | Input States | Output States |
 |------------|-------------|---------------|
-| exc | `[v]`, `[p]`, `[q]`, `[omega]`, `[if]` | `[vf]` |
+| exc | `[v]`, `[p]`, `[q]`, `[omega]`, `[if]`, and the slot signals below | `[vf]` |
+| pss | `[v]`, `[p]`, `[q]`, `[omega]`, `[if]`, `[vf]` | `[vs]` |
+| oel | `[v]`, `[p]`, `[q]`, `[omega]`, `[if]`, `[vf]` | `[voel]` |
+| uel | `[v]`, `[p]`, `[q]`, `[omega]`, `[if]`, `[vf]` | `[vuel]` |
+| scl | `[v]`, `[p]`, `[q]`, `[omega]`, `[if]`, `[vf]` | `[vsclsum]`, `[vscloel]`, `[vscluel]` |
 | tor | `[p]`, `[omega]` | `[tm]` |
 | inj | `[vx]`, `[vy]`, `[omega]` | `[ix]`, `[iy]` |
 | twop | `[vx1]`, `[vy1]`, `[vx2]`, `[vy2]`, `[omega1]`, `[omega2]` | `[ix1]`, `[iy1]`, `[ix2]`, `[iy2]` |
@@ -48,6 +56,33 @@ Every model has three categories of states:
 - `[omega1]`, `[omega2]` (for `twop`): COI angular frequency for each subsystem (pu)
 
 Note that not all input states need to be used by a given model.
+
+### Stabilizer and Limiter Models
+
+A stabilizer, an overexcitation limiter, an underexcitation limiter and a stator current limiter are each a model of its own, of type `pss`, `oel`, `uel` or `scl`. In a data file they sit in the [slots of the `SYNC_MACH` record](/models/exciters/#stabilizer-and-limiter-slots), between the `EXC` and `TOR` lines, and each one feeds its output to the exciter of the same machine. A slot model reads the same machine quantities as an exciter, plus the field voltage `[vf]`, which it reads but does not compute.
+
+The exciter decides where each signal enters, so a slot model only computes its output. An `exc` model reads the slot outputs under these names:
+
+| Name in an `exc` model | Comes from | Value when the slot is empty |
+|------------------------|------------|------------------------------|
+| `[vs]` | `[vs]` of the `pss` model | 0 |
+| `[voelsum]` | `[voel]` of the `oel` model, for a summing point | 0 |
+| `[voelto]` | `[voel]` of the `oel` model, for a low-value (take-over) gate | 9999 |
+| `[vuelsum]` | `[vuel]` of the `uel` model, for a summing point | 0 |
+| `[vuelto]` | `[vuel]` of the `uel` model, for a high-value (take-over) gate | -9999 |
+| `[vsclsum]` | `[vsclsum]` of the `scl` model, for a summing point | 0 |
+| `[vscloel]` | `[vscloel]` of the `scl` model, for a low-value gate | 9999 |
+| `[vscluel]` | `[vscluel]` of the `scl` model, for a high-value gate | -9999 |
+
+`[voelsum]` and `[voelto]` carry the same signal; the exciter uses the one that matches where it places the limiter, and the value for an empty slot is the one that never wins at that place. The IEEE exciters let the user choose the place with a datum (`PSS_LOC`, `OEL_LOC`, `UEL_LOC`, `SCL_LOC`), as in this line of `exc_ST1C`, which adds every signal placed at the summing point to the voltage error:
+
+```
+{VREF}-[VC]+equal({PSS_LOC},1.d0)*[vs]+equal({OEL_LOC},1.d0)*[voelsum]+equal({UEL_LOC},1.d0)*[vuelsum]+equal({SCL_LOC},1.d0)*[vsclsum]-[VFB]-[VERR]
+```
+
+A user exciter may use any subset of these names, or none. An exciter that uses none ignores whatever the slots hold.
+
+A slot model declares its output, or its three outputs for `scl`, in `%states` with an initial value, like any internal state. CODEGEN refuses a slot model whose output does not appear in a block. The models of [Stabilizers and Limiters](/models/exciters/stabilizers-limiters/) are complete examples; their CODEGEN files are linked from that page.
 
 ## Equations
 
@@ -177,10 +212,10 @@ The header consists of exactly two lines:
 <name of model>
 ```
 
-- **Line 1**: model type, must be `exc`, `tor`, `inj`, or `twop`
+- **Line 1**: model type, must be `exc`, `pss`, `oel`, `uel`, `scl`, `tor`, `inj`, or `twop`
 - **Line 2**: model name. a string of at most **20 characters** (`mxcharname` in CODEGEN)
 
-The output file will be named `{type}_{name}.f90`. For example, type `exc` and name `simple_avr` produces `exc_simple_avr.f90`. This combined name is also used in the simulation data files to reference the model.
+The output file will be named `{type}_{name}.f90`. For example, type `exc` and name `simple_avr` produces `exc_simple_avr.f90`, and type `pss` and name `MYPSS` produces `pss_MYPSS.f90`. A data file names the model without the prefix: `EXC simple_avr` or `PSS MYPSS`.
 
 ### Data Section
 
@@ -255,6 +290,12 @@ The following names are reserved for input and output states and must not be use
 | exc | `[omega]` | Rotor speed (pu) |
 | exc | `[if]` | Field current (pu on exciter base) |
 | exc | `[vf]` | Field voltage (pu on exciter base) |
+| exc | `[vs]`, `[voelsum]`, `[voelto]`, `[vuelsum]`, `[vuelto]`, `[vsclsum]`, `[vscloel]`, `[vscluel]` | Slot signals (see [Stabilizer and Limiter Models](#stabilizer-and-limiter-models)) |
+| pss, oel, uel, scl | `[v]`, `[p]`, `[q]`, `[omega]`, `[if]`, `[vf]` | Inputs, as for exc |
+| pss | `[vs]` | Stabilizer output |
+| oel | `[voel]` | Overexcitation limiter output |
+| uel | `[vuel]` | Underexcitation limiter output |
+| scl | `[vsclsum]`, `[vscloel]`, `[vscluel]` | Stator current limiter outputs |
 | tor | `[p]` | Mechanical power (pu on turbine rated) |
 | tor | `[omega]` | Rotor speed (pu) |
 | tor | `[tm]` | Mechanical torque (pu on turbine rated) |
@@ -442,6 +483,8 @@ A model file is built into the engine in STEPSS GUI, on the [Codegen tab](/gui/i
 1. Write the model description file.
 2. Run CODEGEN, which translates it into Fortran 2003 code.
 3. Press **Compile**, which builds the generated Fortran and links it against the engine, giving a custom simulator that recognises the model's name in a data file.
+
+The **Compile** button registers models of type `exc`, `tor`, `inj`, `twop` and `dctl`. A `pss`, `oel`, `uel` or `scl` model is registered by hand in the URAMSES kit: copy its `.f90` into the kit's `custom_models` folder and add it to the routine `assoc_excaux_ptr` in `src/usr_exc_models.f90`, which carries a commented example (`pss_MYPSS`): an `external ::` line and a `case('pss_MYPSS')` entry that sets `aux_ptr=>pss_MYPSS`. Then build the kit.
 
 Compiling needs a Fortran toolchain on the machine; [Installation](/getting-started/installation/#installing-stepss) says which routes bring it.
 
