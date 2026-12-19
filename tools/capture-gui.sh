@@ -78,9 +78,8 @@ click_in "$E" 530 542          # Open example
 
 # STEPSS asks where to keep examples the first time it needs a root, and it
 # asks AFTER Open example rather than before, so this cannot be answered up
-# front. Nothing in the preferences answers it either: examplesDirectory is
-# one of the keys the application stopped reading, in the same pass that took
-# the window geometry, so the seed that used to cover this is inert. Without
+# front. Nothing in the preferences answers it either: STEPSS does not read an
+# examplesDirectory key, so no seed can cover this. Without
 # this block the chooser simply stays up, every later click lands in the
 # window behind it, and the run captures thirteen figures of an empty case
 # before failing on the fourteenth.
@@ -112,7 +111,7 @@ sleep 0.8
 shot "$THEME/gui-observables" "$M" 1.0
 
 # The picker panel is taller than the rest of the tab needs, and the window
-# can no longer be grown for it: it is maximised, so its size is the screen's.
+# cannot be grown for it: it is maximised, so its size is the screen's.
 # The screen is 830 rather than 760 for exactly this figure, and every other
 # one is that tall too as a result.
 c $OBS_WIZ_X $OBS_WIZ_Y; sleep 1.2
@@ -184,9 +183,8 @@ raise_win "$M"
 c $ANA_SSA 330; sleep 35
 S=$(wait_win "Small-signal results" 60) && {
     sleep 3
-    # The modes table sits below three filter rows and a count line now, so
-    # its first data row is at y=231 rather than 148, and rows are 22 px
-    # apart. The 0.62 Hz mode is the fifth of the seven in the band.
+    # The modes table sits below three filter rows and a count line, so its
+    # first data row is at y=231, and rows are 22 px apart. The 0.62 Hz mode is the fifth of the seven in the band.
     click_in "$S" 250 319; sleep 2.5     # the 0.62 Hz inter-area mode
     shot "$THEME/gui-ssa-results" "$S" 1.5
     xdotool windowminimize "$S"; sleep 1
