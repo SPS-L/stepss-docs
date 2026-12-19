@@ -210,22 +210,14 @@ This means the parameter P0 (resp. Q0) of the injector L\_11 is ramped by +50% (
 time(s) JAC 'name_of_filename'
 ```
 
-Under `$SCHEME DE` the export works in both reference frames, and the matrix
+The export works in both reference frames, and the matrix
 written is exactly the linearised model that [`EIG`](#run-small-signal-analysis)
 reduces. Its last rows and columns are the centre-of-inertia speed equations,
 one per island, labelled `COI` in `<name>_eqs.dat` and `<name>_var.dat`
 (variable `omegaCOI1`, `omegaCOI2`, ...); see [Reference frame](/user-guide/eigenanalysis/#reference-frame).
 
-Under `$SCHEME IN` the export has no centre-of-inertia equations, and under
-`$OMEGA_REF COI` RAMSES logs a warning and writes nothing. Use `$SCHEME DE` for
-anything that feeds an eigenanalysis.
-
-The number of files written depends on the integration scheme:
-
-| Scheme | Files written |
-|--------|---------------|
-| `$SCHEME IN` (integrated) | `<name>_val.dat`, `<name>_eqs.dat`, `<name>_var.dat` |
-| `$SCHEME DE` (decomposed) | the same three, plus `<name>_struc.dat` |
+It writes four files: `<name>_val.dat`, `<name>_eqs.dat`, `<name>_var.dat` and
+`<name>_struc.dat`.
 
 These files are the raw matrices. To have RAMSES analyse them instead, use `EIG`
 below. A run that does both keeps the matrices and the analysis together if you
@@ -241,7 +233,7 @@ Reduces the linearised model to a state matrix, solves the eigenproblem, and
 writes `<name>_modes.dat`, `<name>_pf.dat` and `<name>_ms.dat`, all three
 carrying every mode.
 
-The record takes a basename and nothing else, and needs `$SCHEME DE` in the solver settings. [Eigenanalysis](/user-guide/eigenanalysis/) describes the output files, the reference frames and the conditions under which the analysis refuses to run.
+The record takes a basename and nothing else. [Eigenanalysis](/user-guide/eigenanalysis/) describes the output files, the reference frames and the conditions under which the analysis refuses to run.
 
 ## Export Load Flow Snapshot
 

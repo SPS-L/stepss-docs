@@ -632,7 +632,7 @@ RAMSES do the analysis instead, schedule an `EIG` disturbance; see
 [Eigenanalysis](/user-guide/eigenanalysis/).
 
 :::note
-Under `$SCHEME DE` the matrices are the linearised model the small-signal analysis reduces, in both reference frames. The last rows and columns are the centre-of-inertia speed equations, one per island, labelled `COI` in `py_eqs.dat` and `py_var.dat`. They are algebraic, so their rows of `E` are empty, and the order of `A` and `E` is the number of device and network equations plus the number of islands.
+The matrices are the linearised model the small-signal analysis reduces, in both reference frames. The last rows and columns are the centre-of-inertia speed equations, one per island, labelled `COI` in `py_eqs.dat` and `py_var.dat`. They are algebraic, so their rows of `E` are empty, and the order of `A` and `E` is the number of device and network equations plus the number of islands.
 :::
 
 ---
@@ -1047,7 +1047,7 @@ needed.
 Run one analysis and return its results. `t` is when to linearise, in
 seconds; left at `None` it defaults to the earliest instant the engine
 accepts, 0.001 s. The case is copied rather than modified, and the copy is run
-with `$SCHEME DE`; the reference frame is left as the case set it. Results
+with the reference frame the case sets. Results
 already on disk under `basename` are cleared first.
 
 ```python
