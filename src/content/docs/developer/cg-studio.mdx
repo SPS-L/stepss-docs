@@ -103,17 +103,13 @@ Click and drag from an **output port** (right side) of one block to an **input p
 - The status bar below the canvas toolbar shows the current block and wire count
 
 :::caution[Cycle detection]
-If your connections form a cycle, the status bar shows **"Cycle detected"** in red
-in place of the block and wire count. Feedback loops in control systems are valid
-in RAMSES, but the loop must be broken by declaring the fed-back signal as a
-`%state` with an explicit initial value. See
+If your connections form a loop in which no signal is declared in `%states`, the
+status bar shows **"Cycle detected"** in red in place of the block and wire count.
+Feedback loops in control systems are valid in RAMSES, but the loop must be broken
+by declaring the fed-back signal as a `%state` with an explicit initial value. See
 [User-Defined Models, States](/developer/user-models/) for details.
 
-The warning is advisory: it does not stop you exporting or running the model. It
-also does not yet account for a loop that a `%state` already breaks, so a valid
-model with feedback can show it. Two of the editor's own example models do,
-`exc_AC1A` among them. Read it as a prompt to check your states rather than as a
-verdict.
+The warning is advisory: it does not stop you exporting or running the model.
 :::
 
 ### 4. Edit Block Properties
@@ -196,11 +192,12 @@ The bottom-right panel shows a **live syntax-highlighted preview** of the genera
 
 | Colour | Meaning |
 |--------|---------|
-| Orange, bold | Section headers (`%data`, `%parameters`, etc.) |
+| Amber, bold | Section headers (`%data`, `%parameters`, etc.) |
 | Gray, italic | Comments (`! ...`) |
-| Blue | Numeric literals |
-| Purple | Data/parameter references (`{KA}`) |
-| Cyan | State/input references (`[omega]`) |
+| Orange | Numeric literals |
+| White (black in the light theme) | Data/parameter references (`{KA}`) |
+| Violet | State/input references (`[omega]`) |
+| Indigo | Everything else: names, block headers, operators |
 
 Click the **copy button** in the preview header to copy the DSL text to your clipboard.
 
@@ -312,12 +309,6 @@ The exported file follows the [strict DSL section order](/developer/user-models/
 You can import an exported DSL file back into the editor. Unknown block types (not
 in the catalogue) are preserved through `rawArgLines` and re-emitted verbatim, so
 the structure survives a round trip even for custom or future blocks.
-
-One exception, in **comments**: the parser keeps the leading `!` as part of the
-comment text and the emitter adds another, so `! gain` comes back as `! ! gain`,
-and a further marker accrues on each pass. It is cosmetic, and `codegen` ignores
-comments, but strip the extra markers before keeping a re-exported file as the
-master copy.
 :::
 
 ---
@@ -375,6 +366,7 @@ Click the **gear icon** in the topbar to configure:
 | Row | Default | Description |
 |---------|---------|-------------|
 | **Bundled CODEGEN** | (read-only) | Which CODEGEN release this install runs |
+| **Theme** | System | System follows the light or dark setting of your computer; Light or Dark pins the editor to one |
 | **Server host** | `127.0.0.1` | Bind address (change to `0.0.0.0` for network access) |
 | **Server port** | `8765` | HTTP port |
 
