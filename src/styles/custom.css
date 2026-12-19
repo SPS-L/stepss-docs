@@ -54,22 +54,6 @@ th {
 	border-radius: 0.5rem;
 }
 
-/*
- * Screenshots that exist in one theme only, and so cannot follow the reader's.
- * A border gives them an edge to sit in, which a dark image needs on the dark
- * theme and a light image needs on the light one. The one application that
- * needs it is CODEGEN Studio, which is dark-only: :root in its style.css
- * hard-codes --bg: #0f1117 with no light variant.
- *
- * Every other screenshot here ships as a light/dark pair and uses Starlight's
- * own light:sl-hidden and dark:sl-hidden, which needs no CSS at all. Prefer
- * that; reach for this only when the application cannot supply the other half.
- */
-.sl-markdown-content img.shot-single {
-	border: 1px solid var(--sl-color-gray-5);
-	border-radius: 0.5rem;
-}
-
 /* Video embeds
  *
  * The tutorial series is embedded on the page whose topic each episode covers,

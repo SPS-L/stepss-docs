@@ -7,7 +7,7 @@ library.
 | Script | Produces | Drives |
 |---|---|---|
 | `capture-gui.sh light` / `dark` | the 22 `gui-*` pairs | STEPSS GUI, through xdotool on an Xvfb display |
-| `capture-cgstudio.py` | the 6 `cg-studio-*` figures | CODEGEN Studio, through Playwright |
+| `capture-cgstudio.py` | the 6 `cg-studio-*` pairs | CODEGEN Studio, through Playwright |
 | `capture-python.py` | the 5 `py-*` pairs | the `stepss` package, through matplotlib |
 | `shotlib.sh` | shell helpers | shared by the first two |
 | `launch.sh` | one seeded STEPSS session | called by `capture-gui.sh` |
@@ -16,7 +16,7 @@ library.
 
 The set before this one shipped five figures as a solid black rectangle:
 `gui-analysis-light`, `gui-codegen-light`, `gui-dynamic-simulation-light`,
-`gui-system-data-light` and `cg-studio-settings`. Nothing was wrong with the
+`gui-system-data-light` and the dark CODEGEN Studio Settings figure. Nothing was wrong with the
 applications. The captures were grabbed window by window off an Xvfb display
 running **without backing store and without a window manager**, so a window
 that was momentarily obscured came back from the X server as whatever was in
@@ -37,9 +37,9 @@ optional:
   about its output is a harness that fails silently.
 
 That last check belongs to the X11 path and to it alone. Run it against a
-CODEGEN Studio figure and it reports about 80% black, because that application
-paints its own background `#0f1117`, which is below the threshold: the figure
-is correct and the detector is measuring the app's design. `capture-cgstudio.py`
+dark CODEGEN Studio figure and it reports about 80% black, because that
+application paints its own dark background `#0f1117`, which is below the
+threshold: the figure is correct and the detector is measuring the app's design. `capture-cgstudio.py`
 therefore does not call it. Before "fixing" a CG Studio figure that a
 brightness check complains about, open it.
 
@@ -53,10 +53,12 @@ brightness check complains about, open it.
   preferences root**.
 - The `stepss` Python package, for `capture-python.py`.
 - Playwright with its Chromium, for `capture-cgstudio.py`, and the CG Studio
-  server running on `127.0.0.1:8765`:
+  server running on `127.0.0.1:8765` (or wherever `CGSTUDIO_URL` points) with
+  its Theme setting on System. A fresh config directory guarantees that; the
+  script stops if a pinned theme makes the two halves of a pair identical:
 
   ```sh
-  cd ../../stepss-cg-studio && PYTHONPATH=src python3 -m cg_studio --no-browser
+  cd ../../stepss-cg-studio && XDG_CONFIG_HOME=$(mktemp -d) PYTHONPATH=src python3 -m cg_studio --no-browser
   ```
 
   It loads Drawflow from a CDN, so that capture needs the network.
@@ -195,8 +197,9 @@ produces plausible figures of the wrong thing is worse than one that crashes.
   alt text; a pair has one alt text and it must be true of both. Everything
   else here is reproducible, and the eight non-monitor `py-*` figures come out
   byte-identical run to run.
-- **CG Studio is dark-only** (SPS-L/stepss-cg-studio#1), so its figures are
-  single and carry `class="shot-single"`. Every other figure on the site is a
-  light/dark pair using Starlight's `light:sl-hidden` and `dark:sl-hidden`.
+- **Every figure on the site is a light/dark pair** using Starlight's
+  `light:sl-hidden` and `dark:sl-hidden`, CG Studio's included:
+  `capture-cgstudio.py` names its halves `-light` and `-dark` itself, which is
+  why it is copied in as it is.
 - **The hero collage is not made here.** It is a composed figure of four real
   results rather than a screenshot of a tool.

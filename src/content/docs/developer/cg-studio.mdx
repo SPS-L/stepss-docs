@@ -32,9 +32,12 @@ cg-studio --no-browser      # start server without opening browser
 
 ## Interface Overview
 
-<img src="/images/screenshots/cg-studio-editor.png"
+<img src="/images/screenshots/cg-studio-editor-light.png"
      alt="The CODEGEN Studio editor with the vfd_load injector loaded: the searchable block palette on the left, a canvas of 14 blocks joined by 24 wires in the centre, the block inspector, which waits for a block to be selected, and a syntax-highlighted DSL preview on the right, and the %data metadata table along the bottom."
-     class="shot-single" />
+     class="dark:sl-hidden" />
+<img src="/images/screenshots/cg-studio-editor-dark.png"
+     alt="The CODEGEN Studio editor with the vfd_load injector loaded: the searchable block palette on the left, a canvas of 14 blocks joined by 24 wires in the centre, the block inspector, which waits for a block to be selected, and a syntax-highlighted DSL preview on the right, and the %data metadata table along the bottom."
+     class="light:sl-hidden" />
 
 The interface has three columns:
 
@@ -65,9 +68,12 @@ Use the **Type** dropdown in the topbar to select the model category:
 **New** in the topbar asks for the type before it clears the canvas, so a fresh
 model starts with the right RAMSES inputs and outputs already seeded.
 
-<img src="/images/screenshots/cg-studio-new-model.png"
+<img src="/images/screenshots/cg-studio-new-model-light.png"
      alt="The New Model dialog over the editor. It asks whether to discard the current model and create a new one, and offers a Model type drop-down set to Excitation controller (exc), with Create and Cancel buttons."
-     class="shot-single" />
+     class="dark:sl-hidden" />
+<img src="/images/screenshots/cg-studio-new-model-dark.png"
+     alt="The New Model dialog over the editor. It asks whether to discard the current model and create a new one, and offers a Model type drop-down set to Excitation controller (exc), with Create and Cancel buttons."
+     class="light:sl-hidden" />
 
 The UI accent colour changes to reflect the active model type. Type the model name (max 20 characters, the limit CODEGEN itself enforces) in the **Name** field next to the dropdown.
 
@@ -124,17 +130,23 @@ Click a block on the canvas to select it. The **Block Inspector** (right panel) 
 
 The `algeq` (algebraic equation) block has a special **Expression** field for the equation set to zero.
 
-<img src="/images/screenshots/cg-studio-inspector.png"
+<img src="/images/screenshots/cg-studio-inspector-light.png"
      alt="The CODEGEN Studio editor with a bus frequency estimator block selected on the canvas. The right panel's inspector is headed BUS FREQUENCY ESTIMATOR and holds an editable output signal field set to fbus, an argument field holding the data reference for the measurement time constant, and a comment field, above the live DSL preview."
-     class="shot-single" />
+     class="dark:sl-hidden" />
+<img src="/images/screenshots/cg-studio-inspector-dark.png"
+     alt="The CODEGEN Studio editor with a bus frequency estimator block selected on the canvas. The right panel's inspector is headed BUS FREQUENCY ESTIMATOR and holds an editable output signal field set to fbus, an argument field holding the data reference for the measurement time constant, and a comment field, above the live DSL preview."
+     class="light:sl-hidden" />
 
 ### 5. Fill in the Metadata Tables
 
 The four tabs below the canvas correspond to the four metadata sections of a CODEGEN DSL file:
 
-<img src="/images/screenshots/cg-studio-parameters.png"
+<img src="/images/screenshots/cg-studio-parameters-light.png"
      alt="The %parameters tab of the metadata panel below the canvas, on the vfd_load injector. Each row holds a name, the Fortran expression it is defined by and a comment, with a delete button at the right of every row."
-     class="shot-single" />
+     class="dark:sl-hidden" />
+<img src="/images/screenshots/cg-studio-parameters-dark.png"
+     alt="The %parameters tab of the metadata panel below the canvas, on the vfd_load injector. Each row holds a name, the Fortran expression it is defined by and a comment, with a delete button at the right of every row."
+     class="light:sl-hidden" />
 
 <Tabs>
 <TabItem label="%data">
@@ -264,9 +276,12 @@ list can be worked through while the canvas is edited. A model with nothing
 wrong reports that too, which is the useful half: it is the confirmation that
 the two export gates below will not stop you.
 
-<img src="/images/screenshots/cg-studio-check.png"
+<img src="/images/screenshots/cg-studio-check-light.png"
      alt="The CODEGEN Studio editor after pressing the check button on the canvas toolbar. The Issues panel at the foot of the right sidebar is expanded and reads NO ISSUES, no issues found, for the loaded vfd_load injector."
-     class="shot-single" />
+     class="dark:sl-hidden" />
+<img src="/images/screenshots/cg-studio-check-dark.png"
+     alt="The CODEGEN Studio editor after pressing the check button on the canvas toolbar. The Issues panel at the foot of the right sidebar is expanded and reads NO ISSUES, no issues found, for the loaded vfd_load injector."
+     class="light:sl-hidden" />
 
 ---
 
@@ -303,7 +318,7 @@ undrawn on the canvas:
 Note that **Run Codegen** applies only the first of the two. A model that exports
 with a floating-state warning will be sent to the codegen binary without one.
 
-The exported file follows the [strict DSL section order](/developer/user-models/): model type, model name, `%data`, `%parameters`, `%states`, `%observables`, `%models`. Blocks are emitted in topologically-sorted order (dependencies before dependents).
+The exported file follows the [strict DSL section order](/developer/user-models/): model type, model name, `%data`, `%parameters`, `%states`, `%observables`, `%models`. Blocks are emitted in the order they were loaded or added to the canvas.
 
 :::note[Round-trip fidelity]
 You can import an exported DSL file back into the editor. Unknown block types (not
@@ -358,9 +373,12 @@ Shortcuts are disabled while typing in text fields.
 
 Click the **gear icon** in the topbar to configure:
 
-<img src="/images/screenshots/cg-studio-settings.png"
-     alt="The Settings dialog over the editor, with three rows: Bundled CODEGEN showing v5.6 as flat monospace text rather than an editable field, with a note that it is the code generator shipped inside this install and not a setting, server host set to 127.0.0.1, and server port set to 8765. Each carries a line of help text, and Save and Cancel buttons sit at the foot."
-     class="shot-single" />
+<img src="/images/screenshots/cg-studio-settings-light.png"
+     alt="The Settings dialog over the editor, with four rows: Bundled CODEGEN showing v5.6 as flat monospace text rather than an editable field, with a note that it is the code generator shipped inside this install and not a setting, Theme set to System, which follows the light or dark setting of the computer, server host set to 127.0.0.1, and server port set to 8765. Each carries a line of help text, and Save and Cancel buttons sit at the foot."
+     class="dark:sl-hidden" />
+<img src="/images/screenshots/cg-studio-settings-dark.png"
+     alt="The Settings dialog over the editor, with four rows: Bundled CODEGEN showing v5.6 as flat monospace text rather than an editable field, with a note that it is the code generator shipped inside this install and not a setting, Theme set to System, which follows the light or dark setting of the computer, server host set to 127.0.0.1, and server port set to 8765. Each carries a line of help text, and Save and Cancel buttons sit at the foot."
+     class="light:sl-hidden" />
 
 
 | Row | Default | Description |
