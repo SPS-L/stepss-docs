@@ -38,7 +38,7 @@ BANNER_DISMISS_X=1543; BANNER_DISMISS_Y=82
 OBS_TYPE1_X=103; OBS_TYPE1_Y=166
 OBS_NAME1_X=900; OBS_NAME1_Y=166
 OBS_NAME2_X=900; OBS_NAME2_Y=196
-OBS_WIZ_X=24;    OBS_WIZ_Y=423
+OBS_WIZ_X=24;    OBS_WIZ_Y=402
 # The action bars sit in BorderLayout.SOUTH, so this one is measured from the
 # bottom of the window and moves with its height: 54 px up from 830. Every
 # other coordinate here is anchored at the top and does not. This is the line
@@ -91,7 +91,9 @@ C=$(wait_win "Choose a directory to keep examples in" 20) && {
     click_in "$C" 462 337      # Open
     sleep 4
 }
-sleep 8
+# The banner clears itself after 12 s, and the chooser above has already
+# spent 4 of them, so the shot has to come early.
+sleep 3
 
 M=$(win "^STEPSS")
 shot "$THEME/gui-example-banner" "$M" 1.5
@@ -99,7 +101,7 @@ raise_win "$M"
 c $BANNER_DISMISS_X $BANNER_DISMISS_Y; sleep 1.5
 shot "$THEME/gui-system-data" "$M" 1.0
 
-cp "$SRC/stepss-ramses/models/exc/ieee/exc_AC1A.txt" "$CASE/" 2>/dev/null
+cp "$SRC/stepss-ramses/models/exc/ieee/exc_AC1C.txt" "$CASE/" 2>/dev/null
 
 # ----------------------------------------------------------- 3. observables
 banner "$THEME: observables"
@@ -117,7 +119,7 @@ shot "$THEME/gui-observables" "$M" 1.0
 # one is that tall too as a result.
 c $OBS_WIZ_X $OBS_WIZ_Y; sleep 1.2
 c 446 480; type_text "9";  c 783 480; sleep 1     # Buses:  add bus 9
-c 446 616; type_text "G1"; c 783 616; sleep 1.5   # Sync machines: add G1
+c 446 606; type_text "G1"; c 783 606; sleep 1.5   # Sync machines: add G1
 shot "$THEME/gui-observable-picker" "$M" 1.0
 c $OBS_WIZ_X $OBS_WIZ_Y; sleep 1                  # untick
 
@@ -166,12 +168,12 @@ P=$(wait_win "Select Observables" 30) || exit 1
 sleep 1.5
 click_in "$P" 142 58; sleep 1.2      # Category
 click_in "$P" 118 155; sleep 1.5     # SYNC
-click_in "$P" 30 107; sleep 0.6      # G1
-click_in "$P" 260 369; sleep 1.5     # Add  (list empty: button sits low)
-click_in "$P" 30 152; sleep 0.6      # G3
-click_in "$P" 260 323; sleep 1.5     # Add  (one row present: button moved up)
+click_in "$P" 30 102; sleep 0.6      # G1
+click_in "$P" 260 342; sleep 1.5     # Add  (list empty: button sits low)
+click_in "$P" 30 142; sleep 0.6      # G3
+click_in "$P" 260 307; sleep 1.5     # Add  (one row present: button moved up)
 shot "$THEME/gui-select-observables" "$P" 1.0
-click_in "$P" 398 569; sleep 10      # Plot
+click_in "$P" 398 540; sleep 10      # Plot
 
 C=$(wait_win "^Curves" 30) && {
     xdotool windowsize "$C" 1000 600; sleep 2
@@ -181,7 +183,7 @@ C=$(wait_win "^Curves" 30) && {
 
 banner "$THEME: small-signal analysis"
 raise_win "$M"
-c $ANA_SSA 330; sleep 35
+c $ANA_SSA 315; sleep 35
 S=$(wait_win "Small-signal results" 60) && {
     sleep 3
     # The modes table sits below three filter rows and a count line now, so
@@ -199,7 +201,7 @@ c $TAB_CG $TAB_Y; sleep 1
 c $CG_LOAD $BTN_Y; sleep 4
 F=$(wait_win "Choose Data File" 30) && {
     click_in "$F" 350 263
-    type_text "$CASE/exc_AC1A.txt"
+    type_text "$CASE/exc_AC1C.txt"
     sleep 0.6
     click_in "$F" 463 337
     sleep 5
@@ -217,7 +219,7 @@ key Escape; sleep 0.8
 c $MENU_TOOLS_X $MENU_TOOLS_Y; sleep 1.5
 shot_region "$THEME/gui-tools-menu" $WX $WY 700 460
 key Escape; sleep 0.8
-shot_region "$THEME/gui-status-bar" $WX $((WY + 724)) 1600 36
+shot_region "$THEME/gui-status-bar" $WX $((WY + 794)) 1600 36
 
 banner "$THEME: done"
 kill -9 "$(cat "$WORK/app.pid")" 2>/dev/null

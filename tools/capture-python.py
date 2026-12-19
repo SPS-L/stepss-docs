@@ -111,7 +111,7 @@ def run_five_bus():
 
     ram = stepss.sim()
     ram.execSim(case, 0.0)
-    ram.addDisturb(1.0, "CHGPRM EXC G Vo 0.05 2")
+    ram.addDisturb(1.0, "CHGPRM EXC G VREF 0.05 2")
     ram.contSim(60.0)
     ram.endSim()
     return stepss.extractor(case.getTrj())

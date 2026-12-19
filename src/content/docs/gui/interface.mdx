@@ -57,10 +57,10 @@ speed or a centre of inertia, and `RT` for wall time, which plots wall clock
 against simulation time.
 
 <img src="/images/screenshots/gui-observables-light.png"
-     alt="The Observables tab. Runtime observables are set to machine speed of G1 and the voltage of bus 9. Below, Save discrete trace and Save output trajectory are checked, and the observables file obs.dat is loaded."
+     alt="The Observables tab. Runtime observables are set to machine speed of G1 and the voltage of bus 9. Below, Save discrete trace, Save output trajectory and Save initialization data are checked, and the observables file obs.dat is loaded."
      class="dark:sl-hidden" />
 <img src="/images/screenshots/gui-observables-dark.png"
-     alt="The Observables tab. Runtime observables are set to machine speed of G1 and the voltage of bus 9. Below, Save discrete trace and Save output trajectory are checked, and the observables file obs.dat is loaded."
+     alt="The Observables tab. Runtime observables are set to machine speed of G1 and the voltage of bus 9. Below, Save discrete trace, Save output trajectory and Save initialization data are checked, and the observables file obs.dat is loaded."
      class="light:sl-hidden" />
 
 A quantity may be followed by extra gnuplot commands, separated by `/`. They are
@@ -126,10 +126,10 @@ Seven buttons enable once a run succeeds:
 | **Global power balance** | Generation, load, shunts and network losses |
 
 <img src="/images/screenshots/gui-power-flow-light.png"
-     alt="The Power Flow Simulation tab after a successful run on the Kundur case. The pane shows the Helios log: three data files loaded, status CONVERGED in one iteration, and six result files exported. The inspection buttons below, Bus overview, Branch flows, Generators and SVCs, Adjustable transformers and Global power balance, are enabled, and the status bar reads Power flow finished, 3.0 s."
+     alt="The Power Flow Simulation tab after a successful run on the Kundur case. The pane shows the Helios log: three data files loaded, status CONVERGED in one iteration, and six result files exported. The inspection buttons below, Bus overview, Branch flows, Generators and SVCs, Adjustable transformers and Global power balance, are enabled, and the status bar reads Power flow finished with the elapsed time."
      class="dark:sl-hidden" />
 <img src="/images/screenshots/gui-power-flow-dark.png"
-     alt="The Power Flow Simulation tab after a successful run on the Kundur case. The pane shows the Helios log: three data files loaded, status CONVERGED in one iteration, and six result files exported. The inspection buttons below, Bus overview, Branch flows, Generators and SVCs, Adjustable transformers and Global power balance, are enabled, and the status bar reads Power flow finished, 3.0 s."
+     alt="The Power Flow Simulation tab after a successful run on the Kundur case. The pane shows the Helios log: three data files loaded, status CONVERGED in one iteration, and six result files exported. The inspection buttons below, Bus overview, Branch flows, Generators and SVCs, Adjustable transformers and Global power balance, are enabled, and the status bar reads Power flow finished with the elapsed time."
      class="light:sl-hidden" />
 
 Each of the five inspection buttons writes its table into the same pane, so the
@@ -203,10 +203,10 @@ discrete trace or initialization data, so a result can be examined without
 re-running it. **Search** finds text in the pane.
 
 <img src="/images/screenshots/gui-dynamic-simulation-light.png"
-     alt="The Dynamic Simulation tab after a completed run. The pane lists the solver settings in force, the synchronous reference frame and the KLU sparse solver among them, notes that parallel computing is deactivated because the case sets one thread, then reports about half a second of elapsed time over 6004 time steps at an average step of 0.01 seconds, with Jacobian, solution and evaluation counts for the network and the injectors, ending in Simulation finished."
+     alt="The Dynamic Simulation tab after a completed run. The pane lists the solver settings in force, the synchronous reference frame and the KLU sparse solver among them, notes that parallel computing is deactivated because the case sets one thread, then reports the elapsed time, 6004 time steps at an average step of 0.01 seconds, with Jacobian, solution and evaluation counts for the network and the injectors, ending in Simulation finished."
      class="dark:sl-hidden" />
 <img src="/images/screenshots/gui-dynamic-simulation-dark.png"
-     alt="The Dynamic Simulation tab after a completed run. The pane lists the solver settings in force, the synchronous reference frame and the KLU sparse solver among them, notes that parallel computing is deactivated because the case sets one thread, then reports about half a second of elapsed time over 6004 time steps at an average step of 0.01 seconds, with Jacobian, solution and evaluation counts for the network and the injectors, ending in Simulation finished."
+     alt="The Dynamic Simulation tab after a completed run. The pane lists the solver settings in force, the synchronous reference frame and the KLU sparse solver among them, notes that parallel computing is deactivated because the case sets one thread, then reports the elapsed time, 6004 time steps at an average step of 0.01 seconds, with Jacobian, solution and evaluation counts for the network and the injectors, ending in Simulation finished."
      class="light:sl-hidden" />
 
 ## Analysis
@@ -274,10 +274,10 @@ Each enables as the previous step makes it meaningful. Once a custom simulator
 exists, simulations run on it rather than on the bundled engine.
 
 <img src="/images/screenshots/gui-codegen-light.png"
-     alt="The Codegen tab after running CODEGEN on an IEEE AC1A exciter description. The pane logs each translated block in turn, an LV gate, a limiter, algebraic equations, the exciter integrator and a derivative feedback, each with its running count of differential-algebraic equations, states and discrete states, then reports merging the temporary files and Done. Save converted files and Compile are now enabled."
+     alt="The Codegen tab after running CODEGEN on an IEEE AC1C exciter description. The pane logs each translated block in turn, a minimum gate, the exciter field voltage limits, algebraic equations, the exciter integrator and a rate feedback, each with its running count of differential-algebraic equations, states and discrete states, then reports merging the temporary files and Done. Save converted files and Compile are now enabled."
      class="dark:sl-hidden" />
 <img src="/images/screenshots/gui-codegen-dark.png"
-     alt="The Codegen tab after running CODEGEN on an IEEE AC1A exciter description. The pane logs each translated block in turn, an LV gate, a limiter, algebraic equations, the exciter integrator and a derivative feedback, each with its running count of differential-algebraic equations, states and discrete states, then reports merging the temporary files and Done. Save converted files and Compile are now enabled."
+     alt="The Codegen tab after running CODEGEN on an IEEE AC1C exciter description. The pane logs each translated block in turn, a minimum gate, the exciter field voltage limits, algebraic equations, the exciter integrator and a rate feedback, each with its running count of differential-algebraic equations, states and discrete states, then reports merging the temporary files and Done. Save converted files and Compile are now enabled."
      class="light:sl-hidden" />
 
 Compiling needs a Fortran toolchain on the machine; translating a model does
@@ -309,7 +309,7 @@ startup**. The last two are ticks rather than actions, and both are remembered
 between sessions, along with the window's size and position.
 
 <img src="/images/screenshots/gui-tools-menu-light.png"
-     alt="The Tools menu open, holding Select external simulator with Ctrl+R and Close all curve windows with Ctrl+G, then below a separator the Dark theme and Check for updates at startup ticks, both unticked."
+     alt="The Tools menu open, holding Select external simulator with Ctrl+R and Close all curve windows with Ctrl+G, then below a separator the Dark theme tick, set when the dark theme is in use, and the Check for updates at startup tick."
      class="dark:sl-hidden" />
 <img src="/images/screenshots/gui-tools-menu-dark.png"
      alt="The Tools menu open, holding Select external simulator with Ctrl+R and Close all curve windows with Ctrl+G, then below a separator the Dark theme tick, which is ticked, and Check for updates at startup."
@@ -326,8 +326,8 @@ elapsed time, which is the quickest confirmation that a run actually did
 something.
 
 <img src="/images/screenshots/gui-status-bar-light.png"
-     alt="The status bar across the foot of the window: the working directory kundur-two-area on the left, and on the right the engine version RAMSES 3.78 followed by Simulation finished and an elapsed time of 0.9 seconds."
+     alt="The status bar across the foot of the window: the working directory kundur-two-area on the left, and on the right the engine version RAMSES 4.00 followed by Simulation finished and the elapsed time."
      class="dark:sl-hidden" />
 <img src="/images/screenshots/gui-status-bar-dark.png"
-     alt="The status bar across the foot of the window: the working directory kundur-two-area on the left, and on the right the engine version RAMSES 3.78 followed by Simulation finished and an elapsed time of 0.9 seconds."
+     alt="The status bar across the foot of the window: the working directory kundur-two-area on the left, and on the right the engine version RAMSES 4.00 followed by Simulation finished and the elapsed time."
      class="light:sl-hidden" />
