@@ -9,23 +9,18 @@ import fortranFreeForm from '@shikijs/langs/fortran-free-form';
 export default defineConfig({
 	site: 'https://stepss.sps-lab.org',
 	base: '/',
-	// The block library used to be one 2300-line page at /developer/codegen-library/;
-	// it is now one page per block category under /developer/codegen-blocks/.
+	// Redirects keep URLs that test systems, notebooks and external links still use.
 	redirects: {
 		'/developer/codegen-library': '/developer/codegen-blocks/',
-		// The injectors page was split by family; test systems and notebooks link to the old URL.
 		'/models/custom-injectors': '/models/injectors/',
-		// The exciter and governor pages were split by family in the same way.
 		'/models/ieee-exciters': '/models/exciters/',
 		'/models/custom-exciters': '/models/exciters/',
 		'/models/ieee-governors': '/models/governors/',
-		// The IEEE pages were split again by family when the IEEE Std 421.5-2016 models arrived.
 		'/models/exciters/ieee-ac-dc': '/models/exciters/ieee-ac/',
 		'/models/governors/ieee': '/models/governors/',
 		'/models/custom-governors': '/models/governors/',
-		// The four plant governors were removed in RAMSES 4.00.
+		// The plant governors have no page; the migration guide says what replaces them.
 		'/models/governors/plant': '/resources/migrating-4-00/',
-		// The Python overview was merged into the section's introduction.
 		'/python/overview': '/python/',
 	},
 	markdown: {

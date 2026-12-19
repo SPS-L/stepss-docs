@@ -4,13 +4,10 @@
 # Private, because a screenshot run must not touch the operator's own theme or
 # working directory.
 #
-# It does NOT seed the window geometry, and must not: this used to write
-# windowMaximised, windowX, windowY, windowWidth and windowHeight, and nothing
-# in STEPSS has read any of them since the geometry memory was removed. They
-# survive only in PreferenceMigration's key list and two test files. Leaving
-# them here cost an afternoon, because they look exactly like the mechanism
-# that sizes the window and are inert. The window is sized by the Xvfb screen;
-# see shotlib.sh.
+# It does NOT seed the window geometry, and must not: STEPSS reads no
+# windowMaximised, windowX, windowY, windowWidth or windowHeight key, so
+# writing them here looks like the mechanism that sizes the window and does
+# nothing. The window is sized by the Xvfb screen; see shotlib.sh.
 #
 # Usage: launch.sh light|dark
 #
