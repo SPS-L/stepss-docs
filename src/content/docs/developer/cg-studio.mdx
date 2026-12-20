@@ -108,16 +108,6 @@ Click and drag from an **output port** (right side) of one block to an **input p
 - Each output port can fan out to multiple inputs
 - The status bar below the canvas toolbar shows the current block and wire count
 
-:::caution[Cycle detection]
-If your connections form a loop in which no signal is declared in `%states`, the
-status bar shows **"Cycle detected"** in red in place of the block and wire count.
-Feedback loops in control systems are valid in RAMSES, but the loop must be broken
-by declaring the fed-back signal as a `%state` with an explicit initial value. See
-[User-Defined Models, States](/developer/user-models/) for details.
-
-The warning is advisory: it does not stop you exporting or running the model.
-:::
-
 ### 4. Edit Block Properties
 
 Click a block on the canvas to select it. The **Block Inspector** (right panel) shows:
