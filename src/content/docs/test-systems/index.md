@@ -56,7 +56,7 @@ The [6-bus microgrid](https://github.com/SPS-L/stepss-6-bus-MG) (6 buses, 2 gene
 Helios reproduces MatACDC's own solution of all eight variants, published and lossless, to within $10^{-6}$ on every bus voltage and converter quantity. The converters of the published variants solve to:
 
 | Case | Converter | PAC (MW) | QAC (Mvar) | PDC (MW) | Loss (MW) |
-|---|---|---|---|---|---|
+|---|---|---:|---:|---:|---:|
 | `case5_ptp` | C1 | 60.00 | -40.00 | 58.63 | 1.29 |
 | `case5_ptp` | C2 | -56.50 | 0.00 | -57.76 | 1.21 |
 | `case5_mtdc_slack` | C1 | 60.00 | -40.00 | 58.63 | 1.29 |
