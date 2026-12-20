@@ -85,7 +85,8 @@ That instant is the **Analysis time t [s]** field on the GUI's
 [Analysis tab](/gui/interface/#analysis), and the `t` argument of `ssa.run`.
 The run simulates from the initial operating point, with no disturbances, up
 to t and linearises about the point reached there. For `ssa.run` this holds
-when the case has no disturbance file of its own. For example:
+when the case has no disturbance file of its own; with one, its events fire on
+the way and t must fall before its `STOP` record. For example:
 
 - **t = 0.001**, the default, analyses the initial operating point.
   It is the earliest value accepted, because the engine needs one time step
@@ -96,8 +97,9 @@ when the case has no disturbance file of its own. For example:
 
 A case that initialises in steady state gives the same spectrum at both times.
 The Kundur case of the [worked example](#worked-example) does: at 0.001 and at
-10 it gives the same inter-area mode, 0.6237 Hz at $\zeta = 0.1087$. When the two disagree, the initial point
-was not an equilibrium. Pick a t by which the transient has died out.
+10 it gives the same inter-area mode, 0.6237 Hz at $\zeta = 0.1087$. When the
+two disagree, the initial point was not an equilibrium. Pick a t by which the
+transient has died out.
 
 ### Reference frame
 

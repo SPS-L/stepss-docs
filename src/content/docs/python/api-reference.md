@@ -1044,13 +1044,13 @@ needed.
 
 #### `ssa.run(case, basename='ssa', t=None, workdir=None, jacobian=False, ram=None, keep_open=False)`
 
-Run one analysis and return its results. `t` is when to linearise, in
-seconds; left at `None` it defaults to the earliest instant the engine
-accepts, 0.001 s. A later `t` first simulates to that time, so the analysis
-describes the point reached there; see
-[Analysis time](/user-guide/eigenanalysis/#analysis-time). The case is copied rather than modified, and the copy is run
-with the reference frame the case sets. Results
-already on disk under `basename` are cleared first.
+Run one analysis and return its results. `t` is when to linearise, in seconds;
+left at `None` it defaults to the earliest instant the engine accepts, 0.001 s.
+A later `t` first simulates to that time, so the analysis describes the point
+reached there; see [Analysis time](/user-guide/eigenanalysis/#analysis-time).
+The case is copied rather than modified, and the copy is run with the reference
+frame the case sets. Results already on disk under `basename` are cleared
+first.
 
 ```python
 import stepss

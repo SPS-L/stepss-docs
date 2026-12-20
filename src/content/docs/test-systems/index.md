@@ -44,7 +44,7 @@ The [6-bus microgrid](https://github.com/SPS-L/stepss-6-bus-MG) (6 buses, 2 gene
 
 ## Power-Flow Benchmarks
 
-**MatACDC cases.** The four DC test cases published with MatACDC 1.0 (J. Beerten, KU Leuven), converted for the Helios [AC/DC converter](/user-guide/power-flow/#acdc-converters-acdc) model. Each case was converted as published, with converter stations, quadratic losses and droop, and as a lossless twin. They are power-flow cases only, with no dynamic data. MatACDC's licence forbids redistributing works derived from it without permission, so the converted case files are not distributed; their results are listed below.
+**MatACDC cases.** The four DC test cases published with MatACDC 1.0 (J. Beerten, KU Leuven), converted for the Helios [AC/DC converter](/user-guide/power-flow/#acdc-converters-acdc) model. Each case was converted as published, with converter stations, quadratic losses and droop, and as a lossless twin. They are power-flow cases only, with no dynamic data. MatACDC's licence forbids redistributing works derived from it without permission, so the converted case files are not distributed; the results of the published variants are listed below.
 
 | Case | AC system | DC system | DC control |
 |---|---|---|---|
