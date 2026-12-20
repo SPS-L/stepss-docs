@@ -44,7 +44,38 @@ The [6-bus microgrid](https://github.com/SPS-L/stepss-6-bus-MG) (6 buses, 2 gene
 
 ## Power-Flow Benchmarks
 
-**MatACDC cases.** The four DC test cases published with MatACDC 1.0 (J. Beerten, KU Leuven), converted for the Helios [AC/DC converter](/user-guide/power-flow/#acdc-converters-acdc) model, with MatACDC's own solution of each: a point-to-point link and a three-terminal grid with a DC slack and with droop, all on the 5-bus Stagg and El-Abiad system, and two DC grids joining the three zones of the IEEE RTS-96. Each case comes as published, with converter stations, quadratic losses and droop, and as a lossless twin. They are power-flow cases only, with no dynamic data. MatACDC's licence forbids redistributing works derived from it without permission, so these cases are not distributed.
+**MatACDC cases.** The four DC test cases published with MatACDC 1.0 (J. Beerten, KU Leuven), converted for the Helios [AC/DC converter](/user-guide/power-flow/#acdc-converters-acdc) model. Each case was converted as published, with converter stations, quadratic losses and droop, and as a lossless twin. They are power-flow cases only, with no dynamic data. MatACDC's licence forbids redistributing works derived from it without permission, so the converted case files are not distributed; their results are listed below.
+
+| Case | AC system | DC system | DC control |
+|---|---|---|---|
+| `case5_ptp` | 5-bus Stagg and El-Abiad | Point-to-point link | C1 fixed P and Q; C2 holds the DC voltage and the voltage of AC bus 3 |
+| `case5_mtdc_slack` | 5-bus Stagg and El-Abiad | Three-terminal meshed grid | C2 is the DC slack |
+| `case5_mtdc_droop` | 5-bus Stagg and El-Abiad | The same three-terminal grid | All three converters on DC voltage droop, zero deadband |
+| `case24_mtdc` | IEEE RTS-96, three zones | A three-terminal grid joining the zones and a four-terminal meshed grid joining zones 1 and 2 | One DC slack per DC grid |
+
+Helios reproduces MatACDC's own solution of all eight variants, published and lossless, to within $10^{-6}$ on every bus voltage and converter quantity. The converters of the published variants solve to:
+
+| Case | Converter | PAC (MW) | QAC (Mvar) | PDC (MW) | Loss (MW) |
+|---|---|---|---|---|---|
+| `case5_ptp` | C1 | 60.00 | -40.00 | 58.63 | 1.29 |
+| `case5_ptp` | C2 | -56.50 | 0.00 | -57.76 | 1.21 |
+| `case5_mtdc_slack` | C1 | 60.00 | -40.00 | 58.63 | 1.29 |
+| `case5_mtdc_slack` | C2 | -20.76 | 7.14 | -21.90 | 1.14 |
+| `case5_mtdc_slack` | C3 | -35.00 | 5.00 | -36.19 | 1.17 |
+| `case5_mtdc_droop` | C1 | 60.00 | -40.00 | 58.62 | 1.29 |
+| `case5_mtdc_droop` | C2 | -20.76 | 7.14 | -21.90 | 1.14 |
+| `case5_mtdc_droop` | C3 | -35.00 | 5.00 | -36.18 | 1.17 |
+| `case24_mtdc` | C1 | -57.03 | 50.00 | -58.68 | 1.58 |
+| `case24_mtdc` | C2 | -75.30 | -20.85 | -77.09 | 1.73 |
+| `case24_mtdc` | C3 | 141.90 | 130.00 | 137.43 | 4.10 |
+| `case24_mtdc` | C4 | -123.38 | 75.90 | -126.47 | 2.97 |
+| `case24_mtdc` | C5 | 61.70 | 0.00 | 60.21 | 1.45 |
+| `case24_mtdc` | C6 | 123.40 | 0.00 | 120.37 | 2.95 |
+| `case24_mtdc` | C7 | -50.00 | 20.00 | -51.38 | 1.35 |
+
+`PAC` is the active power drawn from the AC bus, `QAC` the reactive power injected into it and `PDC` the power delivered into the DC bus, as in the `ACDC` record; the loss is that of the converter itself.
+
+To reproduce these results, convert MatACDC's own case files with the field-by-field mapping in [Importing MatACDC Cases](/user-guide/power-flow/#importing-matacdc-cases).
 
 ## Running Any of Them
 
