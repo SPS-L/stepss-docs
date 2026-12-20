@@ -435,7 +435,7 @@ $$
 T_E\, \frac{d V_E}{dt} = V_R - \left(K_E + B\,\max(0,\, V_E - A)^2\right) V_E
 $$
 
-The saturation is quadratic: $A$ and $B$ are computed from the two points $(E_1, S_{eE1})$ and $(E_2, S_{eE2})$, which must satisfy $0 < E_1 < E_2$ and $0 < S_{eE1} < S_{eE2}$, or both factors be zero, which removes it. $T_E$ must be nonzero.
+The saturation is quadratic: $A$ and $B$ are computed from the two points $(E_1, S_{eE1})$ and $(E_2, S_{eE2})$, which must satisfy $0 < E_1 < E_2$ and $0 < S_{eE1} < S_{eE2}$, or both factors be zero, which removes it. $T_E$ must be nonzero. The saturation data are checked again whenever a `CHGPRM` changes them during a simulation, and a change that breaks these conditions, even for a moment, stops the run with a message naming the machine and the four values. Two of them that must move together, such as $E_1$ and $E_2$, are therefore changed at the same instant, with the same duration if they are ramped.
 
 **Field voltage limits and limiters:**
 

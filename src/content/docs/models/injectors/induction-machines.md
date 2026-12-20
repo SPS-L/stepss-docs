@@ -153,6 +153,8 @@ The swing equation is identical to `INDMACH1`.
 | 11 | `B` | Linear torque-speed coefficient | |
 | 12 | `LF` | Load factor (for SNOM inference) | |
 
+The resistances, inductances and `H` are on the machine base. Three additional parameters are computed at initialization: `BSH`, the shunt susceptance that compensates the motor's reactive power, and `TM0`, the initial load torque, both on the machine base; and `SNOMLF`, the rating derived from `LF` in pu of the system base, which is 0 when `SNOM` is given. Every parameter keeps the value written in the data file, so a `CHGPRM INJ <name> SNOM` changes the rating in MVA and scales the whole motor, and a `CHGPRM` on a resistance, an inductance or `H` is read on the machine base. For a motor given with `SNOM` = 0, change `SNOMLF` instead.
+
 ### State Variables
 
 | Variable | Description |
