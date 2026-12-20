@@ -61,6 +61,8 @@ $$T_m = T_{m0}\left(A\,\omega_m^2 + B\,\omega_m + 1 - A - B\right)$$
 | 9 | `B` | Linear torque-speed coefficient | |
 | 10 | `LF` | Load factor (for SNOM inference) | |
 
+The run stops, with a message that names the motor and gives `SNOM` and the rating derived from `LF`, at the first time step where the rating is not positive. A `CHGPRM` that sets `SNOM` to 0 on a motor given with `SNOM` > 0, or makes `SNOM` negative, does this, and so does a ramp that passes through 0.
+
 ### State Variables
 
 | Variable | Description |
@@ -155,6 +157,8 @@ The swing equation is identical to `INDMACH1`.
 
 The resistances, inductances and `H` are on the machine base. Three additional parameters are computed at initialization: `BSH`, the shunt susceptance that compensates the motor's reactive power, and `TM0`, the initial load torque, both on the machine base; and `SNOMLF`, the rating derived from `LF` in pu of the system base, which is 0 when `SNOM` is given. Every parameter keeps the value written in the data file, so a `CHGPRM INJ <name> SNOM` changes the rating in MVA and scales the whole motor, and a `CHGPRM` on a resistance, an inductance or `H` is read on the machine base. For a motor given with `SNOM` = 0, change `SNOMLF` instead.
 
+The run stops, with a message that names the motor and gives `SNOM` and `SNOMLF`, at the first time step where the rating is not positive: for example after a `CHGPRM` that sets `SNOM` to 0 on a motor given with `SNOM` > 0, sets `SNOMLF` to 0 on a motor given with `SNOM` = 0, or ramps either through 0.
+
 ### State Variables
 
 | Variable | Description |
@@ -167,7 +171,9 @@ The resistances, inductances and `H` are on the machine base. Three additional p
 | `psiqr2` | $q$-axis flux of second rotor cage | pu |
 | `omegam` | Rotor mechanical speed | pu |
 
-**Observables:** `P`, `Qmot+comp`, `Qmot`, `omega`
+**Observables:** `P`, `Qmot+comp`, `Qmot`, `omega`, `Tm`
+
+`Tm` is the load torque $T_{m0}\left(A\,\omega_m^2 + B\,\omega_m + 1 - A - B\right)$, in pu of the machine base.
 
 ### Usage Example
 
