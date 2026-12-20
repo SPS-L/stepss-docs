@@ -613,7 +613,7 @@ mui0 = dacos( dcos({gamma0})
          /(dsqrt([vx2]**2+[vy2]**2)*{Ei})) - {gamma0}
 P2in = {p}*{Vdi0}*{Idset}
 G2 = ({P2in}/sbase2-[vx2]*[ix2]-[vy2]*[iy2])
-     /dsqrt([vx2]**2+[vy2]**2)
+     /([vx2]**2+[vy2]**2)
 Qhvdc2 = {P2in}*(2.d0*{mui0}+dsin(2*{gamma0})-dsin(2d0*({mui0}+{gamma0})))
          /(dcos(2.d0*{gamma0})-dcos(2d0*({mui0}+{gamma0})))
 B2 = ({Qhvdc2}/sbase2-[vx2]*[iy2]+[vy2]*[ix2])/([vx2]**2+[vy2]**2)
