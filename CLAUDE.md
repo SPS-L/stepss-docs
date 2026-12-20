@@ -289,7 +289,7 @@ Check it against the source before publishing:
 | Parameter names and their **order** | the `parname(...)` assignments under `case (define_var_and_par)` in the model's `.f90` |
 | Number of data vs additional parameters | `nbdata` / `nbaddpar` in the same block |
 | Observables | `obsname(...)` under `case (define_obs)` |
-| Whether a model is compiled at all | `MODEL_DIRS` in `build/Makefile.gfortran`. `models/*/hq/` is excluded, so the Hydro-Québec families are neither built nor shipped: never tell a reader they can enable one by compiling it themselves |
+| Whether a model is compiled at all | `MODEL_DIRS` in `build/Makefile.gfortran`. |
 
 Three traps this has produced before:
 
