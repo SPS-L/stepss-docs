@@ -214,6 +214,8 @@ recorded numbers mean:
 
 The suffix does not change how many values are recorded, only what they are.
 
+The currents of `BRANCH-CUR` are in per unit on the nominal voltage of the bus at that end and the system base power, or the base power of the `SUBNET` when both ends of the branch are in the same one. [`getBranchCur`](/python/api-reference/#getbranchcurnames) always uses the system base power.
+
 :::caution
 `BUS-REC *` records polar coordinates for every bus; rectangular coordinates have to be asked for one bus at a time. `BRANCH-CUR *` records currents for every branch.
 :::
