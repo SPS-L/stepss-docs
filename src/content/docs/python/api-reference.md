@@ -485,7 +485,7 @@ powers = ram.getBranchPow(['1041-01'])
 
 #### `getBranchCur(names)`
 
-Return branch currents for a list of branch names. Each entry contains the x–y current components at the origin and extremity: `[ix_orig, iy_orig, ix_extr, iy_extr]`.
+Return branch currents for a list of branch names. Each entry contains the x–y current components at the origin and extremity: `[ix_orig, iy_orig, ix_extr, iy_extr]`, in per unit on the system base power and the nominal voltage of the bus at that end.
 
 ```python
 currents = ram.getBranchCur(['1011-1013', '1012-1014'])
