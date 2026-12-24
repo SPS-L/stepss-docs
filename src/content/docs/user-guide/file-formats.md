@@ -106,6 +106,14 @@ All of the above represent the same number.
 - Keywords do not include spaces, so quoting them is unnecessary
 - The semicolon (`;`) **must not** be included in any character field, even within quotes
 
+## Unknown Keywords
+
+RAMSES and Helios read the same data files, and each leaves out the records meant for the other. RAMSES checks the keyword of every record when it loads the files:
+
+- A keyword that only Helios reads, such as `GENER` or `SLACK`, is left out without a message. See [Record Sharing](/user-guide/power-flow/#record-sharing-between-power-flow-and-ramses).
+- A keyword that neither program reads is reported with one warning, which gives the number of records left out and the name in the first one. The simulation goes on without them. `%` does not start a comment: a line such as `%LOAD L1 ...` is a record with the unknown keyword `%LOAD`.
+- A keyword that RAMSES reads, written in the wrong case, stops the simulation with a message that names the record. RAMSES keywords are in upper case: write `LINE`, not `line`. Helios accepts both, so the two programs would otherwise work on different networks.
+
 ## Comments
 
 There are three ways to insert comments:

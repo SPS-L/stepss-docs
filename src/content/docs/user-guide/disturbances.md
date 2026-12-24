@@ -219,6 +219,8 @@ one per island, labelled `COI` in `<name>_eqs.dat` and `<name>_var.dat`
 It writes four files: `<name>_val.dat`, `<name>_eqs.dat`, `<name>_var.dat` and
 `<name>_struc.dat`.
 
+Several `JAC` and `EIG` records may be given for the same time. Each writes its files under its own name.
+
 These files are the raw matrices. To have RAMSES analyse them instead, use `EIG`
 below. A run that does both keeps the matrices and the analysis together if you
 [save it as one archive](/user-guide/eigenanalysis/#saving-a-run-as-one-archive).
