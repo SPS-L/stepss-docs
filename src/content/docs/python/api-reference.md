@@ -1164,14 +1164,15 @@ two runs go side by side in one figure.
 
 #### `res.state_matrix`
 
-The matrix the engine reduced, as an `(nstates, nstates)` array. It lives in
-the engine rather than in any file, so it is available on a live run only, and
-a later analysis replaces it: read it before starting the next one.
+The matrix the engine reduced for this run, as an `(nstates, nstates)` array.
+The result keeps its own copy, so a later analysis does not change it. The
+matrix is in none of the results files, so a run read from disk has none.
 
 #### `sim.runSsa(basename, t=None)` and `sim.getStateMatrix()`
 
 The low-level entries `ssa.run` is built on, for a caller driving the run
-themselves.
+themselves. The engine retains one matrix, so `getStateMatrix()` returns that of
+the last analysis, whichever `sim` object or `EIG` record made it.
 
 ---
 

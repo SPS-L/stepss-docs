@@ -183,7 +183,11 @@ TRANSFO NAME FROMBUS TOBUS R X B1 B2 N PHI SNOM BR ;
 | `SNOM` | Nominal apparent power (must not be zero) | MVA |
 | `BR` | Breaker status | |
 
-Only one TRANSFO or TRFO record per transformer is allowed.
+A transformer is defined once, by one TRANSFO record or one TRFO record. RAMSES accepts one exception: a later TRANSFO record with the same name, the same FROMBUS and the same TOBUS replaces R, X, B1, B2, N, PHI, SNOM and BR of that transformer. The operating-point file exported by the power flow uses this to give the solved ratios to RAMSES. RAMSES refuses a repeated TRFO record, a TRANSFO record whose buses differ from those of the first definition or are swapped, and a TRANSFO record whose name belongs to a branch that is not a transformer.
+
+:::caution
+The power flow (Helios) has no such exception: it reads a repeated record as a second transformer in parallel. Do not load the exported operating-point file in the power flow together with the network file.
+:::
 
 :::caution
 The orientation is **not arbitrary**: FROMBUS and TOBUS cannot be swapped.
