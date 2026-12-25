@@ -47,7 +47,7 @@ Upgrade with `scoop update stepss` and remove with `scoop uninstall stepss`. You
 **Compiling your own models.** Neither Windows route installs a Fortran toolchain, because nothing but compiling your own models needs one. Install [MSYS2](https://www.msys2.org/), or run `scoop install msys2`, and from an MSYS2 shell:
 
 ```bash
-pacman -S mingw-w64-x86_64-gcc-fortran mingw-w64-x86_64-openblas make
+pacman -S mingw-w64-ucrt-x86_64-gcc-fortran mingw-w64-ucrt-x86_64-openblas make
 ```
 
 STEPSS finds MSYS2 in `C:\msys64`, in Scoop's applications directory, or wherever the `MSYS2_ROOT` environment variable points, so there is nothing to configure by hand.
