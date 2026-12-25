@@ -621,7 +621,7 @@ The following table summarises which records are used by the power flow and by R
 | TRANSFO | All fields | All fields |
 | TRFO | All fields | Fields 1 to 9 and 15 only |
 | SHUNT | Ignored | All fields |
-| GENER | All fields | Ignored |
+| GENER | All fields | Bus name only, for the [warning about automatic loads](/user-guide/dynamic-models/#impedance-loads) |
 | SVC | All fields | Ignored |
 | ACDC | All fields | Ignored |
 | SLACK | Used | Used |

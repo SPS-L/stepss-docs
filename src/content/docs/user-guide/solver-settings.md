@@ -230,12 +230,12 @@ taken from the previous time step. The rescaling applies under both reference fr
 | Series reactance of a line or transformer, capacitive ($X < 0$) | $X$ | $X/\nu$ |
 | Shunt susceptance of a branch end or a `SHUNT`, capacitive ($B > 0$) | $B$ | $\nu B$ |
 | Shunt susceptance of a branch end or a `SHUNT`, inductive ($B < 0$) | $B$ | $B/\nu$ |
-| Reactance of an `IMPLOAD`, inductive ($X > 0$) | $X$ | $\nu X$ |
-| Reactance of an `IMPLOAD`, capacitive ($X < 0$) | $X$ | $X/\nu$ |
+| Reactance of an impedance load (`IMPLOAD` or `M_`), inductive ($X > 0$) | $X$ | $\nu X$ |
+| Reactance of an impedance load (`IMPLOAD` or `M_`), capacitive ($X < 0$) | $X$ | $X/\nu$ |
 
 A series admittance $g + jb$ is converted to $R + jX$ with $R = g/(g^2+b^2)$ and $X = -b/(g^2+b^2)$, its reactance is rescaled, and the result is converted back, so the resistance of a branch stays at its nominal value. The origin side of a branch uses the speed of the island of its origin bus, and the extremity side that of its extremity bus.
 
-The branch flows reported as observables, shown in the run-time display, and read by discrete controllers are computed with the same rescaled admittances, so they always agree with the network solution. The network Jacobian keeps the nominal admittances; this affects the Newton iterations only, not the converged solution.
+The branch flows reported as observables, shown in the run-time display, and read by discrete controllers, and the reported powers of impedance loads, are computed with the same rescaling. They use the island speed at the end of the time step, while the network solution of that step is computed with the speed known before it, so the two differ slightly while the speed changes. The network Jacobian keeps the nominal admittances; this affects the Newton iterations only, not the converged solution.
 
 ## Parallel Computing
 

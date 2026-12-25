@@ -36,6 +36,8 @@ $$
 
 Once tripped, the controller is permanently latched and takes no further action.
 
+After a trip the electrical islands are determined again. Equipment on a bus that is no longer connected to a synchronous machine, a Thévenin equivalent (`THEVEQ`) or a DC bus is taken out of service, and the run stops with a message that names the controller when no such island is left.
+
 ### Parameters
 
 | Field | Description |
@@ -238,6 +240,8 @@ The controller latches once tripped and cannot reset. Its state is:
 - `0` = idle (within bounds)
 - `−1` = already tripped
 
+After a trip the electrical islands are determined again. Equipment on a bus that is no longer connected to a synchronous machine, a Thévenin equivalent (`THEVEQ`) or a DC bus is taken out of service, and the run stops with a message that names the controller when no such island is left.
+
 ### Parameters
 
 | Field | Description |
@@ -291,6 +295,8 @@ $$
 
 The timer resets if the speed returns within bounds. The controller latches permanently after tripping.
 
+After a trip the electrical islands are determined again. Equipment on a bus that is no longer connected to a synchronous machine, a Thévenin equivalent (`THEVEQ`) or a DC bus is taken out of service, and the run stops with a message that names the controller when no such island is left.
+
 ### Parameters
 
 | Field | Description |
@@ -338,6 +344,8 @@ $$
 $$
 
 The action is immediate (no time delay); the oversize factor allows temporary overloads.
+
+After a trip the electrical islands are determined again. Equipment on a bus that is no longer connected to a synchronous machine, a Thévenin equivalent (`THEVEQ`) or a DC bus is taken out of service, and the run stops with a message that names the controller when no such island is left.
 
 ### Parameters
 

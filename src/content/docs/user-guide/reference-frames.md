@@ -115,7 +115,7 @@ $$
 (G_i^r - jB_i^r) \cdot V_i(0)^2 = -(P_i^r + jQ_i^r)
 $$
 
-A large value of $G_i^r$ or $B_i^r$ may be intentional (when a load is modeled as a constant shunt admittance), but it may also result from a mistake in the initial power balance.
+A large value of $G_i^r$ or $B_i^r$ may be intentional (when a load is modeled as a constant shunt admittance), but it may also result from a mistake in the initial power balance. RAMSES gives a warning for the suspicious cases; see [Impedance Loads](/user-guide/dynamic-models/#impedance-loads).
 
 :::tip
 For a single component taking the whole bus injection, set $f_P = 1$, $P^{c0} = 0$, $f_Q = 1$, $Q^{c0} = 0$. This allows reusing data at different operating points.

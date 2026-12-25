@@ -112,9 +112,20 @@ so that its power varies with the square of the bus voltage:
 
 $$P = P_0\left(\frac{V}{V_0}\right)^2, \qquad Q = Q_0\left(\frac{V}{V_0}\right)^2$$
 
-The load has no dynamics, no limits and no frequency dependence. The one exception is [`$NET_FREQ_UPD T`](/user-guide/solver-settings/#network-frequency-update), which rescales its reactance with the island speed in the network solution; the powers reported for the load still use the nominal admittance.
+The load has no dynamics, no limits and no frequency dependence. The one exception is [`$NET_FREQ_UPD T`](/user-guide/solver-settings/#network-frequency-update), which rescales its reactance with the island speed, both in the network solution and in the powers reported for the load.
 
-Any bus injection left unclaimed after all records are processed becomes an automatic impedance load; see [Initialization Procedure](/user-guide/reference-frames/#initialization-procedure).
+Any bus injection left unclaimed after all records are processed becomes an automatic impedance load, named `M_` and the bus name; see [Initialization Procedure](/user-guide/reference-frames/#initialization-procedure).
+
+This is a normal way to represent a load that has no dynamic model. An automatic load that generates power usually points to a mistake in the data: a machine record is missing at a bus with a `GENER` record, or the angle of an `LFRESV` record is in degrees instead of radians. RAMSES therefore gives a warning, and continues the run, when an automatic load
+
+- generates more than 0.1 pu of active power, or
+- has more than 0.1 pu of active or reactive power, of either sign, at a bus with a `GENER` record.
+
+A load that consumes active power at a bus without a `GENER` record gives no warning, however large it is, and the second rule works only if the `GENER` records are in the files given to RAMSES. The limit is on the base power of the bus. There is one warning per load, with the powers counted as consumption, so a generated power is negative:
+
+```
+bus 2: the initial mismatch is absorbed in the impedance load M_2, with a consumption of -699.999 MW and -234.629 Mvar, at a bus with a GENER record
+```
 
 ## Two-Port Components
 

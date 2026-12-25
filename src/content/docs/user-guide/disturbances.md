@@ -150,15 +150,15 @@ time(s) CHGPRM BRANCH name_of_line MAGN/PHAN ±increment
 time(s) CHGPRM SHUNT name_of_shunt QNOM ±increment
 ```
 
-The increment is in MVAr and is per-unitized internally by RAMSES.
+The increment is in Mvar and is per-unitized internally by RAMSES.
 
 ### Exciter Parameters
 
 ```
-time(s) CHGPRM EXC name_of_equipment name_of_parameter ±increment [MVAr/%] duration(s)
+time(s) CHGPRM EXC name_of_equipment name_of_parameter ±increment [MVAR/%] duration(s)
 ```
 
-**Units**: No unit = absolute, `MVAr` = per-unitized by $S_{nom}$, `%` = percentage of original.
+**Units** (in capitals): No unit = absolute, `MVAR` = per-unitized by $S_{nom}$, `%` = percentage of original.
 
 **Duration**: `0` = step change, `> 0` = ramp over given duration.
 
@@ -175,7 +175,7 @@ This means the parameter V0 of the exciter of synchronous machine g1 is ramped b
 time(s) CHGPRM TOR name_of_equipment name_of_parameter ±increment [MW/%] duration(s)
 ```
 
-**Units**: No unit = absolute, `MW` = per-unitized by $P_{nom}$ of the machine, `%` = percentage of original value.
+**Units** (in capitals): No unit = absolute, `MW` = per-unitized by $P_{nom}$ of the machine, `%` = percentage of original value.
 
 **Duration**: `0` = step change, `> 0` = ramp over given duration.
 
@@ -189,10 +189,11 @@ This means the parameter P0 of the torque controller of synchronous machine g1 i
 ### Injector / Two-Port / Discrete Controller Parameters
 
 ```
-time(s) CHGPRM INJ/TWOP/DCTL name_of_equipment name_of_parameter ±increment [MW/MVAr/%/SETP] duration(s)
+time(s) CHGPRM INJ/TWOP name_of_equipment name_of_parameter ±increment [MW/MVAR/%/SETP] duration(s)
+time(s) CHGPRM DCTL name_of_equipment name_of_parameter ±increment [MW/MVAR/%] duration(s)
 ```
 
-**Units**: No unit = absolute, `MW` or `MVAr` = per-unitized using the system's $S_{base}$, `%` = percentage of original value, `SETP` = the increment is the new setpoint value.
+**Units** (in capitals): No unit = absolute, `MW` or `MVAR` = per-unitized using the system's $S_{base}$, `%` = percentage of original value, `SETP` = the increment is the new setpoint value (`INJ` and `TWOP` only; with `DCTL` the run stops with an error).
 
 **Duration**: `0` = step change, `> 0` = ramp over given duration.
 
@@ -244,6 +245,15 @@ Takes a snapshot and exports the load flow at a specific time:
 ```
 time(s) LFRESV 'name_of_filename'
 ```
+
+The file contains:
+
+- an [`LFRESV`](/user-guide/power-flow/#bus-voltages-initial-values-and-results-lfresv) record for each bus, with its voltage magnitude (pu) and angle (radians);
+- a [`TRANSFO`](/user-guide/network/#data-format-full-model-transfo) record for each transformer, with all its data at that time: $R$, $X$, $B_1$, $B_2$, ratio, phase angle, rating and breaker status. The record ends with [two breaker fields](/user-guide/network/#branches-open-at-one-end), the first for the FROMBUS end and the second for the TOBUS end.
+
+To start a simulation from the snapshot, load the file after the network file. Its records replace the initial voltages and the data of the transformers of the same name.
+
+The file holds nothing else. It does not contain the status of lines, switches and non-reciprocal two-ports (`NRTP`), the susceptance and status of shunts, or which machines, injectors, two-ports and loads are in service. Set these in the data files if they changed before the snapshot. For a branch, set its breaker field or [fields](/user-guide/network/#branches-open-at-one-end).
 
 ## Next Steps
 
