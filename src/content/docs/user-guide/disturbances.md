@@ -9,6 +9,10 @@ Disturbances define the sequence of events during a dynamic simulation, listed i
 time(s) COMMAND parameters
 ```
 
+:::note[Exact time of a disturbance]
+A disturbance, `STOP` included, is applied at the end of the time step that reaches its time. Because the simulation time is a sum of time steps, rounding can add one step of `min_h`, the smallest time step in the `CONTINUE SOLVER` record. A disturbance can therefore take effect up to `min_h` later than specified: with `min_h` = 0.001 s, one given at 2.000 s may be applied at 2.001 s. The discrete-event trace shows the time at which each disturbance was applied. If this delay matters, reduce `min_h`.
+:::
+
 ## Continue Solver
 
 Defines solver settings. **Must be the first line** of the disturbance file:
