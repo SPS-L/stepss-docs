@@ -31,6 +31,10 @@ For each of the two pairs, exactly one member must be zero. RAMSES stops with
 `P` are non-zero, and with the matching message for `FQ` and `Q`.
 :::
 
+:::caution[Sign of explicit powers]
+In `SYNC_MACH` and `INJEC` records, `P` and `Q` are powers **injected** into the network, so a dynamic load given by explicit powers needs negative values. In `IMPLOAD` records they are powers **consumed**, so a load has positive values. The fractions `FP` and `FQ` need no sign: they take a share of the bus injection, whatever its direction.
+:::
+
 `P` and `Q` are physical powers in MW and Mvar; RAMSES divides them by the system
 base to obtain per unit. See
 [Reference Frames & Initialization](/user-guide/reference-frames/) for how these
@@ -95,10 +99,20 @@ parameters:
 IMPLOAD loadname BUS_NAME FP FQ P Q ;
 ```
 
-A constant-impedance load holds its admittance fixed at the value implied by the
-initial voltage, so its power varies with the square of the bus voltage. The record
-has exactly six fields; the `FP`/`FQ`/`P`/`Q` group behaves as described in
-[Common Injection Fields](#common-injection-fields).
+The record has exactly six fields; the `FP`/`FQ`/`P`/`Q` group behaves as described in
+[Common Injection Fields](#common-injection-fields), with explicit powers counted as consumption. Each name must be
+unique, and names starting with `M_` are reserved for the automatic loads described below. A record at a bus with zero
+initial voltage is skipped with a message in the log.
+
+The load is a constant admittance, set by the initial voltage $V_0$ and the initial consumed powers $P_0$ and $Q_0$:
+
+$$G = \frac{P_0}{V_0^2}, \qquad B = -\frac{Q_0}{V_0^2}$$
+
+so that its power varies with the square of the bus voltage:
+
+$$P = P_0\left(\frac{V}{V_0}\right)^2, \qquad Q = Q_0\left(\frac{V}{V_0}\right)^2$$
+
+The load has no dynamics, no limits and no frequency dependence. The one exception is [`$NET_FREQ_UPD T`](/user-guide/solver-settings/#network-frequency-update), which rescales its reactance with the island speed in the network solution; the powers reported for the load still use the nominal admittance.
 
 Any bus injection left unclaimed after all records are processed becomes an automatic impedance load; see [Initialization Procedure](/user-guide/reference-frames/#initialization-procedure).
 

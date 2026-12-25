@@ -1883,15 +1883,16 @@ def inj_vfd_load(t):
     y2, m2 = 210, 237
     c.box(40, 14, 260, 54, ["Frequency deviation &#916;f",
                             "local bus via Tmes, or COI speed"], size=11)
-    c.path("M 300 41 L 350 41 L 350 104", arrow=True)
+    c.path("M 300 41 L 665 41 L 665 104", arrow=True)
+    c.label(480, 34, "1 + Dp&#183;&#916;f", size=11, muted=True, mono=True)
 
     c.label(14, m1 + 5, "V", anchor="start", mono=True, size=12)
     c.arrow(46, m1, 96, m1)
     c.box(96, y1, 140, 54, ["Voltage filter 3 ms"], size=12)
-    c.arrow(236, m1, 337, m1)
+    c.arrow(236, m1, 390, m1)
     c.dot(256, m1)
-    c.mult(350, m1)
-    c.arrow(363, m1, 390, m1)
+    c.arrow(630, m1, 652, m1)
+    c.mult(665, m1)
     c.box(390, y1, 240, 54,
           ["a1&#183;V^&#945;1 + a2&#183;V^&#945;2 + (1&#8722;a1&#8722;a2)&#183;V^&#945;3",
            "normalised at V0"], size=11)
@@ -1900,18 +1901,18 @@ def inj_vfd_load(t):
     c.box(390, y2, 240, 54, ["Constant admittance",
                              "Geq&#183;V&#178;, &#8722;Beq&#183;V&#178;"], size=12)
 
-    # the two regimes, chosen by where V sits against Vlow
-    c.path(f"M 630 {m1} L 700 {m1} L 700 150", arrow=False)
+    # the two regimes, chosen by where V sits against Vmin
+    c.path(f"M 678 {m1} L 700 {m1} L 700 150", arrow=False)
     c.path(f"M 630 {m2} L 700 {m2} L 700 178", arrow=False)
     c.path("M 700 150 L 700 178", arrow=False, dash=True)
     c.dot(700, m1)
     c.dot(700, m2)
-    c.label(708, m1 - 6, "V &#8805; Vlow", anchor="start", size=11, muted=True, mono=True)
-    c.label(708, m2 + 16, "V &lt; Vlow", anchor="start", size=11, muted=True, mono=True)
+    c.label(708, m1 - 6, "V &#8805; Vmin", anchor="start", size=11, muted=True, mono=True)
+    c.label(708, m2 + 16, "V &lt; Vmin", anchor="start", size=11, muted=True, mono=True)
     c.arrow(700, 164, 770, 164)
     c.label(778, 169, "P, Q", anchor="start", mono=True, size=13)
-    c.label(400, 316, "Geq and Beq are set at initialisation so the two regimes meet "
-                      "at Vlow.", size=11, muted=True, italic=True)
+    c.label(400, 316, "Geq and Beq are set so the two regimes meet at Vmin at nominal "
+                      "frequency. Vmin = max(0.1, Vlow).", size=11, muted=True, italic=True)
     return c
 
 
@@ -1921,7 +1922,7 @@ def inj_restld(t):
     c.label(14, mid + 5, "V, &#916;&#969;", anchor="start", mono=True, size=12)
     c.arrow(66, mid, 110, mid)
     c.box(110, y, 186, 54, ["Steady-state term",
-                            "V^&#945;s &#183; (1 + DP&#183;&#916;&#969;)"], size=12)
+                            "(V/V0)^&#945;s"], size=12)
     sx = 326
     c.arrow(296, mid, sx - 13, mid)
     c.summing(sx, mid, ("+", "&#8722;"))
@@ -1930,12 +1931,12 @@ def inj_restld(t):
     xp = sx + 236
     c.wire(xp, mid, "xP")
     c.arrow(sx + 212, mid, xp + 28, mid)
-    c.box(xp + 28, y, 196, 54, ["ix, iy from G0&#183;xP", "and B0&#183;xQ"], size=12)
+    c.box(xp + 28, y, 196, 54, ["ix, iy from G0&#183;xP, B0&#183;xQ", "&#215; (1 + DP&#183;&#916;&#969;), (1 + DQ&#183;&#916;&#969;)"], size=12)
     c.arrow(xp + 224, mid, xp + 262, mid)
     c.label(xp + 270, mid + 5, "ix, iy", anchor="start", mono=True, size=12)
 
     fy = 176
-    c.box(350, fy - 25, 168, 50, ["&#215; V^&#945;t"], size=12)
+    c.box(350, fy - 25, 168, 50, ["&#215; (V/V0)^&#945;t"], size=12)
     c.path(f"M {xp} {mid} L {xp} {fy} L 518 {fy}", arrow=True)
     c.dot(xp, mid)
     c.path(f"M 350 {fy} L {sx} {fy} L {sx} {mid + 13}", arrow=True)
@@ -1948,8 +1949,8 @@ def inj_restld(t):
 
 def inj_pq(t):
     c = Canvas(1000, 250, t)
-    rows = (("Ixset =", "(P0&#183;vx + Q0&#183;vy) / V&#178;", "ix"),
-            ("Iyset =", "(P0&#183;vy &#8722; Q0&#183;vx) / V&#178;", "iy"))
+    rows = (("Ixset =", "(P0&#183;vx + Q0&#183;vy) / max(V&#178;, 0.01)", "ix"),
+            ("Iyset =", "(P0&#183;vy &#8722; Q0&#183;vx) / max(V&#178;, 0.01)", "iy"))
     for row, (lhs, num, out) in enumerate(rows):
         y = 40 + row * 110
         c.label(14, y + 33, "vx, vy", anchor="start", mono=True, size=12)
@@ -1959,8 +1960,8 @@ def inj_pq(t):
         c.box(430, y, 160, 54, ["1 / (1 + sTout)"], size=12)
         c.arrow(590, y + 27, 650, y + 27)
         c.label(658, y + 32, out, anchor="start", mono=True, size=13)
-    c.label(500, 232, "P0 and Q0 are fixed at their initial values, so the power drawn "
-                      "does not follow the voltage.", size=11, muted=True, italic=True)
+    c.label(500, 232, "P0 and Q0 are fixed at their initial values, so the power does "
+                      "not follow the voltage above 0.1 pu.", size=11, muted=True, italic=True)
     return c
 
 
@@ -2002,14 +2003,14 @@ def inj_indmach1(t):
 def inj_load(t):
     c = Canvas(880, 270, t)
     y, mid = 26, 53
-    c.label(14, mid + 5, "V, f", anchor="start", mono=True, size=12)
-    c.arrow(46, mid, 100, mid)
-    c.box(100, y, 186, 54, ["Steady-state term", "(V/V0)^&#945;s &#183; (1 + DP&#183;&#916;&#969;)"], size=12)
+    c.label(14, mid + 5, "V, &#916;&#969;", anchor="start", mono=True, size=12)
+    c.arrow(66, mid, 100, mid)
+    c.box(100, y, 186, 54, ["Static characteristic", "FP(V)/FP(V0) &#183; (1 + DP&#183;&#916;&#969;)"], size=12)
     sx = 316
     c.arrow(286, mid, sx - 13, mid)
     c.summing(sx, mid, ("+", "&#8722;"))
     c.arrow(sx + 13, mid, sx + 44, mid)
-    c.box(sx + 44, y, 168, 54, ["1 / sTr", "limits xPmin, xPmax"], accent=True, size=12)
+    c.box(sx + 44, y, 168, 54, ["1 / sTr", "limits 0, xPmax"], accent=True, size=12)
     xp = sx + 236
     c.wire(xp, mid, "xP")
     c.arrow(sx + 212, mid, xp + 28, mid)
@@ -2017,16 +2018,16 @@ def inj_load(t):
     c.arrow(xp + 230, mid, xp + 268, mid)
     c.label(xp + 276, mid + 5, "P", anchor="start", mono=True, size=12)
 
-    # the recovery state is scaled by the transient exponent on its way back
+    # the recovery state is scaled by the squared voltage on its way back
     fy = 176
-    c.box(340, fy - 25, 178, 50, ["&#215; (V/V0)^&#945;t"], size=12)
+    c.box(340, fy - 25, 178, 50, ["&#215; (V/V0)&#178;"], size=12)
     c.path(f"M {xp} {mid} L {xp} {fy} L 518 {fy}", arrow=True)
     c.dot(xp, mid)
     c.path(f"M 340 {fy} L {sx} {fy} L {sx} {mid + 13}", arrow=True)
-    c.path(f"M 70 {mid} L 70 236 L 429 236 L 429 {fy + 25}", arrow=True)
-    c.dot(70, mid)
-    c.label(440, 258, "Q follows the same structure, with exponents &#946;s, &#946;t and "
-                      "its own limits.", size=11, muted=True, italic=True)
+    c.path(f"M 80 {mid} L 80 236 L 429 236 L 429 {fy + 25}", arrow=True)
+    c.dot(80, mid)
+    c.label(440, 258, "Q follows the same structure, with the characteristic FQ and "
+                      "its own limit.", size=11, muted=True, italic=True)
     return c
 
 

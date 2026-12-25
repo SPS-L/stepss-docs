@@ -3,38 +3,77 @@ title: Loads and Equivalents
 description: Load models and the Thévenin equivalent among the RAMSES injectors
 ---
 
-Injector models for loads (exponential, restorative, constant power, variable frequency drive) and for a Thévenin equivalent of an external system.
+Injector models for loads (exponential recovery, voltage and frequency dependent, restorative, constant power) and for a Thévenin equivalent of an external system.
 
-The `INJEC` record these models are entered with, and the rules on model names, are on the [Injector Models](/models/injectors/) page.
+The `INJEC` record these models are entered with, and the rules on model names, are on the [Injector Models](/models/injectors/) page. The constant-impedance load is a record of its own, described under [Impedance Loads](/user-guide/dynamic-models/#impedance-loads).
+
+In the equations below, $P$ and $Q$ are the powers consumed by the load, $P_0$ and $Q_0$ their initial values, $V$ the bus voltage magnitude in per unit, $V_0$ its initial value, and $\Delta\omega = \omega_{\mathrm{COI}} - 1$ the per-unit deviation of the centre-of-inertia speed of the island.
 
 ## LOAD: Exponential Recovery Load
 
 ### Description
 
-The exponential recovery load model captures the transient and steady-state voltage and frequency dependency of aggregated loads. Immediately after a voltage disturbance, the load behaves according to a transient voltage exponent; it then recovers exponentially to a steady-state behaviour described by a different exponent. The model supports separate active ($P$) and reactive ($Q$) power recovery dynamics, each with individual minimum/maximum limiters on the recovery variable.
+`LOAD` is a static load, a sum of three exponential terms in the voltage with a frequency factor, reached through a fast recovery. Immediately after a voltage change the load behaves as a constant admittance; it then recovers to its exponential characteristic. The recovery variables are limited, so in a deep voltage dip the load stays a constant admittance. Active and reactive power have separate characteristics, recovery variables and limits. This is the restorative load model of [1], with the three-term characteristic of [2] and a multiplicative recovery variable as in [3].
 
 <img src="/images/models/inj-load-light.svg"
-     alt="Exponential recovery load block diagram. The bus voltage and frequency drive a steady-state term (V/V0) raised to alpha-s times one plus DP times the speed deviation. From it is subtracted the recovery state xP scaled by the transient term (V/V0) raised to alpha-t. The difference feeds an integrator of time constant Tr, limited between xPmin and xPmax, whose state xP sets the injected power P0 times xP times (V/V0) squared times one plus DP times the speed deviation. The reactive side has the same structure with exponents beta-s and beta-t."
+     alt="Exponential recovery load block diagram. The bus voltage and the speed deviation give the static characteristic FP(V)/FP(V0) times one plus DP times the speed deviation. From it is subtracted the recovery variable xP multiplied by (V/V0) squared. The difference feeds an integrator of time constant Tr, limited between 0 and xPmax, whose state xP sets the consumed power P0 times xP times (V/V0) squared times one plus DP times the speed deviation. The reactive side has the same structure with the characteristic FQ and its own limit."
      class="dark:sl-hidden" />
 <img src="/images/models/inj-load-dark.svg"
-     alt="Exponential recovery load block diagram. The bus voltage and frequency drive a steady-state term (V/V0) raised to alpha-s times one plus DP times the speed deviation. From it is subtracted the recovery state xP scaled by the transient term (V/V0) raised to alpha-t. The difference feeds an integrator of time constant Tr, limited between xPmin and xPmax, whose state xP sets the injected power P0 times xP times (V/V0) squared times one plus DP times the speed deviation. The reactive side has the same structure with exponents beta-s and beta-t."
+     alt="Exponential recovery load block diagram. The bus voltage and the speed deviation give the static characteristic FP(V)/FP(V0) times one plus DP times the speed deviation. From it is subtracted the recovery variable xP multiplied by (V/V0) squared. The difference feeds an integrator of time constant Tr, limited between 0 and xPmax, whose state xP sets the consumed power P0 times xP times (V/V0) squared times one plus DP times the speed deviation. The reactive side has the same structure with the characteristic FQ and its own limit."
      class="light:sl-hidden" />
 
 ### Scientific Description
 
-The model is parameterized in terms of initial active and reactive conductance/susceptance, $G_0 = P_0/V_0^2$ and $B_0 = -Q_0/V_0^2$. Two recovery state variables $x_P$ and $x_Q$ evolve according to:
+The static characteristics are sums of three exponential terms:
 
-$$\dot{x}_P = \frac{1}{T_r}\left[\left(\frac{V}{V_0}\right)^{\alpha_s} \left(1 + D_P\,\Delta\omega\right) - x_P \left(\frac{V}{V_0}\right)^{\alpha_t}\right]$$
+$$F_P(V) = A_1 V^{\alpha_1} + A_2 V^{\alpha_2} + (1-A_1-A_2)\,V^{\alpha_3}$$
 
-$$\dot{x}_Q = \frac{1}{T_r}\left[\left(\frac{V}{V_0}\right)^{\beta_s} \left(1 + D_Q\,\Delta\omega\right) - x_Q \left(\frac{V}{V_0}\right)^{\beta_t}\right]$$
+$$F_Q(V) = B_1 V^{\beta_1} + B_2 V^{\beta_2} + (1-B_1-B_2)\,V^{\beta_3}$$
 
-where $\Delta\omega = \omega_{\mathrm{COI}} - 1$ is the per-unit speed deviation, $V$ is the bus voltage magnitude, $V_0$ is the initial voltage, $\alpha_t, \beta_t$ are transient exponents, $\alpha_s, \beta_s$ are steady-state exponents, and $T_r$ is the load recovery time constant. The injected currents are then:
+Exponents 0, 1 and 2 give constant power, constant current and constant impedance, so the ZIP load is a special case. The recovery variables $x_P$ and $x_Q$ start at 1 and follow:
 
-$$i_x = G_0\, x_P\, v_x\left(1 + D_P\,\Delta\omega\right) - B_0\, x_Q\, v_y\left(1 + D_Q\,\Delta\omega\right)$$
+$$T_r\,\dot{x}_P = \frac{F_P(V)}{F_P(V_0)}\left(1 + D_P\,\Delta\omega\right) - x_P\left(\frac{V}{V_0}\right)^2, \qquad 0 \le x_P \le x_P^{\max}$$
 
-$$i_y = G_0\, x_P\, v_y\left(1 + D_P\,\Delta\omega\right) + B_0\, x_Q\, v_x\left(1 + D_Q\,\Delta\omega\right)$$
+$$T_r\,\dot{x}_Q = \frac{F_Q(V)}{F_Q(V_0)}\left(1 + D_Q\,\Delta\omega\right) - x_Q\left(\frac{V}{V_0}\right)^2, \qquad 0 \le x_Q \le x_Q^{\max}$$
 
-When the recovery variable hits its limit (due to e.g. Stalling or complete voltage collapse), the limit is held until the direction of the derivative reverses.
+The time constant $T_r$ is common to all `LOAD` records and is set with [`$T_LOAD_REST`](/user-guide/solver-settings/#load-restoration-time-constant). The recovery proceeds with the time constant $T_r\,(V_0/V)^2$, so it is slower at low voltage. The consumed powers are:
+
+$$P = P_0\, x_P \left(\frac{V}{V_0}\right)^2\left(1 + D_P\,\Delta\omega\right), \qquad Q = Q_0\, x_Q \left(\frac{V}{V_0}\right)^2\left(1 + D_Q\,\Delta\omega\right)$$
+
+and the currents injected into the network, with $G_0 = P_0/V_0^2$ and $B_0 = -Q_0/V_0^2$:
+
+$$i_x = -G_0\, x_P\, v_x\left(1 + D_P\,\Delta\omega\right) + B_0\, x_Q\, v_y\left(1 + D_Q\,\Delta\omega\right)$$
+
+$$i_y = -G_0\, x_P\, v_y\left(1 + D_P\,\Delta\omega\right) - B_0\, x_Q\, v_x\left(1 + D_Q\,\Delta\omega\right)$$
+
+Once recovered, and away from the limits, the load follows its static characteristic:
+
+$$P = P_0\,\frac{F_P(V)}{F_P(V_0)}\left(1 + D_P\,\Delta\omega\right)^2, \qquad Q = Q_0\,\frac{F_Q(V)}{F_Q(V_0)}\left(1 + D_Q\,\Delta\omega\right)^2$$
+
+The frequency factor enters twice, once in the recovery and once in the power. For small deviations the recovered load therefore has a sensitivity of about $2D_P$ and $2D_Q$ to frequency, and the load before recovery has $D_P$ and $D_Q$.
+
+#### Limits on the recovery variables
+
+The lower limits are zero. The upper limits are computed at initialization, separately for $P$ and $Q$:
+
+$$x_P^{\max} = \max\left[1.05,\ \frac{F_P(0.7)}{F_P(V_0)}\left(\frac{V_0}{0.7}\right)^2\right], \qquad x_Q^{\max} = \max\left[1.05,\ \frac{F_Q(0.7)}{F_Q(V_0)}\left(\frac{V_0}{0.7}\right)^2\right]$$
+
+The second term is the value the recovery variable needs for the load to follow its characteristic down to 0.7 pu. A limit is held until the derivative of the variable changes sign. While $x_P$ is at its upper limit, the load is a constant admittance:
+
+$$P = P_0\, x_P^{\max}\left(\frac{V}{V_0}\right)^2\left(1 + D_P\,\Delta\omega\right)$$
+
+and the same holds for $Q$. For a single exponent $\alpha$ and at nominal frequency, the limit acts as follows:
+
+| Case | Upper limit | Constant admittance |
+|---|---|---|
+| Second term above 1.05 ($\alpha$ below about 1.86 for $V_0 = 1$ pu) | $(V_0/0.7)^{2-\alpha}$ | For $V$ below 0.7 pu |
+| $\alpha$ between that value and 2 | 1.05 | For $V$ below $V_0\,(1/1.05)^{1/(2-\alpha)}$, which is lower than 0.7 pu |
+| $\alpha = 2$ | 1.05 | At any voltage, with $x_P = 1$; the limit is not reached |
+| $\alpha$ above 2 | 1.05 | For $V$ above $V_0\,(1.05)^{1/(\alpha-2)}$ |
+
+For example, with $V_0 = 1$ pu the limit is 2.04 for a constant-power load ($\alpha = 0$), 1.43 for a constant-current load ($\alpha = 1$) and 1.05 for a constant-impedance load ($\alpha = 2$).
+
+The limits and the 0.7 pu threshold are fixed and are not part of the record. To choose them, use [`RESTLD`](#restld-restorative-load), which takes the four limits and its own time constant as data but has a single exponential term, or [`vfd_load`](#vfd_load-voltage-and-frequency-dependent-load), which has the same three-term characteristic and takes the threshold voltage as data.
 
 ### Parameters
 
@@ -42,18 +81,16 @@ When the recovery variable hits its limit (due to e.g. Stalling or complete volt
 |---|------|-------------|------|
 | 1 | `DP` | Frequency sensitivity of active power | pu/pu |
 | 2 | `A1` | Proportion of type-1 component in $P$ | |
-| 3 | `alpha1` | Transient voltage exponent for $P$ (type 1) | |
+| 3 | `alpha1` | Voltage exponent for $P$ (type 1) | |
 | 4 | `A2` | Proportion of type-2 component in $P$ | |
-| 5 | `alpha2` | Transient voltage exponent for $P$ (type 2) | |
-| 6 | `alpha3` | Transient voltage exponent for $P$ (type 3, proportion $= 1-A_1-A_2$) | |
+| 5 | `alpha2` | Voltage exponent for $P$ (type 2) | |
+| 6 | `alpha3` | Voltage exponent for $P$ (type 3, proportion $= 1-A_1-A_2$) | |
 | 7 | `DQ` | Frequency sensitivity of reactive power | pu/pu |
 | 8 | `B1` | Proportion of type-1 component in $Q$ | |
-| 9 | `beta1` | Transient voltage exponent for $Q$ (type 1) | |
+| 9 | `beta1` | Voltage exponent for $Q$ (type 1) | |
 | 10 | `B2` | Proportion of type-2 component in $Q$ | |
-| 11 | `beta2` | Transient voltage exponent for $Q$ (type 2) | |
-| 12 | `beta3` | Transient voltage exponent for $Q$ (type 3) | |
-
-Internal computed parameters include the steady-state exponents for each component (derived from the transient exponents), initial conductance $G_0$, susceptance $B_0$, and initial voltage $V_0$.
+| 11 | `beta2` | Voltage exponent for $Q$ (type 2) | |
+| 12 | `beta3` | Voltage exponent for $Q$ (type 3, proportion $= 1-B_1-B_2$) | |
 
 ### State Variables
 
@@ -64,7 +101,7 @@ Internal computed parameters include the steady-state exponents for each compone
 | `xp` | Active power recovery variable (dimensionless) |
 | `xq` | Reactive power recovery variable (dimensionless) |
 
-**Observables:** `P`, `Q`, `xp`, `xq`
+**Observables:** `P` and `Q` (consumed, pu on system base), `xp`, `xq`
 
 ### Usage Example
 
@@ -105,40 +142,56 @@ INJEC  LOAD  LOAD1  BUS1
 </details>
 *Parameters: `DP A1 alpha1 A2 alpha2 alpha3 DQ B1 beta1 B2 beta2 beta3`*
 
+### References
+
+1. D. Fabozzi, *Decomposition, Localization and Time-Averaging Approaches in Large-Scale Power System Dynamic Simulation*, PhD thesis, University of Liège, 2012, Appendix A.3.
+2. IEEE Task Force on Load Representation for Dynamic Performance, "Load representation for dynamic performance analysis," *IEEE Transactions on Power Systems*, 1993. [doi:10.1109/59.260837](https://doi.org/10.1109/59.260837)
+3. T. Van Cutsem and C. Vournas, *Voltage Stability of Electric Power Systems*, Springer, 1998, Section 4.6.2. [doi:10.1007/978-0-387-75536-6](https://doi.org/10.1007/978-0-387-75536-6)
+
 ---
 
-## vfd_load: Variable Frequency Drive Load
+## vfd_load: Voltage and Frequency Dependent Load
 
 ### Description
 
-The VFD load model represents aggregate industrial loads driven by variable-frequency drives, where the power consumption exhibits a composite voltage-dependent characteristic with multiple exponential components and frequency sensitivity. It also includes low-voltage protection: below a configurable threshold $V_{\min}$, the load switches to a constant-admittance representation, preventing numerical difficulties during deep voltage sags.
+`vfd_load` is a static load, a sum of three exponential terms in the voltage with a frequency factor, that switches to a constant admittance below a threshold voltage given in the record. The switch avoids the high currents, and the numerical difficulties, that a constant-power or constant-current characteristic causes in deep voltage dips. Unlike `LOAD`, the model has no recovery dynamics: the powers follow the voltage through a 3 ms filter.
 
 <img src="/images/models/inj-vfd-load-light.svg"
-     alt="Variable frequency drive load block diagram. The bus voltage passes a 3 ms filter and is multiplied by the frequency factor, then by a three-component exponential blend with fractions a1 and a2 and exponents alpha1, alpha2 and alpha3, normalised at the initial voltage. Below the threshold Vlow the model switches to an equivalent constant admittance Geq and Beq, whose values are set at initialisation so the two regimes meet at Vlow. The frequency deviation comes either from the local bus, measured with time constant Tmes, or from the centre-of-inertia speed."
+     alt="Voltage and frequency dependent load block diagram. The bus voltage passes a 3 ms filter. At or above the threshold Vmin the powers are a three-term exponential characteristic of the filtered voltage, with fractions a1 and a2 and exponents alpha1, alpha2 and alpha3, normalised at the initial voltage and multiplied by one plus Dp times the frequency deviation. Below Vmin they are those of a constant admittance Geq and Beq, without a frequency factor. The frequency deviation comes either from the local bus, measured with time constant Tmes, or from the centre-of-inertia speed."
      class="dark:sl-hidden" />
 <img src="/images/models/inj-vfd-load-dark.svg"
-     alt="Variable frequency drive load block diagram. The bus voltage passes a 3 ms filter and is multiplied by the frequency factor, then by a three-component exponential blend with fractions a1 and a2 and exponents alpha1, alpha2 and alpha3, normalised at the initial voltage. Below the threshold Vlow the model switches to an equivalent constant admittance Geq and Beq, whose values are set at initialisation so the two regimes meet at Vlow. The frequency deviation comes either from the local bus, measured with time constant Tmes, or from the centre-of-inertia speed."
+     alt="Voltage and frequency dependent load block diagram. The bus voltage passes a 3 ms filter. At or above the threshold Vmin the powers are a three-term exponential characteristic of the filtered voltage, with fractions a1 and a2 and exponents alpha1, alpha2 and alpha3, normalised at the initial voltage and multiplied by one plus Dp times the frequency deviation. Below Vmin they are those of a constant admittance Geq and Beq, without a frequency factor. The frequency deviation comes either from the local bus, measured with time constant Tmes, or from the centre-of-inertia speed."
      class="light:sl-hidden" />
 
 ### Scientific Description
 
-The active and reactive powers depend on bus voltage $V$ and frequency deviation $\Delta f = f/f_0 - 1$:
+The characteristics use $V_f$, the bus voltage behind a filter with a time constant of 3 ms. For $V_f \ge V_{\min}$, the consumed powers are:
 
-$$P = \left(1 + D_P\,\Delta f\right) P_0 \cdot \frac{a_1 V^{\alpha_1} + a_2 V^{\alpha_2} + (1-a_1-a_2)\, V^{\alpha_3}}{a_1 V_0^{\alpha_1} + a_2 V_0^{\alpha_2} + (1-a_1-a_2)\, V_0^{\alpha_3}}$$
+$$P = P_0\left(1 + D_p\,\Delta f\right)\frac{F_P(V_f)}{F_P(V_0)}, \qquad Q = Q_0\left(1 + D_q\,\Delta f\right)\frac{F_Q(V_f)}{F_Q(V_0)}$$
 
-$$Q = \left(1 + D_Q\,\Delta f\right) Q_0 \cdot \frac{b_1 V^{\beta_1} + b_2 V^{\beta_2} + (1-b_1-b_2)\, V^{\beta_3}}{b_1 V_0^{\beta_1} + b_2 V_0^{\beta_2} + (1-b_1-b_2)\, V_0^{\beta_3}}$$
+with
 
-Below $V_{\min}$, an equivalent constant admittance is used:
+$$F_P(V) = a_1 V^{\alpha_1} + a_2 V^{\alpha_2} + (1-a_1-a_2)\,V^{\alpha_3}, \qquad F_Q(V) = b_1 V^{\beta_1} + b_2 V^{\beta_2} + (1-b_1-b_2)\,V^{\beta_3}$$
 
-$$P_{\mathrm{low}} = G_{\mathrm{eq}}\, V^2, \qquad Q_{\mathrm{low}} = -B_{\mathrm{eq}}\, V^2$$
+For $V_f < V_{\min}$, the load is a constant admittance:
 
-where $G_{\mathrm{eq}}$ and $B_{\mathrm{eq}}$ are computed at initialization to ensure continuity at $V = V_{\min}$. The switch between the two regimes is governed by a piecewise-linear function of $V$:
+$$P = G_{\mathrm{eq}}\,V_f^2, \qquad Q = -B_{\mathrm{eq}}\,V_f^2$$
 
-$$u = \begin{cases} 0 & V < V_{\min} \\ 1 & V \geq V_{\min} \end{cases}$$
+$$G_{\mathrm{eq}} = \frac{P_0}{V_{\min}^2}\,\frac{F_P(V_{\min})}{F_P(V_0)}, \qquad B_{\mathrm{eq}} = -\frac{Q_0}{V_{\min}^2}\,\frac{F_Q(V_{\min})}{F_Q(V_0)}$$
 
-A small voltage filter (time constant 0.003 s) smooths the transition. The frequency deviation can optionally be computed from the local bus frequency (measured via an `f_inj` block with time constant $T_{\mathrm{mes}}$) or from the system centre-of-inertia speed.
+The threshold is $V_{\min} = \max(0.1,\ V_{\mathrm{low}})$ and applies to $P$ and $Q$ alike. The two regimes meet at $V_{\min}$ at nominal frequency. The admittance has no frequency factor, so with $\Delta f \ne 0$ the powers step by the factor $1 + D_p\,\Delta f$ or $1 + D_q\,\Delta f$ at the switch.
 
-The initial voltage $V_0$ can differ from the transmission bus voltage if a distribution transformer ratio is implied (set $V_{\mathrm{init}} \ne 0$ to specify the distribution-side voltage; otherwise the transmission voltage is used directly).
+The injected currents are:
+
+$$i_x = -\frac{P\,v_x + Q\,v_y}{\max(V_f^2,\ 0.01)}, \qquad i_y = \frac{Q\,v_x - P\,v_y}{\max(V_f^2,\ 0.01)}$$
+
+Below 0.1 pu the divisor is constant, and the load draws less than the observables `P` and `Q` report.
+
+With `foption` = 1, $\Delta f$ is the deviation of the local bus frequency, estimated from the rotation of the bus voltage phasor with the time constant `Tmes`. With any other value it is $\Delta\omega$, and `Tmes` has no effect on the load.
+
+:::caution[Keep Vinit at zero]
+`Vinit` is meant for the voltage of an equivalent distribution bus behind a fixed-ratio transformer. With a nonzero `Vinit` that differs from the initial bus voltage, the load does not start at its power-flow power, and the simulation does not start from steady state. Set it to 0, which makes the characteristics use the bus voltage.
+:::
 
 ### Parameters
 
@@ -155,16 +208,16 @@ The initial voltage $V_0$ can differ from the transmission bus voltage if a dist
 | 9 | `beta1` | Voltage exponent of type-1 $Q$ component | |
 | 10 | `b2` | Fraction of type-2 component in $Q$ | |
 | 11 | `beta2` | Voltage exponent of type-2 $Q$ component | |
-| 12 | `beta3` | Voltage exponent of type-3 $Q$ component | |
-| 13 | `Vinit` | Initial distribution-bus voltage (0 = use transmission voltage) | pu |
-| 14 | `Vlow` | Voltage threshold for constant-admittance regime (recommended 0.5–0.7) | pu |
-| 15 | `foption` | 1 = use local bus frequency; 0 = use COI speed | flag |
-| 16 | `Tmes` | Frequency measurement time constant | s |
+| 12 | `beta3` | Voltage exponent of type-3 $Q$ component (fraction $= 1-b_1-b_2$) | |
+| 13 | `Vinit` | Initial voltage of the equivalent distribution bus; keep at 0 to use the bus voltage | pu |
+| 14 | `Vlow` | Voltage below which the load is a constant admittance (recommended 0.5–0.7; values below 0.1 are raised to 0.1) | pu |
+| 15 | `foption` | 1 = local bus frequency; any other value = COI speed | flag |
+| 16 | `Tmes` | Time constant of the local frequency measurement (recommended 0.1; values below 0.05 are raised to 0.05) | s |
 
 ### State Variables
 
-| Variable | Description |
-|----------|-------------|
+| Variable | Description | Unit |
+|----------|-------------|------|
 | `Vreal` | Voltage at equivalent distribution bus | pu |
 | `V` | Filtered distribution-bus voltage (3 ms filter) | pu |
 | `P` | Active power consumed | pu |
@@ -173,7 +226,7 @@ The initial voltage $V_0$ can differ from the transmission bus voltage if a dist
 | `df` | Frequency deviation $\Delta f$ | pu |
 | `u` | Regime switch (1 = above $V_{\min}$, 0 = constant admittance) | |
 
-**Observables:** `P`, `Q`, `df`, `u`
+**Observables:** `P` and `Q` (consumed, pu on system base), `df`, `u`
 
 ### Usage Example
 
@@ -181,7 +234,7 @@ The initial voltage $V_0$ can differ from the transmission bus voltage if a dist
 <summary>Show the data record</summary>
 
 ```
-INJEC  vfd_load  VFD1  BUS_IND
+INJEC  vfd_load  LOAD2  BUS2
       # FP FQ P Q: share of the power-flow injection (FP, FQ) or initial power (P in MW, Q in Mvar)
       1.  1.  0.  0.
       # Dp: Frequency sensitivity of active power (pu/pu)
@@ -208,11 +261,11 @@ INJEC  vfd_load  VFD1  BUS_IND
       1.5
       # beta3: Voltage exponent of type-3 Q component
       0.8
-      # Vinit: Initial distribution-bus voltage (0 = use transmission voltage) (pu)
+      # Vinit: Keep at 0 to use the bus voltage (pu)
       0.0
-      # Vlow: Voltage threshold for constant-admittance regime (recommended 0.5–0.7) (pu)
+      # Vlow: Voltage below which the load is a constant admittance (recommended 0.5–0.7) (pu)
       0.6
-      # foption: 1 = use local bus frequency; 0 = use COI speed (flag)
+      # foption: 1 = local bus frequency; any other value = COI speed (flag)
       0
       # Tmes: Frequency measurement time constant (s)
       0.1
@@ -230,52 +283,58 @@ INJEC  vfd_load  VFD1  BUS_IND
 The restorative load model represents loads that self-restore toward a nominal characteristic after a voltage disturbance. The load's active and reactive powers are governed by two internal recovery variables that evolve dynamically, allowing the simulation to capture the slow restoration of thermostatically controlled loads (heating, cooling) and similar self-restoring demand.
 
 <img src="/images/models/inj-restld-light.svg"
-     alt="Restorative load block diagram. The steady-state term, the voltage raised to alpha-s times one plus DP times the speed deviation, has the recovery state multiplied by the transient term subtracted from it. The difference drives an integrator of time constant Tr limited between xPmin and xPmax, whose state scales the injected currents through the initial conductance and susceptance. The reactive side has the same structure with exponents beta-s and beta-t."
+     alt="Restorative load block diagram. The steady-state term, V/V0 raised to alpha-s, has the recovery state multiplied by V/V0 raised to alpha-t subtracted from it. The difference drives an integrator of time constant Tr limited between xPmin and xPmax, whose state scales the injected currents through the initial conductance and susceptance and the frequency factors. The reactive side has the same structure with exponents beta-s and beta-t."
      class="dark:sl-hidden" />
 <img src="/images/models/inj-restld-dark.svg"
-     alt="Restorative load block diagram. The steady-state term, the voltage raised to alpha-s times one plus DP times the speed deviation, has the recovery state multiplied by the transient term subtracted from it. The difference drives an integrator of time constant Tr limited between xPmin and xPmax, whose state scales the injected currents through the initial conductance and susceptance. The reactive side has the same structure with exponents beta-s and beta-t."
+     alt="Restorative load block diagram. The steady-state term, V/V0 raised to alpha-s, has the recovery state multiplied by V/V0 raised to alpha-t subtracted from it. The difference drives an integrator of time constant Tr limited between xPmin and xPmax, whose state scales the injected currents through the initial conductance and susceptance and the frequency factors. The reactive side has the same structure with exponents beta-s and beta-t."
      class="light:sl-hidden" />
 
 ### Scientific Description
 
-The recovery variable $x_P$ for active power satisfies:
+The recovery variables start at 1 and follow:
 
-$$\dot{x}_P = \frac{1}{T_r}\left[V^{\alpha_s}\left(1 + D_P\,\Delta\omega\right) - x_P\, V^{\alpha_t}\right]$$
+$$T_r\,\dot{x}_P = \left(\frac{V}{V_0}\right)^{\alpha_s} - x_P\left(\frac{V}{V_0}\right)^{\alpha_t}, \qquad x_{P,\min} \le x_P \le x_{P,\max}$$
 
-with analogous equation for $x_Q$. Here $\alpha_s$ and $\alpha_t$ are the steady-state and transient voltage exponents respectively. Limiters $[x_{P,\min},\, x_{P,\max}]$ are applied. The injected currents are expressed as:
+$$T_r\,\dot{x}_Q = \left(\frac{V}{V_0}\right)^{\beta_s} - x_Q\left(\frac{V}{V_0}\right)^{\beta_t}, \qquad x_{Q,\min} \le x_Q \le x_{Q,\max}$$
 
-$$i_y = -B_0\left(1 + D_Q\,\Delta\omega\right) x_Q\, v_x + G_0\left(1 + D_P\,\Delta\omega\right) x_P\, v_y$$
+A limit is held until the derivative of the variable changes sign. The consumed powers are:
 
-$$i_x = \phantom{-}B_0\left(1 + D_Q\,\Delta\omega\right) x_Q\, v_y + G_0\left(1 + D_P\,\Delta\omega\right) x_P\, v_x$$
+$$P = P_0\, x_P\left(\frac{V}{V_0}\right)^2\left(1 + D_P\,\Delta\omega\right), \qquad Q = Q_0\, x_Q\left(\frac{V}{V_0}\right)^2\left(1 + D_Q\,\Delta\omega\right)$$
 
-where the ratio $V/V_0$ governs the voltage dependence through `vrat`.
+and the currents injected into the network, with $G_0 = P_0/V_0^2$ and $B_0 = -Q_0/V_0^2$:
+
+$$i_x = -G_0\, x_P\, v_x\left(1 + D_P\,\Delta\omega\right) + B_0\, x_Q\, v_y\left(1 + D_Q\,\Delta\omega\right)$$
+
+$$i_y = -G_0\, x_P\, v_y\left(1 + D_P\,\Delta\omega\right) - B_0\, x_Q\, v_x\left(1 + D_Q\,\Delta\omega\right)$$
+
+The response just after a voltage change is that of a constant admittance, whatever the value of $\alpha_t$, which affects only the recovery. Once recovered, and away from the limits, $P$ varies with $(V/V_0)^{2+\alpha_s-\alpha_t}$. Set $\alpha_t = \beta_t = 2$ for $\alpha_s$ and $\beta_s$ to be the exponents of the recovered load. With these values and $\alpha_s < 2$, an upper limit of $x_{P,\max} = (V_{\mathrm{low}}/V_0)^{\alpha_s-2}$ makes the load a constant admittance below $V_{\mathrm{low}}$.
 
 ### Parameters
 
 | # | Name | Description | Unit |
 |---|------|-------------|------|
 | 1 | `DP` | Frequency sensitivity of active power | pu/pu |
-| 2 | `alphat` | Transient active power voltage exponent | |
-| 3 | `alphas` | Steady-state active power voltage exponent | |
+| 2 | `alphat` | Active power exponent multiplying $x_P$ in the recovery equation (normally 2) | |
+| 3 | `alphas` | Steady-state active power voltage exponent, for `alphat` = 2 | |
 | 4 | `xP_min` | Minimum limit for $x_P$ | |
 | 5 | `xP_max` | Maximum limit for $x_P$ | |
 | 6 | `DQ` | Frequency sensitivity of reactive power | pu/pu |
-| 7 | `betat` | Transient reactive power voltage exponent | |
-| 8 | `betas` | Steady-state reactive power voltage exponent | |
+| 7 | `betat` | Reactive power exponent multiplying $x_Q$ in the recovery equation (normally 2) | |
+| 8 | `betas` | Steady-state reactive power voltage exponent, for `betat` = 2 | |
 | 9 | `xQ_min` | Minimum limit for $x_Q$ | |
 | 10 | `xQ_max` | Maximum limit for $x_Q$ | |
 | 11 | `Tr` | Load recovery time constant | s |
 
 ### State Variables
 
-| Variable | Description |
-|----------|-------------|
+| Variable | Description | Unit |
+|----------|-------------|------|
 | `iy` | $y$-component of injected current | pu |
 | `ix` | $x$-component of injected current | pu |
 | `xp` | Active power recovery variable | |
 | `xq` | Reactive power recovery variable | |
 
-**Observables:** `P`, `Q`, `xp`, `xq`
+**Observables:** `P` and `Q` (consumed, pu on system base), `xp`, `xq`
 
 ### Usage Example
 
@@ -322,21 +381,23 @@ INJEC  RESTLD  RESTLD1  BUS2
 The simplest injector model: maintains constant active and reactive power consumption regardless of bus voltage or frequency. The power is fixed at its initial operating-point value. A small first-order filter (time constant `Tout`) drives the injected currents smoothly to their target values, preventing algebraic loops.
 
 <img src="/images/models/inj-pq-light.svg"
-     alt="Constant PQ load block diagram. The two current references are formed from the initial powers and the measured voltage components divided by the voltage squared, and each passes a first-order filter of time constant Tout to give the injected current. The initial powers are fixed, so the power drawn does not follow the voltage."
+     alt="Constant PQ load block diagram. The two current references are formed from the initial powers and the measured voltage components divided by the voltage squared (not less than 0.01), and each passes a first-order filter of time constant Tout to give the injected current. The initial powers are fixed, so the power drawn does not follow the voltage."
      class="dark:sl-hidden" />
 <img src="/images/models/inj-pq-dark.svg"
-     alt="Constant PQ load block diagram. The two current references are formed from the initial powers and the measured voltage components divided by the voltage squared, and each passes a first-order filter of time constant Tout to give the injected current. The initial powers are fixed, so the power drawn does not follow the voltage."
+     alt="Constant PQ load block diagram. The two current references are formed from the initial powers and the measured voltage components divided by the voltage squared (not less than 0.01), and each passes a first-order filter of time constant Tout to give the injected current. The initial powers are fixed, so the power drawn does not follow the voltage."
      class="light:sl-hidden" />
 
 ### Scientific Description
 
-The current references are set to deliver the initial powers $P_0$ and $Q_0$ at the measured voltage $V$:
+In this section $P_0$ and $Q_0$ are the initial powers **injected** into the network, so they are negative for a load. The current references are set to deliver them at the bus voltage $V$:
 
-$$I_{x,\mathrm{set}} = \frac{P_0 v_x + Q_0 v_y}{V^2}, \qquad I_{y,\mathrm{set}} = \frac{P_0 v_y - Q_0 v_x}{V^2}$$
+$$I_{x,\mathrm{set}} = \frac{P_0 v_x + Q_0 v_y}{\max(V^2,\ 0.01)}, \qquad I_{y,\mathrm{set}} = \frac{P_0 v_y - Q_0 v_x}{\max(V^2,\ 0.01)}$$
 
 These references pass through a first-order filter with time constant $T_{\mathrm{out}}$ to produce the actual injected currents:
 
 $$T_{\mathrm{out}}\,\dot{i}_x + i_x = I_{x,\mathrm{set}}, \qquad T_{\mathrm{out}}\,\dot{i}_y + i_y = I_{y,\mathrm{set}}$$
+
+The powers are constant down to 0.1 pu. Below that voltage the divisor is constant and the power falls with $V^2$.
 
 ### Parameters
 
@@ -348,17 +409,17 @@ Initial conditions $P_0$, $Q_0$, $V_0$ are computed automatically at initializat
 
 ### State Variables
 
-| Variable | Description |
-|----------|-------------|
+| Variable | Description | Unit |
+|----------|-------------|------|
 | `ix` | Injected $x$-current | pu |
 | `iy` | Injected $y$-current | pu |
 | `Ixset` | Current reference $x$ | pu |
 | `Iyset` | Current reference $y$ | pu |
-| `P` | Observed active power | pu |
-| `Q` | Observed reactive power | pu |
+| `P` | Active power injected into the network | pu |
+| `Q` | Reactive power injected into the network | pu |
 | `V` | Bus voltage magnitude | pu |
 
-**Observables:** `P`, `Q`
+**Observables:** `P` and `Q` (injected into the network, pu on system base), so a load shows negative values, unlike the other load models on this page
 
 ### Usage Example
 
@@ -366,7 +427,7 @@ Initial conditions $P_0$, $Q_0$, $V_0$ are computed automatically at initializat
 <summary>Show the data record</summary>
 
 ```
-INJEC  inj_PQ  LOAD_PQ  BUS3
+INJEC  PQ  LOAD_PQ  BUS3
       # FP FQ P Q: share of the power-flow injection (FP, FQ) or initial power (P in MW, Q in Mvar)
       1.  1.  0.  0.
       # Tout: Output filter time constant (recommended: 0.01 s) (s)
@@ -417,8 +478,8 @@ Internal parameters `ETH` (Thévenin voltage magnitude, pu) and `phase` (interna
 
 ### State Variables
 
-| Variable | Description |
-|----------|-------------|
+| Variable | Description | Unit |
+|----------|-------------|------|
 | `iy` | Injected $y$-current | pu |
 | `ix` | Injected $x$-current | pu |
 

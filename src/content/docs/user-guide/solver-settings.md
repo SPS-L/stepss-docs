@@ -206,6 +206,8 @@ Default: `F`.
 $T_LOAD_REST time(s) ;
 ```
 
+Default: 0.1 s. This is the recovery time constant $T_r$ of every [`LOAD`](/models/injectors/loads/#load-exponential-recovery-load) injector. `RESTLD` has its own time constant in its record.
+
 ### Network Frequency Update
 
 Rescale the network admittances with the frequency of the island they belong to:
