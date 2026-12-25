@@ -2028,8 +2028,8 @@ def inj_load(t):
     c.path(f"M 340 {fy} L {sx} {fy} L {sx} {mid + 13}", arrow=True)
     c.path(f"M 80 {mid} L 80 236 L 429 236 L 429 {fy + 25}", arrow=True)
     c.dot(80, mid)
-    c.label(440, 258, "xPmax follows from the threshold voltage VthP. Q has the same "
-                      "structure, with FQ, DQ and VthQ.", size=11, muted=True, italic=True)
+    c.label(440, 258, "xPmax follows from the threshold voltage VthP and is not lower than xPmaxLB. "
+                      "Q has the same structure, with FQ, DQ, VthQ and xQmaxLB.", size=11, muted=True, italic=True)
     return c
 
 

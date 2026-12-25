@@ -13,13 +13,13 @@ In the equations below, $P$ and $Q$ are the powers consumed by the load, $P_0$ a
 
 ### Description
 
-`LOAD` is a static load, a sum of three exponential terms in the voltage with a frequency factor, reached through a fast recovery. Immediately after a voltage change the load behaves as a constant admittance; it then recovers to its exponential characteristic. The recovery variables are limited, so in a deep voltage dip the load stays a constant admittance; the voltage below which this happens can be given in the record. Active and reactive power have separate characteristics, recovery variables and limits. This is the restorative load model of [1], with the three-term characteristic of [2] and a multiplicative recovery variable as in [3].
+`LOAD` is a static load, a sum of three exponential terms in the voltage with a frequency factor, reached through a fast recovery. Immediately after a voltage change the load behaves as a constant admittance; it then recovers to its exponential characteristic. The recovery variables are limited, so in a deep voltage dip the load stays a constant admittance; the voltage below which this happens can be given in the record. With exponents above 2 the limits act at high voltage instead, and the record can give the smallest value of each upper limit. Active and reactive power have separate characteristics, recovery variables and limits. This is the restorative load model of [1], with the three-term characteristic of [2] and a multiplicative recovery variable as in [3].
 
 <img src="/images/models/inj-load-light.svg"
-     alt="Exponential recovery load block diagram. The bus voltage gives the static characteristic FP(V)/FP(V0). From it is subtracted the recovery variable xP multiplied by (V/V0) squared. The difference feeds an integrator of time constant Tr, limited between 0 and xPmax, whose state xP sets the consumed power P0 times xP times (V/V0) squared times one plus DP times the speed deviation. The limit xPmax follows from the threshold voltage VthP. The reactive side has the same structure, with FQ, DQ and VthQ."
+     alt="Exponential recovery load block diagram. The bus voltage gives the static characteristic FP(V)/FP(V0). From it is subtracted the recovery variable xP multiplied by (V/V0) squared. The difference feeds an integrator of time constant Tr, limited between 0 and xPmax, whose state xP sets the consumed power P0 times xP times (V/V0) squared times one plus DP times the speed deviation. The limit xPmax follows from the threshold voltage VthP and is not lower than xPmaxLB. The reactive side has the same structure, with FQ, DQ, VthQ and xQmaxLB."
      class="dark:sl-hidden" />
 <img src="/images/models/inj-load-dark.svg"
-     alt="Exponential recovery load block diagram. The bus voltage gives the static characteristic FP(V)/FP(V0). From it is subtracted the recovery variable xP multiplied by (V/V0) squared. The difference feeds an integrator of time constant Tr, limited between 0 and xPmax, whose state xP sets the consumed power P0 times xP times (V/V0) squared times one plus DP times the speed deviation. The limit xPmax follows from the threshold voltage VthP. The reactive side has the same structure, with FQ, DQ and VthQ."
+     alt="Exponential recovery load block diagram. The bus voltage gives the static characteristic FP(V)/FP(V0). From it is subtracted the recovery variable xP multiplied by (V/V0) squared. The difference feeds an integrator of time constant Tr, limited between 0 and xPmax, whose state xP sets the consumed power P0 times xP times (V/V0) squared times one plus DP times the speed deviation. The limit xPmax follows from the threshold voltage VthP and is not lower than xPmaxLB. The reactive side has the same structure, with FQ, DQ, VthQ and xQmaxLB."
      class="light:sl-hidden" />
 
 ### Scientific Description
@@ -52,30 +52,39 @@ $$P = P_0\,\frac{F_P(V)}{F_P(V_0)}\left(1 + D_P\,\Delta\omega\right), \qquad Q =
 
 #### Limits on the recovery variables
 
-The lower limits are zero. The upper limits follow from two threshold voltages, $V_{\mathrm{th},P}$ and $V_{\mathrm{th},Q}$, which are the optional data `VthP` and `VthQ`. They are 0.7 pu when not given. The limits are computed once, at initialization:
+The lower limits are zero. The upper limits follow from two threshold voltages, $V_{\mathrm{th},P}$ and $V_{\mathrm{th},Q}$, and from a lower bound for each upper limit, $L_P$ and $L_Q$. These are the optional data `VthP`, `VthQ`, `xPmaxLB` and `xQmaxLB`. When they are not given, the thresholds are 0.7 pu and the lower bounds 1.05. The limits are computed once, at initialization:
 
-$$x_P^{\max} = \max\left[1.05,\ \frac{F_P(V_{\mathrm{th},P})}{F_P(V_0)}\left(\frac{V_0}{V_{\mathrm{th},P}}\right)^2\right], \qquad x_Q^{\max} = \max\left[1.05,\ \frac{F_Q(V_{\mathrm{th},Q})}{F_Q(V_0)}\left(\frac{V_0}{V_{\mathrm{th},Q}}\right)^2\right]$$
+$$x_P^{\max} = \max\left[L_P,\ \frac{F_P(V_{\mathrm{th},P})}{F_P(V_0)}\left(\frac{V_0}{V_{\mathrm{th},P}}\right)^2\right], \qquad x_Q^{\max} = \max\left[L_Q,\ \frac{F_Q(V_{\mathrm{th},Q})}{F_Q(V_0)}\left(\frac{V_0}{V_{\mathrm{th},Q}}\right)^2\right]$$
 
-The second term is the value the recovery variable needs for the load to follow its characteristic at the threshold voltage. With exponents below 2, $x_P$ increases as the voltage falls and reaches its limit at the threshold. Below the threshold the load is a constant admittance, and draws less than its characteristic asks for:
+The second term is the value the recovery variable needs for the load to follow its characteristic at the threshold voltage. With exponents below 2, $x_P$ increases as the voltage falls. It reaches its limit at the threshold or, when the lower bound is the larger of the two terms, at a lower voltage. Below that voltage the load is a constant admittance, and draws less than its characteristic asks for:
 
 $$P = P_0\, x_P^{\max}\left(\frac{V}{V_0}\right)^2\left(1 + D_P\,\Delta\omega\right)$$
 
-When the voltage is back above the threshold, the load follows its characteristic again. The same holds for $Q$. The two powers are limited independently, each at its own threshold.
+When the voltage is back above it, the load follows its characteristic again. The same holds for $Q$. The two powers are limited independently, each with its own threshold and lower bound.
 
-For a single exponent $\alpha$ and a threshold not above $V_0$, the load is a constant admittance in these ranges:
+For a single exponent $\alpha$, a lower bound $L$ and a threshold not above $V_0$, the load is a constant admittance in these ranges:
 
 | Exponent | Upper limit | Constant admittance |
 |---|---|---|
-| $\alpha < 2$ | $(V_0/V_{\mathrm{th}})^{2-\alpha}$, if above 1.05 | Below $V_{\mathrm{th}}$ |
-| $\alpha < 2$, threshold close to $V_0$ | 1.05 | Below $V_0\,(1.05)^{-1/(2-\alpha)}$, which is lower than $V_{\mathrm{th}}$: $0.976\,V_0$ for $\alpha = 0$, $0.952\,V_0$ for $\alpha = 1$ |
-| $\alpha = 2$ | 1.05, not reached | At any voltage |
-| $\alpha > 2$ | 1.05 | Above $V_0\,(1.05)^{1/(\alpha-2)}$: $1.05\,V_0$ for $\alpha = 3$, about $1.025\,V_0$ for $\alpha = 4$ |
+| $\alpha < 2$ | $(V_0/V_{\mathrm{th}})^{2-\alpha}$, if above $L$ | Below $V_{\mathrm{th}}$ |
+| $\alpha < 2$, threshold close to $V_0$ | $L$ | Below $V_0\,L^{-1/(2-\alpha)}$, which is lower than $V_{\mathrm{th}}$ |
+| $\alpha = 2$ | $L$, no effect | At any voltage |
+| $\alpha > 2$ | $L$ | Above $V_0\,L^{1/(\alpha-2)}$ |
 
-For example, with $V_0 = 1$ pu and a threshold of 0.7 pu, the limit is 2.04 for a constant-power load ($\alpha = 0$) and 1.43 for a constant-current load ($\alpha = 1$).
+For example, with $V_0 = 1$ pu and a threshold of 0.7 pu, the second term is 2.04 for a constant-power load ($\alpha = 0$) and 1.43 for a constant-current load ($\alpha = 1$). Both are above the default lower bound, so the load is a constant admittance below 0.7 pu.
 
-The lower bound of 1.05 overrides a threshold close to $V_0$. With an exponent above 2 it makes the limit act at high voltage, whatever the threshold; at low voltage such a load follows its characteristic.
+Where the lower bound sets the limit, the voltage at which the constant admittance begins is:
 
-A load that starts below 0.7 pu can leave out the thresholds: the default is not compared with $V_0$. With $\alpha < 2$ its limit is then 1.05, as in the second row of the table. With $\alpha > 2$ its limit is $(0.7/V_0)^{\alpha-2}$ if this is above 1.05, and the load is a constant admittance above 0.7 pu; otherwise the last row applies.
+| Exponent | Constant admittance | $L = 1.05$ (default) | $L = 1.2$ |
+|---|---|---|---|
+| $\alpha = 0$ | Below | $0.976\,V_0$ | $0.913\,V_0$ |
+| $\alpha = 1$ | Below | $0.952\,V_0$ | $0.833\,V_0$ |
+| $\alpha = 3$ | Above | $1.05\,V_0$ | $1.2\,V_0$ |
+| $\alpha = 4$ | Above | $1.025\,V_0$ | $1.095\,V_0$ |
+
+With an exponent above 2 the limit acts at high voltage, whatever the threshold; at low voltage such a load follows its characteristic. A larger lower bound lets it follow the characteristic to a higher voltage. The larger bound also has an effect at low voltage: with an exponent below 2 it overrides a threshold close to $V_0$, and the load follows its characteristic to a voltage lower than the threshold. With $L = 1.2$, $\alpha = 1$ and $V_0 = 1$ pu, for example, a threshold of 0.9 pu is overridden and the constant admittance begins at 0.833 pu.
+
+A load that starts below 0.7 pu can leave out the optional data: the default threshold is not compared with $V_0$. The lower bound is then 1.05. With $\alpha < 2$ the limit is 1.05, as in the second row of the first table. With $\alpha > 2$ the limit is $(0.7/V_0)^{\alpha-2}$ if this is above 1.05, and the load is a constant admittance above 0.7 pu; otherwise the last row of the first table applies.
 
 [`RESTLD`](#restld-restorative-load) takes the four limits and its own time constant as data, but has a single exponential term. [`vfd_load`](#vfd_load-voltage-and-frequency-dependent-load) has the same three-term characteristic and one threshold for both powers, but no recovery.
 
@@ -95,15 +104,20 @@ A load that starts below 0.7 pu can leave out the thresholds: the default is not
 | 10 | `B2` | Proportion of type-2 component in $Q$ | |
 | 11 | `beta2` | Voltage exponent for $Q$ (type 2) | |
 | 12 | `beta3` | Voltage exponent for $Q$ (type 3, proportion $= 1-B_1-B_2$) | |
-| 13 | `VthP` | Optional. Voltage below which $P$ is a constant admittance (default 0.7) | pu |
-| 14 | `VthQ` | Optional. Voltage below which $Q$ is a constant admittance (default 0.7) | pu |
+| 13 | `VthP` | Optional. Threshold voltage of $P$, from which `xPmax` is computed (default 0.7). Greater than 0 and not greater than $V_0$ | pu |
+| 14 | `VthQ` | Optional. Threshold voltage of $Q$, from which `xQmax` is computed (default 0.7). Greater than 0 and not greater than $V_0$ | pu |
+| 15 | `xPmaxLB` | Optional. Lower bound of `xPmax` (default 1.05). Greater than 1 |  |
+| 16 | `xQmaxLB` | Optional. Lower bound of `xQmax` (default 1.05). Greater than 1 |  |
 
-Give both thresholds or neither, so the record has 12 or 14 data. A threshold in the record must be greater than 0 and not greater than $V_0$. Otherwise the run stops with one of these messages:
+Give all four optional data or none, so the record has 12 or 16 data. To change only one of them, write the default values for the others; for a load that starts below 0.7 pu, the thresholds must then be lower than the default, since a threshold in the record is compared with $V_0$. Any other number of data stops the run, and so does a threshold or a lower bound out of its range:
 
 ```
 load LOAD1: VthP = 1.100000000000 pu must be greater than 0 and not greater than the initial voltage V0 = 0.9859618080990 pu
-The number of data given for injector LOAD1 do not match the demanded (  13/=  12 or   14).
+load LOAD1: xPmaxLB = 1.000000000000 must be greater than 1
+The number of data given for injector LOAD1 do not match the demanded (  14/=  12 or   16).
 ```
+
+A lower bound of exactly 1 is refused because $x_P$ and $x_Q$ start at 1. With an exponent of 2 they stay at 1, and rounding would make a limit of 1 act and release repeatedly. A value slightly above 1 is accepted.
 
 #### Parameters for CHGPRM
 
@@ -115,7 +129,7 @@ The number of data given for injector LOAD1 do not match the demanded (  13/=  1
 | `V0` | Initial voltage (pu) |
 | `xPmin`, `xPmax`, `xQmin`, `xQmax` | Limits on $x_P$ and $x_Q$ |
 
-A change of `VthP` or `VthQ` during a run has no effect, because the limits are already computed. Change `xPmax` or `xQmax` instead, for example to the value 1.2 at $t$ = 10 s:
+A change of `VthP`, `VthQ`, `xPmaxLB` or `xQmaxLB` during a run has no effect, because the limits are already computed. Change `xPmax` or `xQmax` instead, for example to the value 1.2 at $t$ = 10 s:
 
 ```
 10.000 CHGPRM INJ LOAD1 xPmax 1.2 SETP 0
@@ -170,7 +184,7 @@ INJEC  LOAD  LOAD1  BUS1
 
 </details>
 
-A load of 100 MW and 30 Mvar with thresholds. Its active power is a constant current, limited below 0.8 pu, and its reactive power a constant power, limited below 0.75 pu:
+A load of 100 MW and 30 Mvar with the optional data. Its active power is a constant current and becomes a constant admittance below 0.8 pu. Its reactive power has an exponent of 4; the lower bound of 1.2 lets it follow its characteristic up to about $1.095\,V_0$, instead of $1.025\,V_0$ with the default:
 
 <details>
 <summary>Show the data record</summary>
@@ -182,9 +196,11 @@ INJEC  LOAD  LOAD2  BUS2
       # DP A1 alpha1 A2 alpha2 alpha3
       0.  1.  1.  0.  0.  0.
       # DQ B1 beta1 B2 beta2 beta3
-      0.  1.  0.  0.  0.  0.
-      # VthP VthQ: voltage below which P and Q are a constant admittance (pu)
-      0.8  0.75
+      0.  1.  4.  0.  0.  0.
+      # VthP VthQ: threshold voltages of P and Q (pu)
+      0.8  0.7
+      # xPmaxLB xQmaxLB: lower bounds of the upper limits xPmax and xQmax (no unit)
+      1.05  1.2
 ;
 ```
 
