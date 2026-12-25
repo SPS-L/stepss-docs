@@ -70,14 +70,14 @@ LINE NAME BUS1 BUS2 R X WC2 SNOM BR ;
 | `X` | Series reactance | Ω |
 | `WC2` | Half shunt susceptance $\omega C/2$ | μS |
 | `SNOM` | Nominal apparent power, used to display line loading or in user-defined models (0 = infinite) | MVA |
-| `BR` | Breaker status (0 = open, other = closed) | |
+| `BR` | Breaker status (0 = open, other = closed), or two fields for the BUS1 and BUS2 ends | |
 
 Line orientation is arbitrary: BUS1 and BUS2 may be swapped. Only one LINE record per line is allowed.
 
 Lines must not connect two buses with different nominal voltages.
 
 :::note
-To connect a line through a single end, add a bus at the open end and set BR to a nonzero value.
+To connect a line through a single end, see [Branches Open at One End](#branches-open-at-one-end).
 :::
 
 :::note
@@ -181,7 +181,7 @@ TRANSFO NAME FROMBUS TOBUS R X B1 B2 N PHI SNOM BR ;
 | `N` | Transformer ratio magnitude | % |
 | `PHI` | Transformer ratio phase angle | degree |
 | `SNOM` | Nominal apparent power (must not be zero) | MVA |
-| `BR` | Breaker status | |
+| `BR` | Breaker status (0 = open, other = closed), or two fields for the FROMBUS and TOBUS ends | |
 
 A transformer is defined once, by one TRANSFO record or one TRFO record. RAMSES accepts one exception: a later TRANSFO record with the same name, the same FROMBUS and the same TOBUS replaces R, X, B1, B2, N, PHI, SNOM and BR of that transformer. The operating-point file exported by the power flow uses this to give the solved ratios to RAMSES. RAMSES refuses a repeated TRFO record, a TRANSFO record whose buses differ from those of the first definition or are swapped, and a TRANSFO record whose name belongs to a branch that is not a transformer.
 
@@ -198,7 +198,7 @@ All transformers are memorized, even those out of service. An out-of-service tra
 :::
 
 :::note
-To connect a transformer through a single end, add a bus at the open end and set BR to a nonzero value.
+To connect a transformer through a single end, see [Branches Open at One End](#branches-open-at-one-end).
 :::
 
 ### Data Format: Combined Model (TRFO)
@@ -267,7 +267,7 @@ NRTP NAME FROMBUS TOBUS GIJ BIJ GJI BJI GSI BSI GSJ BSJ BR ;
 | `BSI` | Shunt susceptance at bus $i$ (pu) |
 | `GSJ` | Shunt conductance at bus $j$ (pu) |
 | `BSJ` | Shunt susceptance at bus $j$ (pu) |
-| `BR` | Breaker status (1 = closed/in service, 0 = open/out of service) |
+| `BR` | Breaker status (0 = open, other = closed), or two fields for the FROMBUS and TOBUS ends |
 
 The orientation is **not arbitrary**: FROMBUS and TOBUS cannot be swapped. Only one NRTP record per two-port is allowed.
 
@@ -284,6 +284,22 @@ A non-reciprocal two-port **can** connect buses with different nominal voltages 
 :::note
 All non-reciprocal two-ports are memorized, even those out of service. An out-of-service two-port has zero power flow but can be put into service during dynamic simulation.
 :::
+
+## Branches Open at One End
+
+In RAMSES, the last field `BR` of a LINE, TRANSFO or NRTP record can be given as two fields, the breaker at the first bus and then the breaker at the second bus. This line is closed at bus 5 and open at bus 6:
+
+```
+LINE 5-6  5  6  1.3225  13.225  41.352  9999.  1 0 ;
+```
+
+With one field, the value holds for both ends. SWITCH and TRFO records take one field only.
+
+:::caution
+The power flow (Helios) does not model a branch open at one end. For a LINE or TRANSFO it uses the first breaker field for the whole branch and ignores the second without a message, so the line above is closed at both ends in the power flow. It refuses an NRTP record with two breaker fields.
+:::
+
+For a file used by both programs, add a bus at the open end, connect the branch to it and set a single `BR` to a nonzero value.
 
 ## Shunts
 

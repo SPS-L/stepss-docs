@@ -615,10 +615,10 @@ The following table summarises which records are used by the power flow and by R
 |--------|-----|--------|
 | BUS | All 6 fields (QSHUNT optional) | First 2 fields (NAME, VNOM) |
 | BUSDC | All fields | All fields |
-| LINE | All fields | All fields |
+| LINE | All fields, [first breaker field](/user-guide/network/#branches-open-at-one-end) only | All fields |
 | SWITCH | All fields | All fields |
-| NRTP | All fields | All fields |
-| TRANSFO | All fields | All fields |
+| NRTP | All fields, [one breaker field](/user-guide/network/#branches-open-at-one-end) only; a second is refused | All fields |
+| TRANSFO | All fields, [first breaker field](/user-guide/network/#branches-open-at-one-end) only | All fields |
 | TRFO | All fields | Fields 1 to 9 and 15 only |
 | SHUNT | Ignored | All fields |
 | GENER | All fields | Bus name only, for the [warning about automatic loads](/user-guide/dynamic-models/#impedance-loads) |
