@@ -2003,9 +2003,9 @@ def inj_indmach1(t):
 def inj_load(t):
     c = Canvas(880, 270, t)
     y, mid = 26, 53
-    c.label(14, mid + 5, "V, &#916;&#969;", anchor="start", mono=True, size=12)
-    c.arrow(66, mid, 100, mid)
-    c.box(100, y, 186, 54, ["Static characteristic", "FP(V)/FP(V0) &#183; (1 + DP&#183;&#916;&#969;)"], size=12)
+    c.label(14, mid + 5, "V", anchor="start", mono=True, size=12)
+    c.arrow(30, mid, 100, mid)
+    c.box(100, y, 186, 54, ["Static characteristic", "FP(V)/FP(V0)"], size=12)
     sx = 316
     c.arrow(286, mid, sx - 13, mid)
     c.summing(sx, mid, ("+", "&#8722;"))
@@ -2017,6 +2017,8 @@ def inj_load(t):
     c.box(xp + 28, y, 202, 54, ["P = P0 &#183; xP &#183; (V/V0)&#178;", "&#183; (1 + DP&#183;&#916;&#969;)"], size=12)
     c.arrow(xp + 230, mid, xp + 268, mid)
     c.label(xp + 276, mid + 5, "P", anchor="start", mono=True, size=12)
+    c.arrow(xp + 129, 114, xp + 129, y + 54)
+    c.label(xp + 129, 130, "V, &#916;&#969;", mono=True, size=12)
 
     # the recovery state is scaled by the squared voltage on its way back
     fy = 176
@@ -2026,8 +2028,8 @@ def inj_load(t):
     c.path(f"M 340 {fy} L {sx} {fy} L {sx} {mid + 13}", arrow=True)
     c.path(f"M 80 {mid} L 80 236 L 429 236 L 429 {fy + 25}", arrow=True)
     c.dot(80, mid)
-    c.label(440, 258, "Q follows the same structure, with the characteristic FQ and "
-                      "its own limit.", size=11, muted=True, italic=True)
+    c.label(440, 258, "xPmax follows from the threshold voltage VthP. Q has the same "
+                      "structure, with FQ, DQ and VthQ.", size=11, muted=True, italic=True)
     return c
 
 

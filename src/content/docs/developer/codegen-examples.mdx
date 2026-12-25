@@ -513,9 +513,9 @@ u
     +(1.d0-{b1}-{b2})*[V]**{beta3})/{denomQ})
   - (1.d0-[u])*{Beq}*[V]**2 -[Q]
 & algeq         ! ix component of injected current
-(-[P]*[vx] - [Q]*[vy])/max([V]**2,1.d-02) -[ix]
+(-[P]*[vx] - [Q]*[vy])/max(({r}*[V])**2,1.d-02) -[ix]
 & algeq         ! iy component of injected current
-( [Q]*[vx] - [P]*[vy])/max([V]**2,1.d-02) -[iy]
+( [Q]*[vx] - [P]*[vy])/max(({r}*[V])**2,1.d-02) -[iy]
 ```
 </TabItem>
 <TabItem label="Structure Guide">
@@ -548,7 +548,7 @@ vfd_load     ← model name (used as INJEC vfd_load in the data file)
 7. Reactive power: analogous with $b$/$\beta$ coefficients
 
 **Current injection:**
-8–9. Convert P, Q to rectangular currents: $i_x = (-PV_x - QV_y)/V^2$, $i_y = (QV_x - PV_y)/V^2$
+8–9. Convert P, Q to rectangular currents: $i_x = (-Pv_x - Qv_y)/(rV)^2$, $i_y = (Qv_x - Pv_y)/(rV)^2$, where $rV$ is the filtered network voltage. The divisor is not less than 0.01
 
 ### Key Design Patterns
 

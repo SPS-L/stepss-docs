@@ -13,13 +13,13 @@ In the equations below, $P$ and $Q$ are the powers consumed by the load, $P_0$ a
 
 ### Description
 
-`LOAD` is a static load, a sum of three exponential terms in the voltage with a frequency factor, reached through a fast recovery. Immediately after a voltage change the load behaves as a constant admittance; it then recovers to its exponential characteristic. The recovery variables are limited, so in a deep voltage dip the load stays a constant admittance. Active and reactive power have separate characteristics, recovery variables and limits. This is the restorative load model of [1], with the three-term characteristic of [2] and a multiplicative recovery variable as in [3].
+`LOAD` is a static load, a sum of three exponential terms in the voltage with a frequency factor, reached through a fast recovery. Immediately after a voltage change the load behaves as a constant admittance; it then recovers to its exponential characteristic. The recovery variables are limited, so in a deep voltage dip the load stays a constant admittance; the voltage below which this happens can be given in the record. Active and reactive power have separate characteristics, recovery variables and limits. This is the restorative load model of [1], with the three-term characteristic of [2] and a multiplicative recovery variable as in [3].
 
 <img src="/images/models/inj-load-light.svg"
-     alt="Exponential recovery load block diagram. The bus voltage and the speed deviation give the static characteristic FP(V)/FP(V0) times one plus DP times the speed deviation. From it is subtracted the recovery variable xP multiplied by (V/V0) squared. The difference feeds an integrator of time constant Tr, limited between 0 and xPmax, whose state xP sets the consumed power P0 times xP times (V/V0) squared times one plus DP times the speed deviation. The reactive side has the same structure with the characteristic FQ and its own limit."
+     alt="Exponential recovery load block diagram. The bus voltage gives the static characteristic FP(V)/FP(V0). From it is subtracted the recovery variable xP multiplied by (V/V0) squared. The difference feeds an integrator of time constant Tr, limited between 0 and xPmax, whose state xP sets the consumed power P0 times xP times (V/V0) squared times one plus DP times the speed deviation. The limit xPmax follows from the threshold voltage VthP. The reactive side has the same structure, with FQ, DQ and VthQ."
      class="dark:sl-hidden" />
 <img src="/images/models/inj-load-dark.svg"
-     alt="Exponential recovery load block diagram. The bus voltage and the speed deviation give the static characteristic FP(V)/FP(V0) times one plus DP times the speed deviation. From it is subtracted the recovery variable xP multiplied by (V/V0) squared. The difference feeds an integrator of time constant Tr, limited between 0 and xPmax, whose state xP sets the consumed power P0 times xP times (V/V0) squared times one plus DP times the speed deviation. The reactive side has the same structure with the characteristic FQ and its own limit."
+     alt="Exponential recovery load block diagram. The bus voltage gives the static characteristic FP(V)/FP(V0). From it is subtracted the recovery variable xP multiplied by (V/V0) squared. The difference feeds an integrator of time constant Tr, limited between 0 and xPmax, whose state xP sets the consumed power P0 times xP times (V/V0) squared times one plus DP times the speed deviation. The limit xPmax follows from the threshold voltage VthP. The reactive side has the same structure, with FQ, DQ and VthQ."
      class="light:sl-hidden" />
 
 ### Scientific Description
@@ -32,9 +32,9 @@ $$F_Q(V) = B_1 V^{\beta_1} + B_2 V^{\beta_2} + (1-B_1-B_2)\,V^{\beta_3}$$
 
 Exponents 0, 1 and 2 give constant power, constant current and constant impedance, so the ZIP load is a special case. The recovery variables $x_P$ and $x_Q$ start at 1 and follow:
 
-$$T_r\,\dot{x}_P = \frac{F_P(V)}{F_P(V_0)}\left(1 + D_P\,\Delta\omega\right) - x_P\left(\frac{V}{V_0}\right)^2, \qquad 0 \le x_P \le x_P^{\max}$$
+$$T_r\,\dot{x}_P = \frac{F_P(V)}{F_P(V_0)} - x_P\left(\frac{V}{V_0}\right)^2, \qquad 0 \le x_P \le x_P^{\max}$$
 
-$$T_r\,\dot{x}_Q = \frac{F_Q(V)}{F_Q(V_0)}\left(1 + D_Q\,\Delta\omega\right) - x_Q\left(\frac{V}{V_0}\right)^2, \qquad 0 \le x_Q \le x_Q^{\max}$$
+$$T_r\,\dot{x}_Q = \frac{F_Q(V)}{F_Q(V_0)} - x_Q\left(\frac{V}{V_0}\right)^2, \qquad 0 \le x_Q \le x_Q^{\max}$$
 
 The time constant $T_r$ is common to all `LOAD` records and is set with [`$T_LOAD_REST`](/user-guide/solver-settings/#load-restoration-time-constant). The recovery proceeds with the time constant $T_r\,(V_0/V)^2$, so it is slower at low voltage. The consumed powers are:
 
@@ -48,32 +48,36 @@ $$i_y = -G_0\, x_P\, v_y\left(1 + D_P\,\Delta\omega\right) - B_0\, x_Q\, v_x\lef
 
 Once recovered, and away from the limits, the load follows its static characteristic:
 
-$$P = P_0\,\frac{F_P(V)}{F_P(V_0)}\left(1 + D_P\,\Delta\omega\right)^2, \qquad Q = Q_0\,\frac{F_Q(V)}{F_Q(V_0)}\left(1 + D_Q\,\Delta\omega\right)^2$$
-
-The frequency factor enters twice, once in the recovery and once in the power. For small deviations the recovered load therefore has a sensitivity of about $2D_P$ and $2D_Q$ to frequency, and the load before recovery has $D_P$ and $D_Q$.
+$$P = P_0\,\frac{F_P(V)}{F_P(V_0)}\left(1 + D_P\,\Delta\omega\right), \qquad Q = Q_0\,\frac{F_Q(V)}{F_Q(V_0)}\left(1 + D_Q\,\Delta\omega\right)$$
 
 #### Limits on the recovery variables
 
-The lower limits are zero. The upper limits are computed at initialization, separately for $P$ and $Q$:
+The lower limits are zero. The upper limits follow from two threshold voltages, $V_{\mathrm{th},P}$ and $V_{\mathrm{th},Q}$, which are the optional data `VthP` and `VthQ`. They are 0.7 pu when not given. The limits are computed once, at initialization:
 
-$$x_P^{\max} = \max\left[1.05,\ \frac{F_P(0.7)}{F_P(V_0)}\left(\frac{V_0}{0.7}\right)^2\right], \qquad x_Q^{\max} = \max\left[1.05,\ \frac{F_Q(0.7)}{F_Q(V_0)}\left(\frac{V_0}{0.7}\right)^2\right]$$
+$$x_P^{\max} = \max\left[1.05,\ \frac{F_P(V_{\mathrm{th},P})}{F_P(V_0)}\left(\frac{V_0}{V_{\mathrm{th},P}}\right)^2\right], \qquad x_Q^{\max} = \max\left[1.05,\ \frac{F_Q(V_{\mathrm{th},Q})}{F_Q(V_0)}\left(\frac{V_0}{V_{\mathrm{th},Q}}\right)^2\right]$$
 
-The second term is the value the recovery variable needs for the load to follow its characteristic down to 0.7 pu. A limit is held until the derivative of the variable changes sign. While $x_P$ is at its upper limit, the load is a constant admittance:
+The second term is the value the recovery variable needs for the load to follow its characteristic at the threshold voltage. With exponents below 2, $x_P$ increases as the voltage falls and reaches its limit at the threshold. Below the threshold the load is a constant admittance, and draws less than its characteristic asks for:
 
 $$P = P_0\, x_P^{\max}\left(\frac{V}{V_0}\right)^2\left(1 + D_P\,\Delta\omega\right)$$
 
-and the same holds for $Q$. For a single exponent $\alpha$ and at nominal frequency, the limit acts as follows:
+When the voltage is back above the threshold, the load follows its characteristic again. The same holds for $Q$. The two powers are limited independently, each at its own threshold.
 
-| Case | Upper limit | Constant admittance |
+For a single exponent $\alpha$ and a threshold not above $V_0$, the load is a constant admittance in these ranges:
+
+| Exponent | Upper limit | Constant admittance |
 |---|---|---|
-| Second term above 1.05 ($\alpha$ below about 1.86 for $V_0 = 1$ pu) | $(V_0/0.7)^{2-\alpha}$ | For $V$ below 0.7 pu |
-| $\alpha$ between that value and 2 | 1.05 | For $V$ below $V_0\,(1/1.05)^{1/(2-\alpha)}$, which is lower than 0.7 pu |
-| $\alpha = 2$ | 1.05 | At any voltage, with $x_P = 1$; the limit is not reached |
-| $\alpha$ above 2 | 1.05 | For $V$ above $V_0\,(1.05)^{1/(\alpha-2)}$ |
+| $\alpha < 2$ | $(V_0/V_{\mathrm{th}})^{2-\alpha}$, if above 1.05 | Below $V_{\mathrm{th}}$ |
+| $\alpha < 2$, threshold close to $V_0$ | 1.05 | Below $V_0\,(1.05)^{-1/(2-\alpha)}$, which is lower than $V_{\mathrm{th}}$: $0.976\,V_0$ for $\alpha = 0$, $0.952\,V_0$ for $\alpha = 1$ |
+| $\alpha = 2$ | 1.05, not reached | At any voltage |
+| $\alpha > 2$ | 1.05 | Above $V_0\,(1.05)^{1/(\alpha-2)}$: $1.05\,V_0$ for $\alpha = 3$, about $1.025\,V_0$ for $\alpha = 4$ |
 
-For example, with $V_0 = 1$ pu the limit is 2.04 for a constant-power load ($\alpha = 0$), 1.43 for a constant-current load ($\alpha = 1$) and 1.05 for a constant-impedance load ($\alpha = 2$).
+For example, with $V_0 = 1$ pu and a threshold of 0.7 pu, the limit is 2.04 for a constant-power load ($\alpha = 0$) and 1.43 for a constant-current load ($\alpha = 1$).
 
-The limits and the 0.7 pu threshold are fixed and are not part of the record. To choose them, use [`RESTLD`](#restld-restorative-load), which takes the four limits and its own time constant as data but has a single exponential term, or [`vfd_load`](#vfd_load-voltage-and-frequency-dependent-load), which has the same three-term characteristic and takes the threshold voltage as data.
+The lower bound of 1.05 overrides a threshold close to $V_0$. With an exponent above 2 it makes the limit act at high voltage, whatever the threshold; at low voltage such a load follows its characteristic.
+
+A load that starts below 0.7 pu can leave out the thresholds: the default is not compared with $V_0$. With $\alpha < 2$ its limit is then 1.05, as in the second row of the table. With $\alpha > 2$ its limit is $(0.7/V_0)^{\alpha-2}$ if this is above 1.05, and the load is a constant admittance above 0.7 pu; otherwise the last row applies.
+
+[`RESTLD`](#restld-restorative-load) takes the four limits and its own time constant as data, but has a single exponential term. [`vfd_load`](#vfd_load-voltage-and-frequency-dependent-load) has the same three-term characteristic and one threshold for both powers, but no recovery.
 
 ### Parameters
 
@@ -91,6 +95,31 @@ The limits and the 0.7 pu threshold are fixed and are not part of the record. To
 | 10 | `B2` | Proportion of type-2 component in $Q$ | |
 | 11 | `beta2` | Voltage exponent for $Q$ (type 2) | |
 | 12 | `beta3` | Voltage exponent for $Q$ (type 3, proportion $= 1-B_1-B_2$) | |
+| 13 | `VthP` | Optional. Voltage below which $P$ is a constant admittance (default 0.7) | pu |
+| 14 | `VthQ` | Optional. Voltage below which $Q$ is a constant admittance (default 0.7) | pu |
+
+Give both thresholds or neither, so the record has 12 or 14 data. A threshold in the record must be greater than 0 and not greater than $V_0$. Otherwise the run stops with one of these messages:
+
+```
+load LOAD1: VthP = 1.100000000000 pu must be greater than 0 and not greater than the initial voltage V0 = 0.9859618080990 pu
+The number of data given for injector LOAD1 do not match the demanded (  13/=  12 or   14).
+```
+
+#### Parameters for CHGPRM
+
+[`CHGPRM`](/user-guide/disturbances/#injector--two-port--discrete-controller-parameters) uses the names of the table, written exactly as here, since upper and lower case differ. It can also change these parameters, computed at initialization:
+
+| Name | Description |
+|------|-------------|
+| `P0`, `Q0` | Initial powers consumed, divided by $V_0^2$ (pu). A change in % is a change of the load in %; a change of 10 MW in `P0` changes the load by $10\,V_0^2$ MW |
+| `V0` | Initial voltage (pu) |
+| `xPmin`, `xPmax`, `xQmin`, `xQmax` | Limits on $x_P$ and $x_Q$ |
+
+A change of `VthP` or `VthQ` during a run has no effect, because the limits are already computed. Change `xPmax` or `xQmax` instead, for example to the value 1.2 at $t$ = 10 s:
+
+```
+10.000 CHGPRM INJ LOAD1 xPmax 1.2 SETP 0
+```
 
 ### State Variables
 
@@ -140,7 +169,26 @@ INJEC  LOAD  LOAD1  BUS1
 ```
 
 </details>
-*Parameters: `DP A1 alpha1 A2 alpha2 alpha3 DQ B1 beta1 B2 beta2 beta3`*
+
+A load of 100 MW and 30 Mvar with thresholds. Its active power is a constant current, limited below 0.8 pu, and its reactive power a constant power, limited below 0.75 pu:
+
+<details>
+<summary>Show the data record</summary>
+
+```
+INJEC  LOAD  LOAD2  BUS2
+      # FP FQ P Q: share of the power-flow injection (FP, FQ) or initial power (P in MW, Q in Mvar)
+      0.  0.  -100.  -30.
+      # DP A1 alpha1 A2 alpha2 alpha3
+      0.  1.  1.  0.  0.  0.
+      # DQ B1 beta1 B2 beta2 beta3
+      0.  1.  0.  0.  0.  0.
+      # VthP VthQ: voltage below which P and Q are a constant admittance (pu)
+      0.8  0.75
+;
+```
+
+</details>
 
 ### References
 
@@ -165,9 +213,11 @@ INJEC  LOAD  LOAD1  BUS1
 
 ### Scientific Description
 
-The characteristics use $V_f$, the bus voltage behind a filter with a time constant of 3 ms. For $V_f \ge V_{\min}$, the consumed powers are:
+The load is placed behind an ideal transformer of constant ratio $r = V_0/V_{d0}$, where $V_{d0}$ is the initial voltage of the distribution bus on the load side. $V_{d0}$ is given by `Vinit`. With `Vinit` = 0, which is the case of the diagram, $V_{d0} = V_0$ and $r = 1$: the load is directly at the network bus. The transformer passes the power unchanged, so the load starts at its power-flow power as long as $V_{d0}$ is not below the threshold $V_{\min}$ defined next.
 
-$$P = P_0\left(1 + D_p\,\Delta f\right)\frac{F_P(V_f)}{F_P(V_0)}, \qquad Q = Q_0\left(1 + D_q\,\Delta f\right)\frac{F_Q(V_f)}{F_Q(V_0)}$$
+The characteristics use $V_f$, the distribution voltage $V/r$ behind a filter with a time constant of 3 ms. For $V_f \ge V_{\min}$, the consumed powers are:
+
+$$P = P_0\left(1 + D_p\,\Delta f\right)\frac{F_P(V_f)}{F_P(V_{d0})}, \qquad Q = Q_0\left(1 + D_q\,\Delta f\right)\frac{F_Q(V_f)}{F_Q(V_{d0})}$$
 
 with
 
@@ -177,21 +227,17 @@ For $V_f < V_{\min}$, the load is a constant admittance:
 
 $$P = G_{\mathrm{eq}}\,V_f^2, \qquad Q = -B_{\mathrm{eq}}\,V_f^2$$
 
-$$G_{\mathrm{eq}} = \frac{P_0}{V_{\min}^2}\,\frac{F_P(V_{\min})}{F_P(V_0)}, \qquad B_{\mathrm{eq}} = -\frac{Q_0}{V_{\min}^2}\,\frac{F_Q(V_{\min})}{F_Q(V_0)}$$
+$$G_{\mathrm{eq}} = \frac{P_0}{V_{\min}^2}\,\frac{F_P(V_{\min})}{F_P(V_{d0})}, \qquad B_{\mathrm{eq}} = -\frac{Q_0}{V_{\min}^2}\,\frac{F_Q(V_{\min})}{F_Q(V_{d0})}$$
 
 The threshold is $V_{\min} = \max(0.1,\ V_{\mathrm{low}})$ and applies to $P$ and $Q$ alike. The two regimes meet at $V_{\min}$ at nominal frequency. The admittance has no frequency factor, so with $\Delta f \ne 0$ the powers step by the factor $1 + D_p\,\Delta f$ or $1 + D_q\,\Delta f$ at the switch.
 
 The injected currents are:
 
-$$i_x = -\frac{P\,v_x + Q\,v_y}{\max(V_f^2,\ 0.01)}, \qquad i_y = \frac{Q\,v_x - P\,v_y}{\max(V_f^2,\ 0.01)}$$
+$$i_x = -\frac{P\,v_x + Q\,v_y}{\max(r^2 V_f^2,\ 0.01)}, \qquad i_y = \frac{Q\,v_x - P\,v_y}{\max(r^2 V_f^2,\ 0.01)}$$
 
-Below 0.1 pu the divisor is constant, and the load draws less than the observables `P` and `Q` report.
+When $r V_f$, the filtered network voltage, is below 0.1 pu, the divisor is constant, and the load draws less than the observables `P` and `Q` report.
 
 With `foption` = 1, $\Delta f$ is the deviation of the local bus frequency, estimated from the rotation of the bus voltage phasor with the time constant `Tmes`. With any other value it is $\Delta\omega$, and `Tmes` has no effect on the load.
-
-:::caution[Keep Vinit at zero]
-`Vinit` is meant for the voltage of an equivalent distribution bus behind a fixed-ratio transformer. With a nonzero `Vinit` that differs from the initial bus voltage, the load does not start at its power-flow power, and the simulation does not start from steady state. Set it to 0, which makes the characteristics use the bus voltage.
-:::
 
 ### Parameters
 
@@ -209,8 +255,8 @@ With `foption` = 1, $\Delta f$ is the deviation of the local bus frequency, esti
 | 10 | `b2` | Fraction of type-2 component in $Q$ | |
 | 11 | `beta2` | Voltage exponent of type-2 $Q$ component | |
 | 12 | `beta3` | Voltage exponent of type-3 $Q$ component (fraction $= 1-b_1-b_2$) | |
-| 13 | `Vinit` | Initial voltage of the equivalent distribution bus; keep at 0 to use the bus voltage | pu |
-| 14 | `Vlow` | Voltage below which the load is a constant admittance (recommended 0.5–0.7; values below 0.1 are raised to 0.1) | pu |
+| 13 | `Vinit` | Initial voltage $V_{d0}$ of the equivalent distribution bus; 0 = the initial voltage of the network bus | pu |
+| 14 | `Vlow` | Distribution voltage below which the load is a constant admittance (recommended 0.5–0.7; values below 0.1 are raised to 0.1) | pu |
 | 15 | `foption` | 1 = local bus frequency; any other value = COI speed | flag |
 | 16 | `Tmes` | Time constant of the local frequency measurement (recommended 0.1; values below 0.05 are raised to 0.05) | s |
 
@@ -261,7 +307,7 @@ INJEC  vfd_load  LOAD2  BUS2
       1.5
       # beta3: Voltage exponent of type-3 Q component
       0.8
-      # Vinit: Keep at 0 to use the bus voltage (pu)
+      # Vinit: Initial voltage of the equivalent distribution bus; 0 = that of the network bus (pu)
       0.0
       # Vlow: Voltage below which the load is a constant admittance (recommended 0.5–0.7) (pu)
       0.6
