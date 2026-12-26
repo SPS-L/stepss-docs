@@ -18,7 +18,7 @@ Each record includes:
 LINE A-B BUS_A BUS_B 3.0 30.0 150.0 1400.0 1 ;
 ```
 
-Inside the record, the keyword, fields, and semicolon are separated by at least one space. Anything after the semicolon is ignored. The next record (or comment) starts with the next line.
+Inside the record, the keyword, fields, and semicolon are separated by at least one space. Anything after the semicolon is ignored. The next record (or comment) starts with the next line. Helios warns when the ignored text contains another semicolon, because a second record on a line is not read.
 
 :::caution
 Missing spaces between fields will cause parsing errors:

@@ -233,7 +233,7 @@ taken from the previous time step. The rescaling applies under both reference fr
 | Reactance of an impedance load (`IMPLOAD` or `M_`), inductive ($X > 0$) | $X$ | $\nu X$ |
 | Reactance of an impedance load (`IMPLOAD` or `M_`), capacitive ($X < 0$) | $X$ | $X/\nu$ |
 
-A series admittance $g + jb$ is converted to $R + jX$ with $R = g/(g^2+b^2)$ and $X = -b/(g^2+b^2)$, its reactance is rescaled, and the result is converted back, so the resistance of a branch stays at its nominal value. The origin side of a branch uses the speed of the island of its origin bus, and the extremity side that of its extremity bus.
+A series admittance $g + jb$ is converted to $R + jX$ with $R = g/(g^2+b^2)$ and $X = -b/(g^2+b^2)$, its reactance is rescaled, and the result is converted back, so the resistance of a branch stays at its nominal value. The origin side of a branch uses the speed of the island of its origin bus, and the extremity side that of its extremity bus. All elements of a branch open at one end use the speed of the island of the closed end. A [non-reciprocal two-port](/user-guide/network/#non-reciprocal-two-ports) (`NRTP`) keeps its nominal admittances, because its record does not give the resistances, reactances and susceptances behind them.
 
 The branch flows reported as observables, shown in the run-time display, and read by discrete controllers, and the reported powers of impedance loads, are computed with the same rescaling. They use the island speed at the end of the time step, while the network solution of that step is computed with the speed known before it, so the two differ slightly while the speed changes. The network Jacobian keeps the nominal admittances; this affects the Newton iterations only, not the converged solution.
 

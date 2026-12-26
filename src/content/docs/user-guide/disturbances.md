@@ -125,7 +125,7 @@ The fault has an impedance of `rfault + j*xfault` to ground:
 
 ## Three-Phase Short-Circuit (Voltage)
 
-Apply a fault where the post-fault voltage is specified. Internally, RAMSES creates a temporary shunt admittance $B_{fault}$ at the faulted bus and iteratively adjusts it using a secant method until the bus voltage matches the target value to within $\pm 0.5\%$. The injected currents are $i_x = B_{fault}\, v_x$ and $i_y = -B_{fault}\, v_y$. Up to 10 correction steps are attempted; if convergence is not reached, the simulation halts with an error message. The device that applies the fault is added automatically; there is no record to write for it.
+Apply a fault through a reactance that brings the voltage of the bus to a given value. RAMSES connects a shunt susceptance $B_{fault}$ (pu) at the bus, with the currents $i_x = -B_{fault}\, v_y$ and $i_y = B_{fault}\, v_x$, and searches its value. The device that applies the fault is added automatically; there is no record to write for it.
 
 ```
 time(s) VFAULT BUS name_of_bus Voltage_after_fault(pu)
@@ -137,6 +137,14 @@ time(s) CLEAR BUS name_of_bus
 10.000 VFAULT BUS 1044 0.5
 10.100 CLEAR BUS 1044
 ```
+
+RAMSES solves the first time step of the fault with a value of $B_{fault}$, corrects the value by interpolation on the inverse of the voltage, and solves the same step again from its start, until the voltage at the end of that step is within 0.5 % of the target. If 12 values are not enough, the simulation stops with a message. $B_{fault}$ then stays constant until `CLEAR`, so the voltage moves away from the target as the machines and loads respond. Without a latency tolerance, the run is the same as with a `FAULT BUS` of zero resistance and a reactance of $1/B_{fault}$ pu (converted to Ω).
+
+- A target of at most 0.005 pu is applied as a `FAULT BUS` with zero impedance.
+- The simulation stops with a message if the bus is unknown, the target is missing or negative, or the target is not below the voltage that the bus has without the fault.
+- One `VFAULT` can be applied at a time. A second one before the `CLEAR` of the first stops the simulation.
+- A `VFAULT` at a bus that is not energized has no effect, and RAMSES writes a message.
+- `CLEAR` removes the fault only at the bus it names.
 
 ## Change Parameters (CHGPRM)
 

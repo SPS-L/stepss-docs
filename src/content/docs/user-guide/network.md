@@ -295,6 +295,26 @@ LINE 5-6  5  6  1.3225  13.225  41.352  9999.  1 0 ;
 
 With one field, the value holds for both ends. SWITCH and TRFO records take one field only.
 
+No current flows at the open end, so the branch adds one admittance at the bus of its closed end. For a TRANSFO of ratio $n$ (pu) with series admittance $Y = 1/(R + jX)$, it is
+
+$$
+\begin{aligned}
+\text{open at TOBUS:} \quad & jB_1 + \frac{Y \, jB_2}{Y + jB_2} \\
+\text{open at FROMBUS:} \quad & \frac{1}{n^2} \left( jB_2 + \frac{Y \, jB_1}{Y + jB_1} \right)
+\end{aligned}
+$$
+
+With $n = 1$ this is also the admittance of a LINE, where $B_1 = B_2 = \omega C/2$. For an NRTP it is
+
+$$
+\begin{aligned}
+\text{open at TOBUS:} \quad & Y_{si} + \frac{Y_{ij} \, Y_{sj}}{Y_{ji} + Y_{sj}} \\
+\text{open at FROMBUS:} \quad & Y_{sj} + \frac{Y_{ji} \, Y_{si}}{Y_{ij} + Y_{si}}
+\end{aligned}
+$$
+
+with $Y_{ij} = G_{ij} + jB_{ij}$ and likewise for the other three.
+
 :::caution
 The power flow (Helios) does not model a branch open at one end. For a LINE or TRANSFO it uses the first breaker field for the whole branch and ignores the second without a message, so the line above is closed at both ends in the power flow. It refuses an NRTP record with two breaker fields.
 :::
