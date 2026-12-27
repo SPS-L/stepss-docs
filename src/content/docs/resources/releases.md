@@ -16,7 +16,13 @@ The changelog is also in the application: **Help**, then **Changelog** (`F2`).
 
 A STEPSS version identifies a tested combination of the engines and the bundled test systems. The engines carry their own version numbers, which the status bar shows, so `RAMSES 4.00` inside STEPSS 4.00.1 is expected.
 
-A `stepss` version is the bundled RAMSES version, followed by a counter when `stepss` is released again without a new RAMSES: `4.00` and `4.00.1` both carry RAMSES 4.00.
+A RAMSES version is `MAJOR.MINOR`, and the release after 4.06 is 4.7. Both parts are whole numbers without leading zeros, so 4.10 comes after 4.9. `MAJOR` changes when existing data files or scripts have to be changed.
+
+RAMSES never has a third number. STEPSS GUI and the Python package `stepss` take the version of the RAMSES they bundle and add a counter to each further release with the same RAMSES: 4.7 and 4.7.1 both carry RAMSES 4.7. Each counts its own releases, so STEPSS GUI 4.7.1 and `stepss` 4.7.1 are not released together.
+
+:::note
+PyPI removes leading zeros. RAMSES 4.00 to 4.06 are therefore listed there as `stepss` 4.0 to 4.6, and they are the same releases: `stepss` 4.6 on PyPI carries RAMSES 4.06. From 4.7 on, the number is the same everywhere.
+:::
 
 ## Finding the version you have
 
