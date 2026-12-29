@@ -7,6 +7,18 @@ tableOfContents:
 
 What changed in each version of STEPSS GUI and in the engines it contains, newest first, from version 4.00. The versions before it are in [Changelog 3.x](/resources/changelog-3/). [Updating](/getting-started/updating/) explains how to install the newest version, and [Releases](/resources/releases/) what the version numbers mean.
 
+## 4.7.1
+
+*2026-12-29*
+
+### STEPSS GUI
+
+- Keep the update notice until it is dismissed, and link it to the update page
+- Write the tooltips for users, without internal names
+- Show tooltips, and shorten their texts
+- Show the reason Helios gives for refusing a data file
+- Report a missing SSA results file as missing when saving an archive
+
 ## 4.7
 
 *2026-12-27*
