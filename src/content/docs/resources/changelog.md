@@ -9,6 +9,18 @@ STEPSS GUI and the Python package `stepss` have the same version. See [Updating]
 
 If you compile your own models, compile them again after every update.
 
+## 4.7.3
+
+*2026-12-29*
+
+### STEPSS GUI
+
+- Release the Python package under the same version, and list its changes
+
+### Python package
+
+- Print a notice when there is a new version, with links to the update instructions and the changelog
+
 ## 4.7.2
 
 *2026-12-29*
