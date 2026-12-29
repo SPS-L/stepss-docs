@@ -9,6 +9,20 @@ STEPSS GUI and the Python package `stepss` have the same version. See [Updating]
 
 If you compile your own models, compile them again after every update.
 
+## 4.7.2
+
+*2026-12-29*
+
+### STEPSS GUI
+
+- Open the changelog on the website, and announce each release to it
+
+### Helios 1.7.3
+
+Helios 1.7.3 says why a data file does not load. Results do not change.
+
+- When a data file is refused, the message now names the record and the error after the file name, for example `cannot open data file 'lf.dat': LTC-V 'T1' expected 7 fields, got 9`. Before, it said only that the file could not be opened, as if the file were missing.
+
 ## 4.7.1
 
 *2026-12-29*
