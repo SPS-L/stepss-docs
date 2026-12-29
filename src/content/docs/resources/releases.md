@@ -33,7 +33,8 @@ PyPI removes leading zeros. RAMSES 4.00 to 4.06 are therefore listed there as `s
 
 The GUI also checks for new releases on startup, and **Help**, then **Check for
 updates** (`F3`) asks immediately. Whether it checks at startup is a setting in
-the **Tools** menu.
+the **Tools** menu. [Updating](/getting-started/updating/) gives the commands for
+each platform.
 
 ## Which version this site documents
 
@@ -42,6 +43,7 @@ The current release only, shown beside the GitHub icon at the top of every page.
 ## See Also
 
 - [Installation](/getting-started/installation/), the installers and package managers
+- [Updating](/getting-started/updating/), the update commands for each platform
 - [Migrating to 4.00](/resources/migrating-4-00/), model names removed in RAMSES 4.00
 - [Repositories](/resources/repositories/), the public source repositories
 - [License](/getting-started/license/), the terms each component is released under

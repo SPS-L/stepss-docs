@@ -1,0 +1,79 @@
+---
+title: Updating
+description: How to update STEPSS with Scoop, Homebrew, APT or pip
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+Update STEPSS with the package manager that installed it. Your data files and settings are kept.
+
+## Updating STEPSS
+
+Close STEPSS first, then choose your platform:
+
+<Tabs>
+<TabItem label="Windows">
+
+In PowerShell:
+
+```powershell
+scoop update
+scoop update stepss
+```
+
+The first command refreshes the list of versions, the second installs the new one.
+
+</TabItem>
+<TabItem label="macOS">
+
+In Terminal:
+
+```bash
+brew update
+brew upgrade --cask stepss
+```
+
+</TabItem>
+<TabItem label="Debian and Ubuntu">
+
+In a terminal:
+
+```bash
+sudo apt update
+sudo apt install --only-upgrade stepss
+```
+
+STEPSS is also updated together with the rest of the system.
+
+</TabItem>
+<TabItem label="Python">
+
+For STEPSS in Python:
+
+```bash
+pip install --upgrade stepss
+```
+
+</TabItem>
+</Tabs>
+
+A new release can take a short while to reach the package managers. If yours does not offer it yet, try again later.
+
+## If you used an installer
+
+An installation from a downloaded `.msi`, `.dmg` or `.deb` does not update itself. Change to the package manager once, and later updates need only the commands above:
+
+- **Windows:** remove STEPSS from Add or Remove Programs, then install it with [Scoop](/getting-started/installation/#installing-stepss).
+- **macOS:** move STEPSS from Applications to the Trash, then install it with [Homebrew](/getting-started/installation/#installing-stepss).
+- **Debian and Ubuntu:** set up the [APT repository](/getting-started/installation/#installing-stepss), then run the commands above. There is nothing to remove.
+
+## Checking your version
+
+STEPSS GUI looks for a new version when it starts and shows a notice if there is one. **Help**, then **Check for updates** (`F3`) asks at any time, and **Help**, then **About** (`F4`) shows the version you have. To turn the check at startup off, use the **Tools** menu.
+
+What changed in each version is in the changelog: **Help**, then **Changelog** (`F2`).
+
+## See Also
+
+- [Installation](/getting-started/installation/), for a first installation
+- [Releases](/resources/releases/), what the version numbers mean

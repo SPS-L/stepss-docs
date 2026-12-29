@@ -74,6 +74,7 @@ export default defineConfig({
 					items: [
 						{ label: 'Overview',     slug: 'getting-started/overview' },
 						{ label: 'Installation', slug: 'getting-started/installation' },
+						{ label: 'Updating',     slug: 'getting-started/updating' },
 						{ label: 'Quick Start',  slug: 'getting-started/quickstart' },
 						{ label: 'License',      slug: 'getting-started/license' },
 					],
