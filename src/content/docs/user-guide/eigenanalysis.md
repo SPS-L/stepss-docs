@@ -3,10 +3,10 @@ title: Eigenanalysis
 description: Small-signal stability analysis in RAMSES, computed by the engine itself
 ---
 
-RAMSES computes small-signal stability analysis internally. It reduces the
+RAMSES performs small-signal stability analysis. It reduces the
 linearised differential-algebraic model to a state matrix, solves the dense
 eigenproblem, and writes eigenvalues, damping ratios, participation factors and
-mode shapes to file. No external tool is involved.
+mode shapes to file.
 
 ## Watch it
 

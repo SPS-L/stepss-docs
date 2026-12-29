@@ -3,9 +3,7 @@ title: Test Systems
 description: The five benchmark networks distributed for STEPSS, and which to pick
 ---
 
-Five benchmark networks ship as ready-to-run RAMSES data sets, each in its own
-repository. They are ordered here from smallest to largest, which is also the
-order in which they are worth meeting.
+Five benchmark networks are available as ready-to-run RAMSES data sets. If you are new to STEPSS, start with the smallest.
 
 | System | Buses | Machines | Frequency | Best for |
 |--------|------:|---------:|-----------|----------|
