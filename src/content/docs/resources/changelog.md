@@ -13,11 +13,11 @@ What changed in each version of STEPSS GUI and in the engines it contains, newes
 
 ### STEPSS GUI
 
-- Keep the update notice until it is dismissed, and link it to the update page
-- Write the tooltips for users, without internal names
-- Show tooltips, and shorten their texts
-- Show the reason Helios gives for refusing a data file
-- Report a missing SSA results file as missing when saving an archive
+- Pop-up labels are shown again, with shorter texts. The label on a curve gives the time and the value under the mouse.
+- The notice of a new version stays until you dismiss it, and opens the page that explains how to update.
+- When Helios refuses a data file and gives the reason, STEPSS shows it.
+- Saving an archive of a small-signal analysis reports a missing results file as missing.
+- On the Codegen tab, **Display loaded files** is now **Display generated files**.
 
 ## 4.7
 
