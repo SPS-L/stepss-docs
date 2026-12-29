@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Copy the notes of new STEPSS GUI releases to the changelog page.
+"""Copy the notes of new STEPSS releases to the changelog page.
 
-The releases of SPS-L/stepss-java-ui carry the notes of the engines they bundle.
+The releases of SPS-L/stepss-java-ui carry the changes of the GUI and
+of the Python package, which share one version, and the notes of the engines.
 Each version that src/content/docs/resources/changelog.md does not have yet is
 added at the top. Versions already there are not touched, so an entry can be
 edited by hand. The component tables, checksums, the URAMSES build kit and
@@ -54,12 +55,14 @@ def for_the_site(text):
 def entry(version, release):
     body = (release["body"] or "").replace("\r", "")
     lines = ["## %s" % version, "", "*%s*" % release["published_at"][:10], ""]
-    found = re.search(r"^## Changes in this release\n(.*?)(?=^## |\Z)", body, re.S | re.M)
-    gui = [for_the_site(item) for item in
-           (re.findall(r"^- (.*)$", found.group(1), re.M) if found else [])
-           if not item.startswith("Merge branch ")]
-    if gui:
-        lines += ["### STEPSS GUI", ""] + ["- " + item for item in gui] + [""]
+    for heading, title in (("Changes in this release", "STEPSS GUI"),
+                           ("Changes in the Python package", "Python package")):
+        found = re.search(r"^## %s\n(.*?)(?=^## |\Z)" % heading, body, re.S | re.M)
+        items = [for_the_site(item) for item in
+                 (re.findall(r"^- (.*)$", found.group(1), re.M) if found else [])
+                 if not item.startswith("Merge branch ")]
+        if items:
+            lines += ["### " + title, ""] + ["- " + item for item in items] + [""]
     for name, text in re.findall(
             r"<summary><b>(.*?)</b>.*?</summary>(.*?)</details>", body, re.S):
         if name.split()[0] in ENGINES:

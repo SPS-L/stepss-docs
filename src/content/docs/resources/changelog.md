@@ -1,11 +1,11 @@
 ---
 title: Changelog
-description: What changed in each version of STEPSS
+description: What changed in each version of STEPSS GUI and the Python package
 tableOfContents:
   maxHeadingLevel: 2
 ---
 
-See [Updating](/getting-started/updating/) to install the newest version. Versions without a change that you would notice are left out.
+STEPSS GUI and the Python package `stepss` have the same version. See [Updating](/getting-started/updating/) to install the newest version. Versions without a change that you would notice are left out.
 
 If you compile your own models, compile them again after every update.
 
@@ -69,6 +69,7 @@ No change in the simulations. The version after 4.06 is 4.7.
 - A `TRANSFO` record that reuses the name of another branch is refused, and so is a DC bus that nothing feeds.
 - `DIST_TRANSFO` is removed. Use `BUS`, `TRANSFO`, `SHUNT` and `LFRESV` records.
 - On Windows, compiling your own models uses the MSYS2 UCRT64 packages. See [Installation](/getting-started/installation/).
+- Python: `ssa.run()` keeps the state matrix of each analysis. Comparing two analyses could show the matrix of the second for both.
 
 ## 4.04.1
 
@@ -129,6 +130,7 @@ No change in the simulations. The version after 4.06 is 4.7.
 - `CHGPRM` works on the saturation data of `GENERIC2` and on the rating of `INDMACH1` and `INDMACH2`.
 - The Hydro-Québec models are removed.
 - A power flow or small-signal run that would replace a loaded file is refused.
+- Python: `endSim()` no longer raises an error when no simulation is paused.
 
 ## 4.00.2
 
@@ -175,12 +177,14 @@ No change in the simulations. The version after 4.06 is 4.7.
 
 - The damping coefficient `D` of the synchronous machine acts on its speed relative to its island, in both reference frames. Results with `$OMEGA_REF SYN` change when `D` is not zero.
 - Small-signal analysis and `JAC` work with both `$OMEGA_REF SYN` and `$OMEGA_REF COI`.
+- Python: `ssa.run()` keeps the reference frame of the case.
 
 ## 3.87
 
 *2026-12-06*
 
 - The observable `ED` of synchronous machines with a q1 winding is corrected.
+- Python: `getSync` gives the curves `EQ` and `ED`.
 
 ## 3.86.1
 
@@ -195,11 +199,17 @@ No change in the simulations. The version after 4.06 is 4.7.
 - Simulations run faster on network drives.
 - A `LINE` between two DC buses uses only its resistance.
 
+## 3.85.2
+
+*2026-11-23*
+
+- Python: `HeliosSession` gives the results of AC/DC converters and DC buses.
+
 ## 3.85
 
 *2026-11-20*
 
-- A simulation that stops early because it diverges is reported as failed, not as finished.
+- A simulation that stops early because it diverges is reported as failed, not as finished. In Python it raises an error.
 - `HVDC_LCC` links start in steady state.
 
 ## 3.84
@@ -228,6 +238,12 @@ No change in the simulations. The version after 4.06 is 4.7.
 
 - The macOS application is signed and notarized.
 
+## 3.81.1
+
+*2026-08-25*
+
+- Python: `stepss.ssa` runs, plots, saves and opens small-signal analyses.
+
 ## 3.80.1
 
 *2026-08-22*
@@ -253,7 +269,12 @@ No change in the simulations. The version after 4.06 is 4.7.
 
 - A run whose disturbance file has no end is refused before it starts.
 - Every example has a one-line diagram.
-- `stepss.monitor` plots a running simulation in Python.
+
+## 3.77.1
+
+*2026-08-20*
+
+- Python: `stepss.monitor` plots a running simulation.
 
 ## 3.77
 
@@ -272,6 +293,7 @@ No change in the simulations. The version after 4.06 is 4.7.
 *2026-08-17*
 
 - `$BASE_MDL` is removed. Delete this line from your settings files.
+- Python: `load_MDL`, `unload_MDL` and `get_MDL_no` are removed.
 
 ## 3.74.14
 
@@ -290,6 +312,12 @@ No change in the simulations. The version after 4.06 is 4.7.
 *2026-08-15*
 
 - STEPSS has installers for Windows, macOS, and Debian and Ubuntu.
+
+## 3.59
+
+*2026-08-12*
+
+- The Python package is installed with `pip install stepss`.
 
 ## 3.58
 

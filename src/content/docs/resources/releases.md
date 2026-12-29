@@ -5,11 +5,9 @@ description: What the STEPSS version numbers mean and how to find the version yo
 
 ## What the version number means
 
-STEPSS takes the version of the RAMSES engine it contains. A third number counts the updates of STEPSS with the same engine: 4.7 and 4.7.1 both contain RAMSES 4.7. Version 4.10 comes after 4.9.
+STEPSS GUI and the Python package `stepss` always have the same version, which is the version of the RAMSES engine they contain. A third number counts the updates of STEPSS with the same engine: 4.7 and 4.7.1 both contain RAMSES 4.7. Version 4.10 comes after 4.9.
 
 When the first number changes, existing data files or scripts have to be changed. See [Migrating to 4.00](/resources/migrating-4-00/).
-
-STEPSS GUI and the Python package `stepss` are updated separately, so their third numbers can differ.
 
 ## Finding the version you have
 
