@@ -5,7 +5,7 @@ tableOfContents:
   maxHeadingLevel: 2
 ---
 
-STEPSS GUI and the Python package `stepss` have the same version. See [Updating](/getting-started/updating/) to install the newest version. Versions without a change that you would notice are left out.
+See [Updating](/getting-started/updating/) to install the newest version.
 
 If you compile your own models, compile them again after every update.
 
