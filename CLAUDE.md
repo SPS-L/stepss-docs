@@ -323,4 +323,15 @@ that changes it, not located by its index.
 
 ## Deployment
 
-GitHub Actions auto-deploys on push to `main` (`.github/workflows/deploy.yml`). PRs get a build check (`.github/workflows/pr-check.yml`). Both use Node 22. A STEPSS release also starts it (`repository_dispatch` from stepss-java-ui, with a daily schedule as a fallback): `tools/make_changelog.py` then adds the notes of each release that `resources/changelog.md` does not have yet, and the run commits the page. Entries already there are never rewritten, so they can be edited by hand. Edit each new entry down to what a user notices or has to do, one short line each: no reasons, internals, measurements or commit titles, and no mention of packaging or how versions are numbered. Manual deploys via `workflow_dispatch`.
+GitHub Actions auto-deploys on push to `main` (`.github/workflows/deploy.yml`). PRs get a build check (`.github/workflows/pr-check.yml`). Both use Node 22. A STEPSS release also starts it (`repository_dispatch` from stepss-java-ui, with a daily schedule as a fallback): `tools/make_changelog.py` then adds the notes of each release that `resources/changelog.md` does not have yet, and the run commits the page. Entries already there are never rewritten, so they can be edited by hand. Every new entry is reviewed, see the next section. Manual deploys via `workflow_dispatch`.
+
+### Review every new changelog entry
+
+The run copies the release notes as they are, so an entry is not finished until it has been rewritten and reviewed. Do this for each release, on the day it is published:
+
+1. Rewrite the entry in `resources/changelog.md`. Each bullet stands on its own and tells the reader three things: what was wrong or what is different, as seen in the results, the GUI or a script; which cases it concerns, naming each record, setting or model by what it does; and what to do, if anything. One or two short sentences.
+2. Leave out what a user cannot notice or act on: causes in the code, exit codes, measurements, commit titles, packaging, and how versions are numbered. Drop a change that no user would notice.
+3. Check every statement against the notes of the engine release or the source. Do not shorten a note to its condition: "Branches open at one end, with `$NET_FREQ_UPD T`" says nothing, because it does not say what happened to them.
+4. Have a sub-agent that has not seen the work review the entry, with only the page, the original notes and these rules. It reads as a user who knows power systems but not the source, and reports each bullet that is unclear alone, useless, or not supported by the notes. Fix what it reports before pushing.
+
+Write the release notes of the engines and the commit titles of the two interfaces in the same way, because they are what gets copied.
