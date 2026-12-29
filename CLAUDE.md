@@ -316,12 +316,11 @@ it. Do not add version floors ("since 3.79", "callable since", "available from")
 changelog or migration narration, the reasons behind a design decision, exit
 codes, or implementation details: internal variable indices (`w(n)`, `prm(n)`,
 `nbxvar`), Fortran snippets, subroutine and module names, or source paths in the
-engine repositories. Version history belongs in `resources/changelog.md` and
-`resources/changelog-3.md`; the names
+engine repositories. Version history belongs in `resources/changelog.md`; the names
 removed in 4.00 live on `resources/migrating-4-00.md`, and nowhere else. A model
 parameter that can be changed during a run is named, with the `CHGPRM` record
 that changes it, not located by its index.
 
 ## Deployment
 
-GitHub Actions auto-deploys on push to `main` (`.github/workflows/deploy.yml`). PRs get a build check (`.github/workflows/pr-check.yml`). Both use Node 22. A STEPSS release also starts it (`repository_dispatch` from stepss-java-ui, with a daily schedule as a fallback): `tools/make_changelog.py` then adds the notes of each release that `resources/changelog.md` does not have yet, and the run commits the page. Entries already there are never rewritten, so they can be edited by hand. Manual deploys via `workflow_dispatch`.
+GitHub Actions auto-deploys on push to `main` (`.github/workflows/deploy.yml`). PRs get a build check (`.github/workflows/pr-check.yml`). Both use Node 22. A STEPSS release also starts it (`repository_dispatch` from stepss-java-ui, with a daily schedule as a fallback): `tools/make_changelog.py` then adds the notes of each release that `resources/changelog.md` does not have yet, and the run commits the page. Entries already there are never rewritten, so they can be edited by hand. Edit each new entry down to what a user notices or has to do, one short line each: no reasons, internals, measurements or commit titles, and no mention of packaging or how versions are numbered. Manual deploys via `workflow_dispatch`.

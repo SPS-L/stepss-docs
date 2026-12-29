@@ -21,7 +21,7 @@ from pathlib import Path
 
 API = "https://api.github.com/repos/SPS-L/stepss-java-ui/releases?per_page=100"
 PAGE = Path(__file__).resolve().parent.parent / "src/content/docs/resources/changelog.md"
-FIRST = (4, 0)  # earlier versions are in changelog-3.md
+FIRST = (4, 7)  # earlier versions that are not on the page were left out on purpose
 ENGINES = ("RAMSES", "Helios", "CODEGEN", "DYNGRAPH")
 
 def fetch():
