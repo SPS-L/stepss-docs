@@ -1,6 +1,6 @@
 ---
 title: Migrating to 4.00
-description: Model names removed in RAMSES 4.00 and the models that replace them
+description: Models removed or changed in RAMSES 4.00 and how to convert their data
 ---
 
 RAMSES 4.00 replaced its exciters and governors with the IEEE models. A data file that names one of the models below stops at load time with a message naming the replacement. Where the replacement reproduces the old model, its section on the family page gives the data that do so.
@@ -27,3 +27,25 @@ RAMSES 4.00 replaced its exciters and governors with the IEEE models. A data fil
 | Governor | `GOVCLASM`, `GOVNUC` | None; the nearest is [`IEEEG1`](/models/governors/ieee-steam/#ieeeg1) |
 | Governor | `GASTURBM` | None; the nearest is [`GGOV1`](/models/governors/ieee-gas/#ggov1) |
 | Governor | `GOVHYDR` | None; the nearest is [`HGOV_PID`](/models/governors/ieee-hydro/#hgov_pid) |
+
+## DC3A
+
+The exciter `DC3A` keeps its name, but its data have a new order and 13 values instead of 14. RAMSES does not recognise a line in the old order, so rewrite each one by hand.
+
+Old line:
+
+```
+EXC DC3A Kvcomp Rc Xc TR TRH KV VRMAX VRMIN TE KE E1 SE1 E2 SE2
+```
+
+New line:
+
+```
+EXC DC3A RC XC TR KE TE KV VRMAX VRMIN TRH EFD1 SEEFD1 EFD2 SEEFD2
+```
+
+- `Kvcomp` is removed. If it was 1, copy the other values to their new positions. If it had another positive value, also divide `RC`, `XC` and `KV` by it.
+- `E1`, `SE1`, `E2` and `SE2` are now called `EFD1`, `SEEFD1`, `EFD2` and `SEEFD2`.
+- `KE` = 0 is no longer used as zero: RAMSES replaces it with the value that makes the regulator output zero at the initial operating point.
+
+The parameters are described under [DC3A](/models/exciters/ieee-dc/#dc3a).

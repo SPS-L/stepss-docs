@@ -171,7 +171,7 @@ If you compile your own models, compile them again after every update.
 **Change your data files**
 
 - Many exciter and governor models are replaced by the models of IEEE Std 421.5-2016 and the IEEE PES-TR1 report. RAMSES refuses the old names and says what to use instead. See [Migrating to 4.00](/resources/migrating-4-00/).
-- The exciter `DC3A` keeps its name, but its data have a new order and one value less. Rewrite its line as shown under [DC3A](/models/exciters/ieee-dc/#dc3a).
+- The exciter `DC3A` keeps its name, but its data have a new order and one value less, so a line written for an earlier version no longer works. Rewrite it as shown in [Migrating to 4.00](/resources/migrating-4-00/#dc3a).
 - The CODEGEN block `pictlieee` is removed. Use `pidlim` or `pictllim` in your own models.
 
 **New**
@@ -201,7 +201,7 @@ If you compile your own models, compile them again after every update.
 
 *2026-12-16*
 
-- The data file that Helios exports after a power flow turned generators with constant reactive power into voltage-controlled ones. If you use such a file as input, export it again.
+- The data file that Helios exports after a power flow, for example with `write_dump` in Python, turned generators with constant reactive power into voltage-controlled ones. If you use such a file as input, export it again.
 
 ## 3.88
 
@@ -209,6 +209,7 @@ If you compile your own models, compile them again after every update.
 
 - With `$OMEGA_REF SYN`, the damping coefficient `D` of a synchronous machine now acts on its speed relative to the average speed of its island, as it already did with `$OMEGA_REF COI`. Results with `SYN` change when `D` is not zero.
 - Small-signal analysis and the export of the Jacobian matrix (`JAC`) work with both reference frames. They used to need `$OMEGA_REF SYN`.
+- In Python, `ssa.run()` uses the reference frame set in your case. It used to switch the analysis to `SYN`.
 - The exported Jacobian matrix has one more row and column for each island. If you read these files with a script, take the size of the matrix from the files.
 
 ## 3.87
@@ -277,6 +278,7 @@ If you compile your own models, compile them again after every update.
 *2026-09-22*
 
 - The macOS application is signed and notarized by Apple.
+- Valid licence keys given with `$LICENSE` were rejected, so the 1000-bus limit stayed in force. They are now accepted.
 
 ## 3.81.2
 
@@ -364,6 +366,18 @@ If you compile your own models, compile them again after every update.
 *2026-08-15*
 
 - STEPSS GUI has installers for Windows, macOS, and Debian and Ubuntu.
+
+## 3.73
+
+*2026-08-13*
+
+- STEPSS GUI shows the results of a small-signal analysis in a window of its own.
+
+## 3.72
+
+*2026-08-13*
+
+- RAMSES performs [small-signal analysis](/user-guide/eigenanalysis/), which gives the eigenvalues of the system at a chosen time. Run it from STEPSS GUI, or with an `EIG` record in the disturbance file.
 
 ## 3.59
 
