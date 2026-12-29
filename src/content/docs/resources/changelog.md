@@ -13,13 +13,8 @@ If you compile your own models, compile them again after every update.
 
 *2026-12-29*
 
-### STEPSS GUI
-
-- Release the Python package under the same version, and list its changes
-
-### Python package
-
-- Print a notice when there is a new version, with links to the update instructions and the changelog
+- The Python package tells you when there is a new version. The notice appears the first time you use RAMSES or Helios in a Python session, with links to the update instructions and to this page. To turn it off, set the environment variable `STEPSS_NO_UPDATE_CHECK` to `1`.
+- STEPSS GUI has no changes in this version.
 
 ## 4.7.2
 
