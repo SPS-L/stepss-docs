@@ -4,6 +4,13 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # stepss-java-ui sends this when a STEPSS release is published, so that its
+  # notes are copied to the changelog.
+  repository_dispatch:
+    types: [stepss-release]
+  # Picks up a release whose dispatch did not arrive.
+  schedule:
+    - cron: '23 4 * * *'
 
 permissions:
   contents: read
@@ -17,9 +24,30 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          ref: main
+
+      # The commit does not start another run, because it is pushed with the
+      # built-in token; this run builds the site with it.
+      - name: Copy the notes of new STEPSS releases to the changelog
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 tools/make_changelog.py
+          page=src/content/docs/resources/changelog.md
+          if ! git diff --quiet -- "$page"; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add "$page"
+            git commit -m "Changelog: add the notes of new STEPSS releases"
+            git push origin HEAD:main
+          fi
 
       - name: Setup Node.js
         uses: actions/setup-node@v7

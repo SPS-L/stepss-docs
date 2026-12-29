@@ -5,12 +5,7 @@ description: How STEPSS is versioned, where releases are published, and how to f
 
 ## Where releases are published
 
-Every STEPSS release is published on GitHub, with its changelog and its
-installers:
-
-**[github.com/SPS-L/stepss-java-ui/releases](https://github.com/SPS-L/stepss-java-ui/releases)**
-
-The changelog is also in the application: **Help**, then **Changelog** (`F2`).
+Every STEPSS release reaches the package managers of [Windows, macOS, and Debian and Ubuntu](/getting-started/installation/). What changed in each version is in the [Changelog](/resources/changelog/), which **Help**, then **Changelog** (`F2`) also opens.
 
 ## What the version number means
 
@@ -38,7 +33,7 @@ each platform.
 
 ## Which version this site documents
 
-The current release only, shown beside the GitHub icon at the top of every page. To find what changed between releases, read the changelog.
+The current release only, shown beside the GitHub icon at the top of every page. To find what changed between releases, read the [Changelog](/resources/changelog/).
 
 ## See Also
 

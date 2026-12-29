@@ -41,7 +41,7 @@ There are no tests or linters configured. **Always run `npm run build` after cha
     root (`models/index.md`, `test-systems/index.md`). Link to **that**, never to an
     arbitrary member page standing in for the section.
 - **Styling**: Custom theme overrides in `src/styles/custom.css` (blue accent, Inter/JetBrains Mono fonts).
-- **Version label**: the `v3.84`-style label beside the GitHub icon in the header names the STEPSS release the site documents and links to its release notes. It comes from `src/version.mjs` through the `SocialIcons` override in `src/components/`, and is bumped by hand once the pages match a new release: no workflow updates it, so a release that changes nothing here still needs the one-line bump.
+- **Version label**: the `v3.84`-style label beside the GitHub icon in the header names the STEPSS release the site documents and links to the changelog. It comes from `src/version.mjs` through the `SocialIcons` override in `src/components/`, and is bumped by hand once the pages match a new release: no workflow updates it, so a release that changes nothing here still needs the one-line bump.
 - **Math**: KaTeX via `remark-math` + `rehype-katex` + `starlight-katex`. Use `$...$` inline and `$$...$$` display.
 - **Images**: Diagrams (SVGs) go in `public/images/` and are referenced as absolute paths (`/images/foo.svg`). Use `<img src="/images/..." alt="..." style="width:60%" />` for sizing control. Logos/icons are in `src/assets/`.
 - **Static files**: PDF user guide, CNAME, and favicon in `public/`. `public/stepss_docs.pdf` is a copy of the compiled `stepss_doc.pdf` from the `stepss-userguide` repo; refresh it whenever the user guide is rebuilt.
@@ -316,11 +316,12 @@ it. Do not add version floors ("since 3.79", "callable since", "available from")
 changelog or migration narration, the reasons behind a design decision, exit
 codes, or implementation details: internal variable indices (`w(n)`, `prm(n)`,
 `nbxvar`), Fortran snippets, subroutine and module names, or source paths in the
-engine repositories. Version history belongs in the release notes; the names
+engine repositories. Version history belongs in `resources/changelog.md` and
+`resources/changelog-3.md`; the names
 removed in 4.00 live on `resources/migrating-4-00.md`, and nowhere else. A model
 parameter that can be changed during a run is named, with the `CHGPRM` record
 that changes it, not located by its index.
 
 ## Deployment
 
-GitHub Actions auto-deploys on push to `main` (`.github/workflows/deploy.yml`). PRs get a build check (`.github/workflows/pr-check.yml`). Both use Node 22. Manual deploys via `workflow_dispatch`.
+GitHub Actions auto-deploys on push to `main` (`.github/workflows/deploy.yml`). PRs get a build check (`.github/workflows/pr-check.yml`). Both use Node 22. A STEPSS release also starts it (`repository_dispatch` from stepss-java-ui, with a daily schedule as a fallback): `tools/make_changelog.py` then adds the notes of each release that `resources/changelog.md` does not have yet, and the run commits the page. Entries already there are never rewritten, so they can be edited by hand. Manual deploys via `workflow_dispatch`.

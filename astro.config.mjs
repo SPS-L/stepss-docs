@@ -219,6 +219,8 @@ export default defineConfig({
 						{ label: 'Mailing List',  slug: 'resources/mailing-list' },
 						{ label: 'Video Tutorials', slug: 'resources/videos' },
 						{ label: 'Repositories',  slug: 'resources/repositories' },
+						{ label: 'Changelog',     slug: 'resources/changelog' },
+						{ label: 'Changelog 3.x', slug: 'resources/changelog-3' },
 						{ label: 'Releases',      slug: 'resources/releases' },
 						{ label: 'Migrating to 4.00', slug: 'resources/migrating-4-00' },
 						{ label: 'Publications',  slug: 'resources/references' },

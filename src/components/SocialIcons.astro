@@ -3,13 +3,13 @@
 // this site documents. The header shows this component on wide screens and the
 // mobile menu shows it at the bottom, so the label is on every page in both.
 import Default from '@astrojs/starlight/components/SocialIcons.astro';
-import { STEPSS_VERSION, RELEASE_URL } from '../version.mjs';
+import { STEPSS_VERSION, CHANGELOG_URL } from '../version.mjs';
 ---
 
 <a
 	class="docs-version"
-	href={RELEASE_URL}
-	title={`This documentation covers STEPSS ${STEPSS_VERSION}. Open the release notes.`}
+	href={CHANGELOG_URL}
+	title={`This documentation covers STEPSS ${STEPSS_VERSION}. Open the changelog.`}
 >
 	<span class="sr-only">Documentation for STEPSS </span>v{STEPSS_VERSION}
 </a>

@@ -2,4 +2,4 @@
 // every page (src/components/SocialIcons.astro). Bump it by hand when the pages
 // have been brought up to a new release; nothing derives it.
 export const STEPSS_VERSION = '4.7';
-export const RELEASE_URL = `https://github.com/SPS-L/stepss-java-ui/releases/tag/v${STEPSS_VERSION}`;
+export const CHANGELOG_URL = '/resources/changelog/';
