@@ -39,8 +39,6 @@ The $(x,y)$ axes rotating at $\omega_N$ form a **synchronous reference**. After 
 
 This reference is suited for **short-term simulations** or when the model includes an infinite bus driving the frequency back to $f_N$.
 
-In fact, any speed can be considered for the reference axes $(x,y)$. The only constraint is that all voltage and current phasors refer to the same axes.
-
 ## Center of Inertia (COI) Reference
 
 In the COI reference, the axes rotate at:
@@ -55,13 +53,9 @@ When the system reaches equilibrium at frequency $f$, all phasor components tend
 
 ### Implementation
 
-To preserve model sparsity despite the global coupling in the COI equation, the value of $\omega_{coi}$ at the previous time step is used. It is computed for each island, in both reference frames: the machine damping torque and several injector and two-port models read it whatever `$OMEGA_REF` says.
-
-The [small-signal analysis](/user-guide/eigenanalysis/#reference-frame) cannot use a value from a previous step, so there $\omega_{coi}$ of each island is an algebraic variable with its own equation, again in both frames.
+RAMSES computes $\omega_{coi}$ separately for each island, and uses its value at the previous time step. It does so in both reference frames, because the damping torque of the machines and several injector and two-port models use $\omega_{coi}$ as the system frequency. In [small-signal analysis](/user-guide/eigenanalysis/#reference-frame), $\omega_{coi}$ is a variable of the linearised model.
 
 See: D. Fabozzi and T. Van Cutsem, "On angle references in long-term time-domain simulations," *IEEE Trans. Power Systems*, Vol. 26, No. 1, pp. 483-484, Feb. 2011.
-
-The COI frequency can be used as an average system frequency in injector and two-port models.
 
 ### Specifying the Reference Frame
 
@@ -109,7 +103,7 @@ $$
 P_i^r = P^{inj}_i - \sum_{j=1}^{n} P^c_j \qquad Q_i^r = Q^{inj}_i - \sum_{j=1}^{n} Q^c_j
 $$
 
-   If the current corresponding to the unassigned power exceeds the network tolerance of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default $10^{-3}$ pu), an automatic constant-admittance load named `M_` followed by the bus name is created, so a bus that balances exactly gains no extra load:
+   If the current corresponding to the unassigned power exceeds the network tolerance of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default $10^{-3}$ pu), an automatic constant-admittance load named `M_` followed by the bus name is created:
 
 $$
 (G_i^r - jB_i^r) \cdot V_i(0)^2 = -(P_i^r + jQ_i^r)

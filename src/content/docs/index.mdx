@@ -38,22 +38,21 @@ import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
      alt="Four panels of results from STEPSS. Dynamic response: generators G1 and G3 of the Kundur two-area system swinging in opposition after a load step, the oscillation decaying over about six seconds. Small-signal spectrum: the eigenvalues of that operating point on the complex plane, all left of the stability boundary, with a 5 per cent damping-ratio line and the 0.62 Hz inter-area mode nearest the boundary. Phase portrait: after a 150 millisecond short circuit at the tie, the angle and speed difference between the two areas spirals out to 40 degrees and back into the equilibrium it started from. Long-term dynamics: bus voltages on the IEEE Nordic system after a generator trip, stepping down and then declining over two minutes in a visible staircase of tap-changer operations."
      class="light:sl-hidden" />
 
-Milliseconds to minutes, time domain and frequency domain, from two of the
-[bundled test systems](/test-systems/). [Run the first one yourself](/gui/running/).
+Results from the Kundur two-area and IEEE Nordic [test systems](/test-systems/). [Run the Kundur case yourself](/gui/running/).
 
 ## Watch
 
 <div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/hXeNAVsq7Mg" title="STEPSS Intro" loading="lazy" allowfullscreen allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe></div>
 
-What the three engines do. The [ten-episode tutorial series](/resources/videos/) has one episode per topic.
+An introduction to STEPSS. The [ten-episode tutorial series](/resources/videos/) has one episode per topic.
 
 ## Two Editions
 
-STEPSS comes in two editions that drive the same engines; [Overview](/getting-started/overview/#two-editions) compares them.
+STEPSS comes in two editions that use the same engines. [Overview](/getting-started/overview/#two-editions) compares them.
 
 <CardGrid>
   <Card title="STEPSS GUI" icon="laptop">
-    A desktop application, installed from a `.msi`, `.dmg` or `.deb` that brings its own Java. Load a network, run static and dynamic simulations, plot live curves, and build your own models, without touching a command line. [Open a bundled test system](/gui/first-run/) or [install it](/getting-started/installation/#installing-stepss).
+    A desktop application, installed from a `.msi`, `.dmg` or `.deb` that brings its own Java. Load a network, run static and dynamic simulations, plot live curves, and build your own models. [Open a bundled test system](/gui/first-run/) or [install it](/getting-started/installation/#installing-stepss).
   </Card>
   <Card title="STEPSS in Python" icon="seti:python">
     `pip install stepss`. Script simulations, sweep parameters, and work directly with NumPy, SciPy and Jupyter. [Install it](/getting-started/installation/#installing-stepss).
@@ -62,7 +61,7 @@ STEPSS comes in two editions that drive the same engines; [Overview](/getting-st
 
 ## Core Modules
 
-Both editions are front ends onto these engines.
+STEPSS has three modules. The Python edition includes Helios and RAMSES, and STEPSS GUI includes all three.
 
 <CardGrid stagger>
   <Card title="Helios, Power Flow" icon="document">
@@ -72,7 +71,7 @@ Both editions are front ends onto these engines.
     Time-domain simulation of power system dynamics under the phasor approximation. Supports Backward Euler, Trapezoidal, and BDF2 integration with OpenMP parallelism.
   </Card>
   <Card title="CODEGEN, Model Generator" icon="pencil">
-    Translates user-defined models into Fortran 2003 code for compilation and linking with RAMSES. Build models visually with [CODEGEN Studio](/developer/cg-studio/). Carried by STEPSS GUI.
+    Translates user-defined models into Fortran 2003 code for compilation and linking with RAMSES. Build models visually with [CODEGEN Studio](/developer/cg-studio/).
   </Card>
 </CardGrid>
 

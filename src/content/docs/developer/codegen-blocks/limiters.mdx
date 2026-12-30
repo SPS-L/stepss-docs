@@ -3,7 +3,7 @@ title: Limiter & Switching Blocks
 description: Limiters, deadband, hysteresis, backlash, and input-selection switching blocks
 ---
 
-Blocks that bound a signal or select between signals. Several carry discrete state and so introduce discrete transitions into the model.
+Blocks that bound a signal or select between signals.
 
 ---
 
@@ -61,9 +61,9 @@ else:  # z = -1
 **Initialization**
 
 ```
-if x_j > x_max:
+if x_i > x_max:
     z ← 1
-else if x_j < x_min:
+else if x_i < x_min:
     z ← -1
 else:
     z ← 0
@@ -135,7 +135,7 @@ else:
 
 **Notes**
 
-Unlike **lim**, the bounds $x_{min}$ and $x_{max}$ are model states (variables) rather than fixed parameters, allowing dynamic limit variation during simulation.
+Unlike **lim**, the bounds $x_{min}$ and $x_{max}$ are states of the model and can change during the simulation.
 
 ---
 
@@ -179,14 +179,16 @@ $$
 **Discrete transitions**
 
 ```
-if z ∈ {0, 1}:
-    if x_i < delta_1:
-        z ← -1
-else if z ∈ {-1, 0}:
+if z = 0:
     if x_i > delta_2:
         z ← 1
-else if z ∈ {-1, 1}:
-    if delta_1 < x_i < delta_2:
+    else if x_i < delta_1:
+        z ← -1
+else if z = 1:
+    if x_i < delta_2:
+        z ← 0
+else:  # z = -1
+    if x_i > delta_1:
         z ← 0
 ```
 
@@ -203,7 +205,7 @@ else:
 
 **Notes**
 
-- The data must satisfy $\delta_1 < \delta_2$, $a_1 \ge 0$, and $a_2 \ge 0$.
+- The data must satisfy $\delta_1 < \delta_2$, $a_1 \ge 0$, and $a_2 \ge 0$. The one exception is a deadband of zero width: with $\delta_1 \ge \delta_2$, $s_1 = s_2$ and $a_1 = a_2$, the output is $x_j = s_2 + a_2(x_i - \delta_2)$ for every input.
 - A common special case is $s_1 = s_2 = 0$ and $a_1 = a_2 = 1$, although all values are permitted.
 - The **pwlin4**, **pwlin5**, or **pwlin6** blocks can be used as alternatives.
 
@@ -230,7 +232,7 @@ x_j
 {z0}
 ```
 
-`x_i` is the input, `x_j` is the output. The parameters $x_I$, $y_{IB}$, $y_{IA}$, $x_D$, $y_{DB}$, $y_{DA}$ define the hysteresis shape. `z0` specifies the initial discrete state when the input starts in the indeterminate region.
+`x_i` is the input, `x_j` is the output. The parameters $x_I$, $y_{IB}$, $y_{IA}$, $x_D$, $y_{DB}$, $y_{DA}$ define the hysteresis shape. `z0` selects the initial line when the input starts between $x_D$ and $x_I$.
 
 **Internal states:** none
 
@@ -268,16 +270,14 @@ else:
     if z0 >= 0:
         z ← 1
     else:
-        z ← 0
+        z ← -1
 ```
 
 **Notes**
 
-At $t = 0$, if $x_D < x_i(0) < x_I$ the initial operating branch is indeterminate. The system could operate on either the $(y_{IA}, y_{DB})$ line ($z = 1$) or the $(y_{DA}, y_{IB})$ line ($z = -1$). The user must therefore supply `z0` to resolve the ambiguity.
+At $t = 0$, an input between $x_D$ and $x_I$ can lie on either line. `z0` selects it: give `1` to start on the $(y_{IA}, y_{DB})$ line, or `-1` to start on the $(y_{DA}, y_{IB})$ line. Outside this range `z0` has no effect.
 
-If $x_i(0) < x_D$ then $z$ is initialised to $-1$; if $x_i(0) > x_I$ then $z$ is initialised to $1$, and `z0` is ignored in both cases.
-
-The data must satisfy $x_D < x_I$. The degenerate case $x_D = x_I$ is not allowed by this block but can be handled with the **pwlin4** block.
+The data must satisfy $x_D < x_I$. For $x_D = x_I$, use the **pwlin4** block instead.
 
 ---
 
@@ -297,7 +297,7 @@ name of variable x_k        (selector)
 name of variable x_j        (output)
 ```
 
-For `switch3`–`switch5`, prepend additional input variables $x_i(3)$ through $x_i(n)$ before $x_k$.
+For `switch3` to `switch5`, add the inputs $x_i(3)$ to $x_i(n)$ after $x_i(2)$, before $x_k$.
 
 **Internal States**
 
@@ -440,18 +440,18 @@ else:
 
 **Notes**
 
-- The servo lag is what makes the block computable: a model has no access to the value of its input at the previous time step, so the ideal backlash ($T = 0$) cannot be written. It is approached as $T$ goes to zero; with $DB > 0$, $T$ must be positive.
-- With $DB \le 0$ there is no play and the block is the direct connection $x_j = x_i$, without the lag ($z = 2$ throughout). A model can therefore carry a backlash that its data leave out.
+- With $DB > 0$, $T$ must be positive. Use a small $T$ to approach a backlash without lag.
+- With $DB \le 0$ there is no play and no lag: the block is the direct connection $x_j = x_i$.
 
 ---
 
 ## Limit Switching
 
-Every block with limits switches its discrete variable by the same rule. A limit is **entered** as soon as the output passes it, with no margin, so the output never exceeds it. It is **released** only once the quantity that decides it has moved back inside by more than `tol`, the second value of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default `5e-04`), so that an input resting on a limit does not toggle the discrete variable on solver noise. The conditions for an upper limit are below; the lower limit is symmetric.
+This section explains when a block reaches and leaves a limit. The block **enters** the limit when its output passes the limit. It **releases** the limit when the quantity in the last column of the table has moved back inside by more than `tol`. The margin `tol` is the second value of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default `5e-04`); it prevents repeated switching when an input rests on a limit. The table gives the conditions for an upper limit; those for a lower limit are symmetric.
 
 | Block | Enter when | Release when |
 |-------|------------|--------------|
-| `tf1plim` | $x_j > x_{max}$, twice | $G x_i - x_j < -tol$ |
+| `tf1plim` | $x_j > x_{max}$, also after the time step is solved again | $G x_i - x_j < -tol$ |
 | `tf1pvlim` | $x_j > x_{max}$ | $G x_i - x_j < -tol$ |
 | `tf1p2lim` (rate) | $x_1 > T \dot{x}_{max}$ | $G x_i - x_j < T \dot{x}_{max} - tol$ |
 | `tf1p2lim` (output) | $x_j > x_{max}$ | $x_1 < -tol$ |
@@ -464,12 +464,14 @@ Every block with limits switches its discrete variable by the same rule. A limit
 | `invlim`, $T < 0.005$ | $x_j > x_{max}$ | $x_i < x_{max} - tol$ |
 | `backlash` | $x_i - x_j > DB/2$ | $x_i - x_j - DB/2 < -tol$ |
 
-`tf1plim` enters a limit in two rounds: the output must still pass it after the time step has been solved again with the limits the other blocks entered, so that a limit reached only because another block's input had not yet been limited is never taken. `invlim` releases a limit that moves away from its output, which then integrates from where it was held.
+Some blocks follow other rules:
 
-Two groups keep other rules. `tf1p2limr` still enters each limit only past a margin of `tol`, so its output can exceed a limit by up to `tol`. The selectors (`max1v1c`, `max2v`, `min1v1c`, `min2v`), `db`, `hyst`, `pictllim` and `pictl2lim` compare exactly, with no margin either way.
+- `tf1p2lim` applies no limit when $T < 0.001$.
+- `tf1p2limr` enters each limit only when it is passed by more than `tol`, so its output can exceed a limit by up to `tol`.
+- `max1v1c`, `max2v`, `min1v1c`, `min2v`, `db`, `hyst`, `pictllim` and `pictl2lim` use no margin.
 
 ## See Also
 
 - [Block Index](/developer/codegen-blocks/), all CODEGEN blocks by category
 - [CODEGEN Model Examples](/developer/codegen-examples/), complete models built from these blocks
-- [User-Defined Models](/developer/user-models/), the DSL file format
+- [User-Defined Models](/developer/user-models/), the model file format

@@ -5,12 +5,9 @@ description: A complete run in STEPSS GUI, from opening the Kundur two-area exam
 
 import { Steps } from '@astrojs/starlight/components';
 
-This walks one case end to end: the Kundur two-area system, a load step, and the
-inter-area oscillation that follows. It needs no data of your own, because the case
-ships with the application.
+This page runs one case from start to end: the Kundur two-area system, a load step, and the inter-area oscillation that follows. The case comes with STEPSS GUI.
 
-If you have not opened it yet, [First Run](/gui/first-run/) covers **File, Open
-Examples**. Pick **Kundur two-area** and come back.
+To open it, choose **File**, then **Open Examples**, and pick **Kundur two-area**. [First Run](/gui/first-run/) shows this step in detail.
 
 ## Watch it
 
@@ -20,8 +17,7 @@ Episode 5 of the [video series](/resources/videos/), *Observables, Trajectories 
 
 ## 1. Check what was loaded
 
-Opening the example fills the case in, so there is nothing to do here but look.
-**System Data** should hold three system data files and one disturbance file:
+Opening the example loads its files. **System Data** shows three system data files, one disturbance file and a one-line diagram:
 
 | Slot | File | What it holds |
 |---|---|---|
@@ -29,8 +25,9 @@ Opening the example fills the case in, so there is nothing to do here but look.
 | System data 2 | `dyn.dat` | The dynamic models: machines, exciters, governors, loads |
 | System data 3 | `solveroptions.dat` | [Solver settings](/user-guide/solver-settings/) |
 | Disturbance | `disturb.dst` | What happens, and when |
+| One-line diagram | `kundur.svg` | The drawing that the power flow fills in with its results |
 
-The disturbance is three lines, and worth reading before running anything:
+The disturbance file has three lines:
 
 ```
   0.000 CONTINUE SOLVER BD 0.01 0.0001 0. ALL
@@ -38,24 +35,15 @@ The disturbance is three lines, and worth reading before running anything:
  60.000 STOP
 ```
 
-At `t = 1 s` the active power set point of load `L9` is stepped by `+0.5` pu, and
-the run ends at 60 s. [Disturbances](/user-guide/disturbances/) is the reference
-for these records.
+The first line sets the integration method and the time step. At `t = 1 s` the active power set point of load `L9` increases by `0.5` pu, and the run ends at 60 s. [Disturbances](/user-guide/disturbances/) describes these records.
 
 ## 2. Choose what to record
 
-On **Observables**, `obs.dat` is already loaded and **Save output trajectory** is
-already checked, which is the pair you need: the trajectory is the file the curves
-come from, and the observables file says what goes into it.
+On **Observables**, **Save output trajectory** is ticked and the observables file `obs.dat` is loaded. The trajectory is the file with the results to plot, and the observables file lists the quantities to record in it.
 
-If you want to watch the run as it happens, set a **runtime observable**. Machine
-speed of `G1` and the voltage of bus `9` are good choices for this case. A refresh
-interval of 1 second is plenty.
+The **runtime observables** are plotted while the simulation runs. The example already plots the voltage of bus `8`. For this case, the machine speed of `G1` and the voltage of bus `9` are also good choices.
 
-:::note
-This case sets `$GP_REFRESH_RATE 1.0` in `solveroptions.dat` already. The field on
-the tab is the same setting, and either place works.
-:::
+The setting `$GP_REFRESH_RATE 1.0` in `solveroptions.dat` updates these curves every second.
 
 ## 3. Solve the power flow
 
@@ -68,16 +56,9 @@ On **Power Flow Simulation**, click **Run power flow**.
      alt="The Power Flow Simulation tab after a successful run on the Kundur case. The pane shows the Helios log: three data files loaded, status CONVERGED in one iteration, and six result files exported. The inspection buttons below, Bus overview, Branch flows, Generators and SVCs, Adjustable transformers and Global power balance, are enabled, and the status bar reads Power flow finished with the elapsed time."
      class="light:sl-hidden" />
 
-Read the balance at the bottom before going on. For this case the load totals
-2734 MW against 2819 MW of generation, the difference being the 85.1 MW of network
-losses. A balance that does not add up, or a generator sitting on a reactive limit,
-is a problem to fix here rather than to discover halfway through a dynamic run.
+Check the result before you go on. Press **Global power balance**: the generation is 2819 MW, which covers the load of 2734 MW and the network losses of 85 MW. Press **Generators & SVCs** to see whether a generator is at a reactive limit.
 
-The five inspection buttons beside **Run power flow** become available now:
-**Bus overview**, **Branch flows**, **Generators & SVCs**, **Adjustable
-transformers** and **Global power balance**, each of which writes its table
-into the same pane. [The Interface](/gui/interface/#power-flow-simulation)
-shows what each one produces.
+The other buttons show the bus voltages, the branch flows and the transformer ratios. See [The Interface](/gui/interface/#power-flow-simulation).
 
 ## 4. Run the simulation
 
@@ -90,27 +71,17 @@ On **Dynamic Simulation**, click **Run dynamic simulation**.
      alt="The Dynamic Simulation tab after a completed run. The pane lists the solver settings in force, the synchronous reference frame and the KLU sparse solver among them, notes that parallel computing is deactivated because the case sets one thread, then reports the elapsed time, 6004 time steps at an average step of 0.01 seconds, with Jacobian, solution and evaluation counts for the network and the injectors, ending in Simulation finished."
      class="light:sl-hidden" />
 
-The pane opens with the settings actually in force, which is the place to confirm
-that the case is doing what you meant. This one reports the synchronous reference
-frame, the KLU sparse solver, local Jacobian updates, and that converged components
-are skipped.
+The pane first shows the settings of the run. This case uses the synchronous reference frame and the KLU sparse solver, updates the Jacobian matrices locally, and skips components that have converged.
 
-It also says **parallel computing deactivated by user**, because the case sets
-`$NB_THREADS 1`. That is a property of this example, not a limit of the engine.
+It also says **parallel computing deactivated by user**, because the case sets `$NB_THREADS 1`. See [Solver Settings](/user-guide/solver-settings/) to use more threads.
 
-60 seconds of system time takes well under a second of wall time here, in 6004
-steps. The counts below are the cost of the run: how often the network and the
-injector Jacobians were rebuilt and solved. They are what to watch when a bigger
-case gets slow.
+The 60 s simulation takes 6004 time steps and about a second of computing. The numbers below show how often the solver updated and solved the Jacobian matrices of the network and the injectors. In a large case that runs slowly, they show where the time goes.
 
-If you set the runtime observables in step 2, a **Run-time curves** window drew
-them as the run advanced and is still up when it finishes; see
-[Runtime observables](/gui/interface/#runtime-observables).
+The [Run-time curves](/gui/interface/#runtime-observables) window plots the runtime observables during the run and stays open when it ends.
 
 ## 5. Extract the curves
 
-On **Analysis**, click **Extract curves**. The picker reads the trajectory and
-offers whatever the observables file recorded.
+On **Analysis**, click **Extract curves**. A window opens with the quantities recorded in the trajectory.
 
 <Steps>
 
@@ -132,8 +103,7 @@ offers whatever the observables file recorded.
      alt="The Select Observables dialog with category SYNC chosen, machines G1 to G4 listed, and two entries queued in the Selected list: active power produced in MW for sync mach G1 and for sync mach G3."
      class="light:sl-hidden" />
 
-`G1` and `G3` are the point of the exercise: one sits in each area, so putting them
-on the same axes shows the oscillation *between* the areas rather than within one.
+`G1` and `G3` are in different areas, so their curves show the oscillation between the two areas.
 
 ## 6. Read the result
 
@@ -144,36 +114,25 @@ on the same axes shows the oscillation *between* the areas rather than within on
      alt="Active power produced by generators G1 and G3 against time, drawn as two curves on one set of axes with a legend naming each. Both are flat until the load step at t equals 1 second, then oscillate at a little under one hertz. The oscillation decays over about ten seconds and both machines settle a few megawatts above where they started, G1 near 709 MW and G3 near 728 MW."
      class="light:sl-hidden" />
 
-Three things to see in it.
+The two machines swing **in opposition**: when `G3` is at a peak, `G1` is near a trough. This is an inter-area mode, in which the two areas oscillate against each other through the weak tie between them.
 
-The two machines swing **in opposition**. When `G3` is at a peak, `G1` is near a
-trough. That anti-phase pattern is what makes this an inter-area mode rather than a
-local one: the two areas are oscillating against each other across the weak tie.
+The period is about 1.6 seconds, a frequency of about 0.6 Hz.
 
-The period is about 1.4 seconds, so roughly 0.7 Hz, which is the range inter-area
-modes normally sit in.
-
-The oscillation **decays**, and after about ten seconds both machines settle a few
-megawatts above where they began, sharing the extra load. That decay is the damping,
-and it is the quantity the next section changes.
+The oscillation **decays**. After about ten seconds it is hardly visible. At the end of the run both machines produce about 9 MW more than at the start, because they share the extra load.
 
 ## Try it with the stabiliser out
 
-The example ships a second dynamic file, `dyn_noPSS.dat`, identical to `dyn.dat`
-except that the power system stabiliser gain is set to zero.
+The example has a second dynamic data file, `dyn_noPSS.dat`. It is the same as `dyn.dat`, but the gain of the power system stabilisers is zero.
 
-On **System Data**, load `dyn_noPSS.dat` into slot 2 in place of `dyn.dat`, then
-repeat steps 3 to 6. Everything else stays as it is.
+On **System Data**, load `dyn_noPSS.dat` in row 2 in place of `dyn.dat`, then repeat steps 3 to 6.
 
-The mode is the same and its frequency barely moves, but it is far less damped.
-Comparing the two runs is the standard demonstration of what a PSS is for, and it
-is why the case ships both files.
+The oscillation has almost the same frequency, but now it grows: without the stabilisers the system is unstable. The simulation stops at about 36.5 s, when the voltage of bus 8 falls below 0.6 pu, a limit set in `solveroptions.dat`. You can still plot the curves up to that time.
 
 ## Where to go next
 
 - [Disturbances](/user-guide/disturbances/), to change what happens and when
 - [Solver Settings](/user-guide/solver-settings/), to change how it is solved
-- [Eigenanalysis](/user-guide/eigenanalysis/), to get this mode's frequency and
-  damping as numbers instead of reading them off a curve
+- [Eigenanalysis](/user-guide/eigenanalysis/), to compute the frequency and
+  damping of this mode
 - [Kundur Two-Area System](/test-systems/kundur/), the system itself in detail
 - [STEPSS in Python](/python/examples/), the same run as a script

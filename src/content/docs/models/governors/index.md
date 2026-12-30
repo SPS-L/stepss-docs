@@ -9,8 +9,6 @@ A governor is the `TOR` line of a `SYNC_MACH` record, the last line before the c
 
 ## Model Families
 
-The models are documented by family, one page each.
-
 | Page | Models |
 |------|--------|
 | [Steam Turbine Governors](/models/governors/ieee-steam/) | [`TGOV1`](/models/governors/ieee-steam/#tgov1), [`IEEEG1`](/models/governors/ieee-steam/#ieeeg1), [`IEEEG1_LCFB1`](/models/governors/ieee-steam/#ieeeg1_lcfb1), [`IEESGO`](/models/governors/ieee-steam/#ieesgo) |

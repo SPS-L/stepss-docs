@@ -3,12 +3,9 @@ title: Model Reference
 description: Catalogue of every model RAMSES can load, and where each is documented
 ---
 
-This is the catalogue of models RAMSES can load. Each family has its own page with
-equations, parameters in declaration order, and worked examples. For the record
-syntax that references these models, see
-[Dynamic Data Records](/user-guide/dynamic-models/).
+All the models of RAMSES, by family. The table of each family gives the page with its equations, parameters in record order and examples. For the syntax of the records, see [Dynamic Data Records](/user-guide/dynamic-models/).
 
-Write a model's name in the data file exactly as it appears below: names are case sensitive.
+Write the model names exactly as below: they are case sensitive.
 
 ## Exciters
 
@@ -34,10 +31,9 @@ Write a model's name in the data file exactly as it appears below: names are cas
 |----------------|---------------|
 | `CONSTANT`, `1ST_ORDER`, `HYDRO_DG` | [Basic and Generic Governors](/models/governors/generic/) |
 | `DEGOV1` | [Other Governors](/models/governors/other/) |
-| `GAST`, `HYGOV` | [Gas](/models/governors/ieee-gas/) and [Hydro Turbine Governors](/models/governors/ieee-hydro/) |
 | `TGOV1`, `IEEEG1`, `IEEEG1_LCFB1`, `IEESGO` | [Steam Turbine Governors](/models/governors/ieee-steam/) |
-| `GGOV1`, `GT1`, `CIGRE_GT`, `CIGRE_CCPP` | [Gas Turbine Governors](/models/governors/ieee-gas/) |
-| `HGOV_MH`, `HGOV_PID`, `HGOV_DD`, `HGOV_LL`, `HGOV_PID_KAPLAN` | [Hydro Turbine Governors](/models/governors/ieee-hydro/) |
+| `GAST`, `GGOV1`, `GT1`, `CIGRE_GT`, `CIGRE_CCPP` | [Gas Turbine Governors](/models/governors/ieee-gas/) |
+| `HYGOV`, `HGOV_MH`, `HGOV_PID`, `HGOV_DD`, `HGOV_LL`, `HGOV_PID_KAPLAN` | [Hydro Turbine Governors](/models/governors/ieee-hydro/) |
 
 ## Injectors
 
@@ -72,8 +68,7 @@ Write a model's name in the data file exactly as it appears below: names are cas
 
 ## The Synchronous Machine
 
-The machine itself is not selected by name; every `SYNC_MACH` record uses the same
-model, parameterised by the record's own fields.
+Every `SYNC_MACH` record uses the same machine model.
 
 - [Synchronous Machine Model](/models/synchronous-machine/), equations and parameters
 - [Parameter Conversion](/models/synchronous-machine-param-conversion/), converting between the XT and RL forms

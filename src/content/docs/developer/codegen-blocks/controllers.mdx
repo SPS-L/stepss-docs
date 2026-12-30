@@ -222,7 +222,7 @@ data name, parameter name or math expression for A (lower limit)
 data name, parameter name or math expression for B (upper limit)
 ```
 
-$A$ and $B$ may be expressions of data, parameters and states, as the ST and AC exciters need (limits proportional to the terminal voltage, for example).
+$A$ and $B$ may be expressions of data, parameters and states, for example `[v]*{VRMAX}` for a limit proportional to the terminal voltage.
 
 **Internal States**
 
@@ -234,7 +234,7 @@ $z_1 \in \{-1, 0, 1\}$ (integrator limit) and $z_2 \in \{-1, 0, 1\}$ (output lim
 
 **Equations**
 
-The unlimited output is $y = K_P x_i + x_1 + K_D (x_i - x_2)/T_D$, the derivative term following Figure E.12; with $T_D = 0$ it is absent.
+The unlimited output is $y = K_P x_i + x_1 + K_D (x_i - x_2)/T_D$. With $T_D = 0$ there is no derivative term.
 
 $$
 T_D \, \dot{x}_2 = x_i - x_2, \qquad
@@ -292,9 +292,8 @@ else:  z_2 ← 0
 
 **Notes**
 
-- The integrator is clamped to $[A, B]$: it stops on a limit as long as $K_I x_i$ pushes it further out, and runs back as soon as $K_I x_i$ turns inward. The output is $y$ clipped to $[A, B]$. While the input pushes outward the output therefore stays on the limit whatever the proportional term does, and a step of the input while it is held passes to the output only through $K_P$, from the limit. This is the behaviour of the alternative PI of Figure E.8, whose state follows the limited output.
-- Figure E.7 read literally freezes the integrator wherever it stands when the output reaches a limit: a PI with $K_P = K_D = 0$ then never leaves the limit, and with $K_P > 0$ the output leaves it as soon as the proportional term falls, while $K_I x_i$ still pushes out. The block does not do this.
-- With $K_P = K_D = 0$ the block is the non-windup integrator of Figure E.5. With $K_I = 0$ there is no integrator to clamp and $x_1$ keeps its initial value.
+- The integrator stops at a limit while $K_I x_i$ pushes it further out, and moves back as soon as $K_I x_i$ changes sign. The output $x_j$ is $y$ limited to $[A, B]$.
+- With $K_P = K_D = 0$ the block is an integrator with non-windup limits. With $K_I = 0$, $x_1$ keeps its initial value.
 
 ---
 
@@ -346,7 +345,7 @@ $$
 
 **Discrete Transitions**
 
-`tol` as in [`pidlim`](#pidlim).
+`tol` is the second value of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default `5e-04`); see [Limit Switching](/developer/codegen-blocks/limiters/#limit-switching).
 
 ```
 if z = 0:
@@ -378,4 +377,4 @@ else:  z ← 0
 
 - [Block Index](/developer/codegen-blocks/), all CODEGEN blocks by category
 - [CODEGEN Model Examples](/developer/codegen-examples/), complete models built from these blocks
-- [User-Defined Models](/developer/user-models/), the DSL file format
+- [User-Defined Models](/developer/user-models/), the model file format

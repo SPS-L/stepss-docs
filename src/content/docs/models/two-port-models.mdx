@@ -5,9 +5,9 @@ description: HVDC two-port device models connecting two buses in RAMSES
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-Two-port models in RAMSES connect **two AC (or AC/DC) buses** and inject currents at both ends simultaneously. Each model receives the voltage and current phasors at bus 1 ($v_{x1}, v_{y1}, i_{x1}, i_{y1}$) and bus 2 ($v_{x2}, v_{y2}, i_{x2}, i_{y2}$) and computes the algebraic or differential equations governing the device.
+Two-port models connect two buses and inject currents at both. The models are `HVDC_LCC`, `HVDC_VSC`, `HVDC_VSC_SC` and `DCL_WCL`. They are entered in the dynamic data file as [`TWOP` records](/user-guide/dynamic-models/#two-port-components).
 
-A two-port is a `TWOP` record of its own in the dynamic data file; [Dynamic Data Records](/user-guide/dynamic-models/#two-port-components) gives the record. The models are `HVDC_LCC`, `HVDC_VSC`, `HVDC_VSC_SC` and `DCL_WCL`.
+In the equations below, bus 1 and bus 2 are the first and second bus of the record, $v_{xk}, v_{yk}$ are the voltage components at bus $k$, and $i_{xk}, i_{yk}$ the components of the current injected into it.
 
 ---
 
@@ -22,8 +22,9 @@ Models a **point-to-point Line-Commutated Converter (LCC) HVDC link** consisting
 The model includes:
 - Configurable rectifier control modes: constant current, constant power, minimum firing angle ($\alpha_{\min}$), or blocked
 - Configurable inverter control modes: constant voltage, constant extinction angle ($\gamma$), minimum $\gamma$, reduced current, or blocked
-- Transformer tap changers on both sides (handled via `HVDC_LIM`)
-- Reactive power compensation shunts on both sides
+- Shunts on both sides, computed at initialisation to match the initial powers
+
+The transformer ratios are fixed unless an [`HVDC_LIM`](/models/discrete-controllers/protection/#hvdc_lim-hvdc-lcc-limitercontroller) controller moves them.
 
 #### Scientific Description
 
@@ -33,7 +34,7 @@ $$
 V_{dr} = B_r \left( \frac{1.35 \, E_r \, V_1}{n_r} \cos\alpha - (0.9549 X_{cr} + 2 R_{cr}) I_d \right)
 $$
 
-where $B_r$ is the number of rectifier bridges, $E_r$ is the open-circuit secondary voltage, $n_r$ is the transformer ratio, $V_1$ is the AC voltage magnitude, and $I_d$ is the DC current.
+where $B_r$ is the number of rectifier bridges, $E_r$ is the open-circuit secondary voltage (phase to phase), $n_r$ is the transformer ratio, $V_1$ is the AC voltage magnitude, and $I_d$ is the DC current.
 
 **Rectifier overlap angle** (commutation equation):
 
@@ -78,7 +79,7 @@ where $p$ is the number of poles (monopolar or bipolar).
 | `rec_ctl` | Control mode | Constraint |
 |-----------|-------------|------------|
 | `1` | Constant current | $I_{ord} - I_d = 0$ |
-| `2` | Constant power | $P_{set}/V_{dr} - I_d = 0$ |
+| `2` | Constant power | $I_{ord} - I_d = 0$ |
 | `-1` | Minimum $\alpha$ | $\alpha_{\min} - \alpha = 0$ |
 | `3` | Blocked | $I_d = 0$ |
 
@@ -92,7 +93,13 @@ where $p$ is the number of poles (monopolar or bipolar).
 | `-1` | Reduced current | $I_{red} - I_d = 0$ |
 | `3` | Blocked | $\gamma = \pi/2$ |
 
-The current order $I_{ord}$ is obtained from the desired current $I_{des}$ through a first-order filter with time constant $T_p$.
+The current order $I_{ord}$ is obtained from the desired current $I_{des}$ through a first-order filter with time constant $T_p$. $I_{des}$ is `Idset` in current control and $P_{set}/V_{dr}$ in power control, where $P_{set}$ is the initial active power entering the rectifier. $V_{set}$ and $\gamma_0$ also come from the initial state.
+
+:::caution
+Use power control (`rec_ctl` = 2) only with `p` = 1. With two poles the link goes to twice the initial power, or the simulation stops. For two poles, use current control.
+:::
+
+$\alpha_{\min}$, $\gamma_{\min}$ and $I_{red}$ are set by the `HVDC_LIM` controller. Without it, they are zero.
 
 #### Parameters Table
 
@@ -103,8 +110,8 @@ The current order $I_{ord}$ is obtained from the desired current $I_{des}$ throu
 | `inv_ctl` | Inverter control mode (1=voltage, 2=γ, −2=γmin, −1=reduced Id, 3=blocked) | |
 | `Br` | Number of bridges in series at rectifier | |
 | `Bi` | Number of bridges in series at inverter | |
-| `Er` | Rectifier open-circuit secondary voltage (at 1 pu AC) | kV |
-| `Ei` | Inverter open-circuit secondary voltage (at 1 pu AC) | kV |
+| `Er` | Rectifier open-circuit secondary voltage, phase to phase (at 1 pu AC) | kV |
+| `Ei` | Inverter open-circuit secondary voltage, phase to phase (at 1 pu AC) | kV |
 | `Rcr` | Rectifier commutating resistance per bridge | Ω |
 | `Xcr` | Rectifier commutating reactance per bridge | Ω |
 | `Rci` | Inverter commutating resistance per bridge | Ω |
@@ -112,7 +119,7 @@ The current order $I_{ord}$ is obtained from the desired current $I_{des}$ throu
 | `RL` | DC line series resistance | Ω |
 | `Rcomp` | Compounding resistance for voltage control | Ω |
 | `Tp` | Time constant for power/current order filter | s |
-| `Idset` | Initial (and setpoint) DC current | kA |
+| `Idset` | Initial DC current, also the setpoint when `rec_ctl` = 1 | kA |
 | `nr` | Initial rectifier transformer ratio | pu/pu |
 | `ni` | Initial inverter transformer ratio | pu/pu |
 
@@ -125,7 +132,7 @@ The current order $I_{ord}$ is obtained from the desired current $I_{des}$ throu
      alt="The HVDC_LCC control chain. Pset or Idset becomes a current order Ides, is filtered with time constant Tp to give Iord, and drives the rectifier's firing angle alpha, which sets the DC voltage Vdr. Vdr feeds the DC line resistance RL, giving Vdi at the inverter, which controls voltage or the extinction angle gamma."
      class="light:sl-hidden" />
 
-The rectifier minimises $\alpha$ (advances firing) to maintain the current order. The inverter maintains DC voltage via the compounding characteristic $V_{set} = V_{di} + R_{comp} I_d$.
+In normal operation, the rectifier adjusts $\alpha$ so that the DC current follows the current order, and the inverter adjusts $\gamma$ to hold $V_{di} + R_{comp} I_d$ at $V_{set}$.
 
 #### Usage Example
 
@@ -134,8 +141,8 @@ The rectifier minimises $\alpha$ (advances firing) to maintain the current order
 
 ```
 TWOP  HVDC_LCC  HVDClink  BUS_RECT  BUS_INV
-      # IND: placeholder, required but not read by RAMSES
-      S
+      # IND: A = the two ends can run at different frequencies
+      A
       # FP FQ P Q at the origin bus (first bus)
       0.  0.  -1470.  0.
       # FP FQ P Q at the extremity bus (second bus)
@@ -183,20 +190,16 @@ TWOP  HVDC_LCC  HVDClink  BUS_RECT  BUS_INV
 
 ### HVDC_VSC: Voltage Source Converter HVDC
 
-:::note
-`HVDC_VSC_SC` is a separate, simplified VSC-HVDC model.
-:::
-
 #### Description
 
-Models a **point-to-point VSC-HVDC link** in which bus 1 is the AC-side connection and bus 2 is the DC side, a [DC bus](/user-guide/network/#dc-buses) (DC voltage appears as $v_{x2}$). The converter uses IGBT-based switches that are self-commutating, enabling independent control of active and reactive power on the AC side and DC voltage on the DC side.
+Models **one converter** of a VSC-HVDC link. Bus 1 is the AC side and bus 2 the DC side, a [DC bus](/user-guide/network/#dc-buses) whose voltage is $V_{dc}$.
 
 The model implements:
 - Phase reactor dynamics ($R, L$)
 - Phase-Locked Loop (PLL) for grid synchronisation
 - Inner current control loops ($d$- and $q$-axis PI controllers)
 - Outer loop for active power (P or $V_{dc}$) and reactive power/AC voltage control
-- Low-voltage reactive current injection (grid-code FRT support via piecewise-linear characteristic)
+- Reactive current injection at low AC voltage
 - DC capacitor dynamics
 
 #### Scientific Description
@@ -240,7 +243,11 @@ $$
 N_1 = \alpha_1 \left(\frac{P_{ref} - P}{S_{base}}\right) + \beta_1 (V_{dc,ref} - V_{dc})
 $$
 
-The integrator state $N_{1a}$ feeds through gain $K_{pd}$ to produce $i_{d,ref,unlim}$, which is then limited to $[I_{d,\min}, I_{d,\max}]$.
+$$
+i_{d,ref,unlim} = K_{pd} \, N_1 + K_{id} \int N_1 \, dt
+$$
+
+The integral term is limited to $[-1, 1]$, and $i_{d,ref}$ is $i_{d,ref,unlim}$ limited to $[-I_{d,\max}, I_{d,\max}]$.
 
 **Outer reactive power / AC voltage loop**:
 
@@ -248,9 +255,17 @@ $$
 N_2 = \alpha_2 \left(\frac{Q_{ref} - Q}{S_{base}}\right) + \beta_2 (V_{ac,ref} - V)
 $$
 
-The integrator state $N_{2a}$ feeds through gain $K_{pq}$ to produce $i_{q,ref1}$.
+$$
+i_{q,ref1} = K_{pq} \, N_2 + K_{iq} \int N_2 \, dt
+$$
 
-**Low-voltage reactive injection** (piecewise-linear):
+limited to $[-I_{q,\max}, I_{q,\max}]$. $P$ and $Q$ are the powers injected into bus 1, in pu on the system base, and the setpoints are their initial values.
+
+:::caution[Signs of the coefficients]
+A positive $i_q$ makes the converter absorb reactive power, since $Q = -V \, i_q$. The loops correct the deviations only if `alpha1` ≥ 0 and `beta1`, `alpha2` and `beta2` ≤ 0.
+:::
+
+**Low-voltage reactive injection**: when $V$ falls below $V_{s1}$, $i_{q,ref}$ switches from $i_{q,ref1}$ to
 
 $$
 i_{q,ref2} = \begin{cases}
@@ -260,7 +275,9 @@ i_{q,ref2} = \begin{cases}
 \end{cases}
 $$
 
-**DC capacitor dynamics** (electrostatic inertia $H_{dc}$):
+The negative current supports the voltage by injecting reactive power.
+
+**DC capacitor dynamics** (electrostatic inertia $H_{dc}$, capacitor current $i_{m,dc}$):
 
 $$
 2 H_{dc} \frac{d V_{dc}}{dt} = i_{m,dc}
@@ -272,11 +289,12 @@ $$
 i_d \, v_{md} + i_q \, v_{mq} + V_{dc} \, i_{dc} \cdot \frac{P_{nom}}{S_{nom}} = 0
 $$
 
-**Current magnitude limit**:
+**Current limits**:
 
-$$
-I_{d,\max} = \frac{P_{nom}}{S_{nom}}, \quad I_{q,\max} = \sqrt{1 - i_{d,ref}^2}
-$$
+| AC voltage | $I_{d,\max}$ | $I_{q,\max}$ |
+|------------|---------------|---------------|
+| $V \ge V_{s1}$ (priority to active current) | $P_{nom}/S_{nom}$ | $\sqrt{1 - i_{d,ref}^2}$ |
+| $V < V_{s1}$ (priority to reactive current) | $\sqrt{1 - i_{q,ref}^2}$ | 1 |
 
 #### Parameters Table
 
@@ -302,15 +320,15 @@ $$
 | `Vs1` | AC voltage threshold for reactive support activation | pu |
 | `Vs2` | AC voltage for full reactive support | pu |
 
-Internal (auto-initialised) parameters: `Pref`, `Vdcref`, `Qref`, `Vacref`, `switch`.
+Five more parameters are computed at initialisation: the setpoints `Pref`, `Vdcref`, `Qref` and `Vacref` (pu), equal to the initial values, and `switch`, equal to 1. Setting `switch` to 0 during a simulation takes the converter out of service.
 
 #### Control Structure
 
 <img src="/images/models/twop-hvdc-vsc-control-light.svg"
-     alt="The HVDC_VSC control, one strip per axis. On the d axis Pref and Vdcref drive a P-V droop, an integrator of gain 1/Kid and a limiter between Idmin and Idmax to give idref, which the inner current PI turns into vmd using the feed-forward term vd plus omega L iq. On the q axis Qref and Vacref drive a Q-Vac droop and an integrator of gain 1/Kiq to give iqref1, which is summed with the FRT boost iqref2 to give iqref, and the inner current PI turns that into vmq using vq plus omega L id."
+     alt="The HVDC_VSC control, one strip per axis. On the d axis Pref and Vdcref drive a P-V droop, an integrator of gain Kid and a limiter between Idmin and Idmax to give idref, which the inner current PI turns into vmd using the feed-forward term vd plus omega L iq. On the q axis Qref and Vacref drive a Q-Vac droop and an integrator of gain Kiq to give iqref1; iqref is iqref1, or iqref2 when the AC voltage is low, and the inner current PI turns that into vmq using vq plus omega L id."
      class="dark:sl-hidden" />
 <img src="/images/models/twop-hvdc-vsc-control-dark.svg"
-     alt="The HVDC_VSC control, one strip per axis. On the d axis Pref and Vdcref drive a P-V droop, an integrator of gain 1/Kid and a limiter between Idmin and Idmax to give idref, which the inner current PI turns into vmd using the feed-forward term vd plus omega L iq. On the q axis Qref and Vacref drive a Q-Vac droop and an integrator of gain 1/Kiq to give iqref1, which is summed with the FRT boost iqref2 to give iqref, and the inner current PI turns that into vmq using vq plus omega L id."
+     alt="The HVDC_VSC control, one strip per axis. On the d axis Pref and Vdcref drive a P-V droop, an integrator of gain Kid and a limiter between Idmin and Idmax to give idref, which the inner current PI turns into vmd using the feed-forward term vd plus omega L iq. On the q axis Qref and Vacref drive a Q-Vac droop and an integrator of gain Kiq to give iqref1; iqref is iqref1, or iqref2 when the AC voltage is low, and the inner current PI turns that into vmq using vq plus omega L id."
      class="light:sl-hidden" />
 
 #### Usage Example
@@ -320,8 +338,8 @@ Internal (auto-initialised) parameters: `Pref`, `Vdcref`, `Qref`, `Vacref`, `swi
 
 ```
 TWOP  HVDC_VSC  VSC1  AC_BUS  DC_BUS
-      # IND: placeholder, required but not read by RAMSES
-      S
+      # IND: A = the two ends can run at different frequencies
+      A
       # FP FQ P Q at the origin bus (first bus)
       0.  0.  0.  0.
       # FP FQ P Q at the extremity bus (second bus)
@@ -356,8 +374,8 @@ TWOP  HVDC_VSC  VSC1  AC_BUS  DC_BUS
       1.0
       # beta1: P–V outer loop: DC voltage coefficient
       0.0
-      # alpha2: Q–V_ac outer loop: reactive power coefficient
-      1.0
+      # alpha2: Q–V_ac outer loop: reactive power coefficient (negative)
+      -1.0
       # beta2: Q–V_ac outer loop: AC voltage coefficient
       0.0
       # Vs1: AC voltage threshold for reactive support activation (pu)
@@ -375,12 +393,10 @@ TWOP  HVDC_VSC  VSC1  AC_BUS  DC_BUS
 
 #### Description
 
-An enhanced VSC-HVDC model with **self-commutation capability and synchronous machine emulation**. Unlike the standard `HVDC_VSC`, this variant includes a frequency droop loop (via `Kwi`, the virtual synchronous machine inertia gain) in the outer active power control, enabling the converter to participate in primary frequency regulation as if it were a synchronous machine. It is suited for modelling converters operating as **grid-forming** or **frequency-supporting** devices.
+Variant of [`HVDC_VSC`](#hvdc_vsc-voltage-source-converter-hvdc) whose active power responds to the frequency. It differs from `HVDC_VSC` in its outer loops only:
 
-Key differences from `HVDC_VSC`:
-- Outer active power loop uses **frequency droop**: $N_1 = (1-\omega_1) K_{wi} + (P_0 + \Delta P - P)(S_{base}/S_{nom})$
-- The integrator output is accumulated (not driven to zero), producing a continuous $i_{d,ref}$
-- External power correction signal $\Delta P$ allows participation in hub-level coordination
+- The active power loop has a term proportional to the frequency deviation and does not control the DC voltage.
+- The reactive power loop does not control the AC voltage.
 
 #### Scientific Description
 
@@ -391,24 +407,20 @@ N_1 = (1 - \omega_1) K_{wi} + \frac{(P_0 + \Delta P - P) \, S_{base}}{S_{nom}}
 $$
 
 $$
-\dot{N}_{1a} = \frac{N_1}{K_{ip}}, \quad i_{d,ref,unlim} = N_{1a} + K_{pp} \, N_1
+i_{d,ref,unlim} = K_{pp} \, N_1 + K_{ip} \int N_1 \, dt
 $$
 
-where $K_{wi}$ introduces inertia-like damping: when grid frequency deviates from 1 pu, the converter adjusts its active current reference to oppose the deviation.
+where $\omega_1$ is the [centre-of-inertia speed](/user-guide/reference-frames/#center-of-inertia-coi-reference) of the island of bus 1 (pu), $P$ the active power injected into bus 1, $P_0$ its initial value and $\Delta P$ a correction of the setpoint, all three in pu on the system base. When $\omega_1$ is below 1 pu, $K_{wi}$ increases the active power.
 
-**Outer reactive power control** (droop on Q and AC voltage):
-
-$$
-N_2 = (Q_0 - Q) \cdot \frac{S_{nom}}{...} + N_{1a}
-$$
-
-The inner current loop equations, PLL, phase reactor, and DC capacitor dynamics are identical to `HVDC_VSC`.
-
-**Current limits** (priority to active current):
+**Outer reactive power control**:
 
 $$
-I_{q,\max} = \sqrt{\max(1 - i_{d,ref}^2, 0)}
+N_2 = Q - Q_0, \qquad i_{q,ref1} = K_{pq} \, N_2 + K_{iq} \int N_2 \, dt
 $$
+
+with $Q$ the reactive power injected into bus 1 and $Q_0$ its initial value, in pu on `Snom`.
+
+The PLL, the phase reactor, the inner current loops, the DC capacitor, the reactive current injection at low voltage and the current limits are those of `HVDC_VSC`.
 
 #### Parameters Table
 
@@ -423,7 +435,7 @@ $$
 | `Ki` | Inner current controller integral gain | |
 | `Kpp` | Outer active power loop proportional gain | |
 | `Kip` | Outer active power loop integral gain | |
-| `Kwi` | Frequency droop / virtual inertia gain | |
+| `Kwi` | Gain on the frequency deviation $1 - \omega_1$ | |
 | `Kpq` | Outer reactive power loop proportional gain | |
 | `Kiq` | Outer reactive power loop integral gain | |
 | `Kpw` | PLL proportional gain | |
@@ -431,15 +443,15 @@ $$
 | `Vs1` | AC voltage threshold for reactive support | pu |
 | `Vs2` | AC voltage for full reactive support | pu |
 
-Internal (auto-initialised): `DeltaP`, `P0`, `Q0`, `Vac`, `switch`.
+Five more parameters are computed at initialisation: `DeltaP` (0), the setpoints `P0` and `Q0`, the initial AC voltage `Vac`, and `switch` (1). `DeltaP` can be changed during a simulation to modify the active power setpoint. Setting `switch` to 0 takes the converter out of service.
 
 #### Control Structure
 
 <img src="/images/models/twop-hvdc-vsc-sc-control-light.svg"
-     alt="The grid-forming HVDC_VSC_SC control. A frequency term Kwi times one minus omega1 and a power term delta P over Snom are summed into N1. N1 passes through an integrator of gain 1/Kip to give N1a, and in parallel through a proportional gain Kpp; the two are summed, limited, and become idref, which the inner current PI turns into vmd."
+     alt="The HVDC_VSC_SC active power control. A frequency term Kwi times one minus omega1 and a power term delta P over Snom are summed into N1. N1 passes through an integrator of gain Kip to give N1a, and in parallel through a proportional gain Kpp; the two are summed, limited, and become idref, which the inner current PI turns into vmd."
      class="dark:sl-hidden" />
 <img src="/images/models/twop-hvdc-vsc-sc-control-dark.svg"
-     alt="The grid-forming HVDC_VSC_SC control. A frequency term Kwi times one minus omega1 and a power term delta P over Snom are summed into N1. N1 passes through an integrator of gain 1/Kip to give N1a, and in parallel through a proportional gain Kpp; the two are summed, limited, and become idref, which the inner current PI turns into vmd."
+     alt="The HVDC_VSC_SC active power control. A frequency term Kwi times one minus omega1 and a power term delta P over Snom are summed into N1. N1 passes through an integrator of gain Kip to give N1a, and in parallel through a proportional gain Kpp; the two are summed, limited, and become idref, which the inner current PI turns into vmd."
      class="light:sl-hidden" />
 
 #### Usage Example
@@ -449,8 +461,8 @@ Internal (auto-initialised): `DeltaP`, `P0`, `Q0`, `Vac`, `switch`.
 
 ```
 TWOP  HVDC_VSC_SC  VSC_SC1  AC_BUS  DC_BUS
-      # IND: placeholder, required but not read by RAMSES
-      S
+      # IND: A = the two ends can run at different frequencies
+      A
       # FP FQ P Q at the origin bus (first bus)
       0.  0.  0.  0.
       # FP FQ P Q at the extremity bus (second bus)
@@ -498,32 +510,26 @@ TWOP  HVDC_VSC_SC  VSC_SC1  AC_BUS  DC_BUS
 
 #### Description
 
-A comprehensive model of an **offshore wind HVDC connection** consisting of:
+Models an **offshore wind HVDC connection** consisting of:
 
-- **Converter 1 (offshore, bus 1)**: Grid-forming VSC station connected to an offshore AC network (wind farm collector bus). It controls AC voltage and frequency at the offshore bus (island operation) and exports active power via the DC link.
-- **DC cable**: A lumped-parameter $\pi$-model with series resistance $R_{dc}$ and shunt capacitances at each end (represented as DC capacitors with inertia constants $H_{dc,1}$ and $H_{dc,2}$).
-- **Converter 2 (onshore, bus 2)**: Grid-following VSC station connected to the main AC grid. It controls DC voltage (ensuring power balance) and reactive power/AC voltage support.
+- **Converter 1 (offshore, bus 1)**: VSC station connected to the offshore AC network of the wind farm. It controls the AC voltage and takes part in the frequency control of that network.
+- **DC cable**: a series resistance $R_{dc}$ with a capacitor at each end (electrostatic inertias $H_{dc,1}$ and $H_{dc,2}$).
+- **Converter 2 (onshore, bus 2)**: VSC station connected to the main AC grid. It controls the DC voltage and the reactive power or AC voltage.
 
-The model fully captures:
-- PLL dynamics at both converters
-- Inner $d$-$q$ current control loops at both converters
-- Offshore power/speed droop outer loop
-- Onshore DC voltage control with Q/$V_{ac}$ support
-- DC cable current dynamics
-- Current limiters at both ends
+The PLLs of both converters are represented. The inner current control loops are not: the currents $i_d$ and $i_q$ of each converter are equal to their limited references.
 
 #### Scientific Description
 
 **Converter 1, Offshore (Grid-forming, active power + frequency droop)**
 
-Outer active power loop with speed droop:
+Outer active power loop with speed droop, where $\omega_1$ is the centre-of-inertia speed of the offshore island:
 
 $$
 \text{PB}_1 = (1 - \omega_1) K_{wi,1} + \frac{(P_{0,1} + \Delta P - P_1) \, S_{base}}{S_{nom,1}}
 $$
 
 $$
-i_{d,ref,1} = \frac{\int \text{PB}_1 \, dt}{K_{ip,1}} + K_{pp,1} \, \text{PB}_1
+i_{d,ref,1} = K_{ip,1} \int \text{PB}_1 \, dt + K_{pp,1} \, \text{PB}_1
 $$
 
 Outer reactive power loop with QV droop (slope $\beta_V$):
@@ -533,7 +539,7 @@ $$
 $$
 
 $$
-i_{q,ref,1} = \frac{\int \text{QB}_1 \, dt}{K_{iq,1}} + K_{pq,1} \, \text{QB}_1
+i_{q,ref,1} = K_{iq,1} \int \text{QB}_1 \, dt + K_{pq,1} \, \text{QB}_1
 $$
 
 **Converter 2, Onshore (Grid-following, DC voltage control)**
@@ -545,8 +551,10 @@ $$
 $$
 
 $$
-i_{d,ref,2} = \frac{\int \Delta V \, dt}{K_{id,2}} + K_{pd,2} \, \Delta V
+i_{d,ref,2} = K_{id,2} \int \Delta V \, dt + K_{pd,2} \, \Delta V
 $$
+
+The integral term is limited to $[-1, 1]$. $V_{dc,ref}$ is the initial value of $v_{dc,2}$.
 
 Outer Q/$V_{ac}$ control with combined droop:
 
@@ -555,7 +563,7 @@ $$
 $$
 
 $$
-i_{q,ref,2} = \frac{\int \text{QB}_2 \, dt}{K_{iq,2}} + K_{pq,2} \, \text{QB}_2
+i_{q,ref,2} = K_{iq,2} \int \text{QB}_2 \, dt + K_{pq,2} \, \text{QB}_2
 $$
 
 **Phase reactor dynamics** (both converters, in $x$-$y$ frame):
@@ -635,12 +643,12 @@ $$
 | `Hdc_2` | DC capacitor electrostatic inertia | s |
 | `Snom_2` | Nominal apparent power | MVA |
 | `Kpd_2` | Outer $d$-axis (DC voltage) loop proportional gain | |
-| `Kid_2` | Outer $d$-axis (DC voltage) loop integral gain | |
+| `Kid_2` | Outer $d$-axis (DC voltage) loop integral gain; must be negative | |
 | `Kpq_2` | Outer $q$-axis (Q/Vac) loop proportional gain | |
 | `Kiq_2` | Outer $q$-axis (Q/Vac) loop integral gain | |
 | `Kpw_2` | PLL proportional gain | |
 | `Kiw_2` | PLL integral gain | |
-| `alpha2_2` | Q–$V_{ac}$ droop: reactive power coefficient | |
+| `alpha2_2` | Q–$V_{ac}$ droop: reactive power coefficient; must be negative when `Kiq_2` is positive | |
 | `beta2_2` | Q–$V_{ac}$ droop: AC voltage coefficient | |
 
 </TabItem>
@@ -658,13 +666,13 @@ $$
 #### Arrangement
 
 <img src="/images/models/twop-dcl-vsc-topology-light.svg"
-     alt="The DCL_VSC arrangement. A wind farm feeds bus 1 on the offshore AC side. Converter 1 is grid-forming, with a P-omega droop setting idref from P0, delta P and Kwi times delta omega, and a QV droop setting iqref. A DC cable with resistance Rdc and inertias Hdc1 and Hdc2 carries the power to converter 2, which is grid-following, controls DC voltage to set idref and uses a Q-Vac droop for iqref, and feeds bus 2 on the onshore AC grid."
+     alt="The DCL_WCL arrangement. A wind farm feeds bus 1 on the offshore AC side. Converter 1 is grid-forming, with a P-omega droop setting idref from P0, delta P and Kwi times delta omega, and a QV droop setting iqref. A DC cable with resistance Rdc and inertias Hdc1 and Hdc2 carries the power to converter 2, which is grid-following, controls DC voltage to set idref and uses a Q-Vac droop for iqref, and feeds bus 2 on the onshore AC grid."
      class="dark:sl-hidden" />
 <img src="/images/models/twop-dcl-vsc-topology-dark.svg"
-     alt="The DCL_VSC arrangement. A wind farm feeds bus 1 on the offshore AC side. Converter 1 is grid-forming, with a P-omega droop setting idref from P0, delta P and Kwi times delta omega, and a QV droop setting iqref. A DC cable with resistance Rdc and inertias Hdc1 and Hdc2 carries the power to converter 2, which is grid-following, controls DC voltage to set idref and uses a Q-Vac droop for iqref, and feeds bus 2 on the onshore AC grid."
+     alt="The DCL_WCL arrangement. A wind farm feeds bus 1 on the offshore AC side. Converter 1 is grid-forming, with a P-omega droop setting idref from P0, delta P and Kwi times delta omega, and a QV droop setting iqref. A DC cable with resistance Rdc and inertias Hdc1 and Hdc2 carries the power to converter 2, which is grid-following, controls DC voltage to set idref and uses a Q-Vac droop for iqref, and feeds bus 2 on the onshore AC grid."
      class="light:sl-hidden" />
 
-The offshore converter establishes the AC voltage and frequency for the wind farm. The onshore converter maintains DC voltage. An optional hub coordinator can inject a power correction $\Delta P$ to the offshore converter via the parameter `DeltaP`.
+The active power setpoint of the offshore converter can be changed during a simulation through the parameter `DeltaP` ($\Delta P$, pu on the system base, initially 0).
 
 #### Usage Example
 
@@ -673,8 +681,8 @@ The offshore converter establishes the AC voltage and frequency for the wind far
 
 ```
 TWOP  DCL_WCL  WF_HVDC  OFFSHORE_BUS  ONSHORE_BUS
-      # IND: placeholder, required but not read by RAMSES
-      S
+      # IND: A = the two ends can run at different frequencies
+      A
       # FP FQ P Q at the origin bus (first bus)
       0.  0.  0.  0.
       # FP FQ P Q at the extremity bus (second bus)
@@ -713,8 +721,8 @@ TWOP  DCL_WCL  WF_HVDC  OFFSHORE_BUS  ONSHORE_BUS
       900.0
       # Kpd_2: Outer d-axis (DC voltage) loop proportional gain
       0.0
-      # Kid_2: Outer d-axis (DC voltage) loop integral gain
-      10.0
+      # Kid_2: Outer d-axis (DC voltage) loop integral gain (negative)
+      -10.0
       # Kpq_2: Outer q-axis (Q/Vac) loop proportional gain
       0.0
       # Kiq_2: Outer q-axis (Q/Vac) loop integral gain
@@ -723,8 +731,8 @@ TWOP  DCL_WCL  WF_HVDC  OFFSHORE_BUS  ONSHORE_BUS
       2.0
       # Kiw_2: PLL integral gain
       40.0
-      # alpha2_2: Q–V_ac droop: reactive power coefficient
-      1.0
+      # alpha2_2: Q–V_ac droop: reactive power coefficient (negative)
+      -1.0
       # beta2_2: Q–V_ac droop: AC voltage coefficient
       0.0
       # Pnom: Nominal active power (DC link rating) (MW)

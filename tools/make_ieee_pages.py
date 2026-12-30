@@ -51,15 +51,31 @@ COMMON_SENTENCES = [
     "A lead-lag with a lag time constant below 0.005 s is a gain.",
 ]
 
-EXC_INTRO = ("\n\n"
-             "- The stabilizer and the limiters are entered in the `PSS`, `OEL`, `UEL` and `SCL` slots of the "
-             "`SYNC_MACH` record (see [Exciter Models](/models/exciters/#stabilizer-and-limiter-slots)). Unless a "
-             "model says otherwise, the stabilizer output enters the voltage error.\n"
-             "- In each block diagram the places where these signals can enter are marked (a) to (d) in colour; "
-             "the `PSS_LOC`, `OEL_LOC`, `UEL_LOC` and `SCL_LOC` parameters choose among them.\n"
-             "- A lead-lag with a lag time constant below 0.005 s acts as a gain.\n"
-             "- The sample data of IEEE Std 421.5-2016 are an example of one application, not typical values.\n"
-             "- Click a diagram to open it at full size.")
+
+def exc_intro(symbols):
+    return ("\n\n"
+            "- Enter the stabilizer and the limiters in the `PSS`, `OEL`, `UEL` and `SCL` slots of the `SYNC_MACH` "
+            "record (see [Exciter Models](/models/exciters/#stabilizer-and-limiter-slots)). Unless a model says "
+            "otherwise, the stabilizer output enters the voltage error.\n"
+            "- The block diagrams mark the places where these signals can enter as (a) to (d), in colour. The data "
+            "`PSS_LOC`, `OEL_LOC`, `UEL_LOC` and `SCL_LOC` choose among them.\n"
+            "- At a summation point, the limiter output is added to the signal. At a take-over gate, it replaces the "
+            "signal when it is higher (HV gate, for the UEL) or lower (LV gate, for the OEL).\n"
+            "- Symbols: " + symbols + "\n"
+            "- A lead-lag with a lag time constant below 0.005 s acts as a gain.\n"
+            "- The sample data of IEEE Std 421.5-2016 are an example of one application, not typical values.\n"
+            "- Click a diagram to open it at full size.")
+
+
+DC_SYMBOLS = ("VT and IT are the terminal voltage and the stator current of the generator, EFD is the field voltage, "
+              "VFE the exciter field current signal, and SE the saturation factor. In `DC4C`, FEX is the "
+              "rectifier regulation function of the standard.")
+AC_SYMBOLS = ("VT and IT are the terminal voltage and the stator current of the generator, EFD and IFD its field "
+              "voltage and current. VE is the exciter voltage behind the commutating reactance, VFE the exciter "
+              "field current signal, and SE the saturation factor. FEX, FEX1 and FEX2 are the rectifier regulation "
+              "function of the standard.")
+ST_SYMBOLS = ("VT and IT are the terminal voltage and the stator current of the generator, EFD and IFD its field "
+              "voltage and current. FEX is the rectifier regulation function of the standard.")
 
 # ------------------------------------------------------------------ pages
 
@@ -67,18 +83,18 @@ PAGES = {
     "exciters/ieee-dc": dict(
         title="IEEE DC Exciters",
         description="The IEEE Std 421.5-2016 dc commutator exciters DC1C, DC2C, DC3A and DC4C in RAMSES",
-        intro="The dc commutator exciters of IEEE Std 421.5-2016." + EXC_INTRO,
+        intro="The dc commutator exciters of IEEE Std 421.5-2016." + exc_intro(DC_SYMBOLS),
         kind="exc", models=["DC1C", "DC2C", "DC3A", "DC4C"]),
     "exciters/ieee-ac": dict(
         title="IEEE AC Exciters",
         description="The IEEE Std 421.5-2016 alternator-supplied exciters AC1C to AC11C in RAMSES",
-        intro="The alternator-supplied rectifier exciters of IEEE Std 421.5-2016." + EXC_INTRO,
+        intro="The alternator-supplied rectifier exciters of IEEE Std 421.5-2016." + exc_intro(AC_SYMBOLS),
         kind="exc", models=["AC1C", "AC2C", "AC3C", "AC4C", "AC5C", "AC6C", "AC7C", "AC8C", "AC9C", "AC10C",
                             "AC11C"]),
     "exciters/ieee-st": dict(
         title="IEEE ST Exciters",
         description="The IEEE Std 421.5-2016 static exciters ST1C to ST10C in RAMSES",
-        intro="The static exciters of IEEE Std 421.5-2016." + EXC_INTRO,
+        intro="The static exciters of IEEE Std 421.5-2016." + exc_intro(ST_SYMBOLS),
         kind="exc", models=["ST1C", "ST2C", "ST3C", "ST4C", "ST5C", "ST6C", "ST7C", "ST8C", "ST9C", "ST10C"]),
     "exciters/stabilizers-limiters": dict(
         title="Stabilizers and Limiters",
@@ -86,9 +102,11 @@ PAGES = {
                     "current limiters in RAMSES",
         intro="The power system stabilizers, overexcitation limiters, underexcitation limiters and stator current "
               "limiters of IEEE Std 421.5-2016.\n\n"
-              "- Each is a model of its own, entered in the `PSS`, `OEL`, `UEL` or `SCL` slot of a `SYNC_MACH` "
-              "record; the exciter decides where its output enters, through its location selectors (see "
+              "- Enter each model in the `PSS`, `OEL`, `UEL` or `SCL` slot of a `SYNC_MACH` record. The data `PSS_LOC`, "
+              "`OEL_LOC`, `UEL_LOC` and `SCL_LOC` of the exciter choose where its output enters (see "
               "[Exciter Models](/models/exciters/#stabilizer-and-limiter-slots)).\n"
+              "- VT is the terminal voltage, IT the stator current, and P and Q the active and reactive power of the "
+              "generator, in pu on the machine rating.\n"
               "- The sample data of IEEE Std 421.5-2016 are an example of one application, not typical values.\n"
               "- Click a diagram to open it at full size.",
         kind=None, models=["PSS1A", "PSS2C", "PSS3C", "PSS4C", "PSS5C", "PSS6C", "PSS7C", "OEL2C", "OEL3C",
@@ -111,13 +129,13 @@ PAGES = {
         description="The IEEE PES-TR1 hydro governors HYGOV, HGOV_MH, HGOV_PID, HGOV_DD, HGOV_LL and "
                     "HGOV_PID_KAPLAN in RAMSES",
         intro="The hydro turbine-governor models of IEEE PES-TR1 (2013), \"Dynamic Models for Turbine-Governors "
-              "in Power System Studies\". Each `HGOV_` model combines one of its governors with the gate "
-              "servo and with the turbine and water column, or, in `HGOV_PID_KAPLAN`, a Kaplan turbine.",
+              "in Power System Studies\". Each `HGOV_` model is a governor with its gate servo, water column "
+              "and turbine.",
         kind="tor", models=["HYGOV", "HGOV_MH", "HGOV_PID", "HGOV_DD", "HGOV_LL", "HGOV_PID_KAPLAN"]),
     "governors/other": dict(
         title="Other Governors",
         description="The DEGOV1 diesel governor in RAMSES",
-        intro="Governor models of the commercial program libraries that IEEE PES-TR1 does not draw.",
+        intro="Governor models found in commercial simulation programs that are not part of IEEE PES-TR1.",
         kind="tor", models=["DEGOV1"]),
 }
 
@@ -129,9 +147,9 @@ GOV_WHAT = {
     "GAST": "Simple gas turbine-governor",
     "GGOV1": "General purpose gas turbine-governor",
     "GT1": "Heavy-duty gas turbine with speed/load governor and temperature control",
-    "CIGRE_GT": "Heavy-duty gas turbine of CIGRE TB 238",
-    "CIGRE_CCPP": "Single-shaft combined-cycle plant of CIGRE TB 238",
-    "HYGOV": "Hydro governor with mechanical-hydraulic droop and nonelastic water column",
+    "CIGRE_GT": "Heavy-duty gas turbine of CIGRE Technical Brochure 238",
+    "CIGRE_CCPP": "Single-shaft combined-cycle plant of CIGRE Technical Brochure 238",
+    "HYGOV": "Hydro governor with mechanical-hydraulic droop and inelastic water column",
     "HGOV_MH": "Mechanical-hydraulic hydro governor with servo and nonlinear turbine",
     "HGOV_PID": "PID hydro governor with servo and nonlinear turbine",
     "HGOV_DD": "Double-derivative hydro governor with servo and nonlinear turbine",
@@ -196,27 +214,27 @@ EXC_SET_NOTES = {
             "grows as the exciter voltage falls; the two factors are exchanged here.",
 }
 
-TR1_2015 = "Example data from IEEE PES-TR1."
-HYDRO_EX = "Example data, with a straight gate-to-effective-gate curve."
+TR1_2015 = "The sample data are the example data of IEEE PES-TR1."
+HYDRO_EX = "The sample data are illustrative. Their gate curve is the line gv = g, which has no effect."
 # Governors: (expression in the constants of run_gov_tests.py, label).
 TOR_SETS = {
     "TGOV1": [("TGOV1", TR1_2015)],
     "GAST": [("GAST", TR1_2015)],
     "IEEEG1": [("IEEEG1", TR1_2015)],
-    "IEEEG1_LCFB1": [("IEEEG1_LCFB1", "The IEEEG1 data above, followed by typical LCFB1 data from IEEE PES-TR1.")],
-    "IEESGO": [("IEESGO", "Example data.")],
-    "GGOV1": [("GGOV1", "Typical data from IEEE PES-TR1.")],
-    "GT1": [("GT1", "Data from Pourbeik and Modau (2008), at an ambient temperature of 18 degrees C.")],
-    "CIGRE_GT": [("CIGRE_GT", "Data from CIGRE Technical Brochure 238, with the temperature limit at 0.915 pu power.")],
-    "CIGRE_CCPP": [("CIGRE_GT + ' ' + HRSG", "The CIGRE_GT data above, followed by heat-recovery steam generator data from CIGRE Technical Brochure 238, with a third of the shaft power on the steam turbine and sliding pressure.")],
+    "IEEEG1_LCFB1": [("IEEEG1_LCFB1", "The sample data are those of [IEEEG1](#ieeeg1), followed by typical LCFB1 data from IEEE PES-TR1.")],
+    "IEESGO": [("IEESGO", "The sample data are illustrative.")],
+    "GGOV1": [("GGOV1", "The sample data are typical data from IEEE PES-TR1.")],
+    "GT1": [("GT1", "The sample data come from Pourbeik and Modau (2008), at an ambient temperature of 18 °C.")],
+    "CIGRE_GT": [("CIGRE_GT", "The sample data come from CIGRE Technical Brochure 238, with the temperature limit at 0.915 pu power.")],
+    "CIGRE_CCPP": [("CIGRE_GT + ' ' + HRSG", "The sample data are those of [CIGRE_GT](#cigre_gt), followed by steam generator and steam turbine data from CIGRE Technical Brochure 238. The steam turbine has a third of the shaft rating and runs in sliding pressure.")],
     "HYGOV": [("HYGOV", TR1_2015)],
     "HGOV_MH": [("HGOV_MH + SERVO + ' ' + TURB", HYDRO_EX)],
     "HGOV_PID": [("HGOV_PID + SERVO + ' ' + TURB", HYDRO_EX)],
     "HGOV_DD": [("HGOV_DD + SERVO + ' ' + TURB", HYDRO_EX)],
     "HGOV_LL": [("HGOV_LL + SERVO + ' ' + TURB", HYDRO_EX)],
     "HGOV_PID_KAPLAN": [("HGOV_PID + SERVO + ' ' + KAPLAN",
-                         "Example data.")],
-    "DEGOV1": [("DEGOV1", "Example data.")],
+                         "The sample data are illustrative.")],
+    "DEGOV1": [("DEGOV1", "The sample data are illustrative.")],
 }
 
 # Stabilizers and limiters: Annex H of IEEE Std 421.5-2016, by datum name.
@@ -334,30 +352,29 @@ SLOT_SETS = {
 EQUIV = {
     "DC1C": ("DC1A", "6.2", "the same parameters and EFDMIN = -99"),
     "DC2C": ("DC2A", "6.4", "the same parameters and EFDMIN = -99"),
-    "AC1C": ("AC1A", "7.2", "the same parameters, the exciter field voltage limits VRMAX and VRMIN of AC1A "
-                            "becoming EFEMAX and EFEMIN, with VEMIN = 0 and VFEMAX = 99"),
+    "AC1C": ("AC1A", "7.2", "the same parameters, VEMIN = 0 and VFEMAX = 99. EFEMAX and EFEMIN are the VRMAX "
+                            "and VRMIN of AC1A"),
     "AC2C": ("AC2A", "7.4", "the same parameters and VEMIN = 0 for a brushless exciter"),
-    "AC3C": ("AC3A", "7.6", "the same parameters and the PID controller removed: KPR = 1, KIR = 0, KDR = 0, "
+    "AC3C": ("AC3A", "7.6", "the same parameters and no PID controller: KPR = 1, KIR = 0, KDR = 0, "
                             "TDR = 0.1, VPIDMAX = 99 and VPIDMIN = -99"),
-    "AC4C": ("AC4A", "7.8", "exactly the same parameters"),
-    "AC5C": ("AC5A", "7.10", "the same parameters with KC = 0, KD = 0, VEMIN = 0 and VFEMAX = 99"),
-    "AC6C": ("AC6A", "7.12", "exactly the same parameters"),
-    "AC8C": ("AC8B", "7.16", "the same parameters, the power source in position B (SW1 = 2) with KP = 1, "
-                             "THETAP = KI = XL = KC1 = 0 and VBMAX = 99. The PID controller of AC8C has "
-                             "non-windup limits where AC8B clamped its output, so the two agree while the PID "
-                             "limits are not reached"),
-    "ST1C": ("ST1A", "8.2", "exactly the same parameters"),
-    "ST2C": ("ST2A", "8.4", "the same parameters, XL = THETAP = 0, VBMAX = 999 and the PI controller removed: "
+    "AC4C": ("AC4A", "7.8", "the same parameters"),
+    "AC5C": ("AC5A", "7.10", "the same parameters, KC = 0, KD = 0, VEMIN = 0 and VFEMAX = 99"),
+    "AC6C": ("AC6A", "7.12", "the same parameters"),
+    "AC8C": ("AC8B", "7.16", "the same parameters, a constant power source (SW1 = 2), KP = 1, "
+                             "THETAP = KI = XL = KC1 = 0 and VBMAX = 99. The two models give the "
+                             "same results as long as the PID output does not reach its limits"),
+    "ST1C": ("ST1A", "8.2", "the same parameters"),
+    "ST2C": ("ST2A", "8.4", "the same parameters, XL = THETAP = 0, VBMAX = 999 and no PI controller: "
                             "KPR = 1, KIR = 0, VPIMAX = 99 and VPIMIN = -99"),
-    "ST3C": ("ST3A", "8.6", "the same parameters and the PI controller removed: KPR = 1, KIR = 0, VPIMAX = 99 "
+    "ST3C": ("ST3A", "8.6", "the same parameters and no PI controller: KPR = 1, KIR = 0, VPIMAX = 99 "
                             "and VPIMIN = -99"),
-    "ST5C": ("ST5B", "8.10", "exactly the same parameters"),
+    "ST5C": ("ST5B", "8.10", "the same parameters"),
     "ST7C": ("ST7B", "8.14", "the same parameters and TA = 0"),
-    "PSS2C": ("PSS2B", "9.4", "the fourth lead-lag removed, T12 = T13 = 0, and the output logic off, "
-                              "PPSSon = PPSSoff = 0"),
-    "PSS3C": ("PSS3B", "9.6", "the output logic off, PPSSon = PPSSoff = 0"),
-    "PSS4C": ("PSS4B", "9.8", "the very low-frequency band removed, KVL = 0"),
-    "UEL2C": ("UEL2", "11.3", "Vbias = 1, TQref = 0, VUELmax2 = 99, VUELmin2 = -99, SW1 = 0 (position A) and "
+    "PSS2C": ("PSS2B", "9.4", "no fourth lead-lag (T12 = T13 = 0) and the output always on "
+                              "(PPSSon = PPSSoff = 0)"),
+    "PSS3C": ("PSS3B", "9.6", "the output always on (PPSSon = PPSSoff = 0)"),
+    "PSS4C": ("PSS4B", "9.8", "no very low-frequency band (KVL = 0)"),
+    "UEL2C": ("UEL2", "11.3", "Vbias = 1, TQref = 0, VUELmax2 = 99, VUELmin2 = -99, SW1 = 0 and "
                               "Kfix = 1"),
 }
 
@@ -433,7 +450,7 @@ def read_model(path):
             cur = []
     if cur:
         paras.append(" ".join(cur))
-    return " ".join(title), refs, paras, data
+    return re.sub(r" of Figure \d+$", "", " ".join(title)), refs, paras, data
 
 
 REFNUM = r"[A-Z]?[\d.\-]*\d[a-z]?"
@@ -551,7 +568,7 @@ def section(name, kind, ramses, exc_env, tor_env):
 
     light = os.path.join(IMAGES, "%s-%s-light.svg" % (kind, name.lower()))
     if os.path.exists(light):
-        alt = "%s block diagram, drawn from the RAMSES model source." % name
+        alt = "%s block diagram." % name
         for theme, hide in (("light", "dark:sl-hidden"), ("dark", "light:sl-hidden")):
             svg = "/images/models/%s-%s-%s.svg" % (kind, name.lower(), theme)
             out += ['<a href="%s" title="Open the diagram at full size"><img src="%s"' % (svg, svg),
@@ -619,7 +636,7 @@ def section(name, kind, ramses, exc_env, tor_env):
     out.append("")
     if sets:
         if kind == "tor":
-            out += ["Sample data: %s" % sets[0][1], ""]
+            out += [sets[0][1], ""]
         else:
             what = "The sample data come" if len(sets) == 1 else "The sample sets come"
             out += ["%s from IEEE Std 421.5-2016." % what, ""]
@@ -631,13 +648,13 @@ def section(name, kind, ramses, exc_env, tor_env):
     if name in EQUIV:
         old, clause, how = EQUIV[name]
         out += ["### %s data" % old, "",
-                "%s supersedes %s. Data written for %s are entered as %s with %s."
+                "%s replaces %s. To use %s data, enter %s with %s."
                 % (name, old, old, name, how), ""]
 
     os.makedirs(os.path.join(DOWNLOADS, kind), exist_ok=True)
     shutil.copyfile(path, os.path.join(DOWNLOADS, kind, fname))
     out += ["### Source", "",
-            "Model description: [download `%s`](/downloads/models/%s/%s)." % (fname, kind, fname), ""]
+            "CODEGEN description of the model: [download `%s`](/downloads/models/%s/%s)." % (fname, kind, fname), ""]
     return out
 
 

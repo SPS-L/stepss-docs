@@ -15,23 +15,27 @@ A disturbance, `STOP` included, is applied at the end of the time step that reac
 
 ## Continue Solver
 
-Defines solver settings. **Must be the first line** of the disturbance file:
+Sets the integration method and the time step from the given time onwards. **Must be the first line** of the disturbance file:
 
 ```
 time(s) CONTINUE SOLVER disc_meth max_h(s) min_h(s) latency(pu) upd_over
 ```
+
+**Time step** (`max_h`, `min_h`): the largest and the smallest time step that RAMSES may use, in seconds.
+
+**Latency tolerance** (`latency`): a machine or injector whose apparent power varies by less than this value is treated as latent, and is not solved at every time step. This makes the simulation faster but less accurate. `0.` switches latency off. See also [Latency Settings](/user-guide/solver-settings/#latency-settings).
 
 **Discretization method** (`disc_meth`):
 - `TR`: Trapezoidal
 - `BE`: Backward Euler
 - `BD`: BDF2
 
-**Jacobian update override** (`upd_over`):
-- `ALL`: Force a full Jacobian refactorisation
-- `NET`: Force a refactorisation of the network Jacobian
-- `ABL`: Force an update of the injector Jacobian at every bus
-- `IBL`: Force nothing in addition, but keep the bus Jacobian updates already requested by the other disturbances applied at this time instant
-- `NOT`: Override, discarding even those; the bus Jacobian flags are restored to their values on entry
+**Jacobian update** (`upd_over`): which Jacobian matrices are updated when this record is applied:
+- `ALL`: all of them
+- `NET`: the network Jacobian
+- `ABL`: the injector Jacobians at every bus
+- `IBL`: only the injector Jacobians that other disturbances at the same time require
+- `NOT`: none, not even those that other disturbances at the same time require
 
 **Example**:
 ```
@@ -125,7 +129,7 @@ The fault has an impedance of `rfault + j*xfault` to ground:
 
 ## Three-Phase Short-Circuit (Voltage)
 
-Apply a fault through a reactance that brings the voltage of the bus to a given value. RAMSES connects a shunt susceptance $B_{fault}$ (pu) at the bus, with the currents $i_x = -B_{fault}\, v_y$ and $i_y = B_{fault}\, v_x$, and searches its value. The device that applies the fault is added automatically; there is no record to write for it.
+Apply a fault through a reactance that brings the voltage of the bus to a given value. RAMSES finds the reactance.
 
 ```
 time(s) VFAULT BUS name_of_bus Voltage_after_fault(pu)
@@ -138,10 +142,11 @@ time(s) CLEAR BUS name_of_bus
 10.100 CLEAR BUS 1044
 ```
 
-RAMSES solves the first time step of the fault with a value of $B_{fault}$, corrects the value by interpolation on the inverse of the voltage, and solves the same step again from its start, until the voltage at the end of that step is within 0.5 % of the target. If 12 values are not enough, the simulation stops with a message. $B_{fault}$ then stays constant until `CLEAR`, so the voltage moves away from the target as the machines and loads respond. Without a latency tolerance, the run is the same as with a `FAULT BUS` of zero resistance and a reactance of $1/B_{fault}$ pu (converted to Ω).
+The voltage at the end of the first time step of the fault is within 0.5 % of the target. The fault reactance then stays constant until `CLEAR`, so the voltage moves away from the target as the machines and loads respond.
 
 - A target of at most 0.005 pu is applied as a `FAULT BUS` with zero impedance.
-- The simulation stops with a message if the bus is unknown, the target is missing or negative, or the target is not below the voltage that the bus has without the fault.
+- The simulation stops with a message if RAMSES finds no reactance that gives the target voltage.
+- It also stops with a message if the bus is unknown, the target is missing or negative, or the target is not below the voltage that the bus has without the fault.
 - One `VFAULT` can be applied at a time. A second one before the `CLEAR` of the first stops the simulation.
 - A `VFAULT` at a bus that is not energized has no effect, and RAMSES writes a message.
 - `CLEAR` removes the fault only at the bus it names.
@@ -156,13 +161,15 @@ Modify model parameters during the simulation.
 time(s) CHGPRM BRANCH name_of_line MAGN/PHAN ±increment
 ```
 
+`MAGN` changes the ratio of a transformer, with the increment in %. `PHAN` changes its phase angle, with the increment in degrees.
+
 ### Shunt Parameters
 
 ```
 time(s) CHGPRM SHUNT name_of_shunt QNOM ±increment
 ```
 
-The increment is in Mvar and is per-unitized internally by RAMSES.
+The increment is the change of the nominal reactive power of the shunt, in Mvar.
 
 ### Exciter Parameters
 
@@ -223,20 +230,18 @@ This means the parameter P0 (resp. Q0) of the injector L\_11 is ramped by +50% (
 time(s) JAC 'name_of_filename'
 ```
 
-The export works in both reference frames, and the matrix
-written is exactly the linearised model that [`EIG`](#run-small-signal-analysis)
-reduces. Its last rows and columns are the centre-of-inertia speed equations,
-one per island, labelled `COI` in `<name>_eqs.dat` and `<name>_var.dat`
-(variable `omegaCOI1`, `omegaCOI2`, ...); see [Reference frame](/user-guide/eigenanalysis/#reference-frame).
+Writes the Jacobian matrix of the linearised model at the given time. This is the
+matrix from which [`EIG`](#run-small-signal-analysis) computes the eigenvalues. It
+is written to four files: `<name>_val.dat`, `<name>_eqs.dat`, `<name>_var.dat` and
+`<name>_struc.dat`, where `<name>` is the name in the record.
 
-It writes four files: `<name>_val.dat`, `<name>_eqs.dat`, `<name>_var.dat` and
-`<name>_struc.dat`.
+The last rows and columns are for the speed of the centre of inertia, one per
+island. They are labelled `COI` in `<name>_eqs.dat` and `<name>_var.dat`, with the
+variables `omegaCOI1`, `omegaCOI2`, and so on.
 
 Several `JAC` and `EIG` records may be given for the same time. Each writes its files under its own name.
 
-These files are the raw matrices. To have RAMSES analyse them instead, use `EIG`
-below. A run that does both keeps the matrices and the analysis together if you
-[save it as one archive](/user-guide/eigenanalysis/#saving-a-run-as-one-archive).
+To compute the eigenvalues, use the `EIG` record below.
 
 ## Run Small-Signal Analysis
 
@@ -244,15 +249,15 @@ below. A run that does both keeps the matrices and the analysis together if you
 time(s) EIG 'name_of_filename'
 ```
 
-Reduces the linearised model to a state matrix, solves the eigenproblem, and
-writes `<name>_modes.dat`, `<name>_pf.dat` and `<name>_ms.dat`, all three
-carrying every mode.
-
-The record takes a basename and nothing else. [Eigenanalysis](/user-guide/eigenanalysis/) describes the output files, the reference frames and the conditions under which the analysis refuses to run.
+Computes the eigenvalues of the linearised model at the given time, and writes the
+modes, participation factors and mode shapes to `<name>_modes.dat`,
+`<name>_pf.dat` and `<name>_ms.dat`. The record has no other parameters.
+[Eigenanalysis](/user-guide/eigenanalysis/) describes the files and what to do if
+no results are produced.
 
 ## Export Load Flow Snapshot
 
-Takes a snapshot and exports the load flow at a specific time:
+Writes the bus voltages and the transformer data at the given time to a file, from which another simulation can start:
 
 ```
 time(s) LFRESV 'name_of_filename'
@@ -265,7 +270,7 @@ The file contains:
 
 To start a simulation from the snapshot, load the file after the network file. Its records replace the initial voltages and the data of the transformers of the same name.
 
-The file holds nothing else. It does not contain the status of lines, switches and non-reciprocal two-ports (`NRTP`), the susceptance and status of shunts, or which machines, injectors, two-ports and loads are in service. Set these in the data files if they changed before the snapshot. For a branch, set its breaker field or [fields](/user-guide/network/#branches-open-at-one-end).
+The file does not contain the status of lines, switches and non-reciprocal two-ports (`NRTP`), the susceptance and status of shunts, or which machines, injectors, two-ports and loads are in service. Set these in the data files if they changed before the snapshot. For a branch, set its breaker field or [fields](/user-guide/network/#branches-open-at-one-end).
 
 ## Next Steps
 

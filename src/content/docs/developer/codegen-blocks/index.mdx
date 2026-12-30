@@ -1,17 +1,15 @@
 ---
 title: CODEGEN Blocks
-description: Index of every modeling block available in the CODEGEN DSL, by category
+description: Index of every CODEGEN modelling block, by category
 ---
 
-CODEGEN provides a library of reusable modeling blocks for constructing user-defined dynamic models. Each block is specified by a keyword (prefixed with `&`), followed by input/output state names and parameters. Parameters can be literal values, named data enclosed in braces `{T}`, or arithmetic expressions.
+CODEGEN blocks are the building blocks of a [user-defined model](/developer/user-models/). In the `%models` section of the model file, write `&` and the block name, then the arguments of the block, one per line and in the order given on these pages.
 
 :::note[Syntax Conventions]
 - Block keywords are prefixed with `&` (e.g., `& tf1p`)
 - State names (inputs/outputs) are plain identifiers: do **not** enclose them in brackets
-- Parameters (data values) are enclosed in braces: `{T}`, `{Kp}`, `{1/{omegac}}`
-- Square brackets `[v]`, `[p]`, `[q]`, `[if]`, `[vf]` denote **system variables** provided by the simulator (bus voltage, active power, reactive power, field current, field voltage)
-
-For example, a time constant can be specified as: `2.` (a literal value), `{'{'}T{'}'}` (a data name), or `1/{'{'}omegac{'}'}` (a mathematical expression involving data).
+- The other arguments, such as gains, time constants and limits, are a number (`2.`), a data or parameter name in braces (`{T}`), or an expression (`1/{omegac}`)
+- Inside an expression, states are enclosed in brackets: `[v]`, `[vf]`
 :::
 
 ---
@@ -62,13 +60,13 @@ Linear transfer functions, several with non-windup output or rate limits.
 |-------|-------------|
 | [`pictl`](/developer/codegen-blocks/controllers/#pictl) | Proportional-Integral controller |
 | [`pictllim`](/developer/codegen-blocks/controllers/#pictllim) | PI with non-windup limit on integral |
-| [`pictl2lim`](/developer/codegen-blocks/controllers/#pictl2lim) | PI with limits on integral and total output |
+| [`pictl2lim`](/developer/codegen-blocks/controllers/#pictl2lim) | PI with separate limits on the integral and proportional terms |
 | [`pidlim`](/developer/codegen-blocks/controllers/#pidlim) | PID with non-windup limits (IEEE Std 421.5-2016, Figure E.9) |
 | [`pidlim2`](/developer/codegen-blocks/controllers/#pidlim2) | PID with non-windup limits (IEEE Std 421.5-2016, Figure E.10) |
 
 ## [Limiters & Switching](/developer/codegen-blocks/limiters/)
 
-Blocks that bound a signal or select between signals. Several carry discrete state. The page ends with the [limit switching](/developer/codegen-blocks/limiters/#limit-switching) rule that every block with limits follows, whichever page describes it.
+Blocks that bound a signal or select between signals. The page also explains when every block with limits [reaches and leaves a limit](/developer/codegen-blocks/limiters/#limit-switching).
 
 | Block | Description |
 |-------|-------------|
@@ -99,12 +97,12 @@ Blocks that bound a signal or select between signals. Several carry discrete sta
 
 ## [Functions Reference](/developer/codegen-blocks/functions/)
 
-Helper functions available inside any model, without declaration.
+Functions that can be used in the expressions of any model.
 
 | Function | Model types | Description |
 |----------|-------------|-------------|
 | [`equal`](/developer/codegen-blocks/functions/#equal) | all | `1.0` if two reals differ by less than $10^{-6}$ |
-| [`equalstr`](/developer/codegen-blocks/functions/#equalstr) | all | `1.0` if two strings match |
+| [`equalstr`](/developer/codegen-blocks/functions/#equalstr) | all | `1.0` if two strings start with the same character |
 | [`ppower`](/developer/codegen-blocks/functions/#ppower) | `inj` | Active power injected into the network |
 | [`qpower`](/developer/codegen-blocks/functions/#qpower) | `inj` | Reactive power injected into the network |
 | [`vrectif`](/developer/codegen-blocks/functions/#vrectif) | `exc` | Rectifier voltage drop |
@@ -116,4 +114,4 @@ Helper functions available inside any model, without declaration.
 
 - [CODEGEN Model Examples](/developer/codegen-examples/), complete models built from these blocks
 - [CODEGEN Studio](/developer/cg-studio/), build models visually instead of by hand
-- [User-Defined Models](/developer/user-models/), the DSL file format and the build process
+- [User-Defined Models](/developer/user-models/), the model file format and how to build a model

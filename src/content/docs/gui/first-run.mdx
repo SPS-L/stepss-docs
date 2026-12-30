@@ -14,7 +14,7 @@ If it is not installed yet, start at
 
 The first launch shows a licence and will not continue until you accept it.
 
-The licence on that screen is the one of RAMSES, the dynamic simulator, which is free for non-commercial use and limited in model size and cores. [License](/getting-started/license/) gives the terms of every component.
+This is the licence of RAMSES, the dynamic simulator, which is free for non-commercial use and limited in model size and cores. [License](/getting-started/license/) gives the terms of every component.
 
 <img src="/images/screenshots/gui-license-light.png"
      alt="The License Agreement dialog on first launch. It is headed License Agreement, RAMSES simulation engine, University of Liege, and the scrolling panel below shows the RAMSES licence beginning with the University of Liege copyright and the statement that RAMSES is not covered by the Apache License 2.0 that governs the STEPSS user interfaces. A line at the foot points to Help then About for the other components' licences, beside Decline and Accept buttons."
@@ -23,13 +23,11 @@ The licence on that screen is the one of RAMSES, the dynamic simulator, which is
      alt="The License Agreement dialog on first launch. It is headed License Agreement, RAMSES simulation engine, University of Liege, and the scrolling panel below shows the RAMSES licence beginning with the University of Liege copyright and the statement that RAMSES is not covered by the Apache License 2.0 that governs the STEPSS user interfaces. A line at the foot points to Help then About for the other components' licences, beside Decline and Accept buttons."
      class="light:sl-hidden" />
 
-You accept once. Later launches go straight to the window.
+STEPSS asks only once.
 
 ## Start from a bundled example
 
-The fastest way to see STEPSS work is not to load anything of your own. The
-application ships four complete test systems, and opening one copies it to disk
-and fills in every file slot, so **Run** works immediately.
+STEPSS GUI comes with four complete test systems. Opening one copies it to your disk and loads all its files, so you can run it at once.
 
 <Steps>
 
@@ -42,9 +40,9 @@ and fills in every file slot, so **Run** works immediately.
 
 4. Click **Open example**.
 
-5. Answer **Choose a directory to keep examples in**. This is asked once per
-   session. Any directory you can write to will do, and the same one every
-   time keeps your cases together.
+5. Answer **Choose a directory to keep examples in** with any folder you can
+   write to. STEPSS asks once each time you start it. Use the same folder every time to
+   keep your cases together.
 
 </Steps>
 
@@ -55,9 +53,7 @@ and fills in every file slot, so **Run** works immediately.
      alt="The Open Examples dialog. A list on the left offers Kundur two-area, IEEE Nordic, the 5-bus tutorial and the 6-bus microgrid; the panel on the right describes the selected Kundur case, its 11 buses and 4 machines, and the load step its disturbance applies. Buttons below offer Open example and Documentation, and a Show this at startup tick sits at the foot."
      class="light:sl-hidden" />
 
-A banner across the top of the window then reports where the copy landed, with an
-**Open folder** button to reveal it, and **Dismiss** to put it away. Behind it
-every file slot is already filled in.
+A banner at the top of the window shows the folder with the copy. **Open folder** opens it and **Dismiss** closes the banner. The files of the example are now on the **System Data** tab.
 
 <img src="/images/screenshots/gui-example-banner-light.png"
      alt="The System Data tab immediately after opening the Kundur two-area example. A banner across the top reads Kundur two-area opened in, followed by the path under the examples directory, with Open folder and Dismiss at its right. Below it the first three system data rows hold lf.dat, dyn.dat and solveroptions.dat, the disturbance row holds disturb.dst, and the one-line diagram row holds kundur.svg."
@@ -66,18 +62,18 @@ every file slot is already filled in.
      alt="The System Data tab immediately after opening the Kundur two-area example. A banner across the top reads Kundur two-area opened in, followed by the path under the examples directory, with Open folder and Dismiss at its right. Below it the first three system data rows hold lf.dat, dyn.dat and solveroptions.dat, the disturbance row holds disturb.dst, and the one-line diagram row holds kundur.svg."
      class="light:sl-hidden" />
 
-The dialog appears on startup by default. Clear **Show this at startup** to stop
-that, and reach it from **File, Open Examples** whenever you want it back.
+This window opens every time you start STEPSS. To stop it, clear **Show this at startup**. You can still open it with **File**, then **Open Examples**.
 
-The four bundled systems, the 5-bus tutorial, the Kundur two-area system, the IEEE Nordic system and the 6-bus microgrid, are described under [Test Systems](/test-systems/#bundled-with-stepss-gui). **Documentation** in the dialog opens the system's source repository.
+The four bundled systems, the 5-bus tutorial, the Kundur two-area system, the IEEE Nordic system and the 6-bus microgrid, are described under [Test Systems](/test-systems/#bundled-with-stepss-gui). **Documentation** in the dialog opens the web page of the system. The 6-bus microgrid has data for the power flow only.
 
 ## Where the files go
 
-An example is copied into the **examples directory** you chose, beside any example opened before it, and the **working directory**, where a run reads and writes, moves into that copy. Neither is remembered after quitting. Editing the copy is safe, and it stays on disk.
+Each example is copied to its own folder inside the one you chose. When you run it, STEPSS writes the results there too. You can edit the files, and they stay on disk when you close STEPSS.
+
+If you open an example that is already in that folder, STEPSS asks what to do. **Reuse my copy** keeps your changes. **Fresh copy** deletes them and copies the original files again.
 
 :::caution[Could not prepare the simulation toolchain]
-A **Toolchain error** on launch almost always means that the system's temporary
-directory is not writable. Fix that and start again.
+If STEPSS shows this message when it starts, it cannot write in the temporary folder of your computer. Check that the folder is writable and the disk is not full, then start STEPSS again.
 :::
 
 ## Next steps

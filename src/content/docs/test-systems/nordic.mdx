@@ -5,11 +5,11 @@ description: A 74-bus, 20-generator benchmark for voltage stability and long-ter
 
 import { Tabs, TabItem, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-The Nordic test system is a well-established benchmark for voltage stability and long-term dynamics studies, originally defined in the [IEEE PES Technical Report on Test Systems for Voltage Stability Analysis and Security Assessment](https://resourcecenter.ieee-pes.org/publications/technical-reports/PESTR19.html). It represents a realistic multi-area transmission network and is used extensively in research and education.
+The Nordic test system is a benchmark for voltage stability and long-term dynamics studies, defined in the [IEEE PES Technical Report on Test Systems for Voltage Stability Analysis and Security Assessment](https://resourcecenter.ieee-pes.org/publications/technical-reports/PESTR19.html).
 
 <LinkCard
   title="IEEE-Nordic-Test-system Repository"
-  description="Complete RAMSES data set: all operating points, disturbance scenarios, documentation, example scripts, and a Jupyter notebook tutorial"
+  description="Data files for all operating points, disturbance files, documentation, and tutorial notebooks"
   href="https://github.com/SPS-L/stepss-IEEE-Nordic-Test-system"
 />
 
@@ -23,17 +23,19 @@ Episode 10 of the [video series](/resources/videos/), *Capstone: Voltage Collaps
 
 ## System Overview
 
+The numbers below are for operating point A. Operating point B has three more generators, each with its own bus and transformer.
+
 | Property | Value |
 |---|---|
 | Nominal frequency | 50 Hz |
 | Buses | 74 |
 | Synchronous generators | 20 (g1–g20) |
-| Transformers | 50 (`TRFO` records, step-up and distribution) |
+| Transformers | 50 |
 | Transmission lines | 52 |
 | Voltage levels | 15 kV, 20 kV, 130 kV, 220 kV, 400 kV |
-| Installed generation | 16,550 MVA (11,500 MW dispatched at operating point A) |
+| Installed generation | 16,550 MVA (11,500 MW produced) |
 
-The system is divided into several areas interconnected through a meshed 400 kV transmission network. Lower voltage levels (130 kV, 220 kV) serve sub-transmission, while 15 kV and 20 kV buses connect generators and distribution loads.
+The areas of the system are connected by a meshed 400 kV network. The 130 kV and 220 kV levels are for sub-transmission. Generators are connected at 15 kV and loads at 20 kV.
 
 ## One-line Diagram
 
@@ -43,31 +45,31 @@ The system is divided into several areas interconnected through a meshed 400 kV 
 
 ## Dynamic Models
 
-Each generator is modeled as a detailed synchronous machine (`SYNC_MACH`) with:
+Each generator is a synchronous machine (`SYNC_MACH`) with:
 
-- **Machine model**: Subtransient model with d- and q-axis dynamics (round-rotor or salient-pole depending on unit type)
-- **Excitation system**: `EXC GENERIC1`. a generic AVR with field current limiter, OEL, and optional PSS (SPEEDIN type)
+- **Machine model**: subtransient model, round-rotor or salient-pole
+- **Excitation system**: `EXC GENERIC1`, an automatic voltage regulator with overexcitation limiter and power system stabilizer ([Generic Exciters](/models/exciters/generic/))
 - **Governor/turbine**:
-  - Hydro units (g1–g5, g8–g12, g19–g20): `TOR HGOV_PID`, PID governor with servo and nonlinear hydro turbine ([Hydro Turbine Governors](/models/governors/ieee-hydro/#hgov_pid))
-  - Thermal units (g6–g7, g13–g18): `TOR CONSTANT`: constant mechanical torque
+  - Hydro units (g1–g5, g8–g12, g19–g20): `TOR HGOV_PID`, PID governor and hydro turbine ([Hydro Turbine Governors](/models/governors/ieee-hydro/#hgov_pid))
+  - Thermal units (g6–g7, g13–g18): `TOR CONSTANT`, constant mechanical torque
 
-Loads are represented using the `INJEC vfd_load` model ([voltage and frequency dependent load](/models/injectors/loads/#vfd_load-voltage-and-frequency-dependent-load)).
+Loads use the `INJEC vfd_load` model ([voltage and frequency dependent load](/models/injectors/loads/#vfd_load-voltage-and-frequency-dependent-load)).
 
-Under-load tap changers are modeled with `DCTL LTC2` discrete controllers on all distribution transformers.
+The load tap changers of the distribution transformers use the `DCTL LTC2` discrete controller.
 
 ---
 
 ## Operating Points
 
-The repository provides two main operating points plus a family of load-increase variants:
+The repository has two main operating points, A and B, and variants of B with more load:
 
 | File | Description |
 |---|---|
-| `lf_A.dat` / `dyn_A.dat` / `volt_rat_A.dat` | Operating Point A, base case, moderately stressed |
-| `lf_B.dat` / `dyn_B.dat` / `volt_rat_B.dat` | Operating Point B, heavily stressed, closer to voltage collapse |
-| `lf_B_plus_*.dat` / `volt_rat_B_plus*.dat` | Operating Point B with total load increased by 25 to 500 MW |
+| `lf_A.dat`, `dyn_A.dat` | Operating point A. It is insecure: after the trip of line 4032-4044 the voltages collapse |
+| `lf_B.dat`, `dyn_B.dat` | Operating point B. It is secure: the system survives the same trip |
+| `lf_B_plus_*.dat` | Operating point B with the total load increased by 25 to 500 MW. Use it with `dyn_B.dat` |
 
-Operating Point B is the primary case for voltage stability studies; it features higher load levels in the central area and reduced reactive power reserves. The `B_plus` variants (documented in `doc/variants.pdf`) progressively stress the system further and are useful for tracing the loadability limit.
+To load an operating point, add its `lf_*.dat`, its `dyn_*.dat` and `settings1.dat`. The variants are described in `doc/variants.pdf`.
 
 ---
 
@@ -75,17 +77,21 @@ Operating Point B is the primary case for voltage stability studies; it features
 
 | Path | Description |
 |---|---|
-| `lf_*.dat` / `dyn_*.dat` / `volt_rat_*.dat` | Load-flow data, dynamic data, and power-flow solutions for all operating points |
-| `settings1.dat` | Solver configuration (time step, tolerances, threading) |
-| `obs.dat` | Observation file, monitors all buses, branches, machines, injectors |
+| `lf_*.dat` | Network and power-flow solution of each operating point |
+| `dyn_*.dat` | Dynamic data |
+| `volt_rat_*.dat` | Solved voltages and transformer ratios, also contained in `lf_*.dat`. Not needed for a simulation |
+| `settings1.dat` | Solver settings, and the monitors that stop the run when a voltage or a speed leaves its limits |
+| `obs.dat` | Observables file: records all buses, branches, machines, shunts and injectors |
 | `uvls.dat` | Undervoltage load-shedding (UVLS) controllers |
-| `nothing.dst` | Empty disturbance file (undisturbed simulation) |
-| `trip_gen.dst` / `trip_branch.dst` | Generator and branch trip disturbance scenarios |
-| `short_trip_branch.dst` | Short-circuit followed by branch trip (`_changeLTCs` variant modifies tap-changer behavior) |
-| `eigen.dst` / `dampJac.dst` | Jacobian export runs for [eigenanalysis](/user-guide/eigenanalysis/) |
-| `cmd.txt` / `sim_*.cfg` | Command file listing the data files (load it with `stepss.cfg('cmd.txt')`) and STEPSS GUI scenario files (`sim_nothing`, `sim_trip`, `sim_short_trip`) |
-| `doc/` | Detailed system report (`Nordic_test_system_V6.pdf`) and operating-point variants description (`variants.pdf`) |
-| `jupyterhub-tutorial/` | Self-contained tutorial with `Execute.ipynb`, a step-by-step voltage collapse notebook |
+| `nothing.dst` | No disturbance, stops at $t = 150$ s |
+| `trip_gen.dst` / `trip_branch.dst` | Trip of generator g2, and trip of line 4032-4044 |
+| `short_trip_branch.dst` | Short circuit followed by a line trip. The variant `short_trip_branch_changeLTCs.dst` also lowers the voltage setpoints of 11 load tap changers at $t = 100$ s, which avoids the collapse at operating point A |
+| `eigen.dst` / `dampJac.dst` | Runs that [export the Jacobian matrix](/user-guide/disturbances/#export-jacobian-matrix) |
+| `cmd.txt` | Command file of operating point A without disturbance. Load it with `stepss.cfg('cmd.txt')` |
+| `nordic.cfg` | STEPSS GUI scenario file: operating point A with the trip of line 4032-4044 |
+| `nordic.svg` | Template of the [annotated one-line diagram](/user-guide/power-flow/#annotated-one-line-diagram), for operating point B |
+| `doc/` | Report on the system (`Nordic_test_system_V6.pdf`) and description of the operating-point variants (`variants.pdf`) |
+| `jupyterhub-tutorial/` | Two notebooks: `Execute.ipynb`, a first simulation, and `PowerFlowToDynamics.ipynb`, from a power flow to a dynamic simulation |
 
 ---
 
@@ -93,7 +99,7 @@ Operating Point B is the primary case for voltage stability studies; it features
 
 ### Generator Trip (`trip_gen.dst`)
 
-Trips generator g2 at $t = 1$ s and observes the long-term system response:
+Trips generator g2 at $t = 1$ s:
 
 ```
 0.000 CONTINUE SOLVER BD 0.020 0.001 0.0 ABL
@@ -103,7 +109,7 @@ Trips generator g2 at $t = 1$ s and observes the long-term system response:
 
 ### Short-Circuit with Branch Trip (`short_trip_branch.dst`)
 
-Applies a three-phase fault on bus 4032 at $t = 1$ s, cleared after 100 ms by tripping the faulted branch:
+Applies a three-phase fault on bus 4032 at $t = 1$ s, cleared after 100 ms, and trips line 4032-4044 at the same time:
 
 ```
 0.000 CONTINUE SOLVER BD 0.020 0.001 0.00 ABL
@@ -113,18 +119,13 @@ Applies a three-phase fault on bus 4032 at $t = 1$ s, cleared after 100 ms by tr
 200.000 STOP
 ```
 
-The `jupyterhub-tutorial/` folder contains its own variants of these scenarios (e.g. with shunt compensation switching) used by the tutorial notebook.
-
 ---
 
 ## Quick Start
 
 ### Prerequisites
 
-- Python 3 with [stepss](/python/installation/) installed
-- JupyterLab (recommended) or any Python environment
-
-Install stepss following the [installation guide](/python/installation/).
+Install [stepss](/python/installation/). To use the notebooks, you also need Jupyter.
 
 ### Running a Simulation
 
@@ -135,7 +136,7 @@ Install stepss following the [installation guide](/python/installation/).
    cd stepss-IEEE-Nordic-Test-system
    ```
 
-2. Open `jupyterhub-tutorial/Execute.ipynb` in Jupyter and run cells sequentially, or use the following Python script from the repository root:
+2. Run the script below from the repository folder, or open the notebook:
 
 <Tabs>
 <TabItem label="Python Script">
@@ -143,25 +144,24 @@ Install stepss following the [installation guide](/python/installation/).
 import stepss
 
 case = stepss.cfg()
-case.addData("dyn_B.dat")
-case.addData("volt_rat_B.dat")
-case.addData("settings1.dat")
-case.addObs("obs.dat")
-case.addDst("trip_gen.dst")
+case.addData("lf_B.dat")         # network and power-flow solution
+case.addData("dyn_B.dat")        # dynamic data
+case.addData("settings1.dat")    # solver settings
+case.addDst("trip_gen.dst")      # trip of generator g2 at t = 1 s
+case.addObs("obs.dat")           # observables to record
+case.addTrj("output.trj")        # results file
 
 ram = stepss.sim()
-ram.execSim(case, 150.0)
+ram.execSim(case)
 
 # Extract and plot results
 ext = stepss.extractor(case.getTrj())
+ext.getSync("g5").S.plot()       # rotor speed
+ext.getBus("1041").mag.plot()    # voltage in the central area
 ```
 </TabItem>
 <TabItem label="Jupyter Notebook">
-Open `Execute.ipynb` directly. It contains a complete guided tutorial with inline plots for:
-- Bus voltage evolution
-- Generator frequency deviations
-- Governor valve output and mechanical power
-- Active and reactive power output
+Open `jupyterhub-tutorial/Execute.ipynb` and run its cells in order. It trips generator g7 and plots machine and bus quantities.
 </TabItem>
 </Tabs>
 
@@ -169,17 +169,15 @@ Open `Execute.ipynb` directly. It contains a complete guided tutorial with inlin
 
 ## What to Observe
 
-After a generator trip on Operating Point B, the simulation demonstrates:
-
-- **Frequency transient**: immediate frequency drop followed by primary governor response from hydro units
-- **Voltage dynamics**: progressive voltage decline in the central area as load restoration (tap changers, thermostatic loads) increases demand beyond available reactive reserves
-- **Long-term voltage instability**: if the system lacks sufficient reactive support, voltages collapse over tens of seconds. a classic long-term voltage stability phenomenon
+- **Generator trip** (`trip_gen.dst`): the frequency falls, then partly recovers through the governors of the hydro units. At both operating points the voltages also recover.
+- **Line trip at operating point A** (`trip_branch.dst`): the voltages in the central area fall slowly, while the tap changers restore the load and the overexcitation limiters reduce the reactive power of the generators. This is a long-term voltage collapse. The run stops at about $t = 165$ s, when the voltage at bus g6 falls below 0.5 pu, and `execSim()` raises `RAMSESError`. The results up to that time are in the trajectory file.
+- **Line trip at operating point B**: the system stays stable, and the run reaches $t = 200$ s.
 
 ---
 
 ## License
 
-The [stepss-IEEE-Nordic-Test-system](https://github.com/SPS-L/stepss-IEEE-Nordic-Test-system) repository is licensed under the [Apache License 2.0](https://github.com/SPS-L/stepss-IEEE-Nordic-Test-system/blob/main/LICENSE). The IEEE PES-TR19 report itself is not redistributed; obtain it from the IEEE Resource Center link below.
+The [stepss-IEEE-Nordic-Test-system](https://github.com/SPS-L/stepss-IEEE-Nordic-Test-system) repository is licensed under the [Apache License 2.0](https://github.com/SPS-L/stepss-IEEE-Nordic-Test-system/blob/main/LICENSE). The IEEE PES-TR19 report is available from the IEEE Resource Center, see below.
 
 ## References
 
@@ -188,5 +186,5 @@ The [stepss-IEEE-Nordic-Test-system](https://github.com/SPS-L/stepss-IEEE-Nordic
 
 ## See Also
 
-- [Python API Examples](/python/examples/#nordic-test-system-generator-trip), Complete Python simulation workflow with this test system
-- [Python API Reference](/python/api-reference/), Full API documentation for scripting simulations
+- [Python API Examples](/python/examples/#nordic-test-system-generator-trip), scripts with this test system
+- [Python API Reference](/python/api-reference/), all classes and methods

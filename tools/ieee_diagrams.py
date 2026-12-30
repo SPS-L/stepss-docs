@@ -250,13 +250,14 @@ def build(Canvas):
     from ieee_exc import exciters
     from ieee_slots import slots
     from ieee_tor import governors
-    pid = "PID: KPR + KIR/s + s·KDR / (1 + s·TDR), its output held within the limits shown."
+    pid = "PID: KPR + KIR/s + s·KDR / (1 + s·TDR), with the output limits shown in the diagram."
     extra = {s: [pid] for s in ("exc-dc4c", "exc-ac3c", "exc-ac7c", "exc-ac8c", "exc-ac9c")}
     extra["exc-ac11c"] = [
-        "PID: (KPA + KPA / (s·TIA))·(1 + s·KB·TB / (KB + s·TB)), likewise with KPU and TIU for the UEL regulator;",
-        "PI: KPO + KPO / (s·TIO). Each output is held within VRMIN, VRMAX (VRSMIN, VRSMAX on the stabilizer path)."]
+        "PID: (KPA + KPA / (s·TIA))·(1 + s·KB·TB / (KB + s·TB)). The UEL regulator is the same with KPU and TIU.",
+        "PI of the OEL regulator: KPO + KPO / (s·TIO).",
+        "Each regulator output is limited to [VRMIN, VRMAX], and to [VRSMIN, VRSMAX] on the stabilizer path."]
     for s in ("oel-oel2c", "scl-scl2c"):
-        extra[s] = ["PID: KPoel + KIoel/s + s·KDoel / (1 + s·TDoel), its output held within the limits shown."]
+        extra[s] = ["PID: KPoel + KIoel/s + s·KDoel / (1 + s·TDoel), with the output limits shown in the diagram."]
     extra["scl-scl2c"].append("The UEL PID is the same with KPuel, KIuel, KDuel and TDuel.")
 
     def with_notes(fn, lines):

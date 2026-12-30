@@ -7,8 +7,10 @@ description: The IEEE Std 421.5-2016 static exciters ST1C to ST10C in RAMSES
 
 The static exciters of IEEE Std 421.5-2016.
 
-- The stabilizer and the limiters are entered in the `PSS`, `OEL`, `UEL` and `SCL` slots of the `SYNC_MACH` record (see [Exciter Models](/models/exciters/#stabilizer-and-limiter-slots)). Unless a model says otherwise, the stabilizer output enters the voltage error.
-- In each block diagram the places where these signals can enter are marked (a) to (d) in colour; the `PSS_LOC`, `OEL_LOC`, `UEL_LOC` and `SCL_LOC` parameters choose among them.
+- Enter the stabilizer and the limiters in the `PSS`, `OEL`, `UEL` and `SCL` slots of the `SYNC_MACH` record (see [Exciter Models](/models/exciters/#stabilizer-and-limiter-slots)). Unless a model says otherwise, the stabilizer output enters the voltage error.
+- The block diagrams mark the places where these signals can enter as (a) to (d), in colour. The data `PSS_LOC`, `OEL_LOC`, `UEL_LOC` and `SCL_LOC` choose among them.
+- At a summation point, the limiter output is added to the signal. At a take-over gate, it replaces the signal when it is higher (HV gate, for the UEL) or lower (LV gate, for the OEL).
+- Symbols: VT and IT are the terminal voltage and the stator current of the generator, EFD and IFD its field voltage and current. FEX is the rectifier regulation function of the standard.
 - A lead-lag with a lag time constant below 0.005 s acts as a gain.
 - The sample data of IEEE Std 421.5-2016 are an example of one application, not typical values.
 - Click a diagram to open it at full size.
@@ -31,16 +33,17 @@ The static exciters of IEEE Std 421.5-2016.
 Type ST1C potential-source controlled rectifier exciter. Source: IEEE Std 421.5-2016, Figure 21.
 
 <a href="/images/models/exc-st1c-light.svg" title="Open the diagram at full size"><img src="/images/models/exc-st1c-light.svg"
-     alt="ST1C block diagram, drawn from the RAMSES model source."
+     alt="ST1C block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/exc-st1c-dark.svg" title="Open the diagram at full size"><img src="/images/models/exc-st1c-dark.svg"
-     alt="ST1C block diagram, drawn from the RAMSES model source."
+     alt="ST1C block diagram."
      class="light:sl-hidden" /></a>
 
-- Stabilizer input: `PSS_LOC` = 1 voltage error (a), 2 regulator output (b).
-- Limiter inputs: `OEL_LOC`, `UEL_LOC` = 1 summation point (a), 2 take-over at the voltage error (b), 3 take-over at the regulator output (c); `SCL_LOC` = 1 summation point (a), 2 take-over at the regulator input (b), 3 take-over at the inner-loop output (c).
+- Stabilizer input `PSS_LOC`: 1 = voltage error (a), 2 = regulator output (b).
+- Limiter inputs `OEL_LOC`, `UEL_LOC`: 1 = summation point (a), 2 = take-over gate at the voltage error (b), 3 = take-over gate at the regulator output (c).
+- Limiter input `SCL_LOC`: 1 = summation point (a), 2 = take-over gate at the regulator input (b), 3 = take-over gate at the inner loop output (c).
 - `TF` = 0 removes the rate feedback.
-- VLR = KLR·max(IFD − ILR, 0), the field current limiter.
+- VLR = KLR·max(IFD − ILR, 0) is the output of the field current limiter.
 
 ### Record
 
@@ -82,26 +85,26 @@ The sample sets come from IEEE Std 421.5-2016.
 
 ### ST1A data
 
-ST1C supersedes ST1A. Data written for ST1A are entered as ST1C with exactly the same parameters.
+ST1C replaces ST1A. To use ST1A data, enter ST1C with the same parameters.
 
 ### Source
 
-Model description: [download `exc_ST1C.txt`](/downloads/models/exc/exc_ST1C.txt).
+CODEGEN description of the model: [download `exc_ST1C.txt`](/downloads/models/exc/exc_ST1C.txt).
 
 ## ST2C
 
 Type ST2C compound-source rectifier exciter. Source: IEEE Std 421.5-2016, Figure 22.
 
 <a href="/images/models/exc-st2c-light.svg" title="Open the diagram at full size"><img src="/images/models/exc-st2c-light.svg"
-     alt="ST2C block diagram, drawn from the RAMSES model source."
+     alt="ST2C block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/exc-st2c-dark.svg" title="Open the diagram at full size"><img src="/images/models/exc-st2c-dark.svg"
-     alt="ST2C block diagram, drawn from the RAMSES model source."
+     alt="ST2C block diagram."
      class="light:sl-hidden" /></a>
 
-- Limiter inputs: `OEL_LOC`, `UEL_LOC`, `SCL_LOC` = 1 summation point (a), 2 take-over at the voltage regulator input (b).
+- Limiter inputs `OEL_LOC`, `UEL_LOC`, `SCL_LOC`: 1 = summation point (a), 2 = take-over gate at the voltage regulator input (b).
 - `TF` = 0 removes the rate feedback.
-- VB = min(VE·FEX(KC·IFD/VE), VBMAX), VE = \|KP·VT + j(KI + KP·XL)·IT\| (KP of angle THETAP).
+- VB = min(VE·FEX(KC·IFD/VE), VBMAX), where VE = \|KP·VT + j(KI + KP·XL)·IT\| and KP has the angle THETAP.
 
 ### Record
 
@@ -144,26 +147,26 @@ The sample data come from IEEE Std 421.5-2016.
 
 ### ST2A data
 
-ST2C supersedes ST2A. Data written for ST2A are entered as ST2C with the same parameters, XL = THETAP = 0, VBMAX = 999 and the PI controller removed: KPR = 1, KIR = 0, VPIMAX = 99 and VPIMIN = -99.
+ST2C replaces ST2A. To use ST2A data, enter ST2C with the same parameters, XL = THETAP = 0, VBMAX = 999 and no PI controller: KPR = 1, KIR = 0, VPIMAX = 99 and VPIMIN = -99.
 
 ### Source
 
-Model description: [download `exc_ST2C.txt`](/downloads/models/exc/exc_ST2C.txt).
+CODEGEN description of the model: [download `exc_ST2C.txt`](/downloads/models/exc/exc_ST2C.txt).
 
 ## ST3C
 
 Type ST3C potential or compound source-controlled rectifier exciter with field voltage control loop. Source: IEEE Std 421.5-2016, Figure 23.
 
 <a href="/images/models/exc-st3c-light.svg" title="Open the diagram at full size"><img src="/images/models/exc-st3c-light.svg"
-     alt="ST3C block diagram, drawn from the RAMSES model source."
+     alt="ST3C block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/exc-st3c-dark.svg" title="Open the diagram at full size"><img src="/images/models/exc-st3c-dark.svg"
-     alt="ST3C block diagram, drawn from the RAMSES model source."
+     alt="ST3C block diagram."
      class="light:sl-hidden" /></a>
 
-- Limiter inputs: `OEL_LOC`, `UEL_LOC`, `SCL_LOC` = 1 summation point (a), 2 take-over at the voltage regulator input (b).
-- `KPR` = 1, `KIR` = 0 and `VPIMAX`, `VPIMIN` = ±99 remove the PI regulator.
-- VB = min(VE·FEX(KC·IFD/VE), VBMAX). VE = \|KP·VT + j(KI + KP·XL)·IT\| with SW1 = 1 (KP of angle THETAP), VE = KP with SW1 = 2.
+- Limiter inputs `OEL_LOC`, `UEL_LOC`, `SCL_LOC`: 1 = summation point (a), 2 = take-over gate at the voltage regulator input (b).
+- `KPR` = 1, `KIR` = 0, `VPIMAX` = 99 and `VPIMIN` = -99 remove the PI regulator.
+- VB = min(VE·FEX(KC·IFD/VE), VBMAX). The source voltage is VE = \|KP·VT + j(KI + KP·XL)·IT\| with SW1 = 1, where KP has the angle THETAP. With SW1 = 2 it is constant, VE = KP.
 
 ### Record
 
@@ -215,27 +218,27 @@ The sample sets come from IEEE Std 421.5-2016.
 
 ### ST3A data
 
-ST3C supersedes ST3A. Data written for ST3A are entered as ST3C with the same parameters and the PI controller removed: KPR = 1, KIR = 0, VPIMAX = 99 and VPIMIN = -99.
+ST3C replaces ST3A. To use ST3A data, enter ST3C with the same parameters and no PI controller: KPR = 1, KIR = 0, VPIMAX = 99 and VPIMIN = -99.
 
 ### Source
 
-Model description: [download `exc_ST3C.txt`](/downloads/models/exc/exc_ST3C.txt).
+CODEGEN description of the model: [download `exc_ST3C.txt`](/downloads/models/exc/exc_ST3C.txt).
 
 ## ST4C
 
 Type ST4C potential, compound, or independent source-controlled rectifier static exciter. Source: IEEE Std 421.5-2016, Figure 24.
 
 <a href="/images/models/exc-st4c-light.svg" title="Open the diagram at full size"><img src="/images/models/exc-st4c-light.svg"
-     alt="ST4C block diagram, drawn from the RAMSES model source."
+     alt="ST4C block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/exc-st4c-dark.svg" title="Open the diagram at full size"><img src="/images/models/exc-st4c-dark.svg"
-     alt="ST4C block diagram, drawn from the RAMSES model source."
+     alt="ST4C block diagram."
      class="light:sl-hidden" /></a>
 
-- Stabilizer input: `PSS_LOC` = 1 summation point before the take-over UEL (a), 2 after it (b).
-- Limiter inputs: `OEL_LOC`, `UEL_LOC`, `SCL_LOC` = 1 summation point (a), 2 take-over at the voltage regulator input (b), 3 take-over at the inner loop output (c).
-- VG = min(KG·EFD / (1 + sTG), VGMAX), the field voltage feedback.
-- VB = min(VE·FEX(KC·IFD/VE), VBMAX). VE = \|KP·VT + j(KI + KP·XL)·IT\| with SW1 = 1 (KP of angle THETAP), VE = KP with SW1 = 2.
+- Stabilizer input `PSS_LOC`: 1 = summation point before the take-over gate of the UEL (a), 2 = after it (b).
+- Limiter inputs `OEL_LOC`, `UEL_LOC`, `SCL_LOC`: 1 = summation point (a), 2 = take-over gate at the voltage regulator input (b), 3 = take-over gate at the inner loop output (c).
+- VG = min(KG·EFD / (1 + sTG), VGMAX) is the field voltage feedback.
+- VB = min(VE·FEX(KC·IFD/VE), VBMAX). The source voltage is VE = \|KP·VT + j(KI + KP·XL)·IT\| with SW1 = 1, where KP has the angle THETAP. With SW1 = 2 it is constant, VE = KP.
 
 ### Record
 
@@ -284,23 +287,23 @@ The sample sets come from IEEE Std 421.5-2016.
 
 ### Source
 
-Model description: [download `exc_ST4C.txt`](/downloads/models/exc/exc_ST4C.txt).
+CODEGEN description of the model: [download `exc_ST4C.txt`](/downloads/models/exc/exc_ST4C.txt).
 
 ## ST5C
 
 Type ST5C static potential source excitation system. Source: IEEE Std 421.5-2016, Figure 25.
 
 <a href="/images/models/exc-st5c-light.svg" title="Open the diagram at full size"><img src="/images/models/exc-st5c-light.svg"
-     alt="ST5C block diagram, drawn from the RAMSES model source."
+     alt="ST5C block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/exc-st5c-dark.svg" title="Open the diagram at full size"><img src="/images/models/exc-st5c-dark.svg"
-     alt="ST5C block diagram, drawn from the RAMSES model source."
+     alt="ST5C block diagram."
      class="light:sl-hidden" /></a>
 
-The stabilizer output enters after the take-over limits.
+The stabilizer output enters after the take-over gates.
 
-- Limiter inputs: `OEL_LOC`, `UEL_LOC`, `SCL_LOC` = 1 summation point (a), 2 take-over at the voltage regulator input (b).
-- Limiter paths: while the UEL acts at (b) its own lead-lags replace those of the AVR, and likewise for the OEL.
+- Limiter inputs `OEL_LOC`, `UEL_LOC`, `SCL_LOC`: 1 = summation point (a), 2 = take-over gate at the voltage regulator input (b).
+- Limiter paths: while the UEL acts at (b), the UEL path replaces that of the AVR. While the OEL acts at (b), the OEL path does.
 - The first lead-lag of each path is limited to [`VRMIN`/`KR`, `VRMAX`/`KR`].
 
 ### Record
@@ -342,29 +345,30 @@ The sample data come from IEEE Std 421.5-2016.
 
 ### ST5B data
 
-ST5C supersedes ST5B. Data written for ST5B are entered as ST5C with exactly the same parameters.
+ST5C replaces ST5B. To use ST5B data, enter ST5C with the same parameters.
 
 ### Source
 
-Model description: [download `exc_ST5C.txt`](/downloads/models/exc/exc_ST5C.txt).
+CODEGEN description of the model: [download `exc_ST5C.txt`](/downloads/models/exc/exc_ST5C.txt).
 
 ## ST6C
 
 Type ST6C static potential and compound source excitation system with field current limiter. Source: IEEE Std 421.5-2016, Figure 26.
 
 <a href="/images/models/exc-st6c-light.svg" title="Open the diagram at full size"><img src="/images/models/exc-st6c-light.svg"
-     alt="ST6C block diagram, drawn from the RAMSES model source."
+     alt="ST6C block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/exc-st6c-dark.svg" title="Open the diagram at full size"><img src="/images/models/exc-st6c-dark.svg"
-     alt="ST6C block diagram, drawn from the RAMSES model source."
+     alt="ST6C block diagram."
      class="light:sl-hidden" /></a>
 
 The stabilizer output enters at the input of the PI voltage regulator.
 
-- Limiter inputs: `OEL_LOC`, `UEL_LOC`, `SCL_LOC` = 1 summation point at the voltage error (a), 2 take-over at the voltage regulator input (b), 3 summation point at the PI regulator input (c), 4 take-over at the inner loop output (d).
-- The field current limiter output VFCL caps the PI regulator when it is below `VAMAX`, and also enters the LV gate before the bridge.
-- VG = KG·EFD / (1 + sTG). VFCL = max(KLR·(KCI·ILR − IFD), VRMIN), the field current limiter.
-- VB = min(VE·FEX(KC·IFD/VE), VBMAX). VE = \|KP·VT + j(KI + KP·XL)·IT\| with SW1 = 1 (KP of angle THETAP), VE = KP with SW1 = 2.
+- Limiter inputs `OEL_LOC`, `UEL_LOC`, `SCL_LOC`: 1 = summation point at the voltage error (a), 2 = take-over gate at the voltage regulator input (b), 3 = summation point at the PI regulator input (c), 4 = take-over gate at the inner loop output (d).
+- The upper limit of the PI regulator is the lower of `VAMAX` and the field current limiter output VFCL. VFCL also enters the LV gate before the rectifier bridge.
+- VG = KG·EFD / (1 + sTG) is the field voltage feedback.
+- VFCL = max(KLR·(KCI·ILR − IFD), VRMIN) is the output of the field current limiter.
+- VB = min(VE·FEX(KC·IFD/VE), VBMAX). The source voltage is VE = \|KP·VT + j(KI + KP·XL)·IT\| with SW1 = 1, where KP has the angle THETAP. With SW1 = 2 it is constant, VE = KP.
 
 ### Record
 
@@ -411,26 +415,26 @@ The sample data come from IEEE Std 421.5-2016.
 
 ### Source
 
-Model description: [download `exc_ST6C.txt`](/downloads/models/exc/exc_ST6C.txt).
+CODEGEN description of the model: [download `exc_ST6C.txt`](/downloads/models/exc/exc_ST6C.txt).
 
 ## ST7C
 
 Type ST7C static potential source excitation system. Source: IEEE Std 421.5-2016, Figure 27.
 
 <a href="/images/models/exc-st7c-light.svg" title="Open the diagram at full size"><img src="/images/models/exc-st7c-light.svg"
-     alt="ST7C block diagram, drawn from the RAMSES model source."
+     alt="ST7C block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/exc-st7c-dark.svg" title="Open the diagram at full size"><img src="/images/models/exc-st7c-dark.svg"
-     alt="ST7C block diagram, drawn from the RAMSES model source."
+     alt="ST7C block diagram."
      class="light:sl-hidden" /></a>
 
 The stabilizer output enters at the voltage regulator input.
 
-- Limiter inputs: `OEL_LOC`, `UEL_LOC`, `SCL_LOC` = 1 summation point at the voltage reference (a), 2 take-over at the voltage reference (b), 3 take-over at the voltage regulator output (c).
-- The limited voltage reference is available as the observable `VFB`.
-- The field voltage feedback FB is subtracted after the lead-lag and also moves the limits of the two gates after `KPA`.
-- VCF = VC·(1 + sTG) / (1 + sTF), the measured voltage VC after load compensation and 1 / (1 + sTR).
-- FB = KIA·EFD / (1 + sTIA), the field voltage feedback.
+- Limiter inputs `OEL_LOC`, `UEL_LOC`, `SCL_LOC`: 1 = summation point at the voltage reference (a), 2 = take-over gate at the voltage reference (b), 3 = take-over gate at the voltage regulator output (c).
+- The observable `VFB` gives the voltage reference after the limiters.
+- The field voltage feedback FB is subtracted after the lead-lag. It also sets the limits of the two gates after `KPA`: VT·`VRMIN` − `KH`·FB for the HV gate and VT·`VRMAX` − `KL`·FB for the LV gate.
+- VCF = VC·(1 + sTG) / (1 + sTF), where VC is the terminal voltage after load compensation and the filter 1 / (1 + sTR).
+- FB = KIA·EFD / (1 + sTIA) is the field voltage feedback.
 
 ### Record
 
@@ -468,30 +472,28 @@ The sample data come from IEEE Std 421.5-2016.
 
 ### ST7B data
 
-ST7C supersedes ST7B. Data written for ST7B are entered as ST7C with the same parameters and TA = 0.
+ST7C replaces ST7B. To use ST7B data, enter ST7C with the same parameters and TA = 0.
 
 ### Source
 
-Model description: [download `exc_ST7C.txt`](/downloads/models/exc/exc_ST7C.txt).
+CODEGEN description of the model: [download `exc_ST7C.txt`](/downloads/models/exc/exc_ST7C.txt).
 
 ## ST8C
 
 Type ST8C static potential-compound source excitation system. Source: IEEE Std 421.5-2016, Figure 28.
 
 <a href="/images/models/exc-st8c-light.svg" title="Open the diagram at full size"><img src="/images/models/exc-st8c-light.svg"
-     alt="ST8C block diagram, drawn from the RAMSES model source."
+     alt="ST8C block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/exc-st8c-dark.svg" title="Open the diagram at full size"><img src="/images/models/exc-st8c-dark.svg"
-     alt="ST8C block diagram, drawn from the RAMSES model source."
+     alt="ST8C block diagram."
      class="light:sl-hidden" /></a>
 
-The stabilizer output enters the voltage error.
-
-- Limiter inputs: `OEL_LOC`, `UEL_LOC`, `SCL_LOC` = 1 summation point (a), 2 take-over at the field current regulator input (b).
-- EFD = VR·VB1 + VB2. `KI2` = `KC2` = `VB2MAX` = 0 removes the second source VB2.
-- IFDF = KF·IFD / (1 + sTF), the field current feedback.
-- VB1 = min(VE·FEX(KC1·IFD/VE), VB1MAX). VE = \|KP·VT + j(KI + KP·XL)·IT\| with SW1 = 1 (KP of angle THETAP), VE = KP with SW1 = 2.
-- VB2 = min(VI·FEX(KC2·IFD/VI), VB2MAX), VI = \|KI2·IT\| not below 0.001.
+- Limiter inputs `OEL_LOC`, `UEL_LOC`, `SCL_LOC`: 1 = summation point (a), 2 = take-over gate at the field current regulator input (b).
+- The field voltage is EFD = VR·VB1 + VB2. `KI2` = `KC2` = `VB2MAX` = 0 removes the second source VB2.
+- IFDF = KF·IFD / (1 + sTF) is the field current feedback.
+- VB1 = min(VE·FEX(KC1·IFD/VE), VB1MAX). The source voltage is VE = \|KP·VT + j(KI1 + KP·XL)·IT\| with SW1 = 1, where KP has the angle THETAP. With SW1 = 2 it is constant, VE = KP.
+- VB2 = min(VI·FEX(KC2·IFD/VI), VB2MAX), where VI = \|KI2·IT\| and is at least 0.001.
 
 ### Record
 
@@ -540,26 +542,23 @@ The sample data come from IEEE Std 421.5-2016.
 
 ### Source
 
-Model description: [download `exc_ST8C.txt`](/downloads/models/exc/exc_ST8C.txt).
+CODEGEN description of the model: [download `exc_ST8C.txt`](/downloads/models/exc/exc_ST8C.txt).
 
 ## ST9C
 
 Type ST9C static potential-compound source excitation system. Source: IEEE Std 421.5-2016, Figure 29.
 
 <a href="/images/models/exc-st9c-light.svg" title="Open the diagram at full size"><img src="/images/models/exc-st9c-light.svg"
-     alt="ST9C block diagram, drawn from the RAMSES model source."
+     alt="ST9C block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/exc-st9c-dark.svg" title="Open the diagram at full size"><img src="/images/models/exc-st9c-dark.svg"
-     alt="ST9C block diagram, drawn from the RAMSES model source."
+     alt="ST9C block diagram."
      class="light:sl-hidden" /></a>
 
-The stabilizer output enters the voltage error.
-
-- Limiter inputs: `OEL_LOC`, `UEL_LOC`, `SCL_LOC` = 1 summation point at the voltage error (a), 2 take-over (b).
-- The regulator output is `KA` times the HV gate output plus Z; `KU` sets how sharply Z switches between `TA` and `TAUEL`.
-- VD = VC·sTCD / (1 + sTBD), the differential stage; only its part outside the dead band ±ZA reaches the voltage error.
-- Z follows the LV gate output with time constant TA, or TAUEL while the UEL acts at the HV gate.
-- VB = min(VE·FEX(KC·IFD/VE), VBMAX). VE = \|KP·VT + j(KI + KP·XL)·IT\| with SW1 = 1 (KP of angle THETAP), VE = KP with SW1 = 2.
+- Limiter inputs `OEL_LOC`, `UEL_LOC`, `SCL_LOC`: 1 = summation point at the voltage error (a), 2 = take-over gate (b).
+- VD = VC·sTCD / (1 + sTBD) is the output of the differential stage. Only its part outside the dead band ±ZA reaches the voltage error.
+- The regulator output is the HV gate output plus Z. Z follows the LV gate output with time constant TA, or TAUEL while the UEL acts at the HV gate. The larger KU, the sharper the change between the two time constants.
+- VB = min(VE·FEX(KC·IFD/VE), VBMAX). The source voltage is VE = \|KP·VT + j(KI + KP·XL)·IT\| with SW1 = 1, where KP has the angle THETAP. With SW1 = 2 it is constant, VE = KP.
 
 ### Record
 
@@ -601,24 +600,24 @@ The sample data come from IEEE Std 421.5-2016.
 
 ### Source
 
-Model description: [download `exc_ST9C.txt`](/downloads/models/exc/exc_ST9C.txt).
+CODEGEN description of the model: [download `exc_ST9C.txt`](/downloads/models/exc/exc_ST9C.txt).
 
 ## ST10C
 
 Type ST10C static potential-compound source excitation system. Source: IEEE Std 421.5-2016, Figure 30.
 
 <a href="/images/models/exc-st10c-light.svg" title="Open the diagram at full size"><img src="/images/models/exc-st10c-light.svg"
-     alt="ST10C block diagram, drawn from the RAMSES model source."
+     alt="ST10C block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/exc-st10c-dark.svg" title="Open the diagram at full size"><img src="/images/models/exc-st10c-dark.svg"
-     alt="ST10C block diagram, drawn from the RAMSES model source."
+     alt="ST10C block diagram."
      class="light:sl-hidden" /></a>
 
-- Stabilizer input: `PSS_LOC` = 1 voltage error (a), 2 voltage error or stabilizer path (b), 3 stabilizer path at the AVR output (c).
-- Limiter inputs: `OEL_LOC`, `UEL_LOC`, `SCL_LOC` = 1 summation point (a), 2 take-over at the voltage error (b), 3 take-over at the voltage regulator output (c).
-- Limiter paths: while the UEL acts at (b) its own path replaces the AVR path, and likewise for the OEL. With `PSS_LOC` = 2 the stabilizer enters the voltage error while no limiter acts, and the stabilizer path (c) while one does.
-- The second lead-lag of each path is limited to ±(`VRMAX` − `VRMIN`)·`TB1`/(`KR`·`TC1`), with the UEL and OEL time constants in their paths and `VRSMAX` − `VRSMIN` in the stabilizer path. `TC1`, `TUC1` and `TOC1` must not be zero.
-- VB = min(VE·FEX(KC·IFD/VE), VBMAX). VE = \|KP·VT + j(KI + KP·XL)·IT\| with SW1 = 1 (KP of angle THETAP), VE = KP with SW1 = 2.
+- Stabilizer input `PSS_LOC`: 1 = voltage error (a), 2 = location (b), 3 = stabilizer path at the AVR output (c). With 2, the stabilizer enters the voltage error while no limiter acts, and the stabilizer path while one does.
+- Limiter inputs `OEL_LOC`, `UEL_LOC`, `SCL_LOC`: 1 = summation point (a), 2 = take-over gate at the voltage error (b), 3 = take-over gate at the voltage regulator output (c).
+- Limiter paths: while the UEL acts at (b), the UEL path replaces that of the AVR. While the OEL acts at (b), the OEL path does.
+- The second lead-lag of the AVR path is limited to ±(`VRMAX` − `VRMIN`)·`TB1`/(`KR`·`TC1`). The UEL path uses `TUB1` and `TUC1` in this formula, the OEL path `TOB1` and `TOC1`, and the stabilizer path `VRSMAX` − `VRSMIN`. `TC1`, `TUC1` and `TOC1` must not be zero.
+- VB = min(VE·FEX(KC·IFD/VE), VBMAX). The source voltage is VE = \|KP·VT + j(KI + KP·XL)·IT\| with SW1 = 1, where KP has the angle THETAP. With SW1 = 2 it is constant, VE = KP.
 
 ### Record
 
@@ -669,4 +668,4 @@ The sample data come from IEEE Std 421.5-2016.
 
 ### Source
 
-Model description: [download `exc_ST10C.txt`](/downloads/models/exc/exc_ST10C.txt).
+CODEGEN description of the model: [download `exc_ST10C.txt`](/downloads/models/exc/exc_ST10C.txt).

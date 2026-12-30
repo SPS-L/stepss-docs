@@ -9,26 +9,26 @@ This page installs `stepss` and checks that it imports. The platforms it runs on
 
 ## Installation
 
-Install stepss and all recommended dependencies via pip:
+Install `stepss` with Jupyter, to work in notebooks:
 
 ```bash
 pip install jupyter ipython stepss
 ```
 
-Required dependencies (matplotlib, scipy, numpy) are installed automatically.
-
-For a minimal installation (no plotting or notebook support):
+Or install `stepss` alone, to run Python scripts:
 
 ```bash
 pip install stepss
 ```
 
+Both commands also install matplotlib, scipy and numpy.
+
 ### Choosing a version
 
-To stay on one RAMSES version, give it when you install:
+To stay on one RAMSES version, give it when you install. This command installs the newest STEPSS version with RAMSES 4.7:
 
 ```bash
-pip install "stepss~=4.00.0"    # RAMSES 4.00
+pip install "stepss==4.7.*"
 ```
 
 To see the versions of `stepss`, RAMSES and Helios you have:
@@ -42,7 +42,7 @@ print(stepss.__version__, stepss.__ramses_version__, stepss.__helios_version__)
 
 ## Linux System Prerequisites
 
-On Linux, the following system libraries must be installed before running stepss:
+On Linux, `stepss` needs three system libraries. On Debian and Ubuntu, install them with:
 
 ```bash
 sudo apt install libopenblas0 libgfortran5 libgomp1
@@ -52,23 +52,23 @@ These packages provide:
 
 | Package | Purpose |
 |---------|---------|
-| `libopenblas0` | OpenBLAS BLAS/LAPACK routines used by the solver |
-| `libgfortran5` | GNU Fortran runtime required by the Fortran components of RAMSES |
-| `libgomp1` | OpenMP runtime for multi-core parallel execution |
+| `libopenblas0` | Linear algebra |
+| `libgfortran5` | Fortran runtime |
+| `libgomp1` | Parallel execution on several cores |
 
-On most desktop Linux distributions these are already present. If `stepss` fails to import with a shared-library error, install the packages above and retry.
+If one is missing, `stepss.sim()` raises `ImportError` with the message `Could not load shared library`.
 
 ## macOS System Prerequisites
 
-On macOS (Apple Silicon), install the GNU compiler runtimes and OpenBLAS via [Homebrew](https://brew.sh/) before running stepss:
+On macOS, `stepss` needs the GNU compiler libraries and OpenBLAS. Install them with [Homebrew](https://brew.sh/):
 
 ```bash
 brew install gcc openblas
 ```
 
-These provide the `libgfortran`, `libgomp`, and `libopenblas` dylibs that the bundled arm64 binaries link against. Intel Macs are not supported.
+Only Macs with Apple Silicon are supported, not Intel Macs.
 
 ## Next Steps
 
-- [API Reference](/python/api-reference/), Full API documentation
-- [Examples](/python/examples/), Practical usage examples, including live plotting
+- [API Reference](/python/api-reference/), all classes and methods
+- [Examples](/python/examples/), worked scripts, including live plotting

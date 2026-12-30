@@ -5,9 +5,8 @@ description: Configuration parameters for the RAMSES solver
 
 Solver settings control the behavior of the RAMSES simulation engine. They are specified as records starting with `$` in the data files.
 
-Every setting starts from its default for each case. A setting written for one
-case does not carry over to the next when several cases run one after another
-in one Python process.
+A setting that is not in the data files has its default value. When you run several
+cases in one Python session, the settings of one case do not affect the next.
 
 ## Watch it
 
@@ -25,27 +24,32 @@ Sampling time for observed variables:
 $PLOT_STEP time(s) ;
 ```
 
+Default: 0.01 s.
+
 ### Display Profiling
 
-Display profiling results after simulation:
+Write to the log, at the end of the simulation, how much computing time each part of it took:
 
 ```
 $DISP_PROF T/F ;
 ```
 
+Default: `F`.
+
 ### Run-Time Refresh Rate
 
-How often the engine flushes the run-time observable file, in seconds. A reader
-watching that file, such as STEPSS GUI's run-time curve window, polls at this
-rate, so it is also how often those curves advance:
+How often the curves displayed during a simulation are updated, in seconds of real
+time:
 
 ```
 $GP_REFRESH_RATE time_interval(s) ;
 ```
 
+Default: 1 s.
+
 ### Gnuplot Invocation
 
-Accepted for compatibility, with no effect: the STEPSS interfaces draw the curves themselves.
+This record has no effect and can be removed from your files.
 
 ```
 $CALL_GP T/F ;
@@ -53,8 +57,10 @@ $CALL_GP T/F ;
 
 ### Gnuplot Output Mode
 
-Which terminal the `.plt` script names, for opening that script in Gnuplot. It
-has no effect on the curves STEPSS draws:
+During a simulation with run-time curves, RAMSES also writes the Gnuplot script
+`temp_display.plt`. This record selects whether the script draws on the screen
+(`term`) or to a PNG file (`png`). It has no effect on the curves that STEPSS
+displays:
 
 ```
 $GP_MODE term/png ;
@@ -64,7 +70,7 @@ Default: `term`.
 
 ### Observable Buffer Size
 
-Internal memory reserved for storing observables during simulation:
+Largest amount of memory used to store observables during a simulation:
 
 ```
 $OBS_BUFFER_SIZE size(GB) ;
@@ -82,11 +88,15 @@ Sets the global base power of the system:
 $S_BASE BASE(MVA) ;
 ```
 
+Default: 100 MVA. The power flow has its own record, [`$SBASE`](/user-guide/power-flow/#computation-control-parameters).
+
 ### Nominal Frequency
 
 ```
 FNOM Frequency(Hz) ;
 ```
+
+Default: 50 Hz.
 
 ### Reference Frame
 
@@ -95,13 +105,15 @@ $OMEGA_REF SYN/COI ;
 ```
 
 - `SYN`: Synchronous reference frame (suitable for short-term simulations)
-- `COI`: Center of inertia reference (suitable for long-term simulations)
+- `COI`: Center of inertia reference (suitable for long-term simulations). This is the default
 
 See [Reference Frames](/user-guide/reference-frames/) for details.
 
 ## Numerical Parameters
 
 ### Newton Tolerance
+
+Convergence tolerances of the Newton iterations: the largest mismatch of the network equations (pu), and the absolute and relative tolerances of the injectors:
 
 ```
 $NEWTON_TOLER NETWORK_TOLERANCE INJ_ABSOLUTE_TOLERANCE INJ_RELATIVE_TOLERANCE ;
@@ -111,33 +123,43 @@ Default values: `1e-03`, `5e-04`, `5e-04`.
 
 ### Finite Difference Values
 
-Values used to compute Jacobian matrices of injectors numerically:
+RAMSES computes the Jacobian matrices of the injectors numerically, by changing each variable $x$ by a small step. The step is the larger of `proportional_value` $\times\, |x|$ and `absolute_value`:
 
 ```
 $FIN_DIFFER proportional_value absolute_value ;
 ```
 
+Default values: `1e-05`, `1e-05`.
+
 ### Full Jacobian Update
 
-Disable partial Jacobian updates (force full update at every step):
+With `T`, RAMSES updates the whole Jacobian each time an update is needed. With `F`, it updates only the parts that need it:
 
 ```
 $FULL_UPDATE T/F ;
 ```
 
+Default: `F`.
+
 ### Skip Converged Blocks
 
-Activate/deactivate skipping of converged injectors in Newton iterations:
+With `T`, injectors that have converged are not solved again in the remaining Newton iterations of the time step:
 
 ```
 $SKIP_CONV T/F ;
 ```
 
+Default: `F`.
+
 ### Maximum Fault Value
+
+Largest admittance of a [fault](/user-guide/disturbances/#three-phase-short-circuit-impedance), in pu. A fault with a larger admittance is applied with zero impedance:
 
 ```
 $MAX_FAULT value ;
 ```
+
+Default: `1e05`.
 
 ### Minimum Branch Impedance
 
@@ -157,42 +179,46 @@ Default: `1e-05`.
 $SCHEME DE ;
 ```
 
-RAMSES solves the network and the injectors with the decomposed scheme, which is
-the only one, so this record can be left out. Any other value is refused when the
-settings are read, and the simulation does not start.
+`DE` is the only value, and this record can be left out. With any other value, the
+simulation does not start.
 
 ### Small-Signal Analysis Size Limit
 
-Largest state count accepted by [small-signal analysis](/user-guide/eigenanalysis/):
+Largest number of states accepted by [small-signal analysis](/user-guide/eigenanalysis/):
 
 ```
 $EIG_MAX_STATES Number ;
 ```
 
-Default: `5000`. The reduced state matrix is solved densely, so the peak
-workspace is roughly $10N_x^2$ doubles, about 2.0 GB at the default. Above the
-limit the analysis refuses to run.
+Default: `5000`. A system with more states is not analysed. The memory needed grows
+with the square of the number of states: about 2 GB for 5000 states, and 8 GB for
+10000.
 
 ### Participation Factor Floor
 
-Floor below which a participation entry is not written to `<name>_pf.dat` by
-[small-signal analysis](/user-guide/eigenanalysis/#name_pfdat):
+[Small-signal analysis](/user-guide/eigenanalysis/#name_pfdat) writes to
+`<name>_pf.dat` only the participation factors above this value:
 
 ```
 $PF_THRES Number ;
 ```
 
-Default: `1e-3`. Its effect on the file is described under [`<name>_pf.dat`](/user-guide/eigenanalysis/#name_pfdat).
+Default: `1e-3`.
 
 ### Latency Settings
+
+With latency, machines and injectors whose power varies very little are not solved at every time step. It is active when the latency tolerance in the [`CONTINUE SOLVER`](/user-guide/disturbances/#continue-solver) record is larger than zero.
 
 ```
 $LATENCY OBS_TIME_WINDOW(s) EARLY_STOP(T/F) ;
 ```
 
+- `OBS_TIME_WINDOW`: time window over which the variation of the power is evaluated. Default: 5 s.
+- `EARLY_STOP`: with `T`, the simulation stops when all equipment is latent. Default: `F`.
+
 ### Subnetwork Latency
 
-Apply the latency technique at the subnetwork level: subnetworks whose currents change less than the latency tolerance are not recomputed at each step. Only active when subnetworks exist:
+Apply latency also to the [subnetworks](/user-guide/network/#subnetworks) of the case. A subnetwork that varies by less than the latency tolerance is not solved at every time step:
 
 ```
 $LAT_SUBNETS T/F ;
@@ -216,7 +242,7 @@ Rescale the network admittances with the frequency of the island they belong to:
 $NET_FREQ_UPD T/F ;
 ```
 
-Default: `F`. With `F`, every admittance is computed once at the nominal frequency $f_N$, which is the usual quasi-static phasor assumption. With `T`, each network element is rescaled at every time step with the per-unit center-of-inertia speed of its island,
+Default: `F`. With `F`, every admittance is computed once at the nominal frequency $f_N$. With `T`, each network element is rescaled at every time step with the per-unit center-of-inertia speed of its island,
 
 $$
 \nu = \frac{\omega_{COI}}{\omega_N},
@@ -235,7 +261,7 @@ taken from the previous time step. The rescaling applies under both reference fr
 
 A series admittance $g + jb$ is converted to $R + jX$ with $R = g/(g^2+b^2)$ and $X = -b/(g^2+b^2)$, its reactance is rescaled, and the result is converted back, so the resistance of a branch stays at its nominal value. The origin side of a branch uses the speed of the island of its origin bus, and the extremity side that of its extremity bus. All elements of a branch open at one end use the speed of the island of the closed end. A [non-reciprocal two-port](/user-guide/network/#non-reciprocal-two-ports) (`NRTP`) keeps its nominal admittances, because its record does not give the resistances, reactances and susceptances behind them.
 
-The branch flows reported as observables, shown in the run-time display, and read by discrete controllers, and the reported powers of impedance loads, are computed with the same rescaling. They use the island speed at the end of the time step, while the network solution of that step is computed with the speed known before it, so the two differ slightly while the speed changes. The network Jacobian keeps the nominal admittances; this affects the Newton iterations only, not the converged solution.
+The branch flows reported as observables, shown in the run-time display, and read by discrete controllers, and the reported powers of impedance loads, are computed with the same rescaling. They use the island speed at the end of the time step, and the network solution uses the speed at the previous step, so the two differ slightly while the speed changes.
 
 ## Parallel Computing
 
@@ -244,6 +270,8 @@ The branch flows reported as observables, shown in the run-time display, and rea
 ```
 $NB_THREADS Number ;
 ```
+
+Default: `0`, which uses all the processors of the computer. `1` switches parallel computing off.
 
 The free version is limited in the number of threads; see [License](/getting-started/license/#ramses-solver-license).
 
@@ -255,11 +283,11 @@ $OMP STA/DYN/GUI chunk ;
 
 | Option | Description |
 |--------|-------------|
-| `STA` | Static assignment (better for NUMA architectures) |
-| `DYN` | Dynamic assignment (better for UMA architectures) |
+| `STA` | Static assignment (better for NUMA computers, such as those with several processor sockets) |
+| `DYN` | Dynamic assignment (better for other computers). This is the default |
 | `GUI` | Guided assignment |
 
-`chunk` is the number of consecutive injectors assigned to each thread.
+`chunk` is the number of consecutive injectors assigned to a thread at a time. With `0`, RAMSES chooses it.
 
 ## License
 

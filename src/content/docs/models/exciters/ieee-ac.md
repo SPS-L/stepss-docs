@@ -7,8 +7,10 @@ description: The IEEE Std 421.5-2016 alternator-supplied exciters AC1C to AC11C 
 
 The alternator-supplied rectifier exciters of IEEE Std 421.5-2016.
 
-- The stabilizer and the limiters are entered in the `PSS`, `OEL`, `UEL` and `SCL` slots of the `SYNC_MACH` record (see [Exciter Models](/models/exciters/#stabilizer-and-limiter-slots)). Unless a model says otherwise, the stabilizer output enters the voltage error.
-- In each block diagram the places where these signals can enter are marked (a) to (d) in colour; the `PSS_LOC`, `OEL_LOC`, `UEL_LOC` and `SCL_LOC` parameters choose among them.
+- Enter the stabilizer and the limiters in the `PSS`, `OEL`, `UEL` and `SCL` slots of the `SYNC_MACH` record (see [Exciter Models](/models/exciters/#stabilizer-and-limiter-slots)). Unless a model says otherwise, the stabilizer output enters the voltage error.
+- The block diagrams mark the places where these signals can enter as (a) to (d), in colour. The data `PSS_LOC`, `OEL_LOC`, `UEL_LOC` and `SCL_LOC` choose among them.
+- At a summation point, the limiter output is added to the signal. At a take-over gate, it replaces the signal when it is higher (HV gate, for the UEL) or lower (LV gate, for the OEL).
+- Symbols: VT and IT are the terminal voltage and the stator current of the generator, EFD and IFD its field voltage and current. VE is the exciter voltage behind the commutating reactance, VFE the exciter field current signal, and SE the saturation factor. FEX, FEX1 and FEX2 are the rectifier regulation function of the standard.
 - A lead-lag with a lag time constant below 0.005 s acts as a gain.
 - The sample data of IEEE Std 421.5-2016 are an example of one application, not typical values.
 - Click a diagram to open it at full size.
@@ -24,7 +26,7 @@ The alternator-supplied rectifier exciters of IEEE Std 421.5-2016.
 | [`AC7C`](#ac7c) | Alternator-rectifier excitation system |
 | [`AC8C`](#ac8c) | Alternator-rectifier exciter |
 | [`AC9C`](#ac9c) | Alternator-rectifier excitation system |
-| [`AC10C`](#ac10c) | Alternator-rectifier excitation system, with the current control subsystem of Figure 19 |
+| [`AC10C`](#ac10c) | Alternator-rectifier excitation system, with the current control subsystem |
 | [`AC11C`](#ac11c) | Alternator-rectifier excitation system |
 
 ## AC1C
@@ -32,13 +34,13 @@ The alternator-supplied rectifier exciters of IEEE Std 421.5-2016.
 Type AC1C alternator-rectifier exciter with non-controlled rectifiers and feedback from exciter field current. Source: IEEE Std 421.5-2016, Figure 9.
 
 <a href="/images/models/exc-ac1c-light.svg" title="Open the diagram at full size"><img src="/images/models/exc-ac1c-light.svg"
-     alt="AC1C block diagram, drawn from the RAMSES model source."
+     alt="AC1C block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/exc-ac1c-dark.svg" title="Open the diagram at full size"><img src="/images/models/exc-ac1c-dark.svg"
-     alt="AC1C block diagram, drawn from the RAMSES model source."
+     alt="AC1C block diagram."
      class="light:sl-hidden" /></a>
 
-- Limiter inputs: `OEL_LOC`, `UEL_LOC`, `SCL_LOC` = 1 summation point (a), 2 take-over (b).
+- Limiter inputs `OEL_LOC`, `UEL_LOC`, `SCL_LOC`: 1 = summation point (a), 2 = take-over gate (b).
 - `TF` = 0 removes the rate feedback.
 - The upper limit of VE is (VFEMAX − KD·IFD) / (KE + SE(VE)).
 
@@ -84,24 +86,24 @@ The sample data come from IEEE Std 421.5-2016.
 
 ### AC1A data
 
-AC1C supersedes AC1A. Data written for AC1A are entered as AC1C with the same parameters, the exciter field voltage limits VRMAX and VRMIN of AC1A becoming EFEMAX and EFEMIN, with VEMIN = 0 and VFEMAX = 99.
+AC1C replaces AC1A. To use AC1A data, enter AC1C with the same parameters, VEMIN = 0 and VFEMAX = 99. EFEMAX and EFEMIN are the VRMAX and VRMIN of AC1A.
 
 ### Source
 
-Model description: [download `exc_AC1C.txt`](/downloads/models/exc/exc_AC1C.txt).
+CODEGEN description of the model: [download `exc_AC1C.txt`](/downloads/models/exc/exc_AC1C.txt).
 
 ## AC2C
 
 Type AC2C high initial response alternator-rectifier excitation system with non-controlled rectifiers and feedback from exciter field current. Source: IEEE Std 421.5-2016, Figure 10.
 
 <a href="/images/models/exc-ac2c-light.svg" title="Open the diagram at full size"><img src="/images/models/exc-ac2c-light.svg"
-     alt="AC2C block diagram, drawn from the RAMSES model source."
+     alt="AC2C block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/exc-ac2c-dark.svg" title="Open the diagram at full size"><img src="/images/models/exc-ac2c-dark.svg"
-     alt="AC2C block diagram, drawn from the RAMSES model source."
+     alt="AC2C block diagram."
      class="light:sl-hidden" /></a>
 
-- Limiter inputs: `OEL_LOC`, `UEL_LOC`, `SCL_LOC` = 1 summation point (a), 2 take-over (b).
+- Limiter inputs `OEL_LOC`, `UEL_LOC`, `SCL_LOC`: 1 = summation point (a), 2 = take-over gate (b).
 - `TF` = 0 removes the rate feedback.
 - The upper limit of VE is (VFEMAX − KD·IFD) / (KE + SE(VE)).
 
@@ -149,28 +151,29 @@ The sample data come from IEEE Std 421.5-2016.
 
 ### AC2A data
 
-AC2C supersedes AC2A. Data written for AC2A are entered as AC2C with the same parameters and VEMIN = 0 for a brushless exciter.
+AC2C replaces AC2A. To use AC2A data, enter AC2C with the same parameters and VEMIN = 0 for a brushless exciter.
 
 ### Source
 
-Model description: [download `exc_AC2C.txt`](/downloads/models/exc/exc_AC2C.txt).
+CODEGEN description of the model: [download `exc_AC2C.txt`](/downloads/models/exc/exc_AC2C.txt).
 
 ## AC3C
 
 Type AC3C alternator-rectifier exciter with alternator field current limiter. Source: IEEE Std 421.5-2016, Figure 11.
 
 <a href="/images/models/exc-ac3c-light.svg" title="Open the diagram at full size"><img src="/images/models/exc-ac3c-light.svg"
-     alt="AC3C block diagram, drawn from the RAMSES model source."
+     alt="AC3C block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/exc-ac3c-dark.svg" title="Open the diagram at full size"><img src="/images/models/exc-ac3c-dark.svg"
-     alt="AC3C block diagram, drawn from the RAMSES model source."
+     alt="AC3C block diagram."
      class="light:sl-hidden" /></a>
 
-- Limiter inputs: `OEL_LOC`, `UEL_LOC`, `SCL_LOC` = 1 summation point (a), 2 take-over (b).
-- `TF` = 0 removes the rate feedback and `TDR` = 0 the derivative channel of the PID.
-- VFB = s·VN / (1 + sTF), with VN = KF·EFD up to EFD = EFDN and slope KN above.
+- Limiter inputs `OEL_LOC`, `UEL_LOC`, `SCL_LOC`: 1 = summation point (a), 2 = take-over gate (b).
+- `TF` = 0 removes the rate feedback.
+- `TDR` = 0 removes the derivative channel of the PID.
+- VFB = s·VN / (1 + sTF), with VN = KF·EFD up to EFD = EFDN. Above EFDN, VN rises with slope KN.
 - The upper limit of VE is (VFEMAX − KD·IFD) / (KE + SE(VE)).
-- PID: KPR + KIR/s + s·KDR / (1 + s·TDR), its output held within the limits shown.
+- PID: KPR + KIR/s + s·KDR / (1 + s·TDR), with the output limits shown in the diagram.
 
 ### Record
 
@@ -222,24 +225,24 @@ The sample data come from IEEE Std 421.5-2016.
 
 ### AC3A data
 
-AC3C supersedes AC3A. Data written for AC3A are entered as AC3C with the same parameters and the PID controller removed: KPR = 1, KIR = 0, KDR = 0, TDR = 0.1, VPIDMAX = 99 and VPIDMIN = -99.
+AC3C replaces AC3A. To use AC3A data, enter AC3C with the same parameters and no PID controller: KPR = 1, KIR = 0, KDR = 0, TDR = 0.1, VPIDMAX = 99 and VPIDMIN = -99.
 
 ### Source
 
-Model description: [download `exc_AC3C.txt`](/downloads/models/exc/exc_AC3C.txt).
+CODEGEN description of the model: [download `exc_AC3C.txt`](/downloads/models/exc/exc_AC3C.txt).
 
 ## AC4C
 
 Type AC4C alternator-supplied controlled rectifier exciter. Source: IEEE Std 421.5-2016, Figure 12.
 
 <a href="/images/models/exc-ac4c-light.svg" title="Open the diagram at full size"><img src="/images/models/exc-ac4c-light.svg"
-     alt="AC4C block diagram, drawn from the RAMSES model source."
+     alt="AC4C block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/exc-ac4c-dark.svg" title="Open the diagram at full size"><img src="/images/models/exc-ac4c-dark.svg"
-     alt="AC4C block diagram, drawn from the RAMSES model source."
+     alt="AC4C block diagram."
      class="light:sl-hidden" /></a>
 
-- Limiter inputs: `OEL_LOC`, `UEL_LOC`, `SCL_LOC` = 1 summation point (a), 2 take-over (b).
+- Limiter inputs `OEL_LOC`, `UEL_LOC`, `SCL_LOC`: 1 = summation point (a), 2 = take-over gate (b).
 
 ### Record
 
@@ -272,26 +275,26 @@ The sample data come from IEEE Std 421.5-2016.
 
 ### AC4A data
 
-AC4C supersedes AC4A. Data written for AC4A are entered as AC4C with exactly the same parameters.
+AC4C replaces AC4A. To use AC4A data, enter AC4C with the same parameters.
 
 ### Source
 
-Model description: [download `exc_AC4C.txt`](/downloads/models/exc/exc_AC4C.txt).
+CODEGEN description of the model: [download `exc_AC4C.txt`](/downloads/models/exc/exc_AC4C.txt).
 
 ## AC5C
 
 Type AC5C simplified rotating rectifier excitation system. Source: IEEE Std 421.5-2016, Figure 13.
 
 <a href="/images/models/exc-ac5c-light.svg" title="Open the diagram at full size"><img src="/images/models/exc-ac5c-light.svg"
-     alt="AC5C block diagram, drawn from the RAMSES model source."
+     alt="AC5C block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/exc-ac5c-dark.svg" title="Open the diagram at full size"><img src="/images/models/exc-ac5c-dark.svg"
-     alt="AC5C block diagram, drawn from the RAMSES model source."
+     alt="AC5C block diagram."
      class="light:sl-hidden" /></a>
 
-- Limiter inputs: `OEL_LOC`, `UEL_LOC`, `SCL_LOC` = 1 summation point (a), 2 take-over (b).
+- Limiter inputs `OEL_LOC`, `UEL_LOC`, `SCL_LOC`: 1 = summation point (a), 2 = take-over gate (b).
 - `TF1` = 0 removes the rate feedback.
-- `KC` = `KD` = 0, with the loaded saturation data, reproduces the AC5A response.
+- With `KC` = `KD` = 0, enter the saturation factors `SEVE1` and `SEVE2` of the loaded exciter.
 - The upper limit of VE is (VFEMAX − KD·IFD) / (KE + SE(VE)).
 
 ### Record
@@ -334,25 +337,25 @@ The sample data come from IEEE Std 421.5-2016.
 
 ### AC5A data
 
-AC5C supersedes AC5A. Data written for AC5A are entered as AC5C with the same parameters with KC = 0, KD = 0, VEMIN = 0 and VFEMAX = 99.
+AC5C replaces AC5A. To use AC5A data, enter AC5C with the same parameters, KC = 0, KD = 0, VEMIN = 0 and VFEMAX = 99.
 
 ### Source
 
-Model description: [download `exc_AC5C.txt`](/downloads/models/exc/exc_AC5C.txt).
+CODEGEN description of the model: [download `exc_AC5C.txt`](/downloads/models/exc/exc_AC5C.txt).
 
 ## AC6C
 
 Type AC6C alternator-rectifier excitation system with non-controlled rectifier and system supplied electronic voltage regulator. Source: IEEE Std 421.5-2016, Figure 14.
 
 <a href="/images/models/exc-ac6c-light.svg" title="Open the diagram at full size"><img src="/images/models/exc-ac6c-light.svg"
-     alt="AC6C block diagram, drawn from the RAMSES model source."
+     alt="AC6C block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/exc-ac6c-dark.svg" title="Open the diagram at full size"><img src="/images/models/exc-ac6c-dark.svg"
-     alt="AC6C block diagram, drawn from the RAMSES model source."
+     alt="AC6C block diagram."
      class="light:sl-hidden" /></a>
 
-- Limiter inputs: `OEL_LOC`, `UEL_LOC`, `SCL_LOC` = 1 summation point (a), 2 take-over (b).
-- The exciter field voltage limits scale with the terminal voltage: VT·`EFEMAX`, VT·`EFEMIN`.
+- Limiter inputs `OEL_LOC`, `UEL_LOC`, `SCL_LOC`: 1 = summation point (a), 2 = take-over gate (b).
+- The exciter field voltage limits are proportional to the terminal voltage: VT·`EFEMAX` and VT·`EFEMIN`.
 - VH = KH·(VFE − VFELIM)·(1 + sTJ) / (1 + sTH), limited to \[0, VHMAX\].
 - The upper limit of VE is (VFEMAX − KD·IFD) / (KE + SE(VE)).
 
@@ -402,31 +405,32 @@ The sample data come from IEEE Std 421.5-2016.
 
 ### AC6A data
 
-AC6C supersedes AC6A. Data written for AC6A are entered as AC6C with exactly the same parameters.
+AC6C replaces AC6A. To use AC6A data, enter AC6C with the same parameters.
 
 ### Source
 
-Model description: [download `exc_AC6C.txt`](/downloads/models/exc/exc_AC6C.txt).
+CODEGEN description of the model: [download `exc_AC6C.txt`](/downloads/models/exc/exc_AC6C.txt).
 
 ## AC7C
 
 Type AC7C alternator-rectifier excitation system. Source: IEEE Std 421.5-2016, Figure 15.
 
 <a href="/images/models/exc-ac7c-light.svg" title="Open the diagram at full size"><img src="/images/models/exc-ac7c-light.svg"
-     alt="AC7C block diagram, drawn from the RAMSES model source."
+     alt="AC7C block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/exc-ac7c-dark.svg" title="Open the diagram at full size"><img src="/images/models/exc-ac7c-dark.svg"
-     alt="AC7C block diagram, drawn from the RAMSES model source."
+     alt="AC7C block diagram."
      class="light:sl-hidden" /></a>
 
-- Stabilizer input: `PSS_LOC` = 1 voltage error (a), 2 after the take-over UEL (b).
-- Limiter inputs: `OEL_LOC`, `UEL_LOC`, `SCL_LOC` = 1 summation point (a), 2 take-over at the voltage error (b), 3 take-over at the voltage regulator output (c); `OEL_LOC` = 4 take-over at the output of the field current regulator (d).
-- `SW2` = 1: the field current regulator is supplied from VB; `SW2` = 2: from the exciter output, `KR`·EFD.
-- `TDR` = 0 removes the derivative channel of the PID and `TF` = 0 the rate feedback.
-- VB = min(VE1·FEX1(KC1·VFE/VE1), VBMAX), the power source after its rectifier regulation.
-- VE1 = \|KP·VT + j(KI + KP·XL)·IT\| with SW1 = 1 (KP of angle THETAP), VE1 = KP with SW1 = 2.
+- Stabilizer input `PSS_LOC`: 1 = voltage error (a), 2 = after the take-over gate of the UEL (b).
+- Limiter inputs `OEL_LOC`, `UEL_LOC`, `SCL_LOC`: 1 = summation point (a), 2 = take-over gate at the voltage error (b), 3 = take-over gate at the voltage regulator output (c). `OEL_LOC` = 4 is the take-over gate at the output of the field current regulator (d).
+- `SW2` = 1 supplies the field current regulator from VB, `SW2` = 2 from the exciter output, `KR`·EFD.
+- `TDR` = 0 removes the derivative channel of the PID.
+- `TF` = 0 removes the rate feedback.
+- VB = min(VE1·FEX1(KC1·VFE/VE1), VBMAX) is the source voltage after the rectifier.
+- The source voltage is VE1 = \|KP·VT + j(KI + KP·XL)·IT\| with SW1 = 1, where KP has the angle THETAP. With SW1 = 2 it is constant, VE1 = KP.
 - The upper limit of VE is (VFEMAX − KD·IFD) / (KE + SE(VE)).
-- PID: KPR + KIR/s + s·KDR / (1 + s·TDR), its output held within the limits shown.
+- PID: KPR + KIR/s + s·KDR / (1 + s·TDR), with the output limits shown in the diagram.
 
 ### Record
 
@@ -489,26 +493,26 @@ The sample sets come from IEEE Std 421.5-2016.
 
 ### Source
 
-Model description: [download `exc_AC7C.txt`](/downloads/models/exc/exc_AC7C.txt).
+CODEGEN description of the model: [download `exc_AC7C.txt`](/downloads/models/exc/exc_AC7C.txt).
 
 ## AC8C
 
 Type AC8C alternator-rectifier exciter. Source: IEEE Std 421.5-2016, Figure 16.
 
 <a href="/images/models/exc-ac8c-light.svg" title="Open the diagram at full size"><img src="/images/models/exc-ac8c-light.svg"
-     alt="AC8C block diagram, drawn from the RAMSES model source."
+     alt="AC8C block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/exc-ac8c-dark.svg" title="Open the diagram at full size"><img src="/images/models/exc-ac8c-dark.svg"
-     alt="AC8C block diagram, drawn from the RAMSES model source."
+     alt="AC8C block diagram."
      class="light:sl-hidden" /></a>
 
-- Stabilizer input: `PSS_LOC` = 1 voltage error (a), 2 after the take-over UEL (b).
-- Limiter inputs: `OEL_LOC`, `UEL_LOC`, `SCL_LOC` = 1 summation point (a), 2 take-over at the voltage error (b), 3 take-over at the voltage regulator output (c).
+- Stabilizer input `PSS_LOC`: 1 = voltage error (a), 2 = after the take-over gate of the UEL (b).
+- Limiter inputs `OEL_LOC`, `UEL_LOC`, `SCL_LOC`: 1 = summation point (a), 2 = take-over gate at the voltage error (b), 3 = take-over gate at the voltage regulator output (c).
 - `TDR` = 0 removes the derivative channel of the PID.
-- VB = min(VE1·FEX1(KC1·VFE/VE1), VBMAX), the power source after its rectifier regulation.
-- VE1 = \|KP·VT + j(KI + KP·XL)·IT\| with SW1 = 1 (KP of angle THETAP), VE1 = KP with SW1 = 2.
+- VB = min(VE1·FEX1(KC1·VFE/VE1), VBMAX) is the source voltage after the rectifier.
+- The source voltage is VE1 = \|KP·VT + j(KI + KP·XL)·IT\| with SW1 = 1, where KP has the angle THETAP. With SW1 = 2 it is constant, VE1 = KP.
 - The upper limit of VE is (VFEMAX − KD·IFD) / (KE + SE(VE)).
-- PID: KPR + KIR/s + s·KDR / (1 + s·TDR), its output held within the limits shown.
+- PID: KPR + KIR/s + s·KDR / (1 + s·TDR), with the output limits shown in the diagram.
 
 ### Record
 
@@ -561,32 +565,32 @@ The sample data come from IEEE Std 421.5-2016.
 
 ### AC8B data
 
-AC8C supersedes AC8B. Data written for AC8B are entered as AC8C with the same parameters, the power source in position B (SW1 = 2) with KP = 1, THETAP = KI = XL = KC1 = 0 and VBMAX = 99. The PID controller of AC8C has non-windup limits where AC8B clamped its output, so the two agree while the PID limits are not reached.
+AC8C replaces AC8B. To use AC8B data, enter AC8C with the same parameters, a constant power source (SW1 = 2), KP = 1, THETAP = KI = XL = KC1 = 0 and VBMAX = 99. The two models give the same results as long as the PID output does not reach its limits.
 
 ### Source
 
-Model description: [download `exc_AC8C.txt`](/downloads/models/exc/exc_AC8C.txt).
+CODEGEN description of the model: [download `exc_AC8C.txt`](/downloads/models/exc/exc_AC8C.txt).
 
 ## AC9C
 
 Type AC9C alternator-rectifier excitation system. Source: IEEE Std 421.5-2016, Figure 17.
 
 <a href="/images/models/exc-ac9c-light.svg" title="Open the diagram at full size"><img src="/images/models/exc-ac9c-light.svg"
-     alt="AC9C block diagram, drawn from the RAMSES model source."
+     alt="AC9C block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/exc-ac9c-dark.svg" title="Open the diagram at full size"><img src="/images/models/exc-ac9c-dark.svg"
-     alt="AC9C block diagram, drawn from the RAMSES model source."
+     alt="AC9C block diagram."
      class="light:sl-hidden" /></a>
 
-- Limiter inputs: `OEL_LOC`, `UEL_LOC`, `SCL_LOC` = 1 summation point (a), 2 take-over at the input of the field current regulator (b).
+- Limiter inputs `OEL_LOC`, `UEL_LOC`, `SCL_LOC`: 1 = summation point (a), 2 = take-over gate at the input of the field current regulator (b).
 - `KI2` = `KC2` = 0 and `VB2MAX` = 0 remove the compound source VB2.
-- Power stage: `SCT` ≠ 0 is a thyristor bridge. `SCT` = 0 is a chopper, whose output is VCT while VAVR is at or above `VLIM1`, zero between `VLIM2` and `VLIM1`, and −VFW below `VLIM2`, VFW = `KFW`·VFE within [`VFWMIN`, `VFWMAX`].
+- Power stage: any `SCT` other than 0 is a thyristor bridge, with output VCT. `SCT` = 0 is a chopper. Its output is VCT while the field current regulator output VAVR is at or above `VLIM1`, zero between `VLIM2` and `VLIM1`, and −VFW below `VLIM2`. VFW is `KFW`·VFE, limited to [`VFWMIN`, `VFWMAX`].
 - `TDR` = 0 removes the derivative channel of the PID.
-- VB1 = min(VE1·FEX1(KC1·VFE/VE1), VB1MAX), VE1 = \|KP·VT + j(KI + KP·XL)·IT\| with SW1 = 1 (KP of angle THETAP), VE1 = KP with SW1 = 2.
-- VB2 = min(VI·FEX2(KC2·VFE/VI), VB2MAX), VI = \|KI2·IT\| not below 0.001.
-- VF = KF·VFE / (1 + sTF), the exciter field current feedback.
+- VB1 = min(VE1·FEX1(KC1·VFE/VE1), VB1MAX). The source voltage is VE1 = \|KP·VT + j(KI + KP·XL)·IT\| with SW1 = 1, where KP has the angle THETAP. With SW1 = 2 it is constant, VE1 = KP.
+- VB2 = min(VI·FEX2(KC2·VFE/VI), VB2MAX), where VI = \|KI2·IT\| and is at least 0.001.
+- VF = KF·VFE / (1 + sTF) is the exciter field current feedback.
 - The upper limit of VE is (VFEMAX − KD·IFD) / (KE + SE(VE)).
-- PID: KPR + KIR/s + s·KDR / (1 + s·TDR), its output held within the limits shown.
+- PID: KPR + KIR/s + s·KDR / (1 + s·TDR), with the output limits shown in the diagram.
 
 ### Record
 
@@ -657,27 +661,27 @@ The sample sets come from IEEE Std 421.5-2016.
 
 ### Source
 
-Model description: [download `exc_AC9C.txt`](/downloads/models/exc/exc_AC9C.txt).
+CODEGEN description of the model: [download `exc_AC9C.txt`](/downloads/models/exc/exc_AC9C.txt).
 
 ## AC10C
 
-Type AC10C alternator-rectifier excitation system, with the current control subsystem of Figure 19. Source: IEEE Std 421.5-2016, Figure 18.
+Type AC10C alternator-rectifier excitation system, with the current control subsystem. Source: IEEE Std 421.5-2016, Figure 18.
 
 <a href="/images/models/exc-ac10c-light.svg" title="Open the diagram at full size"><img src="/images/models/exc-ac10c-light.svg"
-     alt="AC10C block diagram, drawn from the RAMSES model source."
+     alt="AC10C block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/exc-ac10c-dark.svg" title="Open the diagram at full size"><img src="/images/models/exc-ac10c-dark.svg"
-     alt="AC10C block diagram, drawn from the RAMSES model source."
+     alt="AC10C block diagram."
      class="light:sl-hidden" /></a>
 
-- Stabilizer input: `PSS_LOC` = 1 voltage error (a), 2 voltage error or stabilizer path (b), 3 stabilizer path at the AVR output (c).
-- Limiter inputs: `OEL_LOC`, `UEL_LOC`, `SCL_LOC` = 1 summation point (a), 2 take-over at the voltage error (b), 3 take-over at the voltage regulator output (c).
-- Limiter paths: while the UEL acts at (b) its own path replaces the AVR path, and likewise for the OEL. With `PSS_LOC` = 2 the stabilizer enters the voltage error while no limiter acts, and the stabilizer path (c) while one does.
-- The second lead-lag of each path is limited to ±(`VRMAX` − `VRMIN`)·`TB1`/(`KR`·`TC1`), with the UEL and OEL time constants in their paths and `VRSMAX` − `VRSMIN` in the stabilizer path. `TC1`, `TUC1` and `TOC1` must not be zero.
+- Stabilizer input `PSS_LOC`: 1 = voltage error (a), 2 = location (b), 3 = stabilizer path at the AVR output (c). With 2, the stabilizer enters the voltage error while no limiter acts, and the stabilizer path while one does.
+- Limiter inputs `OEL_LOC`, `UEL_LOC`, `SCL_LOC`: 1 = summation point (a), 2 = take-over gate at the voltage error (b), 3 = take-over gate at the voltage regulator output (c).
+- Limiter paths: while the UEL acts at (b), the UEL path replaces that of the AVR. While the OEL acts at (b), the OEL path does.
+- The second lead-lag of the AVR path is limited to ±(`VRMAX` − `VRMIN`)·`TB1`/(`KR`·`TC1`). The UEL path uses `TUB1` and `TUC1` in this formula, the OEL path `TOB1` and `TOC1`, and the stabilizer path `VRSMAX` − `VRSMIN`. `TC1`, `TUC1` and `TOC1` must not be zero.
 - `KI2` = `KC2` = 0 and `VB2MAX` = 0 remove the compound source VB2.
-- Current control subsystem: `SWEXC` = 1 feeds back EFD, 2 feeds back VFE. `KCR` = 0 removes the exciter field current regulator and `KLIM` = 0 the field current limiter; with both at zero the subsystem passes its input within [`VRMIN`, `VRMAX`].
-- VB1 = min(VE1·FEX1(KC1·VFE/VE1), VB1MAX), VE1 = \|KP·VT + j(KI + KP·XL)·IT\| with SW1 = 1 (KP of angle THETAP), VE1 = KP with SW1 = 2.
-- VB2 = min(VI·FEX2(KC2·VFE/VI), VB2MAX), VI = \|KI2·IT\| not below 0.001.
+- Current control subsystem: `SWEXC` = 1 feeds back EFD, 2 feeds back VFE. `KCR` = 0 removes the exciter field current regulator and `KLIM` = 0 the field current limiter. With both at zero, the subsystem only limits its input to [`VRMIN`, `VRMAX`].
+- VB1 = min(VE1·FEX1(KC1·VFE/VE1), VB1MAX). The source voltage is VE1 = \|KP·VT + j(KI + KP·XL)·IT\| with SW1 = 1, where KP has the angle THETAP. With SW1 = 2 it is constant, VE1 = KP.
+- VB2 = min(VI·FEX2(KC2·VFE/VI), VB2MAX), where VI = \|KI2·IT\| and is at least 0.001.
 - The upper limit of VE is (VFEMAX − KD·IFD) / (KE + SE(VE)).
 
 ### Record
@@ -751,27 +755,29 @@ The sample data come from IEEE Std 421.5-2016.
 
 ### Source
 
-Model description: [download `exc_AC10C.txt`](/downloads/models/exc/exc_AC10C.txt).
+CODEGEN description of the model: [download `exc_AC10C.txt`](/downloads/models/exc/exc_AC10C.txt).
 
 ## AC11C
 
 Type AC11C alternator-rectifier excitation system. Source: IEEE Std 421.5-2016, Figure 20.
 
 <a href="/images/models/exc-ac11c-light.svg" title="Open the diagram at full size"><img src="/images/models/exc-ac11c-light.svg"
-     alt="AC11C block diagram, drawn from the RAMSES model source."
+     alt="AC11C block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/exc-ac11c-dark.svg" title="Open the diagram at full size"><img src="/images/models/exc-ac11c-dark.svg"
-     alt="AC11C block diagram, drawn from the RAMSES model source."
+     alt="AC11C block diagram."
      class="light:sl-hidden" /></a>
 
-- Stabilizer input: `PSS_LOC` = 1 voltage error (a), 2 voltage error or stabilizer regulator (b), 3 stabilizer regulator at the AVR output (c).
-- Limiter inputs: `OEL_LOC`, `UEL_LOC`, `SCL_LOC` = 1 summation point (a), 2 take-over at the voltage error (b), 3 take-over at the voltage regulator output (c).
-- Limiter paths: while the UEL acts at (b) its own regulator replaces the AVR regulator, and likewise for the OEL. With `PSS_LOC` = 2 the stabilizer enters the voltage error while no limiter acts, and the stabilizer regulator (c) while one does.
+- Stabilizer input `PSS_LOC`: 1 = voltage error (a), 2 = location (b), 3 = stabilizer regulator at the AVR output (c). With 2, the stabilizer enters the voltage error while no limiter acts, and the stabilizer regulator while one does.
+- Limiter inputs `OEL_LOC`, `UEL_LOC`, `SCL_LOC`: 1 = summation point (a), 2 = take-over gate at the voltage error (b), 3 = take-over gate at the voltage regulator output (c).
+- Limiter paths: while the UEL acts at (b), the UEL regulator replaces that of the AVR. While the OEL acts at (b), the OEL regulator does.
 - `VBOOST` = 0 removes the additive source VB2 and `VBOOST` = 2 keeps it on.
-- VB1 = min(VE1·FEX1(KC1·VFE/VE1), VB1MAX), VE1 = \|KP·VT + j(KI + KP·XL)·IT\| with SW1 = 1 (KP of angle THETAP), VE1 = KP with SW1 = 2.
-- VB2 = min(VI·FEX2(KC2·VFE/VI), VB2MAX), VI = \|KI2·IT\| + KBOOST not below 0.001, while VT is below VBOOST.
+- VB1 = min(VE1·FEX1(KC1·VFE/VE1), VB1MAX). The source voltage is VE1 = \|KP·VT + j(KI + KP·XL)·IT\| with SW1 = 1, where KP has the angle THETAP. With SW1 = 2 it is constant, VE1 = KP.
+- VB2 = min(VI·FEX2(KC2·VFE/VI), VB2MAX), where VI = \|KI2·IT\| + KBOOST and is at least 0.001. VB2 is applied only while VT is below VBOOST.
 - The upper limit of VE is (VFEMAX − KD·IFD) / (KE + SE(VE)).
-- PID: (KPA + KPA / (s·TIA))·(1 + s·KB·TB / (KB + s·TB)), likewise with KPU and TIU for the UEL regulator; PI: KPO + KPO / (s·TIO). Each output is held within VRMIN, VRMAX (VRSMIN, VRSMAX on the stabilizer path).
+- PID: (KPA + KPA / (s·TIA))·(1 + s·KB·TB / (KB + s·TB)). The UEL regulator is the same with KPU and TIU.
+- PI of the OEL regulator: KPO + KPO / (s·TIO).
+- Each regulator output is limited to \[VRMIN, VRMAX\], and to \[VRSMIN, VRSMAX\] on the stabilizer path.
 
 ### Record
 
@@ -834,4 +840,4 @@ The sample data come from IEEE Std 421.5-2016.
 
 ### Source
 
-Model description: [download `exc_AC11C.txt`](/downloads/models/exc/exc_AC11C.txt).
+CODEGEN description of the model: [download `exc_AC11C.txt`](/downloads/models/exc/exc_AC11C.txt).

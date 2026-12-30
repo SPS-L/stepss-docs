@@ -81,26 +81,26 @@ To connect a line through a single end, see [Branches Open at One End](#branches
 :::
 
 :::note
-All lines are memorized, even those out of service. An out-of-service line has zero power flow but can be put into service during dynamic simulation.
+A line that is out of service in the data can be put into service during a dynamic simulation.
 :::
 
 ### DC Lines and Cables
 
-A LINE record whose two buses are both [DC buses](#dc-buses) is a DC line or cable. It uses the same record, but only the resistance enters the model: in DC steady state the series reactance and the shunt capacitance carry no current, so the branch is the pure conductance
+A LINE record whose two buses are both [DC buses](#dc-buses) is a DC line or cable. It uses the same record, but only the resistance enters the model: in DC steady state the series reactance and the shunt capacitance carry no current, so the branch is a conductance
 
 $$
 G = \frac{1}{R}, \qquad R \text{ in per unit on } Z_B = \frac{2\,V_{NOM}^2}{S_B}.
 $$
 
-`X` and `WC2` are ignored, and RAMSES writes one line per DC line that sets either, `X and WC2 ignored in the DC network`, to the log. A resistance below the minimum series impedance is raised to it and logged as `resistance changed to`.
+`X` and `WC2` are ignored, and RAMSES writes `X and WC2 ignored in the DC network` to the log for each DC line where one of them is not zero. A resistance below the minimum series impedance is raised to it and logged as `resistance changed to`.
 
 A LINE joining an AC bus to a DC bus is refused with the message `links an AC with a DC bus`.
 
-The power flow builds DC lines the same way, on the same base, and writes one warning per DC line that sets `X` or `WC2`. It requires `R` greater than zero (at least $10^{-9}$ pu) and does not apply the minimum series impedance of AC lines. A TRANSFO, TRFO or SWITCH between two DC buses is an error in the power flow, and so is any branch with one AC end and one DC end.
+The power flow uses the same model and also ignores `X` and `WC2`, with a warning. It requires `R` greater than zero (at least $10^{-9}$ pu) and does not apply the minimum series impedance of AC lines. A TRANSFO, TRFO or SWITCH between two DC buses is an error in the power flow, and so is any branch with one AC end and one DC end.
 
 ## Switches
 
-A switch is a connection **without impedance** between two buses, treated internally as a very short line with $R = 0$, $\omega C/2 = 0$, and $X$ set to a very small value. Thus it has no active power losses and negligible reactive power losses.
+A switch is a connection **without impedance** between two buses. It is modelled as a very short line with $R = 0$, $\omega C/2 = 0$, and $X$ set to a very small value. Thus it has no active power losses and negligible reactive power losses.
 
 ### Data Format
 
@@ -119,7 +119,7 @@ Switch orientation is arbitrary: BUS1 and BUS2 may be swapped. Only one SWITCH r
 
 Switches must not connect two buses with different nominal voltages.
 
-All switches are memorized, even those which are open. An open switch has zero power flow but can be put into service during dynamic simulation.
+A switch that is open in the data can be closed during a dynamic simulation.
 
 ## Transformers
 
@@ -194,7 +194,7 @@ The orientation is **not arbitrary**: FROMBUS and TOBUS cannot be swapped.
 :::
 
 :::note
-All transformers are memorized, even those out of service. An out-of-service transformer has zero power flow but can be put into service during dynamic simulation.
+A transformer that is out of service in the data can be put into service during a dynamic simulation.
 :::
 
 :::note
@@ -207,7 +207,7 @@ To connect a transformer through a single end, see [Branches Open at One End](#b
 TRFO NAME FROMBUS TOBUS CONBUS R X B N SNOM NFIRST NLAST NBPOS TOLV VDES BR ;
 ```
 
-This simplified model has $B_2 = 0$ and $\phi = 0$, and **combines the transformer model with load tap changer (LTC) data for the power flow** in a single record. The LTC fields (`CONBUS`, `NFIRST`, `NLAST`, `NBPOS`, `TOLV`, `VDES`) carry the information needed to adjust the transformer ratio during power flow computation. These fields are not used by RAMSES during dynamic simulation. It cannot be used for phase-shifting transformers.
+This simplified model has $B_2 = 0$ and $\phi = 0$, and **combines the transformer model with load tap changer (LTC) data for the power flow** in a single record. The LTC fields (`CONBUS`, `NFIRST`, `NLAST`, `NBPOS`, `TOLV`, `VDES`) carry the information needed to adjust the transformer ratio during power flow computation. These fields are not used by RAMSES during dynamic simulation. The TRFO record cannot be used for phase-shifting transformers.
 
 To control the transformer ratio during dynamic simulation, associate a [DCTL LTC](/models/discrete-controllers/tap-changers/#ltc-load-tap-changer-standard) controller with the transformer.
 
@@ -271,10 +271,8 @@ NRTP NAME FROMBUS TOBUS GIJ BIJ GJI BJI GSI BSI GSJ BSJ BR ;
 
 The orientation is **not arbitrary**: FROMBUS and TOBUS cannot be swapped. Only one NRTP record per two-port is allowed.
 
-A non-reciprocal two-port is treated as a piece of equipment; hence, the presence of the BR field.
-
 :::note
-Parameters are in per unit on nominal bus voltages and system base power (default 100 MVA, changeable via `$SBASE`).
+Parameters are in per unit on nominal bus voltages and system base power (default 100 MVA). The base power is set with `$SBASE` for the power flow and with `$S_BASE` for RAMSES. Give both the same value.
 :::
 
 :::note
@@ -282,7 +280,7 @@ A non-reciprocal two-port **can** connect buses with different nominal voltages 
 :::
 
 :::note
-All non-reciprocal two-ports are memorized, even those out of service. An out-of-service two-port has zero power flow but can be put into service during dynamic simulation.
+A two-port that is out of service in the data can be put into service during a dynamic simulation.
 :::
 
 ## Branches Open at One End
@@ -348,11 +346,41 @@ SHUNT NAME BUS_NAME QNOM BR ;
 
 Only one SHUNT record per named shunt is allowed. **Multiple shunts at the same bus** are allowed, each with its own name; in this case, the susceptances are added (taking signs into account).
 
-All shunts are memorized, even those which are disconnected. A disconnected shunt has zero power flow but can be put into service during dynamic simulation.
+A shunt that is out of service in the data can be put into service during a dynamic simulation.
 
 :::caution
 The SHUNT record is used by RAMSES. For the power flow, shunt data is specified in the extended BUS record (see [Power Flow](/user-guide/power-flow/)).
 :::
+
+## Subnetworks
+
+A part of the network, such as a distribution grid, can be defined as a subnetwork with its own base power:
+
+```
+SUBNET NAME SBASE BUS1 BUS2 ... ;
+```
+
+| Field | Description | Unit |
+|-------|-------------|------|
+| `NAME` | Subnetwork name, used only once | |
+| `SBASE` | Base power of the subnetwork (greater than zero) | MVA |
+| `BUS1`, `BUS2`, ... | Buses of the subnetwork | |
+
+For example, a distribution grid with three buses and a base power of 50 MVA:
+
+```
+SUBNET GRID1 50. D1 D2 D3 ;
+```
+
+Buses that are in no SUBNET record form the main network, which uses the system base power.
+
+- A bus belongs to one subnetwork at most.
+- Each subnetwork is connected to the main network by one to five branches. Two subnetworks cannot be connected directly.
+- A case has at most 500 subnetworks.
+
+When a subnetwork is connected to the main network at several buses, RAMSES adds internal links between these buses. They appear in the results with names such as `DA_ 1- 2`, and their flows are always zero.
+
+Subnetworks are used by RAMSES only. To reduce the simulation time, see [Subnetwork Latency](/user-guide/solver-settings/#subnetwork-latency).
 
 ## Next Steps
 

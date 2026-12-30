@@ -1,19 +1,19 @@
 ---
 title: "Synchronous Machine Parameter Conversion (XT ↔ RL)"
-description: How STEPSS/RAMSES converts characteristic reactances and open-circuit time constants (XT format) into Park inductances and resistances (RL format), with the exact algorithm, known traps, and a reference Python implementation.
+description: How RAMSES converts characteristic reactances and open-circuit time constants (XT format) into Park inductances and resistances (RL format), with a Python script and worked examples.
 ---
 
 A `SYNC_MACH` record can be entered using one of two equivalent parameter formats, selected by the `TYPE_MOD` keyword:
 
 - **`RL`**: the Park-model inductances and resistances are supplied directly.
-- **`XT`**: characteristic reactances and open-circuit time constants are supplied; STEPSS/RAMSES converts them internally.
+- **`XT`**: characteristic reactances and open-circuit time constants are supplied, and RAMSES converts them.
 
-Both formats describe the same machine. `XT` is convenient when data comes from manufacturer datasheets or Kundur-style standard parameters. This page documents exactly how that conversion is done, so it can be reproduced by hand or cross-checked against external simulators (e.g. Typhoon HIL EMT).
+Both formats describe the same machine. This page gives the conversion from `XT` to `RL`, for example to enter the same machine in another simulator.
 
 :::caution[Common pitfalls]
-Two details that break hand calculations against STEPSS:
-1. Open-circuit time constants are normalised to **radians** by $t_b = 1/(2\pi f_{nom})$ before use in the resistance formulas.
-2. The field circuit base is tied to `IBRATIO` via $p_{uf} = R_f / \text{IBRATIO}$; a wrong assumption here corrupts $M_d$, $L_{\ell f}$, and $R_f$ after per-unit → Henry conversion.
+When you do the conversion by hand:
+1. Divide the open-circuit time constants by $t_b = 1/(2\pi f_{nom})$ before using them in the resistance formulas.
+2. Use the same `IBRATIO` as in the `SYNC_MACH` record when you convert the field circuit to physical units.
 :::
 
 ---
@@ -33,7 +33,7 @@ A rotor circuit the machine does not have is skipped with `*` in **both** its re
 
 ## Conversion Algorithm (XT → RL)
 
-All parameters are in per unit; time constants are entered in seconds and normalised internally.
+The reactances, inductances and resistances are in per unit. The time constants of the record are in seconds.
 
 **Time base**
 
@@ -83,7 +83,7 @@ $$
 L_{ff} = \frac{(M_d^u)^2}{X_d - X'_d}, \qquad L_{\ell f} = L_{ff} - M_d^u, \qquad R_f = \frac{L_{ff}}{T'_{d0}}
 $$
 
-**q axis** is fully symmetric to the d axis. Two circuits (XPQ/TPQ0 and XSQ/TSQ0) use the same quadratic with $X_q, L_\ell, T'_{q0}, T''_{q0}, X'_q, X''_q$. Single-circuit fallbacks:
+The **q axis** is treated in the same way as the d axis. Two circuits (XPQ/TPQ0 and XSQ/TSQ0) use the same quadratic with $X_q, L_\ell, T'_{q0}, T''_{q0}, X'_q, X''_q$. With a single circuit:
 
 - Transient only (XPQ/TPQ0): $L_{\ell q1} = M_q^u{}^2/(X_q - X'_q) - M_q^u$, $R_{q1} = (M_q^u{}^2/(X_q - X'_q))/T'_{q0}$
 - Subtransient only (XSQ/TSQ0): same with $X''_q, T''_{q0}$, result assigned to $L_{\ell q2}, R_{q2}$
@@ -94,22 +94,17 @@ $$
 p_{uf} = R_f \,/\, \text{IBRATIO}
 $$
 
-The field current is then reconstructed internally as $i_f = (\psi_f - \psi_{ad}) \cdot (R_f/p_{uf}) / L_{\ell f}$.
+This is the factor $K_f$ that multiplies the field voltage in the [Park equations](/models/synchronous-machine/#park-equations).
 
 :::note[Sanity check]
-If any of $R_f, R_{d1}, L_{\ell f}, L_{\ell d1}$ (or q-axis equivalents) turns out negative, the supplied reactances/time constants are physically inconsistent. STEPSS emits an "unrealistic Park inductances or resistances" warning.
+If any of $R_f, R_{d1}, L_{\ell f}, L_{\ell d1}$ (or q-axis equivalents) turns out negative, the supplied reactances/time constants are physically inconsistent. RAMSES gives an "unrealistic Park inductances or resistances" warning.
 :::
 
 ---
 
 ## Reference Python Implementation
 
-A standalone Python port of the `XT` branch is available at
-[`Sync_mach_Octave`](https://github.com/SPS-L/Sync_mach_Octave) (Octave) and
-as `ramses_xt_to_park.py` (attached below). It reproduces the algorithm above
-including the $t_b$ normalisation, the quadratic solve, the symmetric q axis,
-and `puf = RF/IBRATIO`. Pass `None` for any rotor circuit the machine does not
-have.
+The script [`ramses_xt_to_park.py`](/ramses_xt_to_park.py) does this conversion. An [Octave version](https://github.com/SPS-L/Sync_mach_Octave) is also available. Pass `None` for any rotor circuit the machine does not have.
 
 ```python
 from ramses_xt_to_park import ramses_xt_to_park
@@ -146,11 +141,10 @@ Inputs (both cases, 50 Hz, IBRATIO = 1): $L_\ell = 0.15$, $R_a = 0.003$, $X_d = 
 
 ## Comparing with an EMT Simulator
 
-When cross-checking STEPSS (RMS/phasor) against an EMT tool such as Typhoon HIL:
+When you compare RAMSES with an EMT tool such as Typhoon HIL:
 
-1. **Per unit vs physical units.** STEPSS stays entirely in per unit. Converting to Henry/Ohm for the EMT tool requires a consistent per-unit base on the rotor side; use the same `IBRATIO` assumption on both sides.
-2. **Radians vs seconds.** The $t_b$ normalisation is internal to STEPSS. Your hand calculation must divide every time constant by $t_b = 1/(2\pi f_{nom})$ before computing resistances.
-3. **Expected post-fault difference.** STEPSS uses the phasor approximation and neglects stator transformer voltages ($d\psi_d/dt$, $d\psi_q/dt$), so it omits the DC-offset and high-frequency current components immediately after a short circuit. An EMT model retains them. Compare the **slow post-fault envelopes** first: envelope agreement with first-cycle differences indicates a modelling assumption, not a parameter error.
+1. **Units.** RAMSES data are in per unit. If the EMT tool needs henries and ohms, use the same rotor base, and so the same `IBRATIO`, on both sides.
+2. **Expected difference after a fault.** RAMSES uses the phasor approximation and neglects $d\psi_d/dt$ and $d\psi_q/dt$ in the stator. Its currents therefore do not contain the DC offset and the high-frequency components that an EMT model shows just after a short circuit. Compare the slower envelopes: if they agree, the machine parameters are consistent.
 
 ---
 

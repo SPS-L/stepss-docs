@@ -1,20 +1,16 @@
 """
 ramses_xt_to_park.py
 
-Standalone port of the XT branch of get_sync_mach() from the RAMSES source
-file sync.f90 (SPS-Lab). Converts synchronous machine characteristic
-reactances and open-circuit time constants (the "XT" input format) into the
-Park model inductances and resistances (the "RL" input format), in per unit.
+Converts synchronous machine reactances and open-circuit time constants (the
+"XT" input format of SYNC_MACH) into Park model inductances and resistances
+(the "RL" input format), in per unit, as RAMSES does.
 
-Faithful to the source on the details that break hand calculations:
   * open-circuit time constants are normalised by tb = 1/(2*pi*fnom)
-  * the two-circuit axes solve a quadratic for TF/TD1 (TQ1/TQ2)
-  * RF is recovered as -RD1/(1 - d*RD1), not by algebraic subtraction
+  * the axes with two rotor circuits solve a quadratic equation
   * puf = rf/ibratio ties the field circuit base to IBRATIO
   * a single rotor circuit on an axis is selected by passing None
 
-Reference: SPS-L RAMSES sync.f90 ; Sync_mach_Octave
-           https://github.com/SPS-L/Sync_mach_Octave
+See also https://github.com/SPS-L/Sync_mach_Octave
 """
 
 import math

@@ -1,6 +1,6 @@
 ---
 title: Test Systems
-description: The five benchmark networks distributed for STEPSS, and which to pick
+description: The five benchmark networks for STEPSS, and which to choose
 ---
 
 Five benchmark networks are available as ready-to-run RAMSES data sets. If you are new to STEPSS, start with the smallest.
@@ -15,34 +15,31 @@ Five benchmark networks are available as ready-to-run RAMSES data sets. If you a
 
 ## Bundled with STEPSS GUI
 
-STEPSS GUI carries four test systems, opened from **File**, then **Open Examples** (see [First Run](/gui/first-run/#start-from-a-bundled-example)): the 5-bus, Kundur and Nordic systems above, and a 6-bus microgrid.
+STEPSS GUI includes four test systems. Open them from **File**, then **Open Examples** (see [First Run](/gui/first-run/#start-from-a-bundled-example)). They are the 5-bus, Kundur and Nordic systems above, and a 6-bus microgrid.
 
-The [6-bus microgrid](https://github.com/SPS-L/stepss-6-bus-MG) (6 buses, 2 generators, 6/11 kV) is a power-flow-only case: two lines, four transformers, loads at buses D and E, and generators at A (slack) and F. It carries no dynamic data, so it runs on **Power Flow Simulation** only. Its `6bus.svg` is the template of the [annotated one-line diagram](/user-guide/power-flow/#annotated-one-line-diagram), filled in with the solved values by every **Run power flow**.
+The [6-bus microgrid](https://github.com/SPS-L/stepss-6-bus-MG) (6 buses, 2 generators, 6/11 kV) is a power-flow-only case: two lines, four transformers, loads at buses D and E, and generators at A (slack) and F. It has no dynamic data. **Run power flow** also draws its [one-line diagram](/user-guide/power-flow/#annotated-one-line-diagram) with the solved values.
 
 ## Which One to Start With
 
-- **New to STEPSS**: the [5-bus system](/test-systems/5bus/) is small enough to
-  trace every computation by hand while still exercising the whole workflow, from
-  power flow through disturbance to trajectory extraction.
+- **New to STEPSS**: the [5-bus system](/test-systems/5bus/) has one
+  generator and is the quickest to run and plot.
 - **Small-signal and damping studies**: the
-  [Kundur two-area system](/test-systems/kundur/) ships two dynamic data variants,
-  with and without PSS, so the inter-area mode can be compared directly. Pair it
-  with [Eigenanalysis](/user-guide/eigenanalysis/).
+  [Kundur two-area system](/test-systems/kundur/) has dynamic data with and
+  without power system stabilizers (PSS), to compare the damping of the inter-area
+  mode. See also [Eigenanalysis](/user-guide/eigenanalysis/).
 - **Voltage stability and long-term dynamics**: the
-  [Nordic system](/test-systems/nordic/) is the IEEE PES-TR19 benchmark, with
-  several operating points and a Jupyter tutorial that walks through a voltage
-  collapse.
+  [Nordic system](/test-systems/nordic/) is a benchmark of the IEEE PES-TR19
+  report. It has several operating points, one of which leads to a voltage collapse
+  after a line trip.
 - **Converter-dominated and HVDC studies**: the
-  [GB network](/test-systems/gb-network/) models its interconnections as two-port
-  converters and carries ready-made disturbance templates.
+  [GB network](/test-systems/gb-network/) has five HVDC links.
 - **Frequency response with high renewable shares**: the
-  [Victorian system](/test-systems/victorian/) pairs 23 wind and solar plants with
-  thermal and hydro units, and its scripts generate operating points across a day
-  and three levels of heating electrification.
+  [Victorian system](/test-systems/victorian/) has 23 wind and solar plants
+  beside thermal and hydro units. Its scripts create further operating points.
 
 ## Power-Flow Benchmarks
 
-**MatACDC cases.** The four DC test cases published with MatACDC 1.0 (J. Beerten, KU Leuven), converted for the Helios [AC/DC converter](/user-guide/power-flow/#acdc-converters-acdc) model. Each case was converted as published, with converter stations, quadratic losses and droop, and as a lossless twin. They are power-flow cases only, with no dynamic data. MatACDC's licence forbids redistributing works derived from it without permission, so the converted case files are not distributed; the results of the published variants are listed below.
+**MatACDC cases.** The four DC test cases published with MatACDC 1.0 (J. Beerten, KU Leuven), solved with the Helios [AC/DC converter](/user-guide/power-flow/#acdc-converters-acdc) model. They have no dynamic data. The MatACDC licence does not allow the converted files to be distributed. To create them yourself, convert the MatACDC case files as described in [Importing MatACDC Cases](/user-guide/power-flow/#importing-matacdc-cases), and compare your results with the ones below.
 
 | Case | AC system | DC system | DC control |
 |---|---|---|---|
@@ -51,7 +48,7 @@ The [6-bus microgrid](https://github.com/SPS-L/stepss-6-bus-MG) (6 buses, 2 gene
 | `case5_mtdc_droop` | 5-bus Stagg and El-Abiad | The same three-terminal grid | All three converters on DC voltage droop, zero deadband |
 | `case24_mtdc` | IEEE RTS-96, three zones | A three-terminal grid joining the zones and a four-terminal meshed grid joining zones 1 and 2 | One DC slack per DC grid |
 
-Helios reproduces MatACDC's own solution of all eight variants, published and lossless, to within $10^{-6}$ on every bus voltage and converter quantity. The converters of the published variants solve to:
+The Helios results agree with those of MatACDC to within $10^{-6}$ for every bus voltage and converter quantity:
 
 | Case | Converter | PAC (MW) | QAC (Mvar) | PDC (MW) | Loss (MW) |
 |---|---|---:|---:|---:|---:|
@@ -73,33 +70,31 @@ Helios reproduces MatACDC's own solution of all eight variants, published and lo
 
 `PAC` is the active power drawn from the AC bus, `QAC` the reactive power injected into it and `PDC` the power delivered into the DC bus, as in the `ACDC` record; the loss is that of the converter itself.
 
-To reproduce these results, convert MatACDC's own case files with the field-by-field mapping in [Importing MatACDC Cases](/user-guide/power-flow/#importing-matacdc-cases).
-
 ## Running Any of Them
 
-All five follow the same pattern: clone the repository, then point a stepss
-`cfg` at its data files.
+Download the repository of the system, then add its files to a `stepss.cfg` case. For
+the Kundur system:
 
 ```python
 import stepss
 
 case = stepss.cfg()
 case.addData('dyn.dat')            # dynamic data
-case.addData('lf.dat')             # power-flow solution
+case.addData('lf.dat')             # network and power-flow solution
 case.addData('solveroptions.dat')  # solver settings
 case.addDst('disturb.dst')         # disturbance scenario
 case.addObs('obs.dat')             # observables to record
+case.addTrj('output.trj')          # results file
 
 sim = stepss.sim()
 sim.execSim(case)
 ```
 
-The exact file names differ per system; each page lists them. See
-[Python API Examples](/python/examples/) for complete worked scripts, and
-[Installation](/python/installation/) if stepss is not set up yet.
+The file names differ for each system and are given on its page. To install stepss, see
+[Installation](/python/installation/).
 
 ## Next Steps
 
-- [Python API Examples](/python/examples/), full simulation workflows
+- [Python API Examples](/python/examples/), complete scripts, with plots of the results
 - [Disturbances](/user-guide/disturbances/), write your own scenarios
-- [Model Reference](/models/), the models these systems use
+- [Model Reference](/models/), the dynamic models used in these systems

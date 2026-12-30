@@ -7,7 +7,8 @@ description: The IEEE Std 421.5-2016 power system stabilizers, overexcitation, u
 
 The power system stabilizers, overexcitation limiters, underexcitation limiters and stator current limiters of IEEE Std 421.5-2016.
 
-- Each is a model of its own, entered in the `PSS`, `OEL`, `UEL` or `SCL` slot of a `SYNC_MACH` record; the exciter decides where its output enters, through its location selectors (see [Exciter Models](/models/exciters/#stabilizer-and-limiter-slots)).
+- Enter each model in the `PSS`, `OEL`, `UEL` or `SCL` slot of a `SYNC_MACH` record. The data `PSS_LOC`, `OEL_LOC`, `UEL_LOC` and `SCL_LOC` of the exciter choose where its output enters (see [Exciter Models](/models/exciters/#stabilizer-and-limiter-slots)).
+- VT is the terminal voltage, IT the stator current, and P and Q the active and reactive power of the generator, in pu on the machine rating.
 - The sample data of IEEE Std 421.5-2016 are an example of one application, not typical values.
 - Click a diagram to open it at full size.
 
@@ -33,13 +34,13 @@ The power system stabilizers, overexcitation limiters, underexcitation limiters 
 Type PSS1A single-input power system stabilizer. Source: IEEE Std 421.5-2016, Figure 31.
 
 <a href="/images/models/pss-pss1a-light.svg" title="Open the diagram at full size"><img src="/images/models/pss-pss1a-light.svg"
-     alt="PSS1A block diagram, drawn from the RAMSES model source."
+     alt="PSS1A block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/pss-pss1a-dark.svg" title="Open the diagram at full size"><img src="/images/models/pss-pss1a-dark.svg"
-     alt="PSS1A block diagram, drawn from the RAMSES model source."
+     alt="PSS1A block diagram."
      class="light:sl-hidden" /></a>
 
-Input chosen by `IC`: 1 rotor speed deviation (pu), 2 electrical power PT (pu on the machine rating), any other value no signal. `T5` = 0 bypasses the washout.
+`IC` chooses the input: 1 = rotor speed deviation (pu), 2 = electrical power PT (pu on the machine rating), any other value = no signal. `T5` = 0 bypasses the washout.
 
 ### Record
 
@@ -68,24 +69,24 @@ The sample data come from IEEE Std 421.5-2016.
 
 ### Source
 
-Model description: [download `pss_PSS1A.txt`](/downloads/models/pss/pss_PSS1A.txt).
+CODEGEN description of the model: [download `pss_PSS1A.txt`](/downloads/models/pss/pss_PSS1A.txt).
 
 ## PSS2C
 
 Type PSS2C dual-input power system stabilizer. Source: IEEE Std 421.5-2016, Figure 32.
 
 <a href="/images/models/pss-pss2c-light.svg" title="Open the diagram at full size"><img src="/images/models/pss-pss2c-light.svg"
-     alt="PSS2C block diagram, drawn from the RAMSES model source."
+     alt="PSS2C block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/pss-pss2c-dark.svg" title="Open the diagram at full size"><img src="/images/models/pss-pss2c-dark.svg"
-     alt="PSS2C block diagram, drawn from the RAMSES model source."
+     alt="PSS2C block diagram."
      class="light:sl-hidden" /></a>
 
-Inputs chosen by `IC1` and `IC2`: 1 rotor speed deviation (pu), 2 electrical power PT (pu on the machine rating), any other value no signal.
+`IC1` and `IC2` choose the two inputs: 1 = rotor speed deviation (pu), 2 = electrical power PT (pu on the machine rating), any other value = no signal.
 
-- Ramp-tracking filter [(1 + sT8)/(1 + sT9)^M]^N, `M` from 1 to 5, `N` from 0 to 4 (`N` = 0 bypasses it).
+- Ramp-tracking filter: [(1 + sT8)/(1 + sT9)^M]^N, with `M` from 1 to 5 and `N` from 0 to 4. `N` = 0 bypasses it.
 - A washout time constant of 0 (`TW1` to `TW4`) bypasses that washout.
-- Output switch: the output turns on when PT rises above `PPSSon` and off when it falls below `PPSSoff` (`PPSSoff` < `PPSSon`). `PPSSon` = `PPSSoff` = 0 keeps it on at any power.
+- Output switch: the output turns on when PT rises above `PPSSon` and off when it falls below `PPSSoff`. `PPSSoff` must be below `PPSSon`. `PPSSon` = `PPSSoff` = 0 keeps the output on at any power.
 
 ### Record
 
@@ -135,27 +136,27 @@ The sample data come from IEEE Std 421.5-2016.
 
 ### PSS2B data
 
-PSS2C supersedes PSS2B. Data written for PSS2B are entered as PSS2C with the fourth lead-lag removed, T12 = T13 = 0, and the output logic off, PPSSon = PPSSoff = 0.
+PSS2C replaces PSS2B. To use PSS2B data, enter PSS2C with no fourth lead-lag (T12 = T13 = 0) and the output always on (PPSSon = PPSSoff = 0).
 
 ### Source
 
-Model description: [download `pss_PSS2C.txt`](/downloads/models/pss/pss_PSS2C.txt).
+CODEGEN description of the model: [download `pss_PSS2C.txt`](/downloads/models/pss/pss_PSS2C.txt).
 
 ## PSS3C
 
 Type PSS3C dual-input power system stabilizer. Source: IEEE Std 421.5-2016, Figure 33.
 
 <a href="/images/models/pss-pss3c-light.svg" title="Open the diagram at full size"><img src="/images/models/pss-pss3c-light.svg"
-     alt="PSS3C block diagram, drawn from the RAMSES model source."
+     alt="PSS3C block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/pss-pss3c-dark.svg" title="Open the diagram at full size"><img src="/images/models/pss-pss3c-dark.svg"
-     alt="PSS3C block diagram, drawn from the RAMSES model source."
+     alt="PSS3C block diagram."
      class="light:sl-hidden" /></a>
 
-Inputs chosen by `IC1` and `IC2`: 1 rotor speed deviation (pu), 2 electrical power PT (pu on the machine rating), any other value no signal.
+`IC1` and `IC2` choose the two inputs: 1 = rotor speed deviation (pu), 2 = electrical power PT (pu on the machine rating), any other value = no signal.
 
 - A washout time constant of 0 (`TW1` to `TW3`) bypasses that washout.
-- Output switch: the output turns on when PT rises above `PPSSon` and off when it falls below `PPSSoff` (`PPSSoff` < `PPSSon`). `PPSSon` = `PPSSoff` = 0 keeps it on at any power.
+- Output switch: the output turns on when PT rises above `PPSSon` and off when it falls below `PPSSoff`. `PPSSoff` must be below `PPSSon`. `PPSSon` = `PPSSoff` = 0 keeps the output on at any power.
 
 ### Record
 
@@ -194,27 +195,28 @@ The sample data come from IEEE Std 421.5-2016.
 
 ### PSS3B data
 
-PSS3C supersedes PSS3B. Data written for PSS3B are entered as PSS3C with the output logic off, PPSSon = PPSSoff = 0.
+PSS3C replaces PSS3B. To use PSS3B data, enter PSS3C with the output always on (PPSSon = PPSSoff = 0).
 
 ### Source
 
-Model description: [download `pss_PSS3C.txt`](/downloads/models/pss/pss_PSS3C.txt).
+CODEGEN description of the model: [download `pss_PSS3C.txt`](/downloads/models/pss/pss_PSS3C.txt).
 
 ## PSS4C
 
 Type PSS4C multi-band power system stabilizer. Source: IEEE Std 421.5-2016, Figures 34 and 35.
 
 <a href="/images/models/pss-pss4c-light.svg" title="Open the diagram at full size"><img src="/images/models/pss-pss4c-light.svg"
-     alt="PSS4C block diagram, drawn from the RAMSES model source."
+     alt="PSS4C block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/pss-pss4c-dark.svg" title="Open the diagram at full size"><img src="/images/models/pss-pss4c-dark.svg"
-     alt="PSS4C block diagram, drawn from the RAMSES model source."
+     alt="PSS4C block diagram."
      class="light:sl-hidden" /></a>
 
-Four bands, each the difference of two branches, act on the rotor speed deviation: the very low, low and intermediate bands through the speed transducer, the high band through the electrical power transducer, with a negative sign. Each transducer is followed by the same two optional notch filters.
+The stabilizer adds the outputs of four frequency bands, each the difference of two branches. The very low, low and intermediate bands use the rotor speed deviation Δω (pu). The high band uses the electrical power PE (pu on the machine rating), with a negative sign.
 
-- Δω: rotor speed deviation (pu); PE: electrical power (pu). The two transducers give ωLI and ωH.
-- Each notch filter is (s² + WN²) / (s² + BW·s + WN²), WN and BW in rad/s; WN = 0 removes it.
+- Each input passes through a fixed transducer and the same two optional notch filters.
+- The transducer of the speed deviation Δω gives ωLI, and that of the electrical power PE gives ωH.
+- Each notch filter is (s² + WN²) / (s² + BW·s + WN²), with its own WN and BW in rad/s. WN = 0 removes it.
 
 ### Record
 
@@ -319,26 +321,26 @@ The sample data come from IEEE Std 421.5-2016.
 
 ### PSS4B data
 
-PSS4C supersedes PSS4B. Data written for PSS4B are entered as PSS4C with the very low-frequency band removed, KVL = 0.
+PSS4C replaces PSS4B. To use PSS4B data, enter PSS4C with no very low-frequency band (KVL = 0).
 
 ### Source
 
-Model description: [download `pss_PSS4C.txt`](/downloads/models/pss/pss_PSS4C.txt).
+CODEGEN description of the model: [download `pss_PSS4C.txt`](/downloads/models/pss/pss_PSS4C.txt).
 
 ## PSS5C
 
 Type PSS5C multi-band power system stabilizer. Source: IEEE Std 421.5-2016, Figure 36.
 
 <a href="/images/models/pss-pss5c-light.svg" title="Open the diagram at full size"><img src="/images/models/pss-pss5c-light.svg"
-     alt="PSS5C block diagram, drawn from the RAMSES model source."
+     alt="PSS5C block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/pss-pss5c-dark.svg" title="Open the diagram at full size"><img src="/images/models/pss-pss5c-dark.svg"
-     alt="PSS5C block diagram, drawn from the RAMSES model source."
+     alt="PSS5C block diagram."
      class="light:sl-hidden" /></a>
 
-A single input, the rotor speed deviation, reaches the four bands through the two transducers and the gain 66. Each band is set by its centre frequency and gain only.
+The only input is the rotor speed deviation. It passes through two fixed transducers and a gain of 66 to four frequency bands. The data of each band are its centre frequency, gain and output limits.
 
-- Band with centre frequency F: G1 = (1 + s/(k3·F)) / (1 + s/(k2·F)), G2 = (1 + s/(k2·F)) / (1 + s/(k1·F)), k1 = 2π/√1.2, k2 = 2π·√1.2, k3 = 2π·1.2·√1.2.
+- For a band with centre frequency F, the two branches are G1 = (1 + s/(k3·F)) / (1 + s/(k2·F)) and G2 = (1 + s/(k2·F)) / (1 + s/(k1·F)), where k1 = 2π/√1.2, k2 = 2π·√1.2 and k3 = 2π·1.2·√1.2.
 
 ### Record
 
@@ -374,25 +376,25 @@ The sample data come from IEEE Std 421.5-2016.
 
 ### Source
 
-Model description: [download `pss_PSS5C.txt`](/downloads/models/pss/pss_PSS5C.txt).
+CODEGEN description of the model: [download `pss_PSS5C.txt`](/downloads/models/pss/pss_PSS5C.txt).
 
 ## PSS6C
 
 Type PSS6C dual-input power system stabilizer. Source: IEEE Std 421.5-2016, Figure 37.
 
 <a href="/images/models/pss-pss6c-light.svg" title="Open the diagram at full size"><img src="/images/models/pss-pss6c-light.svg"
-     alt="PSS6C block diagram, drawn from the RAMSES model source."
+     alt="PSS6C block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/pss-pss6c-dark.svg" title="Open the diagram at full size"><img src="/images/models/pss-pss6c-dark.svg"
-     alt="PSS6C block diagram, drawn from the RAMSES model source."
+     alt="PSS6C block diagram."
      class="light:sl-hidden" /></a>
 
-Inputs chosen by `IC1` and `IC2`: 1 rotor speed deviation (pu), 2 electrical power PT (pu on the machine rating), any other value no signal.
+`IC1` and `IC2` choose the two inputs: 1 = rotor speed deviation (pu), 2 = electrical power PT (pu on the machine rating), any other value = no signal.
 
 - `TD` = 0 bypasses the washout.
 - `T4` = 0 removes the derivative path of input 2.
-- Phase compensation in canonical form: four integrators 1/(sTi1), 1/(sTi2), Ki3/(sTi3), Ki4/(sTi4) fed back through their sum. `Ki3`, `Ki4` = 1 keeps that integrator, 0 removes it; `Ki4` must be 0 when `Ki3` is.
-- Output switch: the output turns on when PT rises above `PPSSon` and off when it falls below `PPSSoff` (`PPSSoff` < `PPSSon`). `PPSSon` = `PPSSoff` = 0 keeps it on at any power.
+- Phase compensation: four integrators 1/(sTi1), 1/(sTi2), Ki3/(sTi3) and Ki4/(sTi4) in series, with the sum of their outputs fed back. `Ki3` and `Ki4` are 1 to keep the integrator and 0 to remove it. `Ki4` must be 0 when `Ki3` is 0.
+- Output switch: the output turns on when PT rises above `PPSSon` and off when it falls below `PPSSoff`. `PPSSoff` must be below `PPSSon`. `PPSSon` = `PPSSoff` = 0 keeps the output on at any power.
 
 ### Record
 
@@ -441,25 +443,25 @@ The sample data come from IEEE Std 421.5-2016.
 
 ### Source
 
-Model description: [download `pss_PSS6C.txt`](/downloads/models/pss/pss_PSS6C.txt).
+CODEGEN description of the model: [download `pss_PSS6C.txt`](/downloads/models/pss/pss_PSS6C.txt).
 
 ## PSS7C
 
 Type PSS7C dual-input power system stabilizer. Source: IEEE Std 421.5-2016, Figure 38.
 
 <a href="/images/models/pss-pss7c-light.svg" title="Open the diagram at full size"><img src="/images/models/pss-pss7c-light.svg"
-     alt="PSS7C block diagram, drawn from the RAMSES model source."
+     alt="PSS7C block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/pss-pss7c-dark.svg" title="Open the diagram at full size"><img src="/images/models/pss-pss7c-dark.svg"
-     alt="PSS7C block diagram, drawn from the RAMSES model source."
+     alt="PSS7C block diagram."
      class="light:sl-hidden" /></a>
 
-Inputs chosen by `IC1` and `IC2`: 1 rotor speed deviation (pu), 2 electrical power PT (pu on the machine rating), any other value no signal.
+`IC1` and `IC2` choose the two inputs: 1 = rotor speed deviation (pu), 2 = electrical power PT (pu on the machine rating), any other value = no signal.
 
-- Ramp-tracking filter [(1 + sT8)/(1 + sT9)^M]^N, `M` from 1 to 5, `N` from 0 to 4 (`N` = 0 bypasses it).
+- Ramp-tracking filter: [(1 + sT8)/(1 + sT9)^M]^N, with `M` from 1 to 5 and `N` from 0 to 4. `N` = 0 bypasses it.
 - A washout time constant of 0 (`TW1` to `TW4`) bypasses that washout.
-- Phase compensation in canonical form: four integrators 1/(sTi1), 1/(sTi2), Ki3/(sTi3), Ki4/(sTi4) fed back through their sum. `Ki3`, `Ki4` = 1 keeps that integrator, 0 removes it; `Ki4` must be 0 when `Ki3` is.
-- Output switch: the output turns on when PT rises above `PPSSon` and off when it falls below `PPSSoff` (`PPSSoff` < `PPSSon`). `PPSSon` = `PPSSoff` = 0 keeps it on at any power.
+- Phase compensation: four integrators 1/(sTi1), 1/(sTi2), Ki3/(sTi3) and Ki4/(sTi4) in series, with the sum of their outputs fed back. `Ki3` and `Ki4` are 1 to keep the integrator and 0 to remove it. `Ki4` must be 0 when `Ki3` is 0.
+- Output switch: the output turns on when PT rises above `PPSSon` and off when it falls below `PPSSoff`. `PPSSoff` must be below `PPSSon`. `PPSSon` = `PPSSoff` = 0 keeps the output on at any power.
 
 ### Record
 
@@ -512,29 +514,31 @@ The sample data come from IEEE Std 421.5-2016.
 
 ### Source
 
-Model description: [download `pss_PSS7C.txt`](/downloads/models/pss/pss_PSS7C.txt).
+CODEGEN description of the model: [download `pss_PSS7C.txt`](/downloads/models/pss/pss_PSS7C.txt).
 
 ## OEL2C
 
 Type OEL2C takeover or summation point overexcitation limiter. Source: IEEE Std 421.5-2016, Figure 41.
 
 <a href="/images/models/oel-oel2c-light.svg" title="Open the diagram at full size"><img src="/images/models/oel-oel2c-light.svg"
-     alt="OEL2C block diagram, drawn from the RAMSES model source."
+     alt="OEL2C block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/oel-oel2c-dark.svg" title="Open the diagram at full size"><img src="/images/models/oel-oel2c-dark.svg"
-     alt="OEL2C block diagram, drawn from the RAMSES model source."
+     alt="OEL2C block diagram."
      class="light:sl-hidden" /></a>
 
-The limiter lets the field current (or voltage) exceed its continuous rating `ITFpu` for a time that shortens as the overload grows, then ramps its reference down to the continuous value. Terr is the time left before it acts.
+The limiter lets the field current (or voltage) exceed its rated value `ITFpu` for a time that shortens as the overload grows. It then ramps its reference down from the instantaneous limit `Iinst` to the thermal limit `Ilim`.
 
-- Input chosen by `IN`: 1 field current, 2 field voltage, in the exciter's per unit. A negative input counts as zero in the inverse-time terms.
-- Summation point use: `VOELmax1` = 0 and `VOELmin1` < 0. Take-over use: `VOELmax1` above the exciter signal it competes with at the LV gate.
-- `Fixedrd` < 0 runs the timer back while the input is below `ITFpu`. `Ten` = 0 enables the limiter at once.
-- Timer logic: the timer integrates W = Fixedrd + IERRinv2 while Ipu ≤ ITFpu and W = Fixedru + IERRinv2 above, less KFB times the timer. Terr = TFCL − timer.
+- `IN` chooses the input: 1 = field current, 2 = field voltage, in the per unit system of the exciter. `KSCALE` converts it to per unit of its rated value.
+- For a summation point of the exciter, set `VOELmax1` = 0 and `VOELmin1` < 0. For a take-over gate, set `VOELmax1` above the exciter signal at that gate.
+- With `Fixedrd` < 0 the timer runs back while the input is below `ITFpu`. With `Ten` = 0 the limiter acts as soon as Iact exceeds Iref.
+- Signals: Ipu is the input after KSCALE and the filter TRoel, Iact = Kact·Ipu, and Iref is the reference.
+- Timer logic: the timer integrates W − KFB·timer, where W = Fixedrd + IERRinv2 while Ipu ≤ ITFpu and W = Fixedru + IERRinv2 above ITFpu.
+- Terr = TFCL − timer is the margin left before the limiter acts.
 - IERRinv1 = K1·((Ipu/ITFpu)^c1 − 1) and IERRinv2 = K2·((Ipu/ITFpu)^c2 − 1), the latter limited to \[VINVmin, VINVmax\].
-- Ramp rate logic: Iref rises at KRU (SW1 = 0) or IERRinv1 while Terr ≥ KZRU·TFCL, falls at KRD or IERRinv1 while Terr ≤ 0, and holds in between.
+- Ramp rate logic: Iref rises while Terr ≥ KZRU·TFCL, falls while Terr ≤ 0, and holds in between. The rates are KRU and KRD with SW1 = 0, and IERRinv1 otherwise.
 - Activation logic: Ibias = 0 (enabled) once Terr ≤ 0 or Iact \> Iref has lasted Ten; Ibias = Ireset (reset) once Iref = Iinst and Iref − Iact \> ITHoff have lasted Toff.
-- PID: KPoel + KIoel/s + s·KDoel / (1 + s·TDoel), its output held within the limits shown.
+- PID: KPoel + KIoel/s + s·KDoel / (1 + s·TDoel), with the output limits shown in the diagram.
 - Initial operating point: the input must be below `ITFpu`.
 
 ### Record
@@ -601,20 +605,20 @@ The sample sets come from IEEE Std 421.5-2016.
 
 ### Source
 
-Model description: [download `oel_OEL2C.txt`](/downloads/models/oel/oel_OEL2C.txt).
+CODEGEN description of the model: [download `oel_OEL2C.txt`](/downloads/models/oel/oel_OEL2C.txt).
 
 ## OEL3C
 
 Type OEL3C summation point overexcitation limiter. Source: IEEE Std 421.5-2016, Figure 42.
 
 <a href="/images/models/oel-oel3c-light.svg" title="Open the diagram at full size"><img src="/images/models/oel-oel3c-light.svg"
-     alt="OEL3C block diagram, drawn from the RAMSES model source."
+     alt="OEL3C block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/oel-oel3c-dark.svg" title="Open the diagram at full size"><img src="/images/models/oel-oel3c-dark.svg"
-     alt="OEL3C block diagram, drawn from the RAMSES model source."
+     alt="OEL3C block diagram."
      class="light:sl-hidden" /></a>
 
-- Input chosen by `IN`: 1 field current, 2 field voltage, in the exciter's per unit; `KSCALE` converts it to per unit of its rated value.
+- `IN` chooses the input: 1 = field current, 2 = field voltage, in the per unit system of the exciter. `KSCALE` converts it to per unit of its rated value.
 - `K1` = 1 gives a linear characteristic, `K1` = 2 a quadratic one.
 - The `KPOEL` path acts while the integrator output is negative.
 - Initial operating point: the input must be below `ITFpu`.
@@ -647,20 +651,20 @@ The sample data come from IEEE Std 421.5-2016.
 
 ### Source
 
-Model description: [download `oel_OEL3C.txt`](/downloads/models/oel/oel_OEL3C.txt).
+CODEGEN description of the model: [download `oel_OEL3C.txt`](/downloads/models/oel/oel_OEL3C.txt).
 
 ## OEL4C
 
 Type OEL4C summation point overexcitation limiter. Source: IEEE Std 421.5-2016, Figure 43.
 
 <a href="/images/models/oel-oel4c-light.svg" title="Open the diagram at full size"><img src="/images/models/oel-oel4c-light.svg"
-     alt="OEL4C block diagram, drawn from the RAMSES model source."
+     alt="OEL4C block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/oel-oel4c-dark.svg" title="Open the diagram at full size"><img src="/images/models/oel-oel4c-dark.svg"
-     alt="OEL4C block diagram, drawn from the RAMSES model source."
+     alt="OEL4C block diagram."
      class="light:sl-hidden" /></a>
 
-The limiter acts on the reactive power QT (pu on the machine rating). It passes the error `QREF` − QT at once when positive; when negative, only after QT has stayed above `QREF` for `Tdelay`, the count restarting whenever QT drops below `QREF`. The PI output stays within [`Vmin`, 0].
+The limiter acts on the reactive power QT (pu on the machine rating). When QT has stayed above `QREF` for `Tdelay`, a PI controller acts on the error `QREF` − QT. The delay restarts whenever QT drops below `QREF`. While QT is below `QREF`, the error passes without delay. The output stays within [`Vmin`, 0].
 
 - Initial operating point: QT must be below `QREF`.
 
@@ -684,24 +688,25 @@ The sample data come from IEEE Std 421.5-2016.
 
 ### Source
 
-Model description: [download `oel_OEL4C.txt`](/downloads/models/oel/oel_OEL4C.txt).
+CODEGEN description of the model: [download `oel_OEL4C.txt`](/downloads/models/oel/oel_OEL4C.txt).
 
 ## UEL1
 
 Type UEL1 circular characteristic underexcitation limiter. Source: IEEE Std 421.5-2016, Figure 45.
 
 <a href="/images/models/uel-uel1-light.svg" title="Open the diagram at full size"><img src="/images/models/uel-uel1-light.svg"
-     alt="UEL1 block diagram, drawn from the RAMSES model source."
+     alt="UEL1 block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/uel-uel1-dark.svg" title="Open the diagram at full size"><img src="/images/models/uel-uel1-dark.svg"
-     alt="UEL1 block diagram, drawn from the RAMSES model source."
+     alt="UEL1 block diagram."
      class="light:sl-hidden" /></a>
 
-The limit is a circle in the P–Q plane: |`KUC`·VT − j·IT| = √((`KUC`·VT − Q/VT)² + (P/VT)²), compared with the radius `KUR`·VT, all in pu on the machine rating. The two sides are capped at `VUCmax` and `VURmax`.
+The limit is a circle in the P–Q plane. `KUC` sets its centre and `KUR` its radius. The limiter acts on the difference between |`KUC`·VT − j·IT| = √((`KUC`·VT − Q/VT)² + (P/VT)²), capped at `VUCmax`, and the radius `KUR`·VT, capped at `VURmax`.
 
-- The `KUF` path of the standard, fed by the voltage regulator's stabilizing signal, is not represented.
-- IT = (P − jQ) / VT, with P and Q in per unit on the machine rating.
-- Initial operating point: inside the limit. With `KUI` = 0 the PI reduces to the gain `KUL`.
+- With `KUI` = 0 the PI controller is the gain `KUL`.
+- The input of the standard from the voltage regulator, with gain KUF, is not represented.
+- IT = (P − jQ) / VT, with P and Q in pu on the machine rating.
+- Initial operating point: it must be inside the limit.
 
 ### Record
 
@@ -733,27 +738,27 @@ The sample data come from IEEE Std 421.5-2016.
 
 ### Source
 
-Model description: [download `uel_UEL1.txt`](/downloads/models/uel/uel_UEL1.txt).
+CODEGEN description of the model: [download `uel_UEL1.txt`](/downloads/models/uel/uel_UEL1.txt).
 
 ## UEL2C
 
 Type UEL2C underexcitation limiter. Source: IEEE Std 421.5-2016, Figure 47.
 
 <a href="/images/models/uel-uel2c-light.svg" title="Open the diagram at full size"><img src="/images/models/uel-uel2c-light.svg"
-     alt="UEL2C block diagram, drawn from the RAMSES model source."
+     alt="UEL2C block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/uel-uel2c-dark.svg" title="Open the diagram at full size"><img src="/images/models/uel-uel2c-dark.svg"
-     alt="UEL2C block diagram, drawn from the RAMSES model source."
+     alt="UEL2C block diagram."
      class="light:sl-hidden" /></a>
 
-The limit curve Q'(P') passes through the seven points (`P0`, `Q0`) to (`P6`, `Q6`), given in increasing P for VT = 1 pu, and continues straight beyond the first and last points. A curve with fewer segments places its spare points on the extension of its last segment.
+The limit curve Q'(P') passes through the seven points (`P0`, `Q0`) to (`P6`, `Q6`). Enter them in increasing P, for VT = 1 pu. The curve continues straight beyond the first and last points. If it needs fewer points, place the spare ones on the extension of its last segment.
 
-- `Vbias` = 1 makes the voltage bias u equal to VTF.
-- `SW1` = 0 uses the fixed gain `Kfix`; any other value the adaptive gain Kadj, limited to [0.1, 1]. `XQ` (quadrature-axis synchronous reactance, pu) is used only for Kadj but must be positive in both cases.
-- The `KUF` and `KFB` paths of the standard are not represented.
-- u = max(VTF, min(1, VTF/Vbias)), with VTF = VT / (1 + sTUV).
-- Kadj = (VT²/XQ + Q) / \|VT²/XQ + Q + jP\|, through 1/(1 + sTadj) limited to \[0.1, 1\].
-- Initial operating point: inside the limit. With `KUI` = 0 the PI reduces to the gain `KUL`.
+- `SW1` = 0 uses the fixed gain `Kfix`, any other value the adaptive gain Kadj. `XQ` is used only for Kadj but must be positive in both cases.
+- With `KUI` = 0 the PI controller is the gain `KUL`.
+- The inputs of the standard from the voltage regulator, with gains KUF and KFB, are not represented.
+- The voltage bias is u = max(VTF, min(1, VTF/Vbias)), with VTF = VT / (1 + sTUV). Vbias = 1 gives u = VTF.
+- Kadj = (VT²/XQ + Q) / \|VT²/XQ + Q + jP\|, filtered by 1/(1 + sTadj) and limited to \[0.1, 1\].
+- Initial operating point: it must be inside the limit.
 
 ### Record
 
@@ -809,26 +814,29 @@ The sample data come from IEEE Std 421.5-2016.
 
 ### UEL2 data
 
-UEL2C supersedes UEL2. Data written for UEL2 are entered as UEL2C with Vbias = 1, TQref = 0, VUELmax2 = 99, VUELmin2 = -99, SW1 = 0 (position A) and Kfix = 1.
+UEL2C replaces UEL2. To use UEL2 data, enter UEL2C with Vbias = 1, TQref = 0, VUELmax2 = 99, VUELmin2 = -99, SW1 = 0 and Kfix = 1.
 
 ### Source
 
-Model description: [download `uel_UEL2C.txt`](/downloads/models/uel/uel_UEL2C.txt).
+CODEGEN description of the model: [download `uel_UEL2C.txt`](/downloads/models/uel/uel_UEL2C.txt).
 
 ## SCL1C
 
 Type SCL1C stator current limiter. Source: IEEE Std 421.5-2016, Figure 51.
 
 <a href="/images/models/scl-scl1c-light.svg" title="Open the diagram at full size"><img src="/images/models/scl-scl1c-light.svg"
-     alt="SCL1C block diagram, drawn from the RAMSES model source."
+     alt="SCL1C block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/scl-scl1c-dark.svg" title="Open the diagram at full size"><img src="/images/models/scl-scl1c-dark.svg"
-     alt="SCL1C block diagram, drawn from the RAMSES model source."
+     alt="SCL1C block diagram."
      class="light:sl-hidden" /></a>
 
-- `SW1` = 0 decides overexcited or underexcited from the reactive current; any other value from the reactive power, with the dead band `VSCLdb`.
-- IT = √(P² + Q²) / VT and IQ = Q/VT; IQ^K keeps the sign of IQ, after 1/(1 + sTQSCL).
-- Pickup (SW1 ≠ 0): ISCLerr above zero for TDSCL (SW2 = 0), or the inverse-time signal IT/(1 + sTINV) − ISCLlim above zero (SW2 ≠ 0). VSCL enters the summation point (a) of the exciter.
+The limiter acts when the stator current exceeds `ISCLlim`. It has one channel for overexcited and one for underexcited operation.
+
+- `SW1` = 0 chooses the channel from the reactive current, with the dead band `IQmin`. Any other value chooses it from the reactive power, with the dead band `VSCLdb`.
+- Set `SCL_LOC` = 1 in the exciter: this limiter acts only at a summation point.
+- IT = √(P² + Q²) / VT is the stator current and IQ = Q/VT the reactive current, filtered by 1/(1 + sTQSCL). IQ^K keeps the sign of IQ.
+- Pickup, used only with SW1 ≠ 0: with SW2 = 0 the limiter acts once ISCLerr has been above zero for TDSCL. With SW2 ≠ 0 it acts while the inverse-time signal IT/(1 + sTINV) − ISCLlim is above zero.
 - Initial operating point: IT must be below `ISCLlim`.
 
 ### Record
@@ -867,31 +875,31 @@ The sample sets come from IEEE Std 421.5-2016.
 
 ### Source
 
-Model description: [download `scl_SCL1C.txt`](/downloads/models/scl/scl_SCL1C.txt).
+CODEGEN description of the model: [download `scl_SCL1C.txt`](/downloads/models/scl/scl_SCL1C.txt).
 
 ## SCL2C
 
 Type SCL2C stator current limiter. Source: IEEE Std 421.5-2016, Figure 52.
 
 <a href="/images/models/scl-scl2c-light.svg" title="Open the diagram at full size"><img src="/images/models/scl-scl2c-light.svg"
-     alt="SCL2C block diagram, drawn from the RAMSES model source."
+     alt="SCL2C block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/scl-scl2c-dark.svg" title="Open the diagram at full size"><img src="/images/models/scl-scl2c-dark.svg"
-     alt="SCL2C block diagram, drawn from the RAMSES model source."
+     alt="SCL2C block diagram."
      class="light:sl-hidden" /></a>
 
-The limiter has an overexcited (OEL) and an underexcited (UEL) channel acting on the stator current. Its timer, ramp and inverse-time logic are those of OEL2C.
+The limiter has an overexcited (OEL) and an underexcited (UEL) channel, both acting on the stator current. Its timer, ramp and inverse-time logic are those of [OEL2C](#oel2c).
 
-- Set each channel's limits for the location the exciter uses it at.
-- A delay of 0 means no delay.
-- IP = P/VT, IQ = Q/VT, IT = √(P² + Q²) / VT. YO and YU are the filtered reactive currents of each channel.
-- Timer and ramp rate logic as for OEL2C, with TSCL in place of TFCL; I′ref also falls while VTfilt &lt; VTreset.
+- Choose the output limits of each channel for the input location `SCL_LOC` of the exciter. In the sample data, sets 1 and 2 are for take-over gates and set 3 for a summation point.
+- IP = P/VT, IQ = Q/VT and IT = √(P² + Q²) / VT are the active, reactive and total stator currents. VTfilt is the filtered terminal voltage. YO and YU are the scaled and filtered reactive currents of the OEL and UEL channels.
+- The timer and ramp rate logic is that of OEL2C, with TSCL in place of TFCL. The reference I′ref also falls while VTfilt &lt; VTreset.
 - Reference logic: Iref = √(I′ref² − IPref²) when KPref \> 0 and \|I′ref\| \> \|IPref\|, Iref = I′ref otherwise, with IPref = KPref times the filtered active current of the OEL channel.
-- IOELbias = 0 (enabled) once VTfilt \> VTmin and either Terr ≤ 0 or IACToel \> IrefOEL has lasted TenOEL; Ireset once VTfilt &lt; VTreset, or once I′ref = Iinst and IrefOEL − IACToel \> ITHoff have lasted Toff. IUELbias alike, with TenUEL and IrefUEL = IinstUEL, without the voltage conditions.
-- VSCLoel goes to the LV gate and VSCLuel to the HV gate of a take-over exciter; their sum goes to the summation point.
-- PID: KPoel + KIoel/s + s·KDoel / (1 + s·TDoel), its output held within the limits shown.
+- OEL activation: IOELbias = 0 (enabled) once VTfilt \> VTmin and either Terr ≤ 0 or IACToel \> IrefOEL has lasted TenOEL. IOELbias = Ireset (reset) once VTfilt &lt; VTreset, or once I′ref = Iinst and IrefOEL − IACToel \> ITHoff have lasted Toff.
+- UEL activation: IUELbias = 0 once Terr ≤ 0 or IACTuel \> IrefUEL has lasted TenUEL. IUELbias = Ireset once IrefUEL = IinstUEL and IrefUEL − IACTuel \> ITHoff have lasted Toff.
+- At a take-over location of the exciter, VSCLoel enters the LV gate and VSCLuel the HV gate. At a summation point, their sum enters.
+- PID: KPoel + KIoel/s + s·KDoel / (1 + s·TDoel), with the output limits shown in the diagram.
 - The UEL PID is the same with KPuel, KIuel, KDuel and TDuel.
-- Initial operating point: IT below `ITFpu` and the terminal voltage above `VTmin`.
+- Initial operating point: IT must be below `ITFpu` and the terminal voltage above `VTmin`.
 
 ### Record
 
@@ -987,4 +995,4 @@ The sample sets come from IEEE Std 421.5-2016.
 
 ### Source
 
-Model description: [download `scl_SCL2C.txt`](/downloads/models/scl/scl_SCL2C.txt).
+CODEGEN description of the model: [download `scl_SCL2C.txt`](/downloads/models/scl/scl_SCL2C.txt).

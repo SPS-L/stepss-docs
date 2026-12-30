@@ -21,14 +21,14 @@ Click a diagram to open it at full size.
 Source: IEEE PES-TR1, Figure 2-1.
 
 <a href="/images/models/tor-tgov1-light.svg" title="Open the diagram at full size"><img src="/images/models/tor-tgov1-light.svg"
-     alt="TGOV1 block diagram, drawn from the RAMSES model source."
+     alt="TGOV1 block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/tor-tgov1-dark.svg" title="Open the diagram at full size"><img src="/images/models/tor-tgov1-dark.svg"
-     alt="TGOV1 block diagram, drawn from the RAMSES model source."
+     alt="TGOV1 block diagram."
      class="light:sl-hidden" /></a>
 
 - The valve lag 1/(1 + sT1) has non-windup limits.
-- The machine receives the torque Tm = Pm / ω. Δω = ω − 1 is the speed deviation.
+- ω is the rotor speed (pu) and Δω = ω − 1 its deviation. The torque applied to the machine is Tm = Pm / ω.
 
 ### Record
 
@@ -48,29 +48,28 @@ TOR TGOV1 R T1 VMAX VMIN T2 T3 Dt
 | `T3` | Reheater lag time constant | s | 5.0 |
 | `Dt` | Turbine damping coefficient | pu | 0 |
 
-Sample data: Example data from IEEE PES-TR1.
+The sample data are the example data of IEEE PES-TR1.
 
 ### Source
 
-Model description: [download `tor_TGOV1.txt`](/downloads/models/tor/tor_TGOV1.txt).
+CODEGEN description of the model: [download `tor_TGOV1.txt`](/downloads/models/tor/tor_TGOV1.txt).
 
 ## IEEEG1
 
 Source: IEEE PES-TR1, Figure 2-3 (lower part).
 
 <a href="/images/models/tor-ieeeg1-light.svg" title="Open the diagram at full size"><img src="/images/models/tor-ieeeg1-light.svg"
-     alt="IEEEG1 block diagram, drawn from the RAMSES model source."
+     alt="IEEEG1 block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/tor-ieeeg1-dark.svg" title="Open the diagram at full size"><img src="/images/models/tor-ieeeg1-dark.svg"
-     alt="IEEEG1 block diagram, drawn from the RAMSES model source."
+     alt="IEEEG1 block diagram."
      class="light:sl-hidden" /></a>
 
 The high-pressure (`K1`, `K3`, `K5`, `K7`) and low-pressure (`K2`, `K4`, `K6`, `K8`) outputs both drive the machine shaft, so the model represents a tandem-compound unit.
 
-- Uo and Uc limit the valve opening and closing rates; the valve position has non-windup limits.
-- K1, K3, K5, K7 (high pressure) and K2, K4, K6, K8 (low pressure) all act on this shaft.
-- Deadband: no output within ±db of zero, the input less ±db outside.
-- The machine receives the torque Tm = Pm / ω. Δω = ω − 1 is the speed deviation.
+- Uo and Uc limit the valve opening and closing rates. The valve position has the non-windup limits Pmax and Pmin.
+- Deadband: the output is zero while the input is within ±db1. Outside, it is the input reduced by db1 in magnitude.
+- ω is the rotor speed (pu) and Δω = ω − 1 its deviation. The torque applied to the machine is Tm = Pm / ω.
 
 ### Record
 
@@ -104,31 +103,29 @@ TOR IEEEG1 K T1 T2 T3 Uo Uc Pmax Pmin T4 K1 K2 T5 K3 K4 T6 K5 K6 T7 K7 K8 db1
 | `K8` | Low-pressure fraction, fourth stage |  | 0 |
 | `db1` | Speed deadband, half width | pu | 0 |
 
-Sample data: Example data from IEEE PES-TR1.
+The sample data are the example data of IEEE PES-TR1.
 
 ### Source
 
-Model description: [download `tor_IEEEG1.txt`](/downloads/models/tor/tor_IEEEG1.txt).
+CODEGEN description of the model: [download `tor_IEEEG1.txt`](/downloads/models/tor/tor_IEEEG1.txt).
 
 ## IEEEG1_LCFB1
 
 Source: IEEE PES-TR1, Figure 2-3 (lower part).
 
 <a href="/images/models/tor-ieeeg1_lcfb1-light.svg" title="Open the diagram at full size"><img src="/images/models/tor-ieeeg1_lcfb1-light.svg"
-     alt="IEEEG1_LCFB1 block diagram, drawn from the RAMSES model source."
+     alt="IEEEG1_LCFB1 block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/tor-ieeeg1_lcfb1-dark.svg" title="Open the diagram at full size"><img src="/images/models/tor-ieeeg1_lcfb1-dark.svg"
-     alt="IEEEG1_LCFB1 block diagram, drawn from the RAMSES model source."
+     alt="IEEEG1_LCFB1 block diagram."
      class="light:sl-hidden" /></a>
 
-IEEEG1 with the outer-loop MW controller LCFB1, which shifts the load reference. The high-pressure (`K1`, `K3`, `K5`, `K7`) and low-pressure (`K2`, `K4`, `K6`, `K8`) outputs both drive the machine shaft.
+IEEEG1 with the outer-loop MW controller LCFB1, which shifts the load reference of the governor. The high-pressure (`K1`, `K3`, `K5`, `K7`) and low-pressure (`K2`, `K4`, `K6`, `K8`) outputs both drive the machine shaft.
 
-- LCFB1: the deadband is followed by the error limit `emax`; the output is limited to ±`Irmax` like the integrator, without windup.
-- LCFB1: the outer power loop shifts the load reference of the governor; its integrator is limited to ±Irmax.
-- Uo and Uc limit the valve opening and closing rates; the valve position has non-windup limits.
-- K1, K3, K5, K7 (high pressure) and K2, K4, K6, K8 (low pressure) all act on this shaft.
-- Deadband: no output within ±db of zero, the input less ±db outside.
-- The machine receives the torque Tm = Pm / ω. Δω = ω − 1 is the speed deviation.
+- LCFB1: the deadband db is followed by the error limit ±emax. The integrator and the output are limited to ±Irmax, without windup.
+- Uo and Uc limit the valve opening and closing rates. The valve position has the non-windup limits Pmax and Pmin.
+- Deadband: the output is zero while the input is within ±db1. Outside, it is the input reduced by db1 in magnitude. The deadband db of LCFB1 works in the same way.
+- ω is the rotor speed (pu) and Δω = ω − 1 its deviation. The torque applied to the machine is Tm = Pm / ω.
 
 ### Record
 
@@ -170,25 +167,25 @@ TOR IEEEG1_LCFB1 K T1 T2 T3 Uo Uc Pmax Pmin T4 K1 K2 T5 K3 K4 T6 K5 K6 T7 K7 K8
 | `Tpelec` | LCFB1 power transducer time constant | s | 2 |
 | `Irmax` | LCFB1 maximum output | pu | 0.05 |
 
-Sample data: The IEEEG1 data above, followed by typical LCFB1 data from IEEE PES-TR1.
+The sample data are those of [IEEEG1](#ieeeg1), followed by typical LCFB1 data from IEEE PES-TR1.
 
 ### Source
 
-Model description: [download `tor_IEEEG1_LCFB1.txt`](/downloads/models/tor/tor_IEEEG1_LCFB1.txt).
+CODEGEN description of the model: [download `tor_IEEEG1_LCFB1.txt`](/downloads/models/tor/tor_IEEEG1_LCFB1.txt).
 
 ## IEESGO
 
 Source: IEEE PES-TR1, Figure 2-2.
 
 <a href="/images/models/tor-ieesgo-light.svg" title="Open the diagram at full size"><img src="/images/models/tor-ieesgo-light.svg"
-     alt="IEESGO block diagram, drawn from the RAMSES model source."
+     alt="IEESGO block diagram."
      class="dark:sl-hidden" /></a>
 <a href="/images/models/tor-ieesgo-dark.svg" title="Open the diagram at full size"><img src="/images/models/tor-ieesgo-dark.svg"
-     alt="IEESGO block diagram, drawn from the RAMSES model source."
+     alt="IEESGO block diagram."
      class="light:sl-hidden" /></a>
 
-- The power limits act on the controller output only; nothing winds up behind them.
-- The machine receives the torque Tm = Pm / ω. Δω = ω − 1 is the speed deviation.
+- `PMAX` and `PMIN` limit the output of the controller.
+- ω is the rotor speed (pu) and Δω = ω − 1 its deviation. The torque applied to the machine is Tm = Pm / ω.
 
 ### Record
 
@@ -212,8 +209,8 @@ TOR IEESGO T1 T2 T3 T4 T5 T6 K1 K2 K3 PMAX PMIN
 | `PMAX` | Upper power limit | pu | 0.92 |
 | `PMIN` | Lower power limit | pu | 0.1 |
 
-Sample data: Example data.
+The sample data are illustrative.
 
 ### Source
 
-Model description: [download `tor_IEESGO.txt`](/downloads/models/tor/tor_IEESGO.txt).
+CODEGEN description of the model: [download `tor_IEESGO.txt`](/downloads/models/tor/tor_IEESGO.txt).

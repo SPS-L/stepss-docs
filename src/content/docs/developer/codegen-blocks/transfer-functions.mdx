@@ -79,7 +79,7 @@ $$
 
 **Discrete Transitions**
 
-`tol` is the second value of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default `5e-04`). A limit is entered in two rounds of the discrete update. When the output passes a limit, $z$ goes to $\pm 2$ and the block keeps its free equation while the time step is solved again with the limits the other blocks have entered in the same round. If the output still passes the limit, the block takes it; otherwise $z$ returns to 0. A limit is therefore never entered on an input that another block's limit changes within the same time step. A limit is released only once the quantity that decides it has moved back inside by more than `tol`, so that an input resting on a limit does not toggle the limiter on solver noise ([Limit Switching](/developer/codegen-blocks/limiters/#limit-switching)).
+`tol` is the second value of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default `5e-04`); see [Limit Switching](/developer/codegen-blocks/limiters/#limit-switching). When the output passes a limit, $z$ first goes to $\pm 2$ and the time step is solved again. The limit is applied only if the output still passes it.
 
 ```
 if z = 0:
@@ -151,7 +151,7 @@ $$
 
 **Discrete Transitions**
 
-`tol` is the second value of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default `5e-04`). A limit is entered as soon as the output passes it, so the output never exceeds it, and released only once the quantity that decides it has moved back inside by more than `tol`, so that an input resting on a limit does not toggle the limiter on solver noise ([Limit Switching](/developer/codegen-blocks/limiters/#limit-switching)).
+`tol` is the second value of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default `5e-04`); see [Limit Switching](/developer/codegen-blocks/limiters/#limit-switching).
 
 ```
 if z = 0:
@@ -223,11 +223,11 @@ T \, \dot{x}_j = x_1 & \text{if } z_2 = 0 \\
 \end{cases}
 $$
 
-$\dot{x}_{max}$ (resp. $\dot{x}_{min}$) is the maximum (resp. Minimum) rate of change of $x_j$ with time.
+$\dot{x}_{max}$ and $\dot{x}_{min}$ are the maximum and minimum rates of change of $x_j$ with time.
 
 **Discrete Transitions**
 
-`tol` is the second value of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default `5e-04`). A limit is entered as soon as the output passes it, so the output never exceeds it, and released only once the quantity that decides it has moved back inside by more than `tol`, so that an input resting on a limit does not toggle the limiter on solver noise ([Limit Switching](/developer/codegen-blocks/limiters/#limit-switching)).
+`tol` is the second value of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default `5e-04`); see [Limit Switching](/developer/codegen-blocks/limiters/#limit-switching).
 
 ```
 # Rate limiter (z_1):
@@ -252,26 +252,28 @@ else if z_2 = -1:
 **Initialization**
 
 ```
-if G*x_i - x_j > T*dx_max:  z_1 ← 1
-else if G*x_i - x_j < T*dx_min:  z_1 ← -1
+if T >= 0.001 and G*x_i - x_j > T*dx_max:  z_1 ← 1
+else if T >= 0.001 and G*x_i - x_j < T*dx_min:  z_1 ← -1
 else:  z_1 ← 0
 
-if x_j > x_max:  z_2 ← 1
-else if x_j < x_min:  z_2 ← -1
+if T >= 0.001 and x_j > x_max:  z_2 ← 1
+else if T >= 0.001 and x_j < x_min:  z_2 ← -1
 else:  z_2 ← 0
 ```
 
 **Notes**
 
-The time constant $T$ can be zero. When $T < 0.001$ the output equation is algebraic, $x_1 = 0$ throughout the simulation, the block behaves as a gain $x_j = G x_i$, and neither limiter is ever entered (both $z_1$ and $z_2$ stay at 0). The limits and rate limits are only read, never modified, so any of them may be a number or an expression, and a parameter shared with another block keeps its value.
+:::caution
+The time constant $T$ can be zero, but when $T < 0.001$ the block is the gain $x_j = G x_i$ and **no limit is applied**, neither on the output nor on its rate of change.
+:::
 
 ---
 
 ## `tf1p2limr`
 
-*As [`tf1p2lim`](#tf1p2lim), with one time constant, rate limits and non-windup output limits, plus an integrator reset.*
+*As [`tf1p2lim`](#tf1p2lim), with a reset that holds the output at zero.*
 
-The block behaves exactly like `tf1p2lim` until the reset condition is met. When the parameter $p_{reset}$ becomes equal to the flag $f_{reset}$ (to within $10^{-6}$), the output is held at zero ($x_j = 0$) while the condition holds, and the output limiter returns to its unlimited state once it clears. The flag is intended to be set during the simulation with a `CHGPRM` disturbance, which makes the reset controllable from the disturbance file.
+The block has two more arguments than `tf1p2lim`, the reset parameter and the reset flag. While the two are equal (to within $10^{-6}$), the output is held at zero ($x_j = 0$). When they differ, the block works like `tf1p2lim`. To start or end the reset during a simulation, change one of the two values with a [`CHGPRM` disturbance](/user-guide/disturbances/).
 
 Uses the same block diagram as [`tf1p2lim`](#tf1p2lim).
 
@@ -291,8 +293,6 @@ data name, parameter name or math expression for the reset parameter
 data name, parameter name or math expression for the reset flag
 ```
 
-The two trailing arguments are the only difference from `tf1p2lim`.
-
 **Internal States**
 
 As `tf1p2lim`.
@@ -303,7 +303,7 @@ As `tf1p2lim`, plus the reset value $z_2 = 2$: the output equation becomes $0 = 
 
 **Discrete Transitions**
 
-As `tf1p2lim`, except that both limiters are entered only past a margin of `tol`: the rate limiter when $x_1 > T\,\dot{x}_{max} + tol$ (or $x_1 < T\,\dot{x}_{min} - tol$), the output limiter when $x_j > x_{max} + tol$ (or $x_j < x_{min} - tol$). The output can therefore exceed a limit by up to `tol` before the limiter takes hold.
+As `tf1p2lim`, except that both limiters are entered only past a margin of `tol`: the rate limiter when $x_1 > T\,\dot{x}_{max} + tol$ (or $x_1 < T\,\dot{x}_{min} - tol$), the output limiter when $x_j > x_{max} + tol$ (or $x_j < x_{min} - tol$). The output can therefore exceed a limit by up to `tol`.
 
 ---
 
@@ -352,7 +352,7 @@ $$x_1 = x_i$$
 
 - $x_1$ is $x_i$ lagged by $T_p$, and the output combines the input and $x_1$.
 - $T_z = 0$ is allowed: the block reduces to $T_p \dot{x}_j = -x_j + G x_i$ (i.e., `tf1p`).
-- **Exception.** If $T_p < 0.005$, the zero is ignored as well as the pole and the block is a simple gain $x_j = G x_i$. With $T_p = 0$ the equation of $x_1$ becomes the algebraic $x_1 = x_i$.
+- **Exception.** If $T_p < 0.005$, the zero is ignored as well as the pole, and the block is a simple gain $x_j = G x_i$.
 - $T_p = T_z = T$: the output equation reduces to $x_j = G x_i$.
 
 ---
@@ -388,7 +388,7 @@ None.
 
 **Equations**
 
-Whenever $d_2 > 0$, however small, the block is of second order, in controllable canonical form:
+For $d_2 > 0$:
 
 $$
 \begin{aligned}
@@ -398,8 +398,6 @@ d_2 \, \dot{x}_2 &= -x_1 - d_1 x_2 + d_2 x_i \\
 \end{aligned}
 $$
 
-The output equation is divided by $d_2^2$ rather than $x_j$ multiplied by it, so that its scaling does not degrade as $d_2$ goes to zero.
-
 **Initialization**
 
 $$x_1 = d_2 \, x_i, \qquad x_2 = 0$$
@@ -408,7 +406,6 @@ $$x_1 = d_2 \, x_i, \qquad x_2 = 0$$
 
 - With $d_2 = 0$ and $d_1 \geq 0.005$ the block is $G (1 + n_1 s)/(1 + d_1 s)$, as [`tf1p1z`](#tf1p1z): $d_1 \dot{x}_1 = x_i - x_1$, $0 = G \left( n_1 x_i + (d_1 - n_1) x_1 \right) - d_1 x_j$, $x_2 = 0$, initialized with $x_1 = x_i$. $n_2$ is ignored.
 - With $d_2 = 0$ and $d_1 < 0.005$ the block is the gain $x_j = G x_i$.
-- Up to CODEGEN 5.5 the block fell back to first order whenever $d_2 < 0.005$, which removed fast poles such as the transducer of a stabilizer.
 
 ---
 
@@ -453,7 +450,7 @@ $$x_1 = G \, x_i$$
 
 **Notes**
 
-The model allows $T = 0$. In this case $x_j = 0$ as expected; the second equation is formally retained but becomes redundant.
+The time constant $T$ can be zero, in which case the output $x_j$ is zero.
 
 ---
 
@@ -499,8 +496,7 @@ The output $x_j$ is initialized by the model: $0$, or $K x_i$ when $T_W = 0$.
 
 **Notes**
 
-- With $T_W = 0$ the block is bypassed, $x_j = K x_i$, as the standard requires for an unused washout (the washouts of PSS2C, for example). The first equation then becomes the algebraic $x_1 = x_i$.
-- [`tfder1p`](#tfder1p) keeps its own role, a derivative $G sT/(1 + sT)$, which with $T = 0$ gives zero rather than a gain.
+With $T_W = 0$ the block is bypassed: $x_j = K x_i$. The block [`tfder1p`](#tfder1p) has the same transfer function, but its output is zero when its time constant is zero.
 
 ---
 
@@ -548,8 +544,8 @@ T_1 \, \dot{x}_1 = x_j - x_1, \qquad
 \end{cases}
 $$
 
-- With $T_1 = 0$ and $T_2 > 0$ the block is the lag $K/(1 + sT_2)$ with the non-windup limits of Figure E.4: the state is the output, $T_2 \dot{x}_1 = K x_i - x_1$ when $z = 0$, $x_1$ is held on the limit otherwise, and $x_j = x_1$.
-- With $T_1 = T_2$, or $T_2 = 0$, the lead-lag is bypassed: $x_j = \max(A, \min(B, K x_i))$, and $z$ only records which limit acts.
+- With $T_1 = 0$ and $T_2 > 0$ the block is the lag $K/(1 + sT_2)$ with non-windup limits: the state is the output, $T_2 \dot{x}_1 = K x_i - x_1$ when $z = 0$, $x_1$ is held on the limit otherwise, and $x_j = x_1$.
+- With $T_1 = T_2$, or $T_2 = 0$, the lead-lag is bypassed: $x_j = \max(A, \min(B, K x_i))$.
 
 **Discrete Transitions**
 
@@ -575,14 +571,10 @@ else if K*x_i < A:  z ← -1
 else:  z ← 0
 ```
 
-**Notes**
-
-This is the realization of a limited lead-lag that IEEE Std 421.5-2016 considers closest to digital lead-lag functions.
-
 ---
 
 ## See Also
 
 - [Block Index](/developer/codegen-blocks/), all CODEGEN blocks by category
 - [CODEGEN Model Examples](/developer/codegen-examples/), complete models built from these blocks
-- [User-Defined Models](/developer/user-models/), the DSL file format
+- [User-Defined Models](/developer/user-models/), the model file format

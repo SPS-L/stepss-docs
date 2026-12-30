@@ -3,106 +3,60 @@ title: Scenario File
 description: The .cfg file in which STEPSS GUI saves the files a case is made of
 ---
 
+A scenario file lists the files and settings of a case, so you can open the case again in one step. In STEPSS GUI, **File**, then **Save configuration** writes one, and **Load configuration** opens it. It is a plain text file with the extension `.cfg`, which you can also write by hand or with a script.
 
-A scenario file records **which files a case is made of**, not what is in them.
-STEPSS GUI writes one with **File > Save configuration** and reads it back with
-**Load configuration**, so a case set up once reopens in two clicks. It is a
-plain text file and is meant to be writable by hand or by a script.
-
-It carries the ten system data rows, the disturbance file, the one-line diagram, the observables file, the three run-time observable rows, and the four recording checkboxes.
+It holds the ten system data files, the disturbance file, the one-line diagram, the observables file, the three runtime observables, and what to save during the run. It holds the names of these files, not their contents.
 
 ### Syntax
 
-`key = value`, one per line, UTF-8, with `#` starting a comment line. Blank
-lines are ignored. A key that appears twice keeps the last value.
+Write one `key = value` per line, in UTF-8.
 
-A hand-written file has three rules to respect:
-
-- `=` and `:` both separate a key from its value. A key containing either must
-  escape it; no key defined below does.
-- `#` and `!` start a comment only at the beginning of a line.
-- A backslash escapes: write `\\` for a literal backslash, and `\t`, `\n`,
-  `\r`, `\f` for the control characters. A **leading** space in a value must
-  be written `\ `; spaces anywhere else are literal, which is why
-  `runtime.1.type = Bus Voltage` needs no quoting.
-
-Windows paths are the case that bites: write `C:/cases/lf.dat` or
-`C:\\cases\\lf.dat`, never `C:\cases\lf.dat`.
+- A line that starts with `#` or `!` is a comment. Blank lines are ignored.
+- If a key appears twice, the last value is used.
+- A backslash is a special character, so write Windows paths as `C:/cases/lf.dat` or `C:\\cases\\lf.dat`, never `C:\cases\lf.dat`.
+- Values can contain spaces without quotes, as in `runtime.1.type = Bus Voltage`. If a value starts with a space, write that space as a backslash followed by a space.
 
 ### Keys
 
-**`stepss.format` is the only mandatory key.** Without it the file is refused
-outright, and no other key in it is read. Every other key is optional *to the
-loader*: an absent key means an empty field or a cleared tick, and the load
-still succeeds. Whether the scenario that comes back can be **run** is a
-separate question, answered under [What a runnable scenario
-needs](#what-a-runnable-scenario-needs).
+Only `stepss.format` is needed to load the file. A missing key leaves its field empty or its box unticked. To run the case you need more: see [What a runnable scenario needs](#what-a-runnable-scenario-needs).
 
 | Key | Required | Value |
 |---|---|---|
-| `stepss.format` | **Yes** | Format number. **`1`** today |
-| `data.1` … `data.10` | To run | The ten system data rows, in order. Empty rows are not written |
-| `disturbance` | To simulate | The disturbance `.dst` |
-| `observables.file` | If recording | The [observables file](/user-guide/file-formats/#observables-file) |
-| `diagram` | No | The annotated one-line diagram SVG |
-| `runtime.1.type` … `runtime.3.type` | No | Run-time plot row: the observable type, **by its label** (see below) |
-| `runtime.1.name` … `runtime.3.name` | No | Run-time plot row: the bus, machine, branch or injector name |
+| `stepss.format` | **Yes** | Always `1` |
+| `data.1` … `data.10` | To run | The ten rows of system data files |
+| `disturbance` | To simulate | The [disturbance file](/user-guide/disturbances/) (`.dst`) |
+| `observables.file` | To save a trajectory | The [observables file](/user-guide/file-formats/#observables-file) |
+| `diagram` | No | The [one-line diagram](/user-guide/power-flow/#annotated-one-line-diagram) (`.svg`) |
+| `runtime.1.type` … `runtime.3.type` | No | Runtime observable: the quantity to plot, one of the labels below |
+| `runtime.1.name` … `runtime.3.name` | No | Runtime observable: the name of the equipment |
 | `record.trajectory` | No | `true` to write the output trajectory (`output.trj`) |
 | `record.continuous` | No | `true` to write the continuous trace (`cont.trace`) |
 | `record.discrete` | No | `true` to write the discrete trace (`disc.trace`) |
 | `record.init` | No | `true` to write the initialisation trace (`init.trace`) |
 
-The four `record.*` keys default to `false`, so a file that omits them loads
-with all four ticks cleared and the run writes nothing but its log. The three
-`runtime.N` rows default to empty, which is a row that plots nothing; a type
-with no name, or a name with no type, is an incomplete row rather than an
-error, and it is simply not plotted.
+The `record.*` keys are `true` or `false`, and `false` when missing.
 
-Booleans are `true` or `false`. Anything else is reported and the field is left
-at its default.
-
-`runtime.N.type` stores the **label** shown in the dropdown, not a code: one of
-`Bus Voltage`, `Machine Speed`, `Omega-delta of machine`, `Active power-delta
-of machine`, `Center of Inertia`, `Wall Time`, `Injector solutions`,
-`Latency`, `Branch Active Power Origin`, `Branch Active Power
-Extremity`, `Branch Reactive Power Origin`, `Branch Reactive Power Extremity`,
-`Injector Observable`, `Two-port injector Observable`. A label this build does
-not know is reported and that row is left empty.
+The values of `runtime.N.type` are `Bus Voltage`, `Machine Speed`, `Omega-delta of machine`, `Active power-delta of machine`, `Center of Inertia`, `Wall Time`, `Injector solutions`, `Latency`, `Branch Active Power Origin`, `Branch Active Power Extremity`, `Branch Reactive Power Origin`, `Branch Reactive Power Extremity`, `Injector Observable` and `Two-port injector Observable`. `Wall Time` and `Injector solutions` need no name. Any other row without a name is not plotted. [Runtime observables](/gui/interface/#runtime-observables) explains each quantity and the name it takes.
 
 ### What a runnable scenario needs
 
-Loading is tolerant; running is not. These are checked when you press **Run**,
-not when the file is loaded, so a `.cfg` missing one of them loads without a
-word and then refuses to start:
+STEPSS checks these when you start a run, not when you load the file:
 
-- **At least one `data.N`.** Both the dynamic simulation and the power flow
-  refuse a case with no system data at all.
-- **`disturbance`, to simulate.** A dynamic run needs one; a power flow does
-  not. The `.dst` must also end in a `STOP` record, which is checked when the
-  run starts rather than when the path is set, because the file can be edited
-  in between.
-- **`observables.file`, whenever `record.trajectory` is `true`.** The
-  trajectory needs something to say which quantities it should contain. Setting
-  `record.trajectory = true` with no observables file is the one combination
-  that is refused outright.
-
-`diagram` is needed only by the power flow's one-line diagram output, and only
-when it is set; an unreadable template stops that run, an absent one does not.
+- **At least one `data.N`**, for the power flow and for the dynamic simulation.
+- **`disturbance`**, for the dynamic simulation. The disturbance file must have a `STOP` record.
+- **`observables.file`**, when `record.trajectory` is `true`. You can also choose the observables with **Show observable dialog** on the Observables tab after loading.
+- If you set `diagram`, the file must exist, or the power flow does not start.
 
 ### What the file does not carry
 
-- The Analysis tab's small-signal parameters, the working directory and the window geometry.
-- **Show observable dialog** and the picker lists behind it; loading a configuration leaves the tick as you set it.
+- The settings of the small-signal analysis on the Analysis tab.
+- The selections made with **Show observable dialog** on the Observables tab.
 
 ### Paths
 
-**A path inside the `.cfg`'s own folder is stored relative to it, with forward
-slashes on every platform.** Anything outside that folder is stored absolute.
-Relative paths are resolved against the `.cfg`'s directory, never against the
-working directory, and never leave the file: everything downstream of a load
-sees an absolute path.
+Files in the folder of the `.cfg` file, or in a folder inside it, are saved with a path relative to that folder. All other files are saved with their full path. If you keep the `.cfg` file in the folder of the data files, you can move, copy or share the whole folder.
 
-Keep the `.cfg` beside the data it names and the whole folder can be moved, copied or sent to a colleague. A path that would need `..` to express is stored absolute.
+When you write the file by hand, relative paths start from the folder of the `.cfg` file. Forward slashes work on every platform.
 
 ### Example
 
@@ -139,12 +93,9 @@ record.discrete = false
 record.init = false
 ```
 
-The section comments and the blank lines are for the reader. Nothing depends on
-them and a file without them loads identically.
-
 ### Errors on loading
 
-A key that is not recognised, a boolean that is not `true` or `false`, an unknown observable label or a missing file is reported in one sentence, and the rest of the scenario still loads. The file is refused only when `stepss.format` is absent, is not a number, or is higher than this release reads; in the last case the message names the version needed.
+STEPSS reports an unknown key, a value other than `true` or `false`, an unknown observable label or a missing file, and still loads the rest. It refuses the file only when `stepss.format` is missing or is not `1`. To replace a `.cfg` file in an older format, set the case up again in the GUI and save it.
 
 ## See Also
 

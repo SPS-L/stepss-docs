@@ -3,15 +3,13 @@ title: Tap Changers
 description: "Load tap changer controllers in RAMSES: LTC, LTC2, LTCINV and OLTC2"
 ---
 
-The `DCTL` record these models are entered with, and the rules on model names, are on the [Discrete Controller Models](/models/discrete-controllers/) page.
+These models are entered in the dynamic data file as [`DCTL` records](/user-guide/dynamic-models/#discrete-controllers).
 
 :::note[TRFO and DCTL LTC]
-The [TRFO record](/user-guide/network/#data-format-combined-model-trfo) combines the transformer model with load tap changer data (tap range, positions, controlled bus, voltage setpoint), but this data is used **only by the power flow** for ratio adjustment. To control a transformer's ratio during dynamic simulation with RAMSES, a DCTL LTC controller (below) must be associated with the transformer, whether it was defined with TRANSFO or TRFO.
+The [TRFO record](/user-guide/network/#data-format-combined-model-trfo) also contains load tap changer data (tap range, positions, controlled bus, voltage setpoint), but only the power flow uses them. To control the ratio during a dynamic simulation, add one of the controllers below, whether the transformer was defined with TRANSFO or TRFO.
 :::
 
-Every controller in this section is a timed automaton rather than a transfer
-function: it watches a quantity, waits out a delay, then acts. The tap changers
-share the sequence below, and differ only in how the delay is computed.
+All tap changers follow the sequence below: when the voltage leaves a deadband around its setpoint, a delay runs, and then the tap moves by one position. The models differ in how the delay and the setpoint are obtained.
 
 <img src="/images/models/dctl-ltc-timing-light.svg"
      alt="Tap changer timing diagram. The monitored voltage starts inside a deadband around the setpoint, a disturbance drives it below, and after delay_first the first tap change is made. Two further changes follow, each after delay_next, raising the voltage step by step until it is back inside the deadband, after which the tap holds. A second trace shows the tap position rising as a staircase at those same instants."
@@ -24,35 +22,21 @@ share the sequence below, and differ only in how the delay is computed.
 
 ### Description
 
-Controls the ratio of a transformer to regulate voltage at a **monitored bus**. It monitors the voltage, compares it against a deadband around the setpoint (initialised to the voltage at $t=0$), and initiates a tap change after a delay if the voltage remains outside the deadband.
+Moves the ratio of a transformer to keep the voltage of a **monitored bus** within a deadband. The voltage setpoint is the initial voltage of that bus.
 
-The first tap change uses a longer delay (`delay_first`); subsequent changes use a shorter delay (`delay_next`), implementing the standard IEC/IEEE slow-start behaviour.
+The first tap change is made after `delay_first`, and the following ones after `delay_next`.
 
 ### Logic Description
 
-Let $V$ be the monitored bus voltage and $V_{set}$ the setpoint:
+Let $V$ be the monitored bus voltage, $V_{set}$ the setpoint and $\delta V$ the half-deadband. The tap moves by one position when
 
 $$
-\text{Error} = V_{set} - V
+|V - V_{set}| > \delta V \quad \text{and} \quad t - t_{last} \ge \tau
 $$
 
-**Deadband check**: No action if $|V - V_{set}| \le \delta V$ (half-deadband).
+where $t_{last}$ is the time when the voltage left the deadband or the time of the last tap change, and $\tau$ is `delay_first` for the first tap change and `delay_next` for the following ones. The sequence starts again from `delay_first` once the voltage has returned within the deadband.
 
-**Direction logic**: If `direction > 0`, increasing the ratio increases the voltage.
-
-**Timer logic**:
-
-$$
-\text{if } |V - V_{set}| > \delta V \text{ and } (t - t_{last}) \ge \tau_{delay}:
-\quad \text{tap} \leftarrow \text{tap} \pm \Delta r, \quad t_{last} \leftarrow t
-$$
-
-where $\tau_{delay} = \tau_{first}$ for the first operation, $\tau_{next}$ thereafter, and the tap is clamped to $[r_{\min}, r_{\max}]$.
-
-The controller state is:
-- `0`: voltage within deadband
-- `+1`: $V < V_{set} - \delta V$ (tap must increase)
-- `−1`: $V > V_{set} + \delta V$ (tap must decrease)
+If $V < V_{set} - \delta V$, the ratio moves in the direction that raises the voltage, given by `direction`. If $V > V_{set} + \delta V$, it moves in the opposite direction. The ratio always stays between `ratio_min` and `ratio_max`.
 
 ### Parameters
 
@@ -60,7 +44,7 @@ The controller state is:
 |-------|-------------|
 | `branch_name` | Transformer branch name (must be type `trfo`) |
 | `bus_name` | Monitored (controlled) bus name |
-| `direction` | Sign convention: >0 means increasing ratio raises voltage |
+| `direction` | >0: increasing the ratio raises the voltage; <0: decreasing it raises the voltage; 0 is refused |
 | `ratio_min` | Minimum transformer ratio (**% of nominal**, e.g. `85.` for 0.85 pu) |
 | `ratio_max` | Maximum transformer ratio (**% of nominal**, e.g. `115.` for 1.15 pu) |
 | `nb_positions` | Number of tap positions (step = (max−min)/(nb−1)) |
@@ -69,7 +53,7 @@ The controller state is:
 | `delay_next` | Delay between subsequent tap changes (s) |
 
 :::caution
-The ratio limits are given in **percent**, not per unit: the model divides `ratio_min` and `ratio_max` by 100 when reading the data. A record with `0.85 1.15` would silently produce limits of 0.0085/0.0115 pu.
+The ratio limits are in **percent**, not per unit. A record with `0.85 1.15` gives limits of 0.0085 and 0.0115 pu.
 :::
 
 ### Usage Example
@@ -108,15 +92,9 @@ DCTL  LTC  LTC_TR1
 
 ### Description
 
-Identical logic to `LTC` but the **voltage setpoint is an explicit input parameter** rather than being taken from the initial operating point. This allows prescribing a setpoint different from the initial bus voltage, which is useful when the initial load-flow voltage differs from the desired operating voltage.
+Same as [`LTC`](#ltc-load-tap-changer-standard), but the voltage setpoint is given in the data (`Vset`) instead of being taken from the initial voltage.
 
-### Logic Description
-
-Same deadband, direction, and timer logic as `LTC`. The voltage setpoint $V_{set}$ is read directly from the data field `Vset` instead of being captured at $t = 0$.
-
-$$
-\text{if } |V - V_{set}| > \delta V \text{ and } (t - t_{last}) \ge \tau_{delay}: \quad \text{tap change}
-$$
+The setpoint and the half-deadband can be changed during the simulation with [`CHGPRM DCTL`](/user-guide/disturbances/#change-parameters-chgprm), under the names `Vsetpt` and `DB`.
 
 ### Parameters
 
@@ -124,7 +102,7 @@ $$
 |-------|-------------|
 | `branch_name` | Transformer branch (type `trfo`) |
 | `bus_name` | Monitored bus |
-| `direction` | >0: ratio increase raises voltage |
+| `direction` | >0: increasing the ratio raises the voltage; <0: decreasing it raises the voltage; 0 is refused |
 | `ratio_min` | Minimum ratio (% of nominal) |
 | `ratio_max` | Maximum ratio (% of nominal) |
 | `nb_positions` | Number of tap positions |
@@ -171,27 +149,23 @@ DCTL  LTC2  LTC2_TR1
 
 ### Description
 
-An **inverse-time** tap changer in which the delay before a tap change is proportional to the integral of the voltage deviation rather than a fixed timer. Large voltage errors trigger faster operation; small but persistent deviations trigger slower operation.
-
-This implements behaviour analogous to inverse-time overcurrent relays, applied to voltage control.
+A tap changer with an **inverse-time** delay: the larger the voltage deviation, the sooner the tap moves.
 
 ### Logic Description
 
-The controller integrates the signed voltage deviation over time:
+While the voltage $V$ is outside the deadband $V_{set} \pm \delta V$, the controller integrates the deviation:
 
 $$
-\Sigma = \int_{t_0}^{t} (V_{set} - V) \, dt'
+\Sigma = \int |V - V_{set}| \, dt
 $$
 
-A tap change fires when the integrated error exceeds a threshold derived from the maximum delay and acceleration parameter:
+The tap moves by one position when
 
 $$
-\text{if } |\Sigma| \ge \frac{\tau_{max} \cdot \delta V}{\text{accel}}: \quad \text{tap change}, \quad \Sigma \leftarrow 0
+\frac{\tau_{max} \, \delta V - \Sigma}{|V - V_{set}|} \le \text{accel}
 $$
 
-where $\tau_{max}$ is the maximum delay and `accel` is the acceleration factor (smaller value = faster response).
-
-The controller state uses the same coding as `LTC`.
+For a constant deviation, the delay is therefore $\tau_{max} \, \delta V / |V - V_{set}| - \text{accel}$. The integral $\Sigma$ restarts from zero after each tap change and each time the voltage leaves the deadband.
 
 ### Parameters
 
@@ -199,14 +173,14 @@ The controller state uses the same coding as `LTC`.
 |-------|-------------|
 | `branch_name` | Transformer branch |
 | `bus_name` | Monitored bus |
-| `direction` | Sign convention |
+| `direction` | >0: increasing the ratio raises the voltage; <0: decreasing it raises the voltage; 0 is refused |
 | `ratio_min` | Minimum ratio (% of nominal) |
 | `ratio_max` | Maximum ratio (% of nominal) |
 | `nb_positions` | Number of tap positions |
 | `half_deadband` | Voltage half-deadband (pu) |
 | `Vset` | Voltage setpoint (pu) |
-| `delay_max` | Maximum delay before tap change (s) |
-| `accel` | Acceleration factor (s), smaller = faster |
+| `delay_max` | $\tau_{max}$: delay for a deviation equal to the half-deadband, before `accel` is subtracted (s) |
+| `accel` | Time subtracted from the inverse-time delay (s); a larger value makes the tap move sooner |
 
 ### Usage Example
 
@@ -246,21 +220,25 @@ DCTL  LTCINV  LTCINV_TR1
 
 ### Description
 
-An advanced on-load tap changer with **R/X line drop compensation**, end-stop flags. It includes separate flags to prevent tap movement when the transformer is at its mechanical end-stop, and applies voltage correction based on the current flowing through the transformer using the compensation resistances `R_comp` and `X_comp`.
-
-The **Ratio2-factor** enables a secondary correction factor for the transformer ratio independent of the main tap position.
+A tap changer with a voltage setpoint given in the data and **line drop compensation**: it can regulate the voltage at a point beyond the controlled bus, estimated from the transformer current.
 
 ### Logic Description
 
-Compensated voltage seen by the controller:
+The controller uses the compensated voltage
 
 $$
-V_{comp} = V_{meas} - R_{comp} \, I_{re} - X_{comp} \, I_{im}
+V_{comp} = \left| \bar{V} + (R_{comp} + j X_{comp}) \, \bar{I} \right|
 $$
 
-where $I_{re}, I_{im}$ are the real and imaginary components of the transformer current. The deadband check and timer logic then operate on $V_{comp}$.
+where $\bar{V}$ is the voltage phasor at the controlled bus and $\bar{I}$ the current phasor flowing from that bus into the transformer. With $R_{comp} = X_{comp} = 0$, it is the voltage of the controlled bus. The controlled bus must be an end of the transformer when compensation is used.
 
-End-stop flags prevent further tap changes when the ratio is already at its limit and the requested change would move it beyond.
+The deadband and the delays then work as in [`LTC`](#ltc-load-tap-changer-standard), applied to $V_{comp}$ and `Vset`.
+
+:::caution
+If the initial compensated voltage is outside `Vset` ± `half_deadband`, the transformer is taken to be at the end of its tap range, and tap changes that would correct the voltage are blocked.
+
+If the bus or the transformer is unknown, or `nb_positions` is below 2, the controller is disabled with a message in the log and the simulation continues.
+:::
 
 ### Parameters
 
@@ -268,9 +246,9 @@ End-stop flags prevent further tap changes when the ratio is already at its limi
 |-------|-------------|
 | `branch_name` | Transformer branch |
 | `bus_name` | Controlled bus |
-| `direction` | Sign convention |
-| `ratio_min` | Minimum ratio (pu) |
-| `ratio_max` | Maximum ratio (pu) |
+| `direction` | >0: increasing the ratio raises the voltage; <0: decreasing it raises the voltage; 0 locks the tap |
+| `ratio_min` | Minimum ratio (% of nominal) |
+| `ratio_max` | Maximum ratio (% of nominal) |
 | `nb_positions` | Number of tap positions |
 | `half_deadband` | Voltage half-deadband (pu) |
 | `Vset` | Voltage setpoint (pu) |
@@ -278,9 +256,8 @@ End-stop flags prevent further tap changes when the ratio is already at its limi
 | `delay_next` | Subsequent tap change delay (s) |
 | `R_comp` | Line drop compensation resistance (pu) |
 | `X_comp` | Line drop compensation reactance (pu) |
-| `ratio2_factor` | Secondary ratio correction factor (pu) |
-
-14 fields required (includes from-bus, to-bus, circuit ID for PSS/E format).
+| `verbose` | 1 = full log messages, any other value = fewer messages |
+| `ratio2_factor` | Factor applied to the ratio printed in the log messages; it has no effect on the simulation |
 
 ### Usage Example
 

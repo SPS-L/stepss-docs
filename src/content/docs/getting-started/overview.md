@@ -7,7 +7,7 @@ description: An overview of the STEPSS simulation suite
 
 ## The Three Modules
 
-STEPSS includes three tightly integrated modules:
+STEPSS includes three modules:
 
 <img src="/images/over-general.svg" alt="The three modules of STEPSS" style="width:60%" />
 
@@ -27,23 +27,16 @@ Each module can be used independently:
 
 ## Two Editions
 
-STEPSS is the name of the platform, not of any one program. It reaches users in
-two editions, which drive the same engines and read the same data files:
+STEPSS comes in two editions, which use the same engines and read the same data files:
 
 | Edition | Distributed as | Use it for |
 |---|---|---|
 | **STEPSS GUI** | a desktop application: an installer for Windows, macOS or Linux | Interactive work: load a network, run it, plot curves, build models |
 | **STEPSS in Python** | the `stepss` Python package | Scripting, parameter sweeps, and the scientific Python stack |
 
-Neither edition wraps the other. Both are front ends onto the same Fortran
-engines, so a case built in one runs unchanged in the other.
+A case prepared in one edition runs unchanged in the other, and both can plot the results.
 
-They do not carry identical toolchains. The GUI bundles all three modules plus
-the DYNGRAPH trajectory extractor. `stepss` bundles RAMSES and Helios,
-so **CODEGEN is the one capability it lacks**: writing your own models needs the
-GUI or [CODEGEN Studio](/developer/cg-studio/).
-
-Both editions plot the simulated curves: the GUI through the DYNGRAPH viewer, STEPSS in Python through Matplotlib.
+STEPSS GUI includes all three modules. STEPSS in Python includes Helios and RAMSES but **not CODEGEN**: to write your own models, use the GUI or [CODEGEN Studio](/developer/cg-studio/).
 
 Install either from [Installation](/getting-started/installation/).
 
@@ -66,7 +59,7 @@ Three implicit integration methods are available: Backward Euler, Trapezoidal an
 
 ### Solver Acceleration
 
-The solver was developed for simulations that last longer (long-term stability studies) or involve larger models (to account for active distribution networks). It gets its speed from two techniques:
+Two techniques make long simulations and large models faster:
 
 - **Parallel processing.** The model is decomposed into the network, the injectors and the two-ports, and the work on injectors and two-ports is distributed among threads. A Schur-complement approach for the network equations gives exactly the same solution as a non-decomposed scheme.
 - **Localization.** After a disturbance, components show different levels of dynamic activity. At each time step RAMSES skips Newton iterations on converged injectors and two-ports, and replaces latent (inactive) injectors with sensitivity-based models. Injectors switch between categories according to their activity.
@@ -89,11 +82,11 @@ The user-defined model types are:
 - **Injectors** (INJ): components connected to a single AC bus
 - **Two-ports** (TWOP): components connecting two buses
 
-The user model is **compiled, not interpreted**, resulting in efficient number-crunching code. The model descriptions are plain text files that can be shared freely, and the descriptions of the models RAMSES ships can be downloaded from their pages in the [Model Reference](/models/).
+The model descriptions are plain text files that can be shared freely, and the descriptions of the models RAMSES ships can be downloaded from their pages in the [Model Reference](/models/).
 
 ### CODEGEN Studio
 
-[CODEGEN Studio](/developer/cg-studio/) is a browser-based visual editor for building CODEGEN models. Instead of writing DSL files by hand, you drag blocks onto a canvas, connect them, and export a valid model file. It can also import existing DSL files for visual inspection and editing.
+[CODEGEN Studio](/developer/cg-studio/) is a browser-based visual editor for building CODEGEN models. You drag blocks onto a canvas, connect them, and export the model file for CODEGEN. It can also open existing model files.
 
 ## Next Steps
 

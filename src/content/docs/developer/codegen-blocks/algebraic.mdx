@@ -39,12 +39,14 @@ $$
 
 **Discrete transitions**
 
+`tol` is the second value of [`$NEWTON_TOLER`](/user-guide/solver-settings/#newton-tolerance) (default `5e-04`).
+
 ```
 if z = 1:
-    if x_i < 0:
+    if x_i < -tol:
         z ← -1
 else:  # z = -1
-    if x_i > 0:
+    if x_i > tol:
         z ← 1
 ```
 
@@ -54,12 +56,8 @@ else:  # z = -1
 if x_i > 0:
     z ← 1
 else:
-    z ← 0
+    z ← -1
 ```
-
-**Notes**
-
-The model has a discontinuous derivative at $x_i = 0$. It is implemented internally with a small hysteresis; see the **hyst** block with $x_I = \epsilon$, $y_{IB} = -\epsilon$, $y_{IA} = \epsilon$, $x_D = -\epsilon$, $y_{DB} = -\epsilon$, $y_{DA} = \epsilon$, where $\epsilon$ is the absolute accuracy used to solve the algebraic equations in RAMSES.
 
 ---
 
@@ -80,7 +78,7 @@ math expression
 
 **Description**
 
-This block forces an algebraic constraint (or equation) involving one or several states:
+This block sets a mathematical expression of one or several states to zero:
 
 $$f(x_1, x_2, \ldots, x_n) = 0$$
 
@@ -88,7 +86,7 @@ where $n$ is the number of states ($n \ge 1$).
 
 **Notes**
 
-This block does not have distinct "inputs" and "outputs". Those roles emerge from the rest of the model that incorporates the algebraic constraint.
+Write the expression on one line, with states in brackets and data and parameters in braces, for example `{Vo}-[v]-[dv]`. The block has no separate input and output: it adds one equation, from which one of the states is computed.
 
 ---
 
@@ -132,7 +130,7 @@ if z = 1:
     if x_i > C:
         z ← 2
 else:  # z = 2
-    if x_i <= C:
+    if x_i < C:
         z ← 1
 ```
 
@@ -187,7 +185,7 @@ if z = 1:
     if x_i < x_j:
         z ← 2
 else:  # z = 2
-    if x_j <= x_i:
+    if x_j < x_i:
         z ← 1
 ```
 
@@ -242,7 +240,7 @@ if z = 1:
     if x_i > C:
         z ← 2
 else:  # z = 2
-    if x_i <= C:
+    if x_i < C:
         z ← 1
 ```
 
@@ -297,7 +295,7 @@ if z = 1:
     if x_i > x_j:
         z ← 2
 else:  # z = 2
-    if x_j >= x_i:
+    if x_j > x_i:
         z ← 1
 ```
 
@@ -378,7 +376,7 @@ data/parameter/expression for v_x(3)
 data/parameter/expression for v_y(3)
 ```
 
-For `pwlin4` to `pwlin10`, append additional $(v_x(k), v_y(k))$ pairs up to $k = 4$ to $10$ respectively. The blocks of 7 to 10 points serve the valve and gate characteristics of IEEE PES-TR1, such as the six-point characteristic of IEEEG1 with its origin.
+For `pwlin4` to `pwlin10`, append additional $(v_x(k), v_y(k))$ pairs up to $k = 4$ to $10$ respectively.
 
 **Internal States**
 
@@ -420,4 +418,4 @@ Same logic as discrete transitions.
 
 - [Block Index](/developer/codegen-blocks/), all CODEGEN blocks by category
 - [CODEGEN Model Examples](/developer/codegen-examples/), complete models built from these blocks
-- [User-Defined Models](/developer/user-models/), the DSL file format
+- [User-Defined Models](/developer/user-models/), the model file format

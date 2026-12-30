@@ -3,37 +3,34 @@ title: Monitoring
 description: Discrete controllers that monitor speed and voltage and stop or annotate a RAMSES simulation
 ---
 
-The `DCTL` record these models are entered with, and the rules on model names, are on the [Discrete Controller Models](/models/discrete-controllers/) page.
+These models are entered in the dynamic data file as [`DCTL` records](/user-guide/dynamic-models/#discrete-controllers).
 
 ## SIM_MINMAXSPEED: Speed Monitoring (Min/Max)
 
 ### Description
 
-A **simulation monitoring** controller that checks whether any synchronous machine speed violates upper or lower bounds. If a violation persists beyond a deadtime, the controller logs a warning or stops the simulation, depending on the `stop_sim` flag. It is used to automatically terminate simulations that have become numerically unstable or that have reached an unacceptable operating state.
+Stops the simulation, or logs a warning, when the speed of any synchronous machine in service leaves a given range.
 
 ### Logic Description
 
-At each evaluation, the controller scans all synchronous machines and checks:
+From the time `start_time`, the controller acts at the first time step where the speed $\omega$ of a machine satisfies
 
 $$
-\text{if } \omega > \omega_{max} \text{ or } \omega < \omega_{min}: \quad \text{record violation time}
+\omega < \omega_{min} \quad \text{or} \quad \omega > \omega_{max}
 $$
-$$
-\text{if violation duration} > T_{deadtime}: \quad \text{warn or stop simulation}
-$$
+
+There is no delay before the action. If `warn_only` is not 0, the violations of that time step are logged, the simulation continues and the monitoring ends.
 
 ### Parameters
 
 | Field | Description |
 |-------|-------------|
-| `omega_max` | Upper speed limit (pu) |
 | `omega_min` | Lower speed limit (pu) |
-| `deadtime` | Deadtime before action (s) |
-| `stop_sim` | 1 = stop simulation on violation, 0 = warn only |
+| `omega_max` | Upper speed limit (pu), not below `omega_min` |
+| `start_time` | Time at which monitoring starts (s) |
+| `warn_only` | 0 = stop the simulation on a violation, any other value = log a warning only |
 
-4 fields required.
-
-Parameter names exported: `SPEEDMIN`, `SPEEDMAX`, `DEADTIME`.
+The first three can be changed during the simulation with [`CHGPRM DCTL`](/user-guide/disturbances/#change-parameters-chgprm), under the names `SPEEDMIN`, `SPEEDMAX` and `DEADTIME` (the start time).
 
 ### Usage Example
 
@@ -61,29 +58,28 @@ DCTL  SIM_MINMAXSPEED  SPEEDMON
 
 ### Description
 
-Analogous to `SIM_MINMAXSPEED` but for **bus voltages**. The controller scans all buses and checks whether any voltage violates the specified bounds. If the violation persists for longer than the deadtime, a warning is logged or the simulation is terminated.
+Stops the simulation, or logs a warning, when the voltage of any energised bus leaves a given range.
 
 ### Logic Description
 
+From the time `start_time`, the controller acts at the first time step where the voltage $V$ of a bus satisfies
+
 $$
-\text{if } V > V_{max} \text{ or } V < V_{min}: \quad \text{record violation time}
+V < V_{min} \quad \text{or} \quad V > V_{max}
 $$
-$$
-\text{if violation duration} > T_{deadtime}: \quad \text{warn or stop simulation}
-$$
+
+There is no delay before the action. If `warn_only` is not 0, the violations of that time step are logged, the simulation continues and the monitoring ends.
 
 ### Parameters
 
 | Field | Description |
 |-------|-------------|
-| `V_max` | Upper voltage limit (pu) |
 | `V_min` | Lower voltage limit (pu) |
-| `deadtime` | Deadtime before action (s) |
-| `stop_sim` | 1 = stop on violation, 0 = warn only |
+| `V_max` | Upper voltage limit (pu), not below `V_min` |
+| `start_time` | Time at which monitoring starts (s) |
+| `warn_only` | 0 = stop the simulation on a violation, any other value = log a warning only |
 
-4 fields required.
-
-Parameter names exported: `VMIN`, `VMAX`, `DEADTIME`.
+The first three can be changed during the simulation with [`CHGPRM DCTL`](/user-guide/disturbances/#change-parameters-chgprm), under the names `VMIN`, `VMAX` and `DEADTIME` (the start time).
 
 ### Usage Example
 
@@ -111,24 +107,30 @@ DCTL  SIM_MINMAXVOLT  VOLTMON
 
 ### Description
 
-Computes a **running Exponential Moving Average (EMA)** of voltage variability (variance) across a list of monitored buses. It is used to assess power quality metrics such as voltage flicker or ramping caused by variable renewable energy sources.
+Ranks the buses by the variability of their voltage. At the end of the simulation, the `nb_list` buses with the highest variability are written to the log.
 
-The EMA uses two decay constants ($\lambda_1$, $\lambda_2$) derived from the averaging time window, enabling a computationally efficient recursive estimation:
+### Logic Description
+
+At each time step, the average voltage of every bus is updated with an exponential moving average:
 
 $$
-\text{EMA}(t) = \lambda_1 \cdot \text{EMA}(t-1) + (1 - \lambda_1) \cdot V(t) + (\lambda_1 - \lambda_2)(V(t) - V(t-1))
+\bar{V}(t) = \lambda_1 \, \bar{V}(t-h) + (1 - \lambda_1) \, V(t) + (\lambda_1 - \lambda_2)\left(V(t) - V(t-h)\right)
 $$
 
-The controller accumulates per-bus variances and a system-wide sum.
+$$
+\lambda_1 = e^{-h/T}, \qquad \lambda_2 = \frac{1 - \lambda_1}{h/T}
+$$
+
+where $h$ is the time step and $T$ the averaging time window. The variance is the same moving average applied to $(V - \bar{V})^2$. The buses are ranked by the sum of their variance over all time steps.
 
 ### Parameters
 
 | Field | Description |
 |-------|-------------|
-| `aver_time_window` | Averaging time window (s) for EMA computation |
-| `nb_list` | Number of buses to monitor (bus names follow in subsequent RAMSES data records) |
+| `window` | Averaging time window $T$ (s) |
+| `nb_list` | Number of buses written to the log |
 
-2 fields required. Only one `VOLT_VAR` controller may exist per simulation. 
+Only one `VOLT_VAR` controller may exist per simulation.
 
 ### Usage Example
 

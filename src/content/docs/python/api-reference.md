@@ -1,11 +1,15 @@
 ---
 title: API Reference
-description: stepss Python API, complete reference for stepss.cfg, stepss.sim, and stepss.extractor
+description: stepss Python API, complete reference for stepss.cfg, stepss.sim, stepss.extractor, stepss.monitor and stepss.ssa
 ---
 
 ## `stepss.cfg`: Test Case Configuration
 
-The `stepss.cfg` class defines a simulation scenario: data files, disturbance file, output files, observables, and runtime options.
+The `stepss.cfg` class defines a simulation scenario: data files, disturbance file, output files, and observables.
+
+An `add...` method that names an input file raises `IOError` if the file does not exist. Every `get...` method for a single file returns `''` when none is set.
+
+`RAMSESError`, the error raised by `stepss.cfg`, `stepss.sim` and `stepss.ssa`, is imported with `from stepss.globals import RAMSESError`.
 
 ---
 
@@ -30,9 +34,11 @@ for i in range(12):
     list_of_cases.append(stepss.cfg('cmd' + str(i) + '.txt'))
 ```
 
-#### `writeCmdFile(filename=None)`
+#### `writeCmdFile(userFile=None)`
 
-Save the current configuration to a command file. Useful for reproducing a run later. When called without an argument, it returns the command-file content as a string instead of writing a file.
+Save the configuration to a command file, which `stepss.cfg('cmd.txt')` loads again. An existing file is overwritten. Without an argument, the method returns the content as a string and writes no file.
+
+The case must have a data file and a disturbance file, otherwise `RAMSESError` is raised. The output trace file set with `addOut()` is not saved in the command file.
 
 ```python
 case.writeCmdFile('cmd.txt')
@@ -51,16 +57,16 @@ for i in range(12):
 
 Data files describe the network topology, dynamic models, and solver settings. At least one must be provided.
 
-#### `addData(filename)`
+#### `addData(datafile)`
 
-Add a data file to the case.
+Add a data file to the case. Files are read in the order they are added, and a file added twice is kept once.
 
 ```python
 case.addData('dyn_A.dat')
 case.addData('settings1.dat')
 ```
 
-#### `delData(filename)`
+#### `delData(datafile)`
 
 Remove a specific data file from the case.
 
@@ -85,16 +91,18 @@ case.clearData()
 ```
 
 :::caution
-At least one data file must be provided, otherwise the simulator will raise an exception.
+At least one data file must be provided, otherwise `execSim()` raises `RAMSESError`.
 :::
 
 ---
 
 ### Initialization File
 
-Specifies where the simulator writes initialization procedure output.
+The file where RAMSES writes the report of the initialization.
 
-#### `addInit(filename)`
+#### `addInit(afile)`
+
+Set the initialization file. An existing file is overwritten.
 
 ```python
 case.addInit('init.trace')
@@ -109,16 +117,18 @@ path = case.getInit()
 ```
 
 :::note
-This is optional. If omitted, the simulator skips writing initialization output.
+This file is optional. Without it, no initialization report is written.
 :::
 
 ---
 
 ### Disturbance File
 
-Describes the disturbances to be simulated (generator trips, faults, parameter changes, etc.).
+Describes the disturbances to be simulated (generator trips, faults, parameter changes, etc.). See [Disturbances](/user-guide/disturbances/) for its format.
 
-#### `addDst(filename)`
+#### `addDst(dstfile)`
+
+Set the disturbance file. It replaces the one set earlier. A file without a `STOP` record raises `RAMSESError`.
 
 ```python
 case.addDst('events.dst')
@@ -141,16 +151,18 @@ case.clearDst()
 ```
 
 :::caution
-A disturbance file must be provided, otherwise the simulator will raise an exception.
+A disturbance file must be provided, otherwise `execSim()` raises `RAMSESError`.
 :::
 
 ---
 
 ### Trajectory File
 
-Specifies the file where time-series simulation results (trajectories) are saved for post-processing. This file is used by `stepss.extractor` to access results after the simulation completes.
+The file where the time series of the simulation (trajectories) are saved. `stepss.extractor` reads the results from it.
 
-#### `addTrj(filename)`
+#### `addTrj(afile)`
+
+Set the trajectory file. An existing file is overwritten.
 
 ```python
 case.addTrj('output.trj')
@@ -165,16 +177,18 @@ path = case.getTrj()
 ```
 
 :::note
-This is optional. If omitted, no trajectory file is written and result extraction via `stepss.extractor` will not be possible.
+The trajectory file is optional. Without it, no time series are saved and there is nothing for `stepss.extractor` to read. With it, an observables file is required.
 :::
 
 ---
 
 ### Observables File
 
-Defines which components and quantities are recorded in the trajectory file.
+Defines which components and quantities are recorded in the trajectory file. See [Observables File](/user-guide/file-formats/#observables-file) for its format.
 
-#### `addObs(filename)`
+#### `addObs(ofile)`
+
+Set the observables file.
 
 ```python
 case.addObs('obs.dat')
@@ -189,16 +203,16 @@ path = case.getObs()
 ```
 
 :::note
-Required when a trajectory file is specified. Defines what data is stored in the trajectory.
+The observables file is required when a trajectory file is set. Without a trajectory file it has no effect: nothing is recorded.
 :::
 
 ---
 
 ### Output/Trace Files
 
-#### `addOut(filename)`
+#### `addOut(afile)`
 
-Set the main output trace file for simulation progress logging.
+Set the output trace file, the log of the simulation. New runs are appended to an existing file. Without it, `execSim()` writes the log to a new file in the working directory, named `output`, the date and the time, with the extension `.trace`.
 
 ```python
 case.addOut('output.trace')
@@ -212,9 +226,9 @@ Return the currently registered output trace file path.
 path = case.getOut()
 ```
 
-#### `addCont(filename)`
+#### `addCont(afile)`
 
-Set the continuous trace file. Records Newton solver convergence information at each step. Useful for debugging but can slow down the simulation.
+Set the continuous trace file. It records how the Newton iterations converge at each time step, and slows down the simulation.
 
 ```python
 case.addCont('cont.trace')
@@ -228,9 +242,9 @@ Return the currently registered continuous trace file path.
 path = case.getCont()
 ```
 
-#### `addDisc(filename)`
+#### `addDisc(afile)`
 
-Set the discrete trace file. Records discrete events: switching actions from disturbance files, discrete controllers, or discrete variables in injector/torque/exciter/two-port models.
+Set the discrete trace file. It records the discrete events: the disturbances, the actions of the discrete controllers, and the changes of discrete variables in the exciter, governor, injector and two-port models.
 
 ```python
 case.addDisc('disc.trace')
@@ -260,48 +274,46 @@ All output/trace files are optional.
 
 ### Runtime Observables
 
-Runtime observables are recorded by the engine while a simulation runs, into a
-curve file you can read with `cur` and plot with `curplot`. Nothing has to be
-installed for this.
+Runtime observables are quantities that RAMSES writes to the text file `temp_display.cur` in the working directory while the simulation runs. The lines at the top that start with `#` list the observables. The first column is the time in seconds, and each observable has the next column, in the order they were added. To plot quantities during a run from Python, use [`stepss.monitor`](#stepssmonitor-live-plotting).
 
-#### `addRunObs(obs_string)`
+#### `addRunObs(runobs)`
 
-Add a runtime observable. The following observable types are supported:
+Add a runtime observable. An unknown name is skipped, with a message in the output trace. The following types are supported:
 
-**`BV BUSNAME`**, Voltage magnitude of a bus:
+**`BV BUSNAME`**: voltage magnitude of a bus:
 
 ```python
 case.addRunObs('BV 1041')
 ```
 
-**`MS MACHINE_NAME`**, Rotor speed of a synchronous machine:
+**`MS MACHINE_NAME`**: rotor speed of a synchronous machine:
 
 ```python
 case.addRunObs('MS g1')
 ```
 
-**`BPE / BQE / BPO / BQO BRANCH_NAME`**, Active (P) or reactive (Q) power at the origin (O) or extremity (E) of a branch:
+**`BPE / BQE / BPO / BQO BRANCH_NAME`**: active (P) or reactive (Q) power at the origin (O) or extremity (E) of a branch:
 
 ```python
-case.addRunObs('BPO 1041-01')   # active power at origin of branch 1041-01
-case.addRunObs('BQO 1041-01')   # reactive power at origin
-case.addRunObs('BPE 1041-01')   # active power at extremity
-case.addRunObs('BQE 1041-01')   # reactive power at extremity
+case.addRunObs('BPO 1041-1043')   # active power at origin of branch 1041-1043
+case.addRunObs('BQO 1041-1043')   # reactive power at origin
+case.addRunObs('BPE 1041-1043')   # active power at extremity
+case.addRunObs('BQE 1041-1043')   # reactive power at extremity
 ```
 
-**`ON INJECTOR_NAME OBSERVABLE_NAME`**, Named observable from an injector model:
+**`ON INJECTOR_NAME OBSERVABLE_NAME`**: named observable from an injector model:
 
 ```python
 case.addRunObs('ON WT1a Pw')    # observable Pw from injector WT1a
 ```
 
-**`TO TWOP_NAME OBSERVABLE_NAME`**, Named observable from a two-port model:
+**`TO TWOP_NAME OBSERVABLE_NAME`**: named observable from a two-port model:
 
 ```python
 case.addRunObs('TO hvdc1 P1')   # observable P1 from two-port hvdc1
 ```
 
-**`RT RT`**, Real-time versus simulated-time plot (useful to gauge simulation speed):
+**`RT RT`**: elapsed real time in seconds, which shows how fast the simulation runs:
 
 ```python
 case.addRunObs('RT RT')
@@ -315,15 +327,13 @@ Remove all runtime observables.
 case.clearRunObs()
 ```
 
-:::note
-Nothing needs to be installed for run-time observables.
-:::
-
 ---
 
 ## `stepss.sim`: Simulation Control
 
-The `stepss.sim` class runs simulations. It wraps the RAMSES dynamic library and supports start/pause/continue, runtime queries, and disturbance injection.
+The `stepss.sim` class runs simulations with RAMSES. It can start, pause and continue a run, read values while it is paused, and add disturbances to it.
+
+A method that fails, for example because a component name is unknown, raises `RAMSESError`.
 
 ---
 
@@ -332,21 +342,23 @@ The `stepss.sim` class runs simulations. It wraps the RAMSES dynamic library and
 ```python
 import stepss
 
-ram = stepss.sim()                        # use bundled RAMSES libraries
-ram = stepss.sim(custLibDir='/path/to/')  # use custom library directory
+ram = stepss.sim()                        # use the RAMSES library of the package
+ram = stepss.sim(custLibDir='/path/to/')  # use a RAMSES library in another folder
 ```
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| `custLibDir` | `str` or `None` | Custom path to the RAMSES library directory. Default: use bundled libraries. |
+| `custLibDir` | `str` or `None` | Folder that holds another RAMSES library, for example one with your own models. Default: the library installed with the package. |
 
 ---
 
 ### Running Simulations
 
-A properly configured `stepss.cfg` test case is required before running a simulation.
-
 #### `execSim(case)`: run to completion
+
+Run the case until the time of the `STOP` record of its disturbance file, and return `0`. `case` is a `stepss.cfg` object.
+
+If the simulation stops earlier, `RAMSESError` is raised with the reason. This happens, for example, when the solution diverges or a voltage monitor stops the run. The results up to that time are in the trajectory file.
 
 ```python
 ram.execSim(case)
@@ -360,23 +372,21 @@ Start the simulation and pause at a specific time (in seconds):
 ram.execSim(case, 10.0)    # start and pause at t = 10 s
 ```
 
-Calling `execSim()` with another case while this one is paused ends the paused
-case first, as `endSim()` would, and then runs the new one with its own data and
-settings files.
+With `t = 0.0` the case is only initialized. Calling `execSim()` while another case is paused ends the paused case first.
 
 #### `contSim(t)`: continue to time t
 
-Resume a paused simulation until a specified time:
+Resume a paused simulation until time `t`, in seconds. Errors are raised as for `execSim(case)`.
 
 ```python
 ram.contSim(20.0)                     # resume until t = 20 s
 ram.contSim(ram.getSimTime() + 60.0)  # advance by 60 s from current time
-ram.contSim(ram.getInfTime())         # run to the end of the time horizon
+ram.contSim(ram.getInfTime())         # run until the STOP time
 ```
 
 #### `endSim()`: terminate early
 
-Terminate the simulation before reaching the time horizon:
+End a paused simulation before its `STOP` time. If no simulation is paused, the method does nothing.
 
 ```python
 ram.endSim()
@@ -384,7 +394,7 @@ ram.endSim()
 
 #### `pauseSim(t_pause)`: schedule a pause
 
-Schedule a pause at a given simulated time; it takes effect on the next `execSim()` or `contSim()` call:
+Set the simulated time, in seconds, at which the next `execSim(case)` or `contSim()` call pauses:
 
 ```python
 ram.pauseSim(10.0)
@@ -393,7 +403,7 @@ ram.execSim(case)   # will pause at t = 10 s
 
 #### `getEndSim()`
 
-Return `0` while the simulation is still running, `1` once it has ended:
+Return `1` once the simulation has ended, and `0` otherwise:
 
 ```python
 if ram.getEndSim():
@@ -402,7 +412,7 @@ if ram.getEndSim():
 
 #### `getLastErr()`
 
-Return the last error message issued by RAMSES as a string. Useful after catching a `RAMSESError`:
+Return the last message issued by RAMSES, as a string:
 
 ```python
 msg = ram.getLastErr()
@@ -412,7 +422,7 @@ msg = ram.getLastErr()
 
 ### Querying State
 
-When the simulation is paused, the following methods query the current system state.
+The following methods return values of a paused simulation, at the time of the pause.
 
 #### `getSimTime()`
 
@@ -424,14 +434,14 @@ t = ram.getSimTime()
 
 #### `getInfTime()`
 
-Return the value used as "infinity" (i.e., the end of the simulation time horizon). Pass this to `contSim()` to run to completion.
+Return a very large time. Pass it to `contSim()` to run until the `STOP` time.
 
 ```python
 t_inf = ram.getInfTime()
 ram.contSim(ram.getInfTime())
 ```
 
-#### `getAllCompNames(type)`
+#### `getAllCompNames(comp_type)`
 
 Return a list of all component names of the given type.
 
@@ -443,10 +453,10 @@ dctls    = ram.getAllCompNames('DCTL')    # list of all discrete controller name
 branches = ram.getAllCompNames('BRANCH')  # list of all branch names
 twops    = ram.getAllCompNames('TWOP')    # list of all two-port names
 shunts   = ram.getAllCompNames('SHUNT')   # list of all shunt names
-loads    = ram.getAllCompNames('LOAD')    # list of all load names
+loads    = ram.getAllCompNames('LOAD')    # list of all impedance load names
 ```
 
-Supported component types: `BUS`, `SYNC`, `INJ`, `DCTL`, `BRANCH`, `TWOP`, `SHUNT`, `LOAD`.
+Supported component types: `BUS`, `SYNC`, `INJ`, `DCTL`, `BRANCH`, `TWOP`, `SHUNT`, `LOAD`. `LOAD` covers the impedance loads. Loads entered with an `INJEC` record are under `INJ`.
 
 #### `getCompName(comp_type, num)`
 
@@ -456,9 +466,9 @@ Return the name of the `num`-th component (1-based) of the given type. Accepts t
 first_bus = ram.getCompName('BUS', 1)   # e.g. 'B1'
 ```
 
-#### `getBusVolt(names)`
+#### `getBusVolt(busNames)`
 
-Return voltage magnitudes (in pu) for a list of bus names.
+Return the voltage magnitudes (pu) of a list of buses. Pass a list also for a single bus.
 
 ```python
 ram.execSim(case, 10.0)
@@ -466,34 +476,34 @@ bus_names = ['g1', 'g2', '4032']
 voltages = ram.getBusVolt(bus_names)
 ```
 
-#### `getBusPha(names)`
+#### `getBusPha(busNames)`
 
-Return voltage phase angles (in degrees) for a list of bus names.
+Return the voltage phase angles (degrees) of a list of buses. Pass a list also for a single bus.
 
 ```python
 phases = ram.getBusPha(bus_names)
 ```
 
-#### `getBranchPow(names)`
+#### `getBranchPow(branchName)`
 
-Return power flows for a list of branch names. Each entry is `[P_from, Q_from, P_to, Q_to]` in MW and Mvar.
+Return the power flows of a list of branches. Pass a list also for a single branch. Each entry is `[P_from, Q_from, P_to, Q_to]` in MW and Mvar.
 
 ```python
-powers = ram.getBranchPow(['1041-01'])
+powers = ram.getBranchPow(['1041-1043'])
 # powers[0] == [P_from, Q_from, P_to, Q_to]
 ```
 
 #### `getBranchCur(names)`
 
-Return branch currents for a list of branch names. Each entry contains the x–y current components at the origin and extremity: `[ix_orig, iy_orig, ix_extr, iy_extr]`, in per unit on the system base power and the nominal voltage of the bus at that end.
+Return the currents of a list of branches. Pass a list also for a single branch. Each entry holds the x and y components of the current at the two ends of the branch: `[ix_orig, iy_orig, ix_extr, iy_extr]`, in per unit on the system base power and the nominal voltage of the bus at that end.
 
 ```python
 currents = ram.getBranchCur(['1011-1013', '1012-1014'])
 ```
 
-#### `getObs(comp_types, comp_names, obs_names)`
+#### `getObs(comp_type, comp_name, obs_name)`
 
-Get the current value of named observables for a list of components. Lists must be the same length.
+Return a list with the present value of one observable of each component. The three lists must have the same length. For a single component, plain strings can be passed; the result is still a list.
 
 ```python
 comp_type = ['INJ', 'EXC', 'TOR']
@@ -502,11 +512,22 @@ obs_name  = ['P',    'vf',  'Pm']
 obs = ram.getObs(comp_type, comp_name, obs_name)
 ```
 
-Supported model types: `EXC` (exciter), `TOR` (governor), `INJ` (injector), `TWOP` (two-port), `DCTL` (discrete controller), `SYN` (synchronous generator).
+Supported component types: `EXC` (exciter), `TOR` (governor), `INJ` (injector), `TWOP` (two-port), `DCTL` (discrete controller), `SYN` (synchronous machine). Exciters and governors are identified by the name of their machine.
 
-#### `getPrm(comp_types, comp_names, prm_names)`
+The observables of a model are listed on its page in the [Model Reference](/models/). Those of `SYN` are:
 
-Get parameter values for a list of components. Lists must be the same length.
+| Name | Quantity |
+|------|----------|
+| `P` | Active power (MW) |
+| `Q` | Reactive power (Mvar) |
+| `S` | Apparent power (MVA) |
+| `Omega` | Rotor speed (pu) |
+| `SNOM` | Nominal apparent power (MVA) |
+| `PNOM` | Nominal active power (MW) |
+
+#### `getPrm(comp_type, comp_name, prm_name)`
+
+Return the value of one model parameter of each component. The three lists must have the same length. The result is a list, or a single number when there is only one component. The component types are `EXC`, `PSS`, `OEL`, `UEL`, `SCL`, `TOR`, `INJ`, `TWOP` and `DCTL`.
 
 ```python
 comp_type = ['EXC', 'EXC']
@@ -515,9 +536,9 @@ prm_name  = ['V0',  'KPSS']
 prms = ram.getPrm(comp_type, comp_name, prm_name)
 ```
 
-#### `getPrmNames(comp_types, comp_names)`
+#### `getPrmNames(comp_type, comp_name)`
 
-List the parameter names of one or more model instances. Accepts single strings or equal-length lists; component types are `EXC`, `TOR`, `INJ`, `DCTL`, `TWOP`.
+Return the list of parameter names of the model of a component. With two lists of the same length, the result is a list of such lists. The component types are those of `getPrm()`.
 
 ```python
 names = ram.getPrmNames('EXC', 'g1')   # list of parameter names of g1's exciter
@@ -527,19 +548,19 @@ names = ram.getPrmNames('EXC', 'g1')   # list of parameter names of g1's exciter
 
 ### Runtime Observable Recording
 
-Observables can also be selected programmatically after the simulation starts, instead of via an observables file. Call the three methods in order, after `execSim(case, 0.0)`:
+The quantities to record in a trajectory file can also be chosen from Python instead of with `addTrj()` and `addObs()`. Start the case with `execSim(case, 0.0)`, then call the three methods below in this order.
 
 #### `initObserv(traj_filenm)`
 
-Initialize the runtime observable recording system and set the output trajectory file.
+Set the trajectory file to write.
 
 #### `addObserv(string)`
 
-Register one observable selector in RAMSES format (e.g. `'BUS *'`, `'SYNC g1'`). Call once per selector.
+Add one line of an [observables file](/user-guide/file-formats/#observables-file), for example `'BUS *'` or `'SYNC g1'`. Call it once for each line.
 
 #### `finalObserv()`
 
-Finalize the selection, allocate the recording buffers, and write the trajectory file header.
+End the selection. Recording starts when the simulation continues.
 
 ```python
 ram.execSim(case, 0.0)
@@ -554,27 +575,41 @@ ram.contSim(ram.getInfTime())
 
 ### Subsystems
 
-Subsystems select a group of buses for aggregate queries.
+A subsystem is a group of buses, identified by a number. It is used to list the buses and the transformers of a part of the network.
 
 #### `defineSS(ssID, filter1, filter2, filter3)`
 
-Define subsystem `ssID` as the intersection of three filters: voltage levels, zones, and bus names. Each filter is a list of strings; an empty list deactivates that filter.
+Define subsystem number `ssID` with three filters: nominal voltages in kV, zones, and bus names. A bus belongs to the subsystem if it passes all three. Each filter is a list of strings, and an empty list accepts every bus.
 
 ```python
-ram.defineSS(1, ['735'], [], [])   # subsystem 1 = all 735 kV buses
+ram.defineSS(1, ['400'], [], [])   # subsystem 1 = all 400 kV buses
 ```
 
 #### `getSS(ssID)`
 
-Return the list of buses belonging to a subsystem.
+Return the names of the buses of a subsystem. The names are `bytes` objects; `name.decode()` gives a string.
 
 ```python
-buses = ram.getSS(1)
+buses = [name.decode() for name in ram.getSS(1)]
 ```
 
 #### `getTrfoSS(ssID, location, in_service, rettype)`
 
-Return transformer information for a subsystem. `location`: `1` = both ends inside the subsystem, `2` = tie transformers, `3` = both. `in_service`: `1` = in-service only, `2` = all. `rettype` selects the returned quantity: `NAME`, `From`, `To`, `Status`, `Tap`, `Currentf`, `Currentt`, `Pf`, `Qf`, `Pt`, `Qt`.
+Return one quantity of the transformers of a subsystem, as a list.
+
+| Argument | Values |
+|----------|--------|
+| `location` | `1`: transformers with both ends in the subsystem; `2`: transformers with one end in it; `3`: both groups |
+| `in_service` | `1`: only transformers in service; `2`: all |
+| `rettype` | The quantity to return, see below |
+
+| `rettype` | Quantity |
+|-----------|----------|
+| `NAME`, `From`, `To` | Names of the transformer, its FROM bus and its TO bus, as `bytes` |
+| `Status` | `1` if in service, `0` if not |
+| `Currentf`, `Currentt` | Current at the FROM and the TO end (kA) |
+| `Pf`, `Qf` | Active (MW) and reactive (Mvar) power at the FROM end |
+| `Pt`, `Qt` | Active (MW) and reactive (Mvar) power at the TO end |
 
 ```python
 status = ram.getTrfoSS(1, 3, 2, 'Status')
@@ -584,29 +619,33 @@ status = ram.getTrfoSS(1, 3, 2, 'Status')
 
 ### Runtime Disturbances
 
-Disturbances can be added dynamically while the simulation is paused, enabling interactive scenario analysis.
+Disturbances can be added while the simulation is paused.
 
-#### `addDisturb(time, description)`
+#### `addDisturb(t_dist, disturb)`
 
-Schedule a disturbance to occur at a given simulation time.
-
-The disturbance description string follows the same syntax as the disturbance file format. See [Disturbances](/user-guide/disturbances/) for the complete reference.
+Add a disturbance at simulated time `t_dist`, in seconds. `disturb` is the rest of the record, as written in a disturbance file. See [Disturbances](/user-guide/disturbances/) for all records.
 
 ```python
 ram.execSim(case, 80.0)
 
-# Trip generator g7 at t = 100 s
-ram.addDisturb(100.0, 'BREAKER SYNC_MACH g7 0')
-
-# Apply a 3-phase fault at bus 4032 and clear it 100 ms later
-ram.addDisturb(100.0, 'FAULT BUS 4032 0. 0.')
-ram.addDisturb(100.1, 'CLEAR BUS 4032')
+# Trip generator g7 at t = 90 s
+ram.addDisturb(90.0, 'BREAKER SYNC_MACH g7 0')
 
 # Step change in an LTC setpoint
 ram.addDisturb(100.0, 'CHGPRM DCTL 1-1041 Vsetpt -0.05 0')
 
+# Apply a 3-phase fault at bus 4032 and clear it 100 ms later
+ram.addDisturb(120.0, 'FAULT BUS 4032 0. 0.')
+ram.addDisturb(120.1, 'CLEAR BUS 4032')
+
 ram.contSim(ram.getInfTime())
 ```
+
+:::caution
+Add disturbances in order of time. Each one must come at the same time as, or later than, all disturbances already in the disturbance file or added before, and before `STOP`. A disturbance added before a later one overwrites it, and the run then stops with an error.
+:::
+
+A voltage monitor in the case can stop the run during a fault. For how to avoid this, see [Adding Disturbances at Runtime](/python/examples/#adding-disturbances-at-runtime).
 
 ---
 
@@ -614,38 +653,37 @@ ram.contSim(ram.getInfTime())
 
 #### `getJac()`
 
-Export the system Jacobian in descriptor form at the current pause point. Returns a tuple `(A, E)` of `scipy.sparse.csc_matrix` objects, where `A` holds the numerical Jacobian values and `E` is the structural incidence matrix of the descriptor system. Two intermediate text files are also written to the working directory:
-
-| File | Contents |
-|------|----------|
-| `py_val.dat` | Jacobian values (parsed into `A`) |
-| `py_eqs.dat` | Structural incidence matrix (parsed into `E`) |
+Return the linearised model $E\,\Delta\dot{x} = A\,\Delta x$ of a paused simulation, as a tuple `(A, E)` of `scipy.sparse.csc_matrix` objects. `A` is the Jacobian. The rows of `E` that belong to algebraic equations are empty.
 
 ```python
 ram.execSim(case, 10.0)
 A, E = ram.getJac()
 ```
 
-Use this when you want to drive your own solver, for instance the sparse
-shift-invert methods in `scipy.sparse.linalg` that large systems need. To have
-RAMSES do the analysis instead, schedule an `EIG` disturbance; see
-[Eigenanalysis](/user-guide/eigenanalysis/).
+The method also writes these files to the working directory:
 
-:::note
-The matrices are the linearised model the small-signal analysis reduces, in both reference frames. The last rows and columns are the centre-of-inertia speed equations, one per island, labelled `COI` in `py_eqs.dat` and `py_var.dat`. They are algebraic, so their rows of `E` are empty, and the order of `A` and `E` is the number of device and network equations plus the number of islands.
-:::
+| File | Contents |
+|------|----------|
+| `py_val.dat` | Values of `A` |
+| `py_eqs.dat` | Equations, one per row |
+| `py_var.dat` | Variables, one per column |
+| `py_struc.dat` | Structure of `A` |
+
+The last rows and columns are the centre-of-inertia speed equations, one for each island, with the label `COI` in `py_eqs.dat` and `py_var.dat`. They are algebraic.
+
+Use `getJac()` to analyse the matrices with your own tools, for instance the sparse eigenvalue solvers of `scipy.sparse.linalg` for a large system. To let RAMSES compute the eigenvalues, use [`stepss.ssa`](#stepssssa-small-signal-stability-analysis).
 
 ---
 
 ## `stepss.extractor`: Result Extraction
 
-The `stepss.extractor` class extracts and visualises time-series results from a trajectory file produced during simulation.
+The `stepss.extractor` class reads and plots the time series saved in a trajectory file.
 
 ---
 
 ### Initializing
 
-Pass the trajectory file path to the extractor:
+Pass the path of the trajectory file. A missing file raises `FileNotFoundError`.
 
 ```python
 import stepss
@@ -686,9 +724,11 @@ bus.mag.plot()
 
 ### Extraction Methods
 
+Each method returns the results of one component. If the component does not exist, or is not in the observables file, the method prints a warning and returns `None`.
+
 #### `getBus(name)`
 
-Retrieve voltage time series for a bus. Returns an object with:
+Voltage of a bus:
 
 | Attribute | Description |
 |-----------|-------------|
@@ -705,7 +745,7 @@ bus.pha.plot()   # voltage phase angle (deg)
 
 #### `getSync(name)`
 
-Retrieve the full set of synchronous machine observables. Returns an object with:
+Results of a synchronous machine:
 
 | Attribute | Description |
 |-----------|-------------|
@@ -717,15 +757,16 @@ Retrieve the full set of synchronous machine observables. Returns an object with
 | `.FC` | Field current (pu) |
 | `.T` | Mechanical torque (pu) |
 | `.ET` | Electromagnetic torque (pu) |
-| `.FW` | Field winding flux |
-| `.DD` | d1 damper flux |
-| `.QD` | q1 damper flux |
-| `.QW` | q2 winding flux |
+| `.FW` | Field winding flux (pu) |
+| `.DD` | d1 damper flux (pu) |
+| `.QD` | q1 damper flux (pu) |
+| `.QW` | q2 winding flux (pu) |
+| `.EQ` | q-axis transient e.m.f. (pu) |
+| `.ED` | d-axis transient e.m.f. (pu) |
 | `.SC` | COI speed **deviation** (pu; 0 = nominal) |
 
 :::note
-The two speed observables use different conventions: `.S` is the whole rotor
-speed (1 = nominal), while `.SC` is the deviation of the centre-of-inertia
+`.S` is the rotor speed (1 = nominal), while `.SC` is the deviation of the centre-of-inertia
 (COI) speed from nominal (0 = nominal). The system frequency in Hz is
 `fnom * (1 + SC)` or, per machine, `fnom * S`.
 :::
@@ -746,16 +787,16 @@ gen.ET.plot()   # electromagnetic torque (pu)
 
 #### `getExc(name)`
 
-Retrieve exciter observables. Available observables depend on the exciter model.
+Observables of the exciter of machine `name`. They depend on the exciter model.
 
 | Attribute | Description |
 |-----------|-------------|
-| `.obsdict` | `dict` mapping observable name → description |
+| `.obsdict` | `dict` whose keys are the names of the available observables |
 | *(model-dependent)* | Access by observable name, e.g. `.vf` |
 
 ```python
 exc = ext.getExc('g1')
-print(exc.obsdict)   # list available observables for this model
+print(list(exc.obsdict))   # list available observables for this model
 exc.vf.plot()        # field voltage (model-dependent name)
 ```
 
@@ -763,16 +804,16 @@ exc.vf.plot()        # field voltage (model-dependent name)
 
 #### `getTor(name)`
 
-Retrieve governor/torque model observables. Available observables depend on the governor model.
+Observables of the governor of machine `name`. They depend on the governor model.
 
 | Attribute | Description |
 |-----------|-------------|
-| `.obsdict` | `dict` mapping observable name → description |
+| `.obsdict` | `dict` whose keys are the names of the available observables |
 | *(model-dependent)* | Access by observable name, e.g. `.Pm` |
 
 ```python
 gov = ext.getTor('g1')
-print(gov.obsdict)   # list available observables for this model
+print(list(gov.obsdict))   # list available observables for this model
 gov.Pm.plot()        # mechanical power (pu)
 ```
 
@@ -780,16 +821,16 @@ gov.Pm.plot()        # mechanical power (pu)
 
 #### `getInj(name)`
 
-Retrieve injector observables. Injectors include renewable energy sources (wind, PV, BESS), loads, and other single-bus components.
+Observables of an injector: wind, PV or battery unit, load, or other component connected to one bus. They depend on the injector model.
 
 | Attribute | Description |
 |-----------|-------------|
-| `.obsdict` | `dict` mapping observable name → description |
+| `.obsdict` | `dict` whose keys are the names of the available observables |
 | *(model-dependent)* | Access by observable name, e.g. `.Pw` |
 
 ```python
 inj = ext.getInj('WT1a')
-print(inj.obsdict)   # list available observables
+print(list(inj.obsdict))   # list available observables
 inj.Pw.plot()        # wind power (model-dependent name)
 ```
 
@@ -797,16 +838,16 @@ inj.Pw.plot()        # wind power (model-dependent name)
 
 #### `getTwop(name)`
 
-Retrieve two-port model observables. Two-port models include HVDC links (LCC and VSC), SVCs, and DC systems.
+Observables of a two-port, for example an HVDC link. They depend on the two-port model.
 
 | Attribute | Description |
 |-----------|-------------|
-| `.obsdict` | `dict` mapping observable name → description |
+| `.obsdict` | `dict` whose keys are the names of the available observables |
 | *(model-dependent)* | Access by observable name, e.g. `.P1`, `.P2` |
 
 ```python
 twop = ext.getTwop('hvdc1')
-print(twop.obsdict)  # list available observables
+print(list(twop.obsdict))  # list available observables
 twop.P1.plot()       # active power at terminal 1
 twop.P2.plot()       # active power at terminal 2
 ```
@@ -815,22 +856,24 @@ twop.P2.plot()       # active power at terminal 2
 
 #### `getDctl(name)`
 
-Retrieve discrete controller observables. Discrete controllers include LTC transformers, under-voltage load shedding, phase shifters, etc.
+Observables of a discrete controller, for example a load tap changer, a phase shifter or under-voltage load shedding. They depend on the controller model.
 
 | Attribute | Description |
 |-----------|-------------|
-| `.obsdict` | `dict` mapping observable name → description |
+| `.obsdict` | `dict` whose keys are the names of the available observables |
+| *(model-dependent)* | Access by observable name, e.g. `.ratio` |
 
 ```python
 dctl = ext.getDctl('1-1041')
-print(dctl.obsdict)  # list available observables
+print(list(dctl.obsdict))  # list available observables
+dctl.ratio.plot()          # transformer ratio (model-dependent name)
 ```
 
 ---
 
 #### `getBranch(name)`
 
-Retrieve branch (line/transformer) power flow time series.
+Power flows of a branch (line or transformer), and the ratio of a transformer. Powers are positive when they enter the branch.
 
 | Attribute | Description |
 |-----------|-------------|
@@ -842,7 +885,7 @@ Retrieve branch (line/transformer) power flow time series.
 | `.RA` | Transformer phase angle (deg) |
 
 ```python
-branch = ext.getBranch('1041-01')
+branch = ext.getBranch('1041-1043')
 branch.PF.plot()   # active power at FROM end (MW)
 branch.QF.plot()   # reactive power at FROM end (Mvar)
 branch.PT.plot()   # active power at TO end (MW)
@@ -855,21 +898,21 @@ branch.RA.plot()   # transformer phase angle (deg)
 
 #### `getShunt(name)`
 
-Retrieve shunt compensation time series.
+Reactive power of a shunt.
 
 | Attribute | Description |
 |-----------|-------------|
 | `.Q` | Reactive power produced (Mvar) |
 
 ```python
-ext.getShunt('sh1').Q.plot()
+ext.getShunt('SH1041').Q.plot()
 ```
 
 ---
 
 #### `getLoad(name)`
 
-Retrieve load time series.
+Power of an impedance load, recorded with `IMPLOAD` in the observables file. For a load entered with an `INJEC` record, use `getInj()`.
 
 | Attribute | Description |
 |-----------|-------------|
@@ -877,7 +920,7 @@ Retrieve load time series.
 | `.Q` | Reactive power consumed (Mvar) |
 
 ```python
-ext.getLoad('L_1').P.plot()
+ext.getLoad('M_1012').P.plot()
 ```
 
 ---
@@ -886,7 +929,7 @@ ext.getLoad('L_1').P.plot()
 
 #### `stepss.curplot(curves)`
 
-Display multiple curve objects on the same axes. Each curve's `msg` field is used as the legend label.
+Plot a list of curve objects on the same axes. The `msg` text of each curve is its legend label.
 
 ```python
 import stepss
@@ -905,14 +948,9 @@ stepss.curplot(curves)
 
 ## `stepss.monitor`: Live Plotting
 
-`monitor` plots chosen quantities while a simulation runs. It steps the engine
-forward in slices, reads those quantities at every pause, and redraws a stacked
-figure: one panel per observable, all sharing the time axis.
+`monitor` plots chosen quantities while a simulation runs. The figure has one panel for each quantity, all with the same time axis.
 
-The engine is polled in process, so nothing is read from disk and nothing has to
-be installed beyond matplotlib, which pip installs with the package. Runtime
-observables, above, are a separate mechanism in which the engine writes a curve
-file of its own; the two are independent and can be used together.
+First start the case with `execSim()` and a pause time, then create the monitor and call `run()`:
 
 ```python
 import stepss
@@ -922,25 +960,20 @@ case = stepss.cfg('cmd.txt')
 ram.execSim(case, 0.0)                    # initialise, paused at t = 0
 
 mon = stepss.monitor(ram, ['BV 4044', 'MS g6', 'RT RT'], title='Nordic')
-curves = mon.run(step=0.5)                # run to the end of the scenario
+curves = mon.run(step=0.5)                # run until the STOP time
 ```
-
-The simulation must already be initialised and paused, which `execSim` does when
-given a `pause` time.
 
 ### `monitor(ram, observables, title=None, refresh=0.2, show=True)`
 
 | Argument | Description |
 |-----------|-------------|
-| `ram` | The `stepss.sim` driving the run. |
-| `observables` | What to plot: descriptor strings, `(label, callable)` pairs, or bare callables. A single observable need not be wrapped in a list. |
+| `ram` | The `stepss.sim` object with the paused simulation. |
+| `observables` | What to plot: a list of descriptors (see below), functions, or `(label, function)` pairs. A single observable can be given without a list. |
 | `title` | Figure title. |
-| `refresh` | Minimum wall-clock seconds between redraws. Samples are never skipped, only draws; `0` redraws at every sample. |
-| `show` | `False` collects the samples and builds no figure. |
+| `refresh` | Shortest real time between two redraws of the figure, in seconds. `0` redraws at every sample. It does not change which samples are kept. |
+| `show` | `False` collects the samples without a figure. |
 
 ### Observable descriptors
-
-The vocabulary is the one `addRunObs` uses, plus `BA` and the generic `OBS`:
 
 | Descriptor | Quantity | Unit |
 |-----------|-------------|------|
@@ -950,35 +983,29 @@ The vocabulary is the one `addRunObs` uses, plus `BA` and the generic `OBS`:
 | `BPO / BQO / BPE / BQE BRANCH_NAME` | Active or reactive power at the origin or extremity of a branch | MW, Mvar |
 | `ON INJECTOR_NAME OBSERVABLE_NAME` | Named observable of an injector model | set by the model |
 | `TO TWOP_NAME OBSERVABLE_NAME` | Named observable of a two-port model | set by the model |
-| `OBS TYPE NAME OBSERVABLE_NAME` | Named observable of any component type `getObs` accepts | set by the model |
-| `RT RT` | Elapsed wall-clock time, to gauge simulation speed | s |
+| `OBS TYPE NAME OBSERVABLE_NAME` | Named observable of a component; `TYPE` is a component type of [`getObs()`](#getobscomp_type-comp_name-obs_name) | set by the model |
+| `RT RT` | Elapsed real time, which shows how fast the simulation runs | s |
 
-Anything the descriptors do not cover is a callable, taking the simulator and
-returning one number:
+For any other quantity, give a function that takes the `stepss.sim` object and returns one number:
 
 ```python
 mon = stepss.monitor(ram, [
     'BV 4044',
-    ('4044 reactive reserve (Mvar)', lambda r: r.getObs('SYN', 'g6', 'Q')[0]),
+    ('g6 reactive power (Mvar)', lambda r: r.getObs('SYN', 'g6', 'Q')[0]),
 ])
 ```
 
 ### `run(step=1.0, until=None)`
 
-Advance the simulation, sampling and redrawing at each pause, and return one
-`cur` per observable. Returns when the engine reports the end of the scenario,
-when `until` is reached, or when a slice fails to advance the simulated time.
+Continue the simulation, reading the observables and updating the figure every `step` seconds of simulated time. The run ends at `until`, or at the `STOP` time if `until` is not given. The method returns one [curve object](#curve-objects) for each observable.
 
 ```python
 curves = mon.run(step=0.1, until=30.0)    # 30 s of simulated time, sampled every 0.1 s
 ```
 
-`step` is simulated seconds per slice, so it sets both the sampling resolution
-and the redraw cadence. The engine pauses at the first internal step at or after
-the requested time, so the samples land on or just after the multiples of `step`.
+Each sample is taken at the first time step at or after a multiple of `step`.
 
-If the engine raises, the samples taken up to that point stay available from
-`curves()`:
+If the simulation fails, `RAMSESError` is raised. The samples taken up to that time are still available from `curves()`:
 
 ```python
 from stepss.globals import RAMSESError
@@ -991,14 +1018,11 @@ except RAMSESError:
 
 ### `curves()`
 
-Return everything sampled so far, one `cur` per observable, in the order given
-to the constructor. These are the same objects `extractor` produces, so
-`curplot` and the rest of the post-processing accept them unchanged.
+Return the samples taken so far, as one [curve object](#curve-objects) for each observable, in the order the observables were given. Plot them with `curplot`, like the curves of `stepss.extractor`.
 
 ### `sample()`
 
-Read every observable once, at the current simulated time. Call it directly when
-driving the simulation yourself:
+Read every observable once, at the current simulated time. Use it instead of `run()` when you continue the simulation yourself:
 
 ```python
 mon = stepss.monitor(ram, ['BV 4044'])
@@ -1011,32 +1035,25 @@ for target in [10.0, 20.0, 30.0]:
 
 ### `refresh(force=False)`
 
-Push the samples into the figure and redraw it. A draw falling inside the
-`refresh` interval is skipped unless `force` is set.
+Redraw the figure with the samples taken so far. The redraw is skipped if the last one was less than `refresh` seconds ago, unless `force=True`.
 
 ### `savefig(fname, **kwargs)`
 
-Redraw and write the figure to a file, forwarding to
-`matplotlib.figure.Figure.savefig`.
+Redraw the figure and save it to the file `fname`. Other arguments are passed to matplotlib's `savefig`. With `show=False` there is no figure, and `RuntimeError` is raised.
 
 ### `close()`
 
-Close the figure. The samples are unaffected: `curves()` keeps working.
+Close the figure. The samples are kept and `curves()` still returns them.
 
 :::note
-On a file-only matplotlib backend such as `Agg`, and in Jupyter's inline mode,
-there is no window to animate: the monitor collects the samples and builds the
-figure, and `savefig` writes the same chart a window would have shown. Closing
-the window mid-run stops the redraws and leaves the run going.
+In Jupyter's inline mode, and with matplotlib backends that only write files, such as `Agg`, the figure is not updated during the run. Save it with `savefig` when the run ends. Closing the window during a run stops the redraws, not the simulation.
 :::
 
 ---
 
 ## `stepss.ssa`: Small-Signal Stability Analysis
 
-RAMSES performs the analysis itself and writes three files named from a
-basename. `stepss.ssa` drives that run and reads them back, so no parsing is
-needed.
+`stepss.ssa` runs the small-signal analysis of RAMSES and gives its results as Python objects: the modes, their participation factors and their mode shapes. See [Eigenanalysis](/user-guide/eigenanalysis/) for what the analysis computes. Functions that cannot do their work raise `RAMSESError`.
 
 ---
 
@@ -1044,13 +1061,21 @@ needed.
 
 #### `ssa.run(case, basename='ssa', t=None, workdir=None, jacobian=False, ram=None, keep_open=False)`
 
-Run one analysis and return its results. `t` is when to linearise, in seconds;
-left at `None` it defaults to the earliest instant the engine accepts, 0.001 s.
-A later `t` first simulates to that time, so the analysis describes the point
-reached there; see [Analysis time](/user-guide/eigenanalysis/#analysis-time).
-The case is copied rather than modified, and the copy is run with the reference
-frame the case sets. Results already on disk under `basename` are cleared
-first.
+Run one analysis and return its results.
+
+| Argument | Description |
+|----------|-------------|
+| `case` | The `stepss.cfg` object to analyse. It is not changed. |
+| `basename` | First part of the names of the results files. It may contain letters, digits, dots, underscores and hyphens. Results of an earlier analysis with the same `basename` in the same folder are deleted. |
+| `t` | The [analysis time](/user-guide/eigenanalysis/#analysis-time): the simulated time, in seconds, at which RAMSES computes the modes. The case is simulated until `t` first. Default and minimum: 0.001 s, which gives the modes of the initial operating point. |
+| `workdir` | Folder for the results files. It is created if it does not exist. Default: the working directory. |
+| `jacobian` | `True` also writes the [Jacobian matrix](/user-guide/disturbances/#export-jacobian-matrix) at time `t`, in four more files. |
+| `ram` | A `stepss.sim` object to use. Default: a new one. |
+| `keep_open` | `True` leaves the new simulation paused after the analysis. It is then available as `res.ram`; end it with `res.ram.endSim()`. |
+
+The case does not need a disturbance file. If it has one, its disturbances before `t` are applied, and its `STOP` time must be later than `t`. With `jacobian=True`, `STOP` must be more than 0.01 s after `t`, and the file must have no disturbance after `t`, otherwise the run fails.
+
+Do not run two analyses at the same time in threads of one Python process, because one can write its files in the folder of the other.
 
 ```python
 import stepss
@@ -1061,12 +1086,21 @@ res = ssa.run(case, basename='ssa', workdir='run1')
 res.summary()
 ```
 
-Pass `jacobian=True` to write the four Jacobian tables at the instant of the
-reduction as well.
+`res.summary()` prints the number of states and modes and the analysis time. `res.modes` is a NumPy array with one row for each mode:
+
+| Field | Description |
+|-------|-------------|
+| `index` | Number of the mode, starting at 1 |
+| `re`, `im` | Real part (1/s) and imaginary part (rad/s) of the eigenvalue |
+| `zeta` | Damping ratio |
+| `freq` | Frequency (Hz) |
+| `simple` | `False` if the eigenvalue is repeated |
+
+The results also have the attributes `nstates` (number of states), `time` (analysis time in seconds), `directory` and `basename`.
 
 #### `ssa.load(directory, basename)` and `ssa.basenames(directory)`
 
-Read a run produced anywhere, and list the runs in a directory.
+`ssa.load` reads the results files with the given `basename` in `directory`, whether they come from Python or from a disturbance file with an `EIG` record. `ssa.basenames` returns the list of the basenames that have results in `directory`.
 
 ```python
 print(ssa.basenames('run1'))     # ['ssa']
@@ -1075,35 +1109,22 @@ res = ssa.load('run1', 'ssa')
 
 #### `ssa.load_archive(path, into=None)`
 
-Open a `.ssa` archive, in `.zip` or `.tar.gz`, whichever interface wrote it.
-Returns `(results, manifest)`. The manifest records the run's basename, the
-engine version and the analysis time, and an archive with none, one written by
-something other than STEPSS, is refused rather than read.
+Open a `.ssa` archive saved from Python or from STEPSS GUI, in `.zip` or `.tar.gz` format. It returns `(results, manifest)`. The manifest has the attributes `basename`, `engine_version` (the RAMSES version), `time` (the analysis time) and `saved_by`. An archive not written by STEPSS is refused.
 
-`into` names where to unpack; a temporary directory is used when it is omitted.
-The results are read from there and the returned `Results` goes on naming it, so
-that directory has to outlive the object.
+`into` is the folder where the files are unpacked. Without it, a temporary folder is used. Keep this folder as long as you use the results.
 
 #### `ssa.save_archive(results, path, saved_by=None)`
 
-Write one run to a `.ssa` archive the graphical interface opens with **Load
-dynamic Jacobian**. `res.save(path)` is the same thing as a method.
+Save the results of one analysis to a `.ssa` archive. STEPSS GUI opens it with **Load dynamic Jacobian**. `res.save(path)` does the same.
 
 ```python
 absent = res.save('kundur.ssa.zip')                 # as a method
 absent = ssa.save_archive(res, 'kundur.ssa.zip')    # or as a function
 ```
 
-The format comes from the file name: `.tar.gz` or `.tgz` for a gzipped tar,
-anything else for a zip. Everything goes under one directory named for the run,
-manifest first, so unpacking by hand gives a folder rather than eight loose
-files.
+The file name sets the format: `.tar.gz` or `.tgz` for a compressed tar file, anything else for a zip file. A `basename` of 45 characters or more can only be saved as a zip file.
 
-The return value is the member names that were **not** on disk, which for a run
-made without `jacobian=True` is the four Jacobian tables. An empty list means
-every one of the seven was archived.
-
-A run whose modes file is gone is refused, because there is no analysis to archive. Basenames of 45 characters or more must be saved as `.zip`.
+The method returns the names of the files that the analysis did not write and are therefore missing from the archive. Without `jacobian=True`, these are the four files of the Jacobian matrix.
 
 ---
 
@@ -1111,14 +1132,21 @@ A run whose modes file is gone is refused, because there is no analysis to archi
 
 #### `res.electromechanical(lo=0.1, hi=2.5)`
 
-The rotor band, one member of each conjugate pair, sorted by frequency.
+The oscillatory modes with a frequency between `lo` and `hi` (Hz), sorted by frequency. The default range is that of the rotor-angle modes. Each complex pair of eigenvalues is listed once, with its positive imaginary part.
 
 #### `res.dominant(real_limit=-1.0)`
 
-The modes whose real part is above the limit, strictly greater than.
+The modes with a real part greater than `real_limit` (1/s).
 
-Both return a `ModeView`, which composes and carries `.rows`, `.lam`,
-`.table()` and `.to_frame()`:
+Both methods return a selection of modes, on which they can be called again. `res.view()` returns all modes as a selection. A selection has:
+
+| Member | Description |
+|--------|-------------|
+| `.rows` | The modes, with the fields of `res.modes` |
+| `.lam` | The eigenvalues, as complex numbers |
+| `.table()` | Prints one line for each mode |
+| `.to_frame()` | Returns a pandas `DataFrame`; pandas must be installed |
+| `.splane()` | Plots the modes, see [Plotting](#plotting) |
 
 ```python
 res.electromechanical().dominant(-1.0).table()
@@ -1128,20 +1156,19 @@ res.electromechanical().dominant(-1.0).table()
 
 ### Reading one mode
 
+In the methods below, `mode` is the `index` of a mode or one row of a selection, for example `res.electromechanical()[0]`.
+
 #### `res.participation(mode, floor=0.05, allow_degenerate=False)`
 
-Participation factors, largest first. `floor` is applied here, not by the
-engine: the file carries every entry above the run's own `pf_floor`, so
-lowering it shows more without re-running anything.
+Return the participation factors of a mode, largest first. The largest factor in each mode is 1, and factors below `floor` are left out. RAMSES writes only the factors above the [`$PF_THRES`](/user-guide/solver-settings/) setting of the case, so a `floor` below that setting shows nothing more.
+
+Each entry has the attributes `pf` (the factor), `device` (name of the component), `variable` (name of the state), `family` (type of the component), `state` and `mode`.
 
 #### `res.mode_shape(mode, allow_degenerate=False)`
 
-Each machine's rotor-speed phasor: magnitude normalised so the largest is 1,
-angle relative to that entry.
+Return the mode shape: how the rotor speeds of the machines move relative to each other. Each entry has the attributes `device` (the machine), `magnitude` and `angle_deg`. The largest magnitude is 1, and the angles are relative to that machine.
 
-Both refuse a mode whose `simple` flag is false. In a degenerate eigenspace the
-eigenvectors are not unique, so both quantities are basis-dependent and would
-come out differently on another machine.
+Both methods raise `RAMSESError` for a repeated eigenvalue (`simple` is `False`), because its participation factors and mode shape are not unique. `allow_degenerate=True` returns them anyway.
 
 ---
 
@@ -1149,14 +1176,20 @@ come out differently on another machine.
 
 #### `view.splane(ax=None, zeta=0.05, annotate=True, interactive=None)`
 
-The s-plane, fitted to the modes on screen. Under an interactive backend
-(`%matplotlib widget`) clicking a pole prints it, dragging a rectangle zooms,
-and a double click restores the fitted window.
+Plot the modes of a selection on the complex plane. `res.splane()` plots all modes.
+
+| Argument | Description |
+|----------|-------------|
+| `ax` | The matplotlib `Axes` to draw in. Default: a new figure. |
+| `zeta` | Damping ratio of the dashed line of constant damping. |
+| `annotate` | `True` writes the frequency beside each mode. |
+| `interactive` | `True` or `False` turns the mouse actions on or off. By default they are on when the figure is in a window or in `%matplotlib widget` mode. |
+
+With the mouse actions on, click a mode to print it, drag a rectangle to zoom in, and double-click to zoom out.
 
 #### `res.mode_shape_plot(mode, ax=None, allow_degenerate=False)` and `res.participation_plot(mode, floor=0.05, ax=None, allow_degenerate=False)`
 
-The polar dial and a horizontal bar chart. Each takes and returns an `Axes`, so
-two runs go side by side in one figure.
+Plot the mode shape on a polar diagram, and the participation factors as a bar chart. To draw in a figure of your own, pass its `Axes` as `ax`; for `mode_shape_plot` it must be a polar one. All plot methods return the `Axes`.
 
 ---
 
@@ -1164,36 +1197,46 @@ two runs go side by side in one figure.
 
 #### `res.state_matrix`
 
-The matrix the engine reduced for this run, as an `(nstates, nstates)` array.
-The result keeps its own copy, so a later analysis does not change it. The
-matrix is in none of the results files, so a run read from disk has none.
+The state matrix of the analysis, as an `(nstates, nstates)` array. It is not saved in the results files, so it is available only for results that come from `ssa.run()`. Results read with `ssa.load()` or `ssa.load_archive()` raise `RAMSESError`.
 
 #### `sim.runSsa(basename, t=None)` and `sim.getStateMatrix()`
 
-The low-level entries `ssa.run` is built on, for a caller driving the run
-themselves. The engine retains one matrix, so `getStateMatrix()` returns that of
-the last analysis, whichever `sim` object or `EIG` record made it.
+Use these methods of `stepss.sim` to run the analysis during a simulation that you control yourself:
+
+```python
+ram.execSim(case, 10.0)              # simulate and pause at t = 10 s
+ram.runSsa('ssa', ram.getSimTime())  # analyse the operating point of the pause
+matrix = ram.getStateMatrix()
+res = ssa.load('.', 'ssa')
+```
+
+`runSsa` needs a paused simulation. It continues the simulation to time `t` if `t` is later, writes the results files to the working directory, and returns `basename`. A `t` earlier than the present simulated time raises `RAMSESError`, and the default is 0.001 s. After a later pause, give `ram.getSimTime()` as in the example. The simulation can continue afterwards.
+
+`getStateMatrix` returns the state matrix of the last analysis, whichever `sim` object ran it.
 
 ---
 
 ## Complete Example
+
+This script uses the files of the [Nordic test system](/test-systems/nordic/).
 
 ```python
 import stepss
 
 # --- Build test case ---
 case = stepss.cfg()
+case.addData('lf_A.dat')
 case.addData('dyn_A.dat')
 case.addData('settings1.dat')
 case.addInit('init.trace')
-case.addDst('events.dst')
+case.addDst('nothing.dst')
 case.addTrj('output.trj')
 case.addObs('obs.dat')
 case.addOut('output.trace')
 case.addCont('cont.trace')
 case.addDisc('disc.trace')
 
-# Runtime observables, recorded by the engine into a curve file
+# Runtime observables, written to temp_display.cur during the run
 case.addRunObs('BV 1041')
 case.addRunObs('MS g1')
 case.addRunObs('RT RT')
@@ -1207,14 +1250,13 @@ ram = stepss.sim()
 # Start and pause at t = 80 s
 ram.execSim(case, 80.0)
 
-# Inject a disturbance dynamically
-ram.addDisturb(100.0, 'FAULT BUS 4032 0. 0.')
-ram.addDisturb(100.1, 'CLEAR BUS 4032')
+# Trip generator g7 at t = 100 s
+ram.addDisturb(100.0, 'BREAKER SYNC_MACH g7 0')
 
-# Export Jacobian at this operating point
+# Jacobian at this operating point
 A, E = ram.getJac()
 
-# Run to end
+# Run until the STOP time
 ram.contSim(ram.getInfTime())
 
 # --- Extract results ---
@@ -1229,7 +1271,7 @@ gen.S.plot()    # rotor speed
 gen.A.plot()    # rotor angle
 
 # Branch flows
-ext.getBranch('1041-01').PF.plot()
+ext.getBranch('1041-1043').PF.plot()
 
 # Plot multiple rotor speeds together
 stepss.curplot([
@@ -1241,5 +1283,5 @@ stepss.curplot([
 
 ## Next Steps
 
-- [Examples](/python/examples/), Practical simulation examples and workflows
-- [Test Systems](/test-systems/), Ready-to-run benchmark systems
+- [Examples](/python/examples/), practical simulation examples and workflows
+- [Test Systems](/test-systems/), ready-to-run benchmark systems

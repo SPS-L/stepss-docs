@@ -9,264 +9,265 @@ results: what each switch does, which data remove a part of the model, and
 what the initial operating point must satisfy.
 """
 
-LOC2 = "- Limiter inputs: `OEL_LOC`, `UEL_LOC`, `SCL_LOC` = 1 summation point (a), 2 take-over (b)."
-LOC2_REG = ("- Limiter inputs: `OEL_LOC`, `UEL_LOC`, `SCL_LOC` = 1 summation point (a), 2 take-over at the "
+LOC2 = "- Limiter inputs `OEL_LOC`, `UEL_LOC`, `SCL_LOC`: 1 = summation point (a), 2 = take-over gate (b)."
+LOC2_REG = ("- Limiter inputs `OEL_LOC`, `UEL_LOC`, `SCL_LOC`: 1 = summation point (a), 2 = take-over gate at the "
             "voltage regulator input (b).")
-LOC3 = ("- Limiter inputs: `OEL_LOC`, `UEL_LOC`, `SCL_LOC` = 1 summation point (a), 2 take-over at the voltage "
-        "error (b), 3 take-over at the voltage regulator output (c).")
-KE0 = ("- `KE` = 0 stands for a self-excited field with its rheostat trimmed: RAMSES replaces it with the value "
-       "that makes the regulator output zero at the initial operating point.")
-SELECT = ("- Limiter paths: while the UEL acts at (b) its own path replaces the AVR path, and likewise for the "
-          "OEL. With `PSS_LOC` = 2 the stabilizer enters the voltage error while no limiter acts, and the "
-          "stabilizer path (c) while one does.")
-PSS_IN = ("Inputs chosen by `IC1` and `IC2`: 1 rotor speed deviation (pu), 2 electrical power PT (pu on the "
-          "machine rating), any other value no signal.")
+LOC3 = ("- Limiter inputs `OEL_LOC`, `UEL_LOC`, `SCL_LOC`: 1 = summation point (a), 2 = take-over gate at the voltage "
+        "error (b), 3 = take-over gate at the voltage regulator output (c).")
+PSS_UEL = "- Stabilizer input `PSS_LOC`: 1 = voltage error (a), 2 = after the take-over gate of the UEL (b)."
+KE0 = ("- With `KE` = 0, RAMSES computes `KE` so that the regulator output is zero at the initial operating point. "
+       "This represents a self-excited exciter.")
+TF0 = "- `TF` = 0 removes the rate feedback."
+TDR0 = "- `TDR` = 0 removes the derivative channel of the PID."
+VB2_OFF = "- `KI2` = `KC2` = 0 and `VB2MAX` = 0 remove the compound source VB2."
+SELECT = ("- Limiter paths: while the UEL acts at (b), the UEL {path} replaces that of the AVR. While the OEL acts at "
+          "(b), the OEL {path} does.")
+PSS_SELECT = ("- Stabilizer input `PSS_LOC`: 1 = voltage error (a), 2 = location (b), 3 = {path} at the AVR output (c). "
+              "With 2, the stabilizer enters the voltage error while no limiter acts, and the {path} while one does.")
+LEADLAG2 = ("- The second lead-lag of the AVR path is limited to ±(`VRMAX` − `VRMIN`)·`TB1`/(`KR`·`TC1`). The UEL path "
+            "uses `TUB1` and `TUC1` in this formula, the OEL path `TOB1` and `TOC1`, and the stabilizer path "
+            "`VRSMAX` − `VRSMIN`. `TC1`, `TUC1` and `TOC1` must not be zero.")
+PSS_IN = ("`IC1` and `IC2` choose the two inputs: 1 = rotor speed deviation (pu), 2 = electrical power PT (pu on the "
+          "machine rating), any other value = no signal.")
 PSS_LOGIC = ("- Output switch: the output turns on when PT rises above `PPSSon` and off when it falls below "
-             "`PPSSoff` (`PPSSoff` < `PPSSon`). `PPSSon` = `PPSSoff` = 0 keeps it on at any power.")
-CANON = ("- Phase compensation in canonical form: four integrators 1/(sTi1), 1/(sTi2), Ki3/(sTi3), Ki4/(sTi4) "
-         "fed back through their sum. `Ki3`, `Ki4` = 1 keeps that integrator, 0 removes it; `Ki4` must be 0 "
-         "when `Ki3` is.")
+             "`PPSSoff`. `PPSSoff` must be below `PPSSon`. `PPSSon` = `PPSSoff` = 0 keeps the output on at any power.")
+RAMP = ("- Ramp-tracking filter: [(1 + sT8)/(1 + sT9)^M]^N, with `M` from 1 to 5 and `N` from 0 to 4. `N` = 0 "
+        "bypasses it.")
+CANON = ("- Phase compensation: four integrators 1/(sTi1), 1/(sTi2), Ki3/(sTi3) and Ki4/(sTi4) in series, with the "
+         "sum of their outputs fed back. `Ki3` and `Ki4` are 1 to keep the integrator and 0 to remove it. `Ki4` must "
+         "be 0 when `Ki3` is 0.")
 
 PROSE = {
     # ----------------------------------------------------------- DC
-    "DC1C": [LOC2, KE0, "- `TF` = 0 removes the rate feedback."],
-    "DC2C": [LOC2, "- The regulator output limits scale with the terminal voltage: VT·`VRMAX`, VT·`VRMIN`.", KE0,
-             "- `TF` = 0 removes the rate feedback."],
-    "DC3A": ["The model has no stabilizer or limiter inputs. The regulator is a rheostat with three positions: "
-             "the exciter input is `VRMAX` when the voltage error exceeds `KV`, `VRMIN` when it is below "
-             "−`KV`, and the rheostat setting VRH in between.", "", KE0],
-    "DC4C": [LOC2, KE0,
-             "- `TDR` = 0 removes the derivative channel of the PID and `TF` = 0 the rate feedback."],
+    "DC1C": [LOC2, KE0, TF0],
+    "DC2C": [LOC2, "- The regulator output limits are proportional to the terminal voltage: VT·`VRMAX` and "
+             "VT·`VRMIN`.", KE0, TF0],
+    "DC3A": ["The model has no stabilizer or limiter inputs. The exciter input is `VRMAX` when the voltage error is "
+             "above `KV`, `VRMIN` when it is below −`KV`, and the rheostat setting VRH in between.", "",
+             KE0.replace("regulator output", "exciter input")],
+    "DC4C": [LOC2, KE0, TDR0, TF0],
     # ----------------------------------------------------------- AC
-    "AC1C": [LOC2, "- `TF` = 0 removes the rate feedback."],
-    "AC2C": [LOC2, "- `TF` = 0 removes the rate feedback."],
-    "AC3C": [LOC2, "- `TF` = 0 removes the rate feedback and `TDR` = 0 the derivative channel of the PID."],
+    "AC1C": [LOC2, TF0],
+    "AC2C": [LOC2, TF0],
+    "AC3C": [LOC2, TF0, TDR0],
     "AC4C": [LOC2],
     "AC5C": [LOC2, "- `TF1` = 0 removes the rate feedback.",
-             "- `KC` = `KD` = 0, with the loaded saturation data, reproduces the AC5A response."],
-    "AC6C": [LOC2, "- The exciter field voltage limits scale with the terminal voltage: VT·`EFEMAX`, VT·`EFEMIN`."],
-    "AC7C": ["- Stabilizer input: `PSS_LOC` = 1 voltage error (a), 2 after the take-over UEL (b).",
-             LOC3[:-1] + "; `OEL_LOC` = 4 take-over at the output of the field current regulator (d).",
-             "- `SW2` = 1: the field current regulator is supplied from VB; `SW2` = 2: from the exciter output, "
-             "`KR`·EFD.",
-             "- `TDR` = 0 removes the derivative channel of the PID and `TF` = 0 the rate feedback."],
-    "AC8C": ["- Stabilizer input: `PSS_LOC` = 1 voltage error (a), 2 after the take-over UEL (b).", LOC3,
-             "- `TDR` = 0 removes the derivative channel of the PID."],
-    "AC9C": ["- Limiter inputs: `OEL_LOC`, `UEL_LOC`, `SCL_LOC` = 1 summation point (a), 2 take-over at the "
+             "- With `KC` = `KD` = 0, enter the saturation factors `SEVE1` and `SEVE2` of the loaded exciter."],
+    "AC6C": [LOC2, "- The exciter field voltage limits are proportional to the terminal voltage: VT·`EFEMAX` and "
+             "VT·`EFEMIN`."],
+    "AC7C": [PSS_UEL, LOC3[:-1] + ". `OEL_LOC` = 4 is the take-over gate at the output of the field current "
+             "regulator (d).",
+             "- `SW2` = 1 supplies the field current regulator from VB, `SW2` = 2 from the exciter output, `KR`·EFD.",
+             TDR0, TF0],
+    "AC8C": [PSS_UEL, LOC3, TDR0],
+    "AC9C": ["- Limiter inputs `OEL_LOC`, `UEL_LOC`, `SCL_LOC`: 1 = summation point (a), 2 = take-over gate at the "
              "input of the field current regulator (b).",
-             "- `KI2` = `KC2` = 0 and `VB2MAX` = 0 remove the compound source VB2.",
-             "- Power stage: `SCT` ≠ 0 is a thyristor bridge. `SCT` = 0 is a chopper, whose output is VCT "
-             "while VAVR is at or above `VLIM1`, zero between `VLIM2` and `VLIM1`, and −VFW below `VLIM2`, "
-             "VFW = `KFW`·VFE within [`VFWMIN`, `VFWMAX`].",
-             "- `TDR` = 0 removes the derivative channel of the PID."],
-    "AC10C": ["- Stabilizer input: `PSS_LOC` = 1 voltage error (a), 2 voltage error or stabilizer path (b), "
-              "3 stabilizer path at the AVR output (c).", LOC3, SELECT,
-              "- The second lead-lag of each path is limited to ±(`VRMAX` − `VRMIN`)·`TB1`/(`KR`·`TC1`), with "
-              "the UEL and OEL time constants in their paths and `VRSMAX` − `VRSMIN` in the stabilizer path. "
-              "`TC1`, `TUC1` and `TOC1` must not be zero.",
-              "- `KI2` = `KC2` = 0 and `VB2MAX` = 0 remove the compound source VB2.",
+             VB2_OFF,
+             "- Power stage: any `SCT` other than 0 is a thyristor bridge, with output VCT. `SCT` = 0 is a chopper. "
+             "Its output is VCT while the field current regulator output VAVR is at or above `VLIM1`, zero between "
+             "`VLIM2` and `VLIM1`, and −VFW below `VLIM2`. VFW is `KFW`·VFE, limited to [`VFWMIN`, `VFWMAX`].",
+             TDR0],
+    "AC10C": [PSS_SELECT.format(path="stabilizer path"), LOC3, SELECT.format(path="path"), LEADLAG2, VB2_OFF,
               "- Current control subsystem: `SWEXC` = 1 feeds back EFD, 2 feeds back VFE. `KCR` = 0 removes the "
-              "exciter field current regulator and `KLIM` = 0 the field current limiter; with both at zero the "
-              "subsystem passes its input within [`VRMIN`, `VRMAX`]."],
-    "AC11C": ["- Stabilizer input: `PSS_LOC` = 1 voltage error (a), 2 voltage error or stabilizer regulator (b), "
-              "3 stabilizer regulator at the AVR output (c).", LOC3,
-              SELECT.replace("path replaces the AVR path", "regulator replaces the AVR regulator")
-                    .replace("stabilizer path (c)", "stabilizer regulator (c)"),
+              "exciter field current regulator and `KLIM` = 0 the field current limiter. With both at zero, the "
+              "subsystem only limits its input to [`VRMIN`, `VRMAX`]."],
+    "AC11C": [PSS_SELECT.format(path="stabilizer regulator"), LOC3, SELECT.format(path="regulator"),
               "- `VBOOST` = 0 removes the additive source VB2 and `VBOOST` = 2 keeps it on."],
     # ----------------------------------------------------------- ST
-    "ST1C": ["- Stabilizer input: `PSS_LOC` = 1 voltage error (a), 2 regulator output (b).",
-             "- Limiter inputs: `OEL_LOC`, `UEL_LOC` = 1 summation point (a), 2 take-over at the voltage error "
-             "(b), 3 take-over at the regulator output (c); `SCL_LOC` = 1 summation point (a), 2 take-over at "
-             "the regulator input (b), 3 take-over at the inner-loop output (c).",
-             "- `TF` = 0 removes the rate feedback."],
-    "ST2C": [LOC2_REG, "- `TF` = 0 removes the rate feedback."],
-    "ST3C": [LOC2_REG, "- `KPR` = 1, `KIR` = 0 and `VPIMAX`, `VPIMIN` = ±99 remove the PI regulator."],
-    "ST4C": ["- Stabilizer input: `PSS_LOC` = 1 summation point before the take-over UEL (a), 2 after it (b).",
-             "- Limiter inputs: `OEL_LOC`, `UEL_LOC`, `SCL_LOC` = 1 summation point (a), 2 take-over at the "
-             "voltage regulator input (b), 3 take-over at the inner loop output (c)."],
-    "ST5C": ["The stabilizer output enters after the take-over limits.", "", LOC2_REG,
-             "- Limiter paths: while the UEL acts at (b) its own lead-lags replace those of the AVR, and likewise "
-             "for the OEL.",
+    "ST1C": ["- Stabilizer input `PSS_LOC`: 1 = voltage error (a), 2 = regulator output (b).",
+             "- Limiter inputs `OEL_LOC`, `UEL_LOC`: 1 = summation point (a), 2 = take-over gate at the voltage error "
+             "(b), 3 = take-over gate at the regulator output (c).",
+             "- Limiter input `SCL_LOC`: 1 = summation point (a), 2 = take-over gate at the regulator input (b), "
+             "3 = take-over gate at the inner loop output (c).",
+             TF0],
+    "ST2C": [LOC2_REG, TF0],
+    "ST3C": [LOC2_REG, "- `KPR` = 1, `KIR` = 0, `VPIMAX` = 99 and `VPIMIN` = -99 remove the PI regulator."],
+    "ST4C": ["- Stabilizer input `PSS_LOC`: 1 = summation point before the take-over gate of the UEL (a), 2 = after "
+             "it (b).",
+             "- Limiter inputs `OEL_LOC`, `UEL_LOC`, `SCL_LOC`: 1 = summation point (a), 2 = take-over gate at the "
+             "voltage regulator input (b), 3 = take-over gate at the inner loop output (c)."],
+    "ST5C": ["The stabilizer output enters after the take-over gates.", "", LOC2_REG,
+             SELECT.format(path="path"),
              "- The first lead-lag of each path is limited to [`VRMIN`/`KR`, `VRMAX`/`KR`]."],
     "ST6C": ["The stabilizer output enters at the input of the PI voltage regulator.", "",
-             "- Limiter inputs: `OEL_LOC`, `UEL_LOC`, `SCL_LOC` = 1 summation point at the voltage error (a), "
-             "2 take-over at the voltage regulator input (b), 3 summation point at the PI regulator input (c), "
-             "4 take-over at the inner loop output (d).",
-             "- The field current limiter output VFCL caps the PI regulator when it is below `VAMAX`, and also "
-             "enters the LV gate before the bridge."],
+             "- Limiter inputs `OEL_LOC`, `UEL_LOC`, `SCL_LOC`: 1 = summation point at the voltage error (a), "
+             "2 = take-over gate at the voltage regulator input (b), 3 = summation point at the PI regulator input "
+             "(c), 4 = take-over gate at the inner loop output (d).",
+             "- The upper limit of the PI regulator is the lower of `VAMAX` and the field current limiter output "
+             "VFCL. VFCL also enters the LV gate before the rectifier bridge."],
     "ST7C": ["The stabilizer output enters at the voltage regulator input.", "",
-             "- Limiter inputs: `OEL_LOC`, `UEL_LOC`, `SCL_LOC` = 1 summation point at the voltage reference (a), "
-             "2 take-over at the voltage reference (b), 3 take-over at the voltage regulator output (c).",
-             "- The limited voltage reference is available as the observable `VFB`.",
-             "- The field voltage feedback FB is subtracted after the lead-lag and also moves the limits of the "
-             "two gates after `KPA`."],
-    "ST8C": ["The stabilizer output enters the voltage error.", "",
-             "- Limiter inputs: `OEL_LOC`, `UEL_LOC`, `SCL_LOC` = 1 summation point (a), 2 take-over at the "
+             "- Limiter inputs `OEL_LOC`, `UEL_LOC`, `SCL_LOC`: 1 = summation point at the voltage reference (a), "
+             "2 = take-over gate at the voltage reference (b), 3 = take-over gate at the voltage regulator output "
+             "(c).",
+             "- The observable `VFB` gives the voltage reference after the limiters.",
+             "- The field voltage feedback FB is subtracted after the lead-lag. It also sets the limits of the two "
+             "gates after `KPA`: VT·`VRMIN` − `KH`·FB for the HV gate and VT·`VRMAX` − `KL`·FB for the LV gate."],
+    "ST8C": ["- Limiter inputs `OEL_LOC`, `UEL_LOC`, `SCL_LOC`: 1 = summation point (a), 2 = take-over gate at the "
              "field current regulator input (b).",
-             "- EFD = VR·VB1 + VB2. `KI2` = `KC2` = `VB2MAX` = 0 removes the second source VB2."],
-    "ST9C": ["The stabilizer output enters the voltage error.", "",
-             "- Limiter inputs: `OEL_LOC`, `UEL_LOC`, `SCL_LOC` = 1 summation point at the voltage error (a), "
-             "2 take-over (b).",
-             "- The regulator output is `KA` times the HV gate output plus Z; `KU` sets how sharply Z switches "
-             "between `TA` and `TAUEL`."],
-    "ST10C": ["- Stabilizer input: `PSS_LOC` = 1 voltage error (a), 2 voltage error or stabilizer path (b), "
-              "3 stabilizer path at the AVR output (c).", LOC3, SELECT,
-              "- The second lead-lag of each path is limited to ±(`VRMAX` − `VRMIN`)·`TB1`/(`KR`·`TC1`), with "
-              "the UEL and OEL time constants in their paths and `VRSMAX` − `VRSMIN` in the stabilizer path. "
-              "`TC1`, `TUC1` and `TOC1` must not be zero."],
+             "- The field voltage is EFD = VR·VB1 + VB2. `KI2` = `KC2` = `VB2MAX` = 0 removes the second source "
+             "VB2."],
+    "ST9C": ["- Limiter inputs `OEL_LOC`, `UEL_LOC`, `SCL_LOC`: 1 = summation point at the voltage error (a), "
+             "2 = take-over gate (b)."],
+    "ST10C": [PSS_SELECT.format(path="stabilizer path"), LOC3, SELECT.format(path="path"), LEADLAG2],
     # ----------------------------------------------------------- PSS
-    "PSS1A": ["Input chosen by `IC`: 1 rotor speed deviation (pu), 2 electrical power PT (pu on the machine "
-              "rating), any other value no signal. `T5` = 0 bypasses the washout."],
-    "PSS2C": [PSS_IN, "",
-              "- Ramp-tracking filter [(1 + sT8)/(1 + sT9)^M]^N, `M` from 1 to 5, `N` from 0 to 4 (`N` = 0 "
-              "bypasses it).",
+    "PSS1A": ["`IC` chooses the input: 1 = rotor speed deviation (pu), 2 = electrical power PT (pu on the machine "
+              "rating), any other value = no signal. `T5` = 0 bypasses the washout."],
+    "PSS2C": [PSS_IN, "", RAMP,
               "- A washout time constant of 0 (`TW1` to `TW4`) bypasses that washout.", PSS_LOGIC],
     "PSS3C": [PSS_IN, "", "- A washout time constant of 0 (`TW1` to `TW3`) bypasses that washout.", PSS_LOGIC],
-    "PSS4C": ["Four bands, each the difference of two branches, act on the rotor speed deviation: the very low, "
-              "low and intermediate bands through the speed transducer, the high band through the electrical "
-              "power transducer, with a negative sign. Each transducer is followed by the same two optional "
-              "notch filters."],
-    "PSS5C": ["A single input, the rotor speed deviation, reaches the four bands through the two transducers and "
-              "the gain 66. Each band is set by its centre frequency and gain only."],
+    "PSS4C": ["The stabilizer adds the outputs of four frequency bands, each the difference of two branches. The very "
+              "low, low and intermediate bands use the rotor speed deviation Δω (pu). The high band uses the "
+              "electrical power PE (pu on the machine rating), with a negative sign.", "",
+              "- Each input passes through a fixed transducer and the same two optional notch filters."],
+    "PSS5C": ["The only input is the rotor speed deviation. It passes through two fixed transducers and a gain of 66 "
+              "to four frequency bands. The data of each band are its centre frequency, gain and output limits."],
     "PSS6C": [PSS_IN, "", "- `TD` = 0 bypasses the washout.",
               "- `T4` = 0 removes the derivative path of input 2.", CANON, PSS_LOGIC],
-    "PSS7C": [PSS_IN, "",
-              "- Ramp-tracking filter [(1 + sT8)/(1 + sT9)^M]^N, `M` from 1 to 5, `N` from 0 to 4 (`N` = 0 "
-              "bypasses it).",
+    "PSS7C": [PSS_IN, "", RAMP,
               "- A washout time constant of 0 (`TW1` to `TW4`) bypasses that washout.", CANON, PSS_LOGIC],
     # ----------------------------------------------------------- OEL
-    "OEL2C": ["The limiter lets the field current (or voltage) exceed its continuous rating `ITFpu` for a time "
-              "that shortens as the overload grows, then ramps its reference down to the continuous value. Terr "
-              "is the time left before it acts.", "",
-              "- Input chosen by `IN`: 1 field current, 2 field voltage, in the exciter's per unit. A negative "
-              "input counts as zero in the inverse-time terms.",
-              "- Summation point use: `VOELmax1` = 0 and `VOELmin1` < 0. Take-over use: `VOELmax1` above the "
-              "exciter signal it competes with at the LV gate.",
-              "- `Fixedrd` < 0 runs the timer back while the input is below `ITFpu`. `Ten` = 0 enables the "
-              "limiter at once.",
-              "- Initial operating point: the input must be below `ITFpu`."],
-    "OEL3C": ["- Input chosen by `IN`: 1 field current, 2 field voltage, in the exciter's per unit; `KSCALE` "
-              "converts it to per unit of its rated value.",
+    "OEL2C": ["The limiter lets the field current (or voltage) exceed its rated value `ITFpu` for a time that "
+              "shortens as the overload grows. It then ramps its reference down from the instantaneous limit `Iinst` "
+              "to the thermal limit `Ilim`.", "",
+              "- `IN` chooses the input: 1 = field current, 2 = field voltage, in the per unit system of the exciter. "
+              "`KSCALE` converts it to per unit of its rated value.",
+              "- For a summation point of the exciter, set `VOELmax1` = 0 and `VOELmin1` < 0. For a take-over gate, "
+              "set `VOELmax1` above the exciter signal at that gate.",
+              "- With `Fixedrd` < 0 the timer runs back while the input is below `ITFpu`. With `Ten` = 0 the limiter "
+              "acts as soon as Iact exceeds Iref."],
+    "OEL3C": ["- `IN` chooses the input: 1 = field current, 2 = field voltage, in the per unit system of the exciter. "
+              "`KSCALE` converts it to per unit of its rated value.",
               "- `K1` = 1 gives a linear characteristic, `K1` = 2 a quadratic one.",
               "- The `KPOEL` path acts while the integrator output is negative.",
               "- Initial operating point: the input must be below `ITFpu`."],
-    "OEL4C": ["The limiter acts on the reactive power QT (pu on the machine rating). It passes the error "
-              "`QREF` − QT at once when positive; when negative, only after QT has stayed above `QREF` for "
-              "`Tdelay`, the count restarting whenever QT drops below `QREF`. The PI output stays within "
+    "OEL4C": ["The limiter acts on the reactive power QT (pu on the machine rating). When QT has stayed above `QREF` "
+              "for `Tdelay`, a PI controller acts on the error `QREF` − QT. The delay restarts whenever QT drops "
+              "below `QREF`. While QT is below `QREF`, the error passes without delay. The output stays within "
               "[`Vmin`, 0].", "",
               "- Initial operating point: QT must be below `QREF`."],
     # ----------------------------------------------------------- UEL
-    "UEL1": ["The limit is a circle in the P–Q plane: |`KUC`·VT − j·IT| = √((`KUC`·VT − Q/VT)² + (P/VT)²), "
-             "compared with the radius `KUR`·VT, all in pu on the machine rating. The two sides are capped at "
-             "`VUCmax` and `VURmax`.", "",
-             "- The `KUF` path of the standard, fed by the voltage regulator's stabilizing signal, is not "
-             "represented.",
-             "- Initial operating point: inside the limit. With `KUI` = 0 the PI reduces to the gain `KUL`."],
-    "UEL2C": ["The limit curve Q'(P') passes through the seven points (`P0`, `Q0`) to (`P6`, `Q6`), given in "
-              "increasing P for VT = 1 pu, and continues straight beyond the first and last points. A curve "
-              "with fewer segments places its spare points on the extension of its last segment.", "",
-              "- `Vbias` = 1 makes the voltage bias u equal to VTF.",
-              "- `SW1` = 0 uses the fixed gain `Kfix`; any other value the adaptive gain Kadj, limited to "
-              "[0.1, 1]. `XQ` (quadrature-axis synchronous reactance, pu) is used only for Kadj but must be "
-              "positive in both cases.",
-              "- The `KUF` and `KFB` paths of the standard are not represented.",
-              "- Initial operating point: inside the limit. With `KUI` = 0 the PI reduces to the gain `KUL`."],
+    "UEL1": ["The limit is a circle in the P–Q plane. `KUC` sets its centre and `KUR` its radius. The limiter acts "
+             "on the difference between |`KUC`·VT − j·IT| = √((`KUC`·VT − Q/VT)² + (P/VT)²), capped at `VUCmax`, and "
+             "the radius `KUR`·VT, capped at `VURmax`.", "",
+             "- With `KUI` = 0 the PI controller is the gain `KUL`.",
+             "- The input of the standard from the voltage regulator, with gain KUF, is not represented.",
+             "- Initial operating point: it must be inside the limit."],
+    "UEL2C": ["The limit curve Q'(P') passes through the seven points (`P0`, `Q0`) to (`P6`, `Q6`). Enter them in "
+              "increasing P, for VT = 1 pu. The curve continues straight beyond the first and last points. If it "
+              "needs fewer points, place the spare ones on the extension of its last segment.", "",
+              "- `SW1` = 0 uses the fixed gain `Kfix`, any other value the adaptive gain Kadj. `XQ` is used only for "
+              "Kadj but must be positive in both cases.",
+              "- With `KUI` = 0 the PI controller is the gain `KUL`.",
+              "- The inputs of the standard from the voltage regulator, with gains KUF and KFB, are not "
+              "represented.",
+              "- Initial operating point: it must be inside the limit."],
     # ----------------------------------------------------------- SCL
-    "SCL1C": ["- `SW1` = 0 decides overexcited or underexcited from the reactive current; any other value from "
-              "the reactive power, with the dead band `VSCLdb`.",
+    "SCL1C": ["The limiter acts when the stator current exceeds `ISCLlim`. It has one channel for overexcited and one "
+              "for underexcited operation.", "",
+              "- `SW1` = 0 chooses the channel from the reactive current, with the dead band `IQmin`. Any other value "
+              "chooses it from the reactive power, with the dead band `VSCLdb`.",
+              "- Set `SCL_LOC` = 1 in the exciter: this limiter acts only at a summation point.",
               "- Initial operating point: IT must be below `ISCLlim`."],
-    "SCL2C": ["The limiter has an overexcited (OEL) and an underexcited (UEL) channel acting on the stator "
-              "current. Its timer, ramp and inverse-time logic are those of OEL2C.", "",
-              "- Set each channel's limits for the location the exciter uses it at.",
-              "- A delay of 0 means no delay.",
-              "- Initial operating point: IT below `ITFpu` and the terminal voltage above `VTmin`."],
+    "SCL2C": ["The limiter has an overexcited (OEL) and an underexcited (UEL) channel, both acting on the stator "
+              "current. Its timer, ramp and inverse-time logic are those of [OEL2C](#oel2c).", "",
+              "- Choose the output limits of each channel for the input location `SCL_LOC` of the exciter. In the "
+              "sample data, sets 1 and 2 are for take-over gates and set 3 for a summation point.",
+              "- Initial operating point: IT must be below `ITFpu` and the terminal voltage above `VTmin`."],
 }
+PROSE["OEL2C"].append("- Initial operating point: the input must be below `ITFpu`.")
 
 # ------------------------------------------------------------------ governors
 # For a governor the lead line keeps only its first sentence (the source); these
 # lists replace the rest of the header.
 
-PU = "- Speed deviations are per unit of nominal speed; every other per unit value is on the machine base."
-SELECT_GT = ("- Low value select: the controller that is not selected follows the selected output, so that it takes "
-             "over without a jump. A controller with a proportional gain does this through its integral term; one "
-             "without integrates its error within [`min`, `max`] and rests on `max`.")
+PU = "- Speed deviations are per unit of nominal speed. Every other per unit value is on the turbine rating `Pnom`."
+PU_ALL = "- Every per unit value is on the turbine rating `Pnom`."
+TRACK_GT = ("- A controller that is not selected follows the selected output through its integral term, so that it "
+            "takes over without a jump. If its proportional gain is zero, it integrates its own error instead and "
+            "waits at `maxf`.")
+MWSET = "MWset is the initial electrical power."
 HYDRO = [
-    "- Turbine: nonlinear inelastic water column; `beta` = 0 drops the nonlinearity.",
-    "- The gate curve includes the no-load flow and the turbine gain, so set `qnl` = 0 and `At` = 1 when you "
-    "use it.",
-    "- The damping `Dt` multiplies the speed deviation by the gate.",
-    "- `db2` = 0 removes the backlash; the servo lag `Tbl` follows it.",
+    "- With `beta` = 0 the head does not depend on the speed.",
+    "- The gate curve already includes the no-load flow and the turbine gain. When you use it, set `qnl` = 0 and "
+    "`At` = 1.",
     PU,
 ]
 
 PROSE.update({
     "IEEEG1": ["The high-pressure (`K1`, `K3`, `K5`, `K7`) and low-pressure (`K2`, `K4`, `K6`, `K8`) outputs both "
                "drive the machine shaft, so the model represents a tandem-compound unit."],
-    "IEEEG1_LCFB1": ["IEEEG1 with the outer-loop MW controller LCFB1, which shifts the load reference. The "
-                     "high-pressure (`K1`, `K3`, `K5`, `K7`) and low-pressure (`K2`, `K4`, `K6`, `K8`) outputs "
-                     "both drive the machine shaft.", "",
-                     "- LCFB1: the deadband is followed by the error limit `emax`; the output is limited to "
-                     "±`Irmax` like the integrator, without windup."],
-    "IEESGO": ["- The power limits act on the controller output only; nothing winds up behind them."],
-    "GGOV1": ["- `flag` = 1 and `Dm` < 0 use the speed itself rather than its deviation.",
-              "- A PI with zero proportional gain integrates its error directly rather than following fsr; the "
-              "load limiter integral then rests at 1, where it starts.",
-              "- The acceleration limiter integrates with gain `Ka` while selected, through a lag `Tacc`.",
-              "- The error limits follow the deadband.",
-              "- `rup` and `rdown` limit the rate of the load limiter output, through the lag `Trl`.",
-              "- The engine delay `Teng` is a second-order Padé approximation.",
-              "- Every per unit value is on the machine base."],
+    "IEEEG1_LCFB1": ["IEEEG1 with the outer-loop MW controller LCFB1, which shifts the load reference of the "
+                     "governor. The high-pressure (`K1`, `K3`, `K5`, `K7`) and low-pressure (`K2`, `K4`, `K6`, `K8`) "
+                     "outputs both drive the machine shaft."],
+    "IEESGO": ["- `PMAX` and `PMIN` limit the output of the controller."],
+    "GGOV1": ["The speed governor, the load limiter and the acceleration limiter compete at a low value select. Its "
+              "output, after the valve limits, is the fuel demand fsr.", "",
+              "- With `Kpgov` = 0 or `Kpload` = 0, that controller integrates its own error instead of following fsr. "
+              "With `Kpload` = 0 the integral of the load limiter starts at its maximum, 1.",
+              "- The acceleration limiter integrates with gain `Ka` while it is selected.",
+              "- The speed error limits `maxerr` and `minerr` act after the deadband.",
+              "- The engine delay `Teng` is represented by a second-order Padé approximation.",
+              PU_ALL],
     "GT1": ["A speed/load governor and a temperature controller compete at a low value select. Each "
             "controller integrates within its own limits.", "",
-            "- `Lset` makes the governor input zero at the initial point; `MWset` is the initial electrical "
-            "power.",
-            "- Initial operating point: the governor is selected, so the power must be below the maximum power.",
-            "- Every per unit value is on the machine base."],
+            "- RAMSES computes two references at the initial operating point: Lset makes the governor input zero and "
+            + MWSET,
+            "- Initial operating point: the power must be below the maximum power, so that the governor is "
+            "selected.",
+            PU_ALL],
     "CIGRE_GT": ["A speed/load governor, an acceleration controller and a temperature controller compete at a "
-                 "low value select. Each controller output is limited to [`min`, `max`].", "",
-                 SELECT_GT,
-                 "- The heat is divided by F(ω) before the temperature measurement; points with y = 1 leave it "
-                 "out.",
-                 "- `Fm` = 0 sets the fuel multiplier to 1, `Fm` = 1 to the speed.",
-                 "- `Lset` makes the speed error zero at the initial point; `MWset` is the initial electrical "
-                 "power.",
-                 "- Initial operating point: the governor is selected, so the power must be below the "
-                 "temperature limit, and `aset` must be positive.",
-                 "- Every per unit value is on the machine base."],
-    "CIGRE_CCPP": ["A single-shaft combined-cycle plant: the gas turbine of CIGRE_GT, a heat recovery steam "
-                   "generator and steam turbine driven by the gas turbine power Pgt, and the shaft power "
-                   "(1 − `KST`)·Pgt + `KST`·Pst.", "",
-                   "- Pgt and Pst are per unit of their own turbine rating; `KST` is the share of the shaft rating "
-                   "from the steam turbine. The shaft power and the electrical power fed back to the gas turbine "
-                   "are on the machine base.",
-                   "- Gas turbine: as CIGRE_GT, with the same select logic, deadband, speed function F, `Fm`, "
-                   "`Lset` and `MWset`.",
-                   "- Steam side: the supplementary firing `Qs` and the bypass valve opening `Bv` are constant.",
-                   "- The over- and under-frequency controls are not represented, so the steam valve follows the "
-                   "pressure controller. It integrates within [0, 1]; with the inlet pressure above `Pref` it "
-                   "rests at 1 and the plant runs in sliding pressure.",
-                   "- Initial operating point: steady state from the shaft power, which sets Pgt; the gas turbine "
-                   "governor is selected, so the power must be below the temperature limit and `aset` positive."],
-    "HGOV_MH": ["Mechanical-hydraulic governor: permanent droop `Rp` and temporary droop "
+                 "low value select. Each controller output is limited to [`minf`, `maxf`].", "",
+                 TRACK_GT,
+                 "- The heat is divided by F(ω) before the temperature measurement. Set `y1` to `y5` to 1 to remove "
+                 "this correction.",
+                 "- The fuel flow is multiplied by 1 with `Fm` = 0 and by the speed with `Fm` = 1.",
+                 "- RAMSES computes two references at the initial operating point: Lset makes the speed error zero "
+                 "and " + MWSET,
+                 "- Initial operating point: the power must be below the temperature limit and `aset` must be "
+                 "positive, so that the governor is selected.",
+                 PU_ALL],
+    "CIGRE_CCPP": ["A single-shaft combined-cycle plant. It consists of the gas turbine of [CIGRE_GT](#cigre_gt) and "
+                   "a heat recovery steam generator with a steam turbine, driven by the gas turbine power Pgt.", "",
+                   "- Pgt and the steam turbine power Pst are per unit of the rating of their own turbine. `KST` is "
+                   "the share of the steam turbine in the shaft rating. The shaft power Pm and the electrical power "
+                   "PE are on the turbine rating `Pnom`.",
+                   "- The controller selection, `Fm`, Lset and MWset of the gas turbine work as in "
+                   "[CIGRE_GT](#cigre_gt).",
+                   "- The supplementary firing `Qs` and the bypass valve opening `Bv` are constant.",
+                   "- The pressure controller sets the steam admission valve, between 0 and 1. With the inlet "
+                   "pressure above `Prefs` the valve stays fully open and the pressure varies with the load (sliding "
+                   "pressure).",
+                   "- The over- and under-frequency controls of the steam turbine are not represented.",
+                   "- Initial operating point: the gas turbine power must be below the temperature limit and `aset` "
+                   "must be positive, so that the governor is selected."],
+    "HGOV_MH": ["Mechanical-hydraulic governor with permanent droop `Rp` and temporary droop "
                 "`Rt`·s`Tr`/(1 + s`Tr`) on the gate.", ""] + HYDRO,
-    "HGOV_PID": ["PID governor, with the permanent droop on the electrical power or on the gate command. The "
-                 "integral term has no limits.", ""] + HYDRO,
-    "HGOV_DD": ["Double-derivative governor: the speed path is 1 + s`Kd`/(1 + s`Tf`) + s²`Kd`/(1 + s`Tf`)², "
-                "the one gain `Kd` on both derivatives. `Tf` = 0 removes both derivatives.", ""] + HYDRO,
-    "HGOV_LL": ["Lead-lag governor: three lead-lag stages on the speed and an integral controller.", ""] + HYDRO,
-    "HGOV_PID_KAPLAN": ["PID governor, with the permanent droop on the electrical power or on the gate command, "
-                        "driving a variable-pitch Kaplan turbine. The integral term has no limits.", "",
-                        "- The gate g sets a flow coefficient qg(g). The gate command u also sets the blade "
-                        "setting bs(u), which the blade b follows through the lag `Tblade`.",
-                        "- Water column: inelastic, h = (q/(qg·b))², `Tw`·dq/dt = `Ho` − h.",
-                        "- Turbine power q·h·(eff(g) − `Keff`·(bs − b)²) − `Dt`·Δω·g.",
-                        "- qg·bs·eff must increase with the gate, so that the initial gate is defined.",
-                        "- `db2` = 0 removes the backlash; the servo lag `Tbl` follows it.",
+    "HGOV_PID": ["PID governor. The permanent droop `Rp` acts on the electrical power with `Fpe` = 1 and on the gate "
+                 "command with `Fpe` = 0. The integral term has no limits.", ""] + HYDRO,
+    "HGOV_DD": ["Double-derivative governor. The speed deviation passes through 1 + s`Kd`/(1 + s`Tf`) + "
+                "s²`Kd`/(1 + s`Tf`)². `Tf` = 0 removes both derivatives.", ""] + HYDRO,
+    "HGOV_LL": ["Lead-lag governor: three lead-lag stages on the speed deviation, followed by an integral "
+                "controller.", ""] + HYDRO,
+    "HGOV_PID_KAPLAN": ["PID governor driving a Kaplan turbine with variable blade pitch. The permanent droop `Rp` "
+                        "acts on the electrical power with `Fpe` = 1 and on the gate command with `Fpe` = 0. The "
+                        "integral term has no limits.", "",
+                        "- The blade position b follows the setting bs(u) through the lag `Tblade`.",
+                        "- Water column: h = (q/(qg·b))² and `Tw`·dq/dt = `Ho` − h.",
+                        "- Turbine power: Pm = q·h·(eff(g) − `Keff`·(bs − b)²) − `Dt`·Δω·g.",
+                        "- The product qg·bs·eff must increase with the gate, otherwise the initial gate is not "
+                        "defined.",
                         PU],
+    "DEGOV1": [],
 })
 
-# Lead lines that need more than their first sentence trimmed.
+# Lead lines that replace the reference block of the model source.
 SOURCE = {
     "HYGOV": "Source: IEEE PES-TR1, governor of Figure 4-3 with the turbine and water column of Figures 4-10a and "
              "4-15.",
+    "HGOV_MH": "Source: IEEE PES-TR1, Figures 4-3, 4-10b and 4-15.",
+    "HGOV_PID": "Source: IEEE PES-TR1, Figures 4-4, 4-10b and 4-15.",
+    "HGOV_DD": "Source: IEEE PES-TR1, Figures 4-5, 4-10b and 4-15.",
+    "HGOV_LL": "Source: IEEE PES-TR1, Figures 4-6, 4-10b and 4-15.",
+    "HGOV_PID_KAPLAN": "Source: IEEE PES-TR1, Figures 4-4 and 4-17.",
+    "DEGOV1": "Woodward diesel governor. Source: NEPLAN V555 turbine-governor model manual.",
 }

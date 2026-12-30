@@ -11,7 +11,7 @@ The `INJEC` record these models are entered with, and the rules on model names, 
 
 ### Description
 
-A generic inverter-based generation model suitable for representing aggregated distributed generation or any grid-following IBR. The model includes a Phase-Locked Loop (PLL), inner current control with active ($I_p$) and reactive ($I_q$) current commands, LVRT/HVRT logic with voltage-dependent reactive current injection, frequency-responsive active power modulation, and reconnection logic after disconnection events.
+A generic inverter-based resource (IBR), suitable for aggregated distributed generation or any grid-following unit. The model includes a phase-locked loop (PLL), active ($I_p$) and reactive ($I_q$) current control with a current limit, reactive current support at low and high voltage, active power reduction at high frequency, low- and high-voltage ride-through (LVRT, HVRT), frequency protection, and reconnection after an undervoltage trip.
 
 <img src="/images/models/inj-ibg-light.svg"
      alt="Generic inverter-based generator block diagram. The frequency deviation passes a deadband fdbd and sets the active power order Pext times one plus b times the saturated deviation, giving the active current Ip. The terminal voltage drives the LVRT and HVRT logic and a reactive boost kRCI times Vref minus Vt, giving the reactive current Iq. Both enter a current limiter of magnitude Imax that gives priority to reactive current during a voltage dip, and a Park transform resolves them into ix and iy using the PLL angle. The q-axis voltage drives a second-order PI phase-locked loop that freezes below Vmin,pll and supplies that angle."
@@ -22,24 +22,66 @@ A generic inverter-based generation model suitable for representing aggregated d
 
 ### Scientific Description
 
-The PLL tracks the terminal voltage angle $\theta$ via a second-order PI controller with a freeze option below $V_{\mathrm{min,pll}}$:
+All currents, `Imax` and `IN` included, are in per unit on the **system base**. The record has no rating of its own.
 
-$$\frac{d\theta_{\mathrm{PLL}}}{dt} = \Delta\omega_{\mathrm{PLL}}, \qquad \frac{d\Delta\omega_{\mathrm{PLL}}}{dt} = k_{\mathrm{PLL}}\, v_q$$
+**Measurements.** $V_t$ is the voltage on the converter side of the impedance $R_e + jX_e$ (`Re`, `Xe`), and $V_m$ is $V_t$ filtered with the time constant $T_m$. The controls use $V_m$.
 
-where $v_q$ is the $q$-axis terminal voltage in the PLL frame. The current commands $I_{p,\mathrm{cmd}}$ and $I_{q,\mathrm{cmd}}$ are derived from outer controls:
+**PLL.** The PLL angle follows the angle of the filtered voltage, with gains set by the response time $\tau$ (`tau`, converted to seconds):
 
-- Active power is modulated by frequency according to frequency deadband `fdbd`:
-$$P = P_{\mathrm{ext}}\left(1 + b\,\mathrm{sat}(\Delta f - f_{\mathrm{start}}, f_{\mathrm{min}}, f_{\mathrm{max}})\right)$$
+$$\omega_{\mathrm{PLL}} = \frac{10}{\tau}\,v_q + \frac{25}{\tau^2}\int v_q\,dt, \qquad \frac{d\theta_{\mathrm{PLL}}}{dt} = \omega_{\mathrm{PLL}} - 2\pi\,50\,\omega_{\mathrm{ref}}$$
 
-- During voltage dips (LVRT), reactive current is boosted:
-$$I_{q,\mathrm{boost}} = k_{\mathrm{RCI}}\,(V_{\mathrm{ref}} - V_t)$$
+where $v_q$ is the $q$-axis voltage in the PLL frame and $\omega_{\mathrm{ref}}$ the speed of the reference axes. The angle is frozen while $V_m <$ `Vminpll`.
 
-- Current magnitude is limited to $I_{\mathrm{max}}$ with priority to reactive current during LVRT.
+**Active power.** The unit keeps its initial power $P_0$, less a reduction when the measured frequency $f$ is above `fstart`:
 
-The injected currents in $x$-$y$ frame are:
+$$P = P_0 - \Delta P, \qquad \Delta P = \max\left(0,\ b\,P_0\,\frac{f - f_{\mathrm{start}}}{50}\right)$$
 
-$$i_x = I_p \cos\theta_{\mathrm{PLL}} - I_q \sin\theta_{\mathrm{PLL}}$$
-$$i_y = I_p \sin\theta_{\mathrm{PLL}} + I_q \cos\theta_{\mathrm{PLL}}$$
+While $f \ge$ `fr`, $\Delta P$ is held at the highest value it has reached. The active current command is $P/V_m$. The active current rises at `Iprate`$\,\cdot\,$`IN` per second at most; its decrease is not rate limited.
+
+:::caution
+The frequency thresholds `fmin`, `fmax`, `fstart` and `fr` are in Hz on a 50 Hz base, whatever the nominal frequency of the system. For a 60 Hz system, multiply each threshold by 50/60.
+
+Use this model with `$OMEGA_REF COI` (the default). With `$OMEGA_REF SYN` it sees twice the frequency deviation of the system.
+:::
+
+**Reactive current.** The unit exchanges no reactive power at $V_t$ while $V_m$ is between `dbmin` and `dbmax`, so start it at zero reactive power, as in the example below. Outside this deadband:
+
+- For $V_m <$ `dbmin`, with `CM1` or `CM2` equal to 1, it injects $I_q = I_N\left[m + k_{\mathrm{RCI}}\,(\texttt{dbmin} - V_m)\right]$.
+- For $V_m >$ `dbmax`, it absorbs $I_q = I_N\left[n + k_{\mathrm{RCA}}\,(V_m - \texttt{dbmax})\right]$. The $k_{\mathrm{RCA}}$ term needs `HVRT` = 1.
+
+Set only one of `CM1` and `CM2` to 1: with both, the injection is doubled.
+
+**Current limits.** The priority depends on the voltage:
+
+| Voltage | Active current limit | Reactive current limits |
+|---|---|---|
+| $V_m \ge$ `dbmin` (active priority) | $I_N$ | $\pm\sqrt{I_{\max}^2 - I_p^2}$ |
+| $V_m <$ `dbmin` (reactive priority) | $\sqrt{I_{\max}^2 - I_q^2}$ | Injection: $I_N$, or $0.707\,I_{\max}$ with `CM2` = 1. Absorption: $I_N$ |
+
+Both currents then pass a lag of time constant $T_g$.
+
+**Undervoltage trip and reconnection.** A timer runs while $V_m <$ `a`. The unit trips when the voltage has been low for longer than the delay of the LVRT curve:
+
+| Voltage | Delay |
+|---|---|
+| $V_m <$ `Vmin` | None |
+| `Vmin` $\le V_m <$ `Vint` | `tLVRT1` |
+| `Vint` $\le V_m <$ `a` | Linear, from `tLVRTint` at `Vint` to `tLVRT2` at `a` |
+
+With `LVRT` = 0, `Vtrip` replaces both `Vmin` and `Vint`. The unit reconnects `Tr` seconds after the trip, and its output ramps up at 0.1 pu/s. With `Tr` above 5 s it never reconnects. After one reconnection the undervoltage protection does not act again.
+
+**Permanent trips.** The unit trips without reconnection when the voltage exceeds `Vmax`, or when the filtered frequency leaves the range from `fmin` to `fmax`.
+
+**Injected currents.**
+
+$$i_x = I_p \cos\theta_{\mathrm{PLL}} + I_q \sin\theta_{\mathrm{PLL}}$$
+$$i_y = I_p \sin\theta_{\mathrm{PLL}} - I_q \cos\theta_{\mathrm{PLL}}$$
+
+A positive $I_q$ injects reactive power.
+
+:::caution
+The angle of the bus voltage in the power flow must lie between -90° and +90°. Outside this range the model does not start from the power-flow operating point, and the results are wrong. Choose the angle reference of the power flow accordingly.
+:::
 
 ### Parameters
 
@@ -47,52 +89,53 @@ $$i_y = I_p \sin\theta_{\mathrm{PLL}} + I_q \cos\theta_{\mathrm{PLL}}$$
 |---|------|-------------|------|
 | 1 | `Imax` | Maximum current magnitude | pu |
 | 2 | `IN` | Nominal current | pu |
-| 3 | `Iprate` | Active current ramp rate | pu/s |
-| 4 | `Tg` | Generator time constant | s |
-| 5 | `Tm` | Measurement filter time constant | s |
-| 6 | `tLVRT1` | LVRT ride-through time threshold 1 | s |
-| 7 | `tLVRT2` | LVRT ride-through time threshold 2 | s |
-| 8 | `tLVRTint` | LVRT integration time | s |
-| 9 | `Vmax` | Maximum voltage for operation | pu |
+| 3 | `Iprate` | Maximum rate of rise of the active current, in multiples of `IN` | pu/s |
+| 4 | `Tg` | Time constant of the current lags | s |
+| 5 | `Tm` | Voltage measurement time constant | s |
+| 6 | `tLVRT1` | LVRT trip delay for `Vmin` $\le V_m <$ `Vint` | s |
+| 7 | `tLVRT2` | LVRT trip delay at $V_m$ = `a` | s |
+| 8 | `tLVRTint` | LVRT trip delay at $V_m$ = `Vint` | s |
+| 9 | `Vmax` | Overvoltage trip threshold | pu |
 | 10 | `tau` | PLL response time | ms |
-| 11 | `Vminpll` | Voltage below which PLL is frozen | pu |
-| 12 | `a` | LVRT voltage-current curve slope | |
-| 13 | `Vmin` | Minimum LVRT voltage | pu |
-| 14 | `Vint` | Intermediate LVRT voltage | pu |
-| 15 | `fmin` | Minimum frequency for operation | pu |
-| 16 | `fmax` | Maximum frequency for operation | pu |
-| 17 | `fstart` | Frequency threshold for P modulation | pu |
-| 18 | `b` | Frequency droop gain | |
-| 19 | `fr` | Reference frequency | pu |
-| 20 | `Tr` | Reconnection delay after trip | s |
-| 21 | `Re` | Grid equivalent resistance | pu |
-| 22 | `Xe` | Grid equivalent reactance | pu |
-| 23 | `CM1` | LVRT control mode flag | |
-| 24 | `kRCI` | Reactive current injection gain (LVRT) | |
-| 25 | `kRCA` | Reactive current absorption gain (HVRT) | |
-| 26 | `m` | Active-reactive current priority parameter | |
-| 27 | `n` | Active-reactive current priority parameter | |
-| 28 | `dbmin` | Frequency deadband lower limit | pu |
-| 29 | `dbmax` | Frequency deadband upper limit | pu |
-| 30 | `HVRT` | HVRT flag | |
-| 31 | `LVRT` | LVRT flag | |
-| 32 | `CM2` | Control mode 2 flag | |
-| 33 | `Vtrip` | Trip voltage threshold | pu |
+| 11 | `Vminpll` | Voltage below which the PLL angle is frozen | pu |
+| 12 | `a` | Voltage below which the LVRT timer runs; upper end of the LVRT curve | pu |
+| 13 | `Vmin` | Voltage below which the unit trips at once (`LVRT` = 1) | pu |
+| 14 | `Vint` | Intermediate voltage of the LVRT curve (`LVRT` = 1) | pu |
+| 15 | `fmin` | Underfrequency trip threshold, 50 Hz base | Hz |
+| 16 | `fmax` | Overfrequency trip threshold, 50 Hz base | Hz |
+| 17 | `fstart` | Frequency above which active power is reduced, 50 Hz base | Hz |
+| 18 | `b` | Power reduction gain: fraction of $P_0$ per pu frequency above `fstart` | pu/pu |
+| 19 | `fr` | Frequency below which the power reduction is released, 50 Hz base | Hz |
+| 20 | `Tr` | Reconnection delay after an undervoltage trip (at most 5) | s |
+| 21 | `Re` | Resistance between the bus and the controlled voltage | pu |
+| 22 | `Xe` | Reactance between the bus and the controlled voltage | pu |
+| 23 | `CM1` | 1: reactive injection below `dbmin`, limited to `IN`; 0: off | |
+| 24 | `kRCI` | Reactive current injection gain below `dbmin` | pu/pu |
+| 25 | `kRCA` | Reactive current absorption gain above `dbmax` | pu/pu |
+| 26 | `m` | Step of reactive current injected below `dbmin`, in multiples of `IN` | |
+| 27 | `n` | Step of reactive current absorbed above `dbmax`, in multiples of `IN` | |
+| 28 | `dbmin` | Lower edge of the voltage deadband | pu |
+| 29 | `dbmax` | Upper edge of the voltage deadband | pu |
+| 30 | `HVRT` | 1: `kRCA` term active above `dbmax`; 0: off | |
+| 31 | `LVRT` | 1: LVRT curve uses `Vmin` and `Vint`; 0: `Vtrip` replaces both | |
+| 32 | `CM2` | 1: reactive injection below `dbmin`, limited to 0.707 `Imax`; 0: off | |
+| 33 | `Vtrip` | Undervoltage trip threshold, used when `LVRT` = 0 | pu |
 
 ### State Variables
 
-| Variable | Description |
-|----------|-------------|
-| `vxl`, `vyl` | Filtered terminal voltage components | pu |
-| `Vt` | Terminal voltage magnitude | pu |
+| Variable | Description | Unit |
+|----------|-------------|------|
+| `vxl`, `vyl` | Terminal voltage components on the converter side of `Re`, `Xe` | pu |
+| `Vt` | Magnitude of that voltage | pu |
 | `PLLPhaseAngle` | PLL phase angle | rad |
-| `Vm` | Voltage magnitude measurement | pu |
-| `Ip`, `Iq` | Active and reactive current outputs | pu |
+| `Vm` | Filtered voltage magnitude | pu |
+| `Ip`, `Iq` | Active and reactive currents | pu |
 | `Ipcmd`, `Iqcmd` | Current commands | pu |
 | `Iqmax`, `Iqmin` | Reactive current limits | pu |
 | `Ipmax`, `Ipmin` | Active current limits | pu |
-| `DeltaW`, `DeltaWf` | Frequency deviation and filtered value | pu |
 | `Pgen`, `Qgen` | Generated active and reactive power | pu |
+
+**Observables:** `Ip`, `Iq`, `Pgen`, `Qgen`, `Vm`, `PLLPhaseAngle`, `fmfilt` (filtered frequency, Hz), `Fr`, `Fvh`, `Ffl`, `Ffh`, `Frtemp`, `Ipcmd`, `Vt`, `wpll`, `vq`. `Fr`, `Fvh`, `Ffl` and `Ffh` show which protection has tripped the unit (undervoltage, overvoltage, underfrequency and overfrequency): each is 1 in service and 0 while tripped.
 
 ### Usage Example
 
@@ -141,7 +184,7 @@ INJEC  IBG  IBG1  BUS_GEN
       20.0
       # fr: While the frequency stays at or above fr the power reduction is held at its maximum (Hz)
       50.05
-      # Tr: Reconnection delay after trip (s)
+      # Tr: Reconnection delay after an undervoltage trip; above 5 s the unit never reconnects (s)
       1.0
       # Re: Resistance between the terminal bus and the controlled converter-side voltage (pu)
       0.0
@@ -180,43 +223,82 @@ INJEC  IBG  IBG1  BUS_GEN
 
 ### Description
 
-A photovoltaic generator model with similar WECC-derived structure to the wind turbine models. The model includes a plant controller (voltage/reactive power regulation), an electrical controller (current limits, LVRT), and generator/converter representation. Unlike wind turbines, there is no mechanical drive train; the active power set-point follows an irradiance input or a fixed reference. LVRT/HVRT logic and current limiting are identical to the Type 4 wind model.
-
-<img src="/images/models/inj-pv-light.svg"
-     alt="Photovoltaic generator block diagram. The active power reference divided by the terminal voltage gives the active current command, which passes a low-voltage power-logic limit that is piecewise in Vt and a first-order filter of time constant Tg. The reactive command is a function of terminal voltage and reactive reference and passes a first-order filter of time constant Tm. Both currents enter a limiter enforcing that the sum of their squares stays below Imax squared, and a Park transform resolves them into ix and iy."
-     class="dark:sl-hidden" />
-<img src="/images/models/inj-pv-dark.svg"
-     alt="Photovoltaic generator block diagram. The active power reference divided by the terminal voltage gives the active current command, which passes a low-voltage power-logic limit that is piecewise in Vt and a first-order filter of time constant Tg. The reactive command is a function of terminal voltage and reactive reference and passes a first-order filter of time constant Tm. Both currents enter a limiter enforcing that the sum of their squares stays below Imax squared, and a Park transform resolves them into ix and iy."
-     class="light:sl-hidden" />
+A photovoltaic generator with its converter. The active power stays at its power-flow value, less a reduction at high frequency; irradiance is not an input. The structure is close to that of [`IBG`](#ibg-inverter-based-generator-generic-ibr): PLL, current limits, reactive current support at low and high voltage, low- and high-voltage ride-through, frequency protection and reconnection.
 
 ### Scientific Description
 
-The PV generator delivers active and reactive power through current commands:
+All currents, `Imax` and `IN` included, are in per unit on the **system base**. The voltages $V_t$ (behind `Re` and `Xe`) and $V_m$ (filtered with $T_m$), the injected currents $i_x$, $i_y$ and the sign of $I_q$ are those of [`IBG`](#ibg-inverter-based-generator-generic-ibr).
 
-$$I_p = \frac{P_{\mathrm{ref}}}{V_t}, \qquad I_q = f_{\mathrm{QV}}(V_t, Q_{\mathrm{ref}})$$
+**PLL.** The PLL has a proportional gain only: the angle moves at $k_{\mathrm{pll}}\,v_q$ rad/s, and is frozen while $V_m <$ `Vminpll`.
 
-subject to the constraint $\sqrt{I_p^2 + I_q^2} \leq I_{\mathrm{max}}$. The inner current loop is a first-order filter:
+**Active power.** The power is $P_0 - \Delta P$, with the same $\Delta P$ as `IBG`: it starts at `fstart` and is held at its highest value while the frequency is at or above `fr`. The thresholds are in Hz on a 50 Hz base: for a 60 Hz system, multiply each by 50/60.
 
-$$T_g \frac{dI_p}{dt} = I_{p,\mathrm{cmd}} - I_p, \qquad T_m \frac{dI_q}{dt} = I_{q,\mathrm{cmd}} - I_q$$
+:::caution
+With `$OMEGA_REF COI`, this model does not see a frequency deviation common to the whole system, so the active power reduction and the frequency protection do not respond to it. Use `$OMEGA_REF SYN` to study them.
+:::
 
-Low-voltage power-logic (LVPL) limits active current during deep voltage sags via a piecewise-linear function of $V_t$ with breakpoints `lvpnt0`, `lvpnt1`, `Lvpl1`. HVRT and LVRT timers control disconnection and reconnection.
+**Reactive current.** The unit keeps the reactive current of the power flow while $V_m$ is between `dbmin` and `dbmax`. It is dropped when $V_m$ exceeds 1.1 pu and, with `BM` = 1, when $V_m$ is below 0.9 pu. Outside the deadband a further reactive current is added:
 
-### Parameters (selected)
+- For $V_m <$ `dbmin`, with one of `CM1`, `CM2` and `CM3` equal to 1, an injection of $m\,I_N + k_{\mathrm{RCI}}\,(\texttt{dbmin} - V_m)$.
+- For $V_m >$ `dbmax`, an absorption of $n\,I_N + k_{\mathrm{RCA}}\,(V_m - \texttt{dbmax})$. The $k_{\mathrm{RCA}}$ term needs `HVRT` = 1.
+
+Set only one of `CM1`, `CM2` and `CM3` to 1: the injection is multiplied by their sum. `CM3` also adds a PI controller on the voltage during a dip.
+
+**Current limits.** The priority changes at 0.9 pu, whatever the value of `dbmin`:
+
+| Voltage | Active current limit | Reactive injection limit | Reactive absorption limit |
+|---|---|---|---|
+| $V_m \ge 0.9$ pu (active priority) | $I_N$ | $\sqrt{I_N^2 - I_p^2}$ | $\sqrt{I_{\max}^2 - I_p^2}$ |
+| $V_m < 0.9$ pu (reactive priority) | $\sqrt{I_{\max}^2 - I_q^2}$ | $I_{\max}$ (`CM1`), $0.707\,I_{\max}$ (`CM2`), $\sqrt{I_{\max}^2 - I_p^2}$ (`CM3`) | $I_N$ |
+
+With `BM` = 1 the active current is zero while $V_m < 0.9$ pu. Both currents then pass a lag of time constant $T_g$, and the rise of the active current is limited to `ratemax`.
+
+**Trips and reconnection.** The undervoltage trip follows the LVRT curve of [`IBG`](#ibg-inverter-based-generator-generic-ibr); with `LVRT` = 0, both `Vmin` and `Vint` are replaced by 0.8 pu. The output is restored `Tr` seconds after the trip, with the active current rising at `ratemax`. With `Tr` above 5 s it is never restored. Trips on overvoltage (`Vmax`, on the unfiltered $V_t$) and on frequency (`fmin`, `fmax`) are permanent.
+
+:::caution
+The angle of the bus voltage in the power flow must lie between -90° and +90°. Outside this range the model does not start from the power-flow operating point, and the results are wrong. Choose the angle reference of the power flow accordingly.
+:::
+
+### Parameters
 
 | # | Name | Description | Unit |
 |---|------|-------------|------|
 | 1 | `Imax` | Maximum converter current | pu |
 | 2 | `IN` | Nominal current | pu |
-| 3 | `ratemax` | Reconnection ramp rate | pu/s |
-| 4 | `Tg` | Active current filter time constant | s |
-| 5 | `Tm` | Reactive current filter time constant | s |
-| 6–9 | LVRT timers | `tLVRT1`, `tLVRT2`, `tLVRTint`, `Vmax` | s, pu |
-| 10 | `kpll` | PLL gain | |
-| 11 | `Vminpll` | PLL freeze voltage | pu |
-| 12–14 | LVRT curve | `a`, `Vmin`, `Vint` | |
-| 21–22 | `Re`, `Xe` | Grid equivalent impedance | pu |
-| 23–29 | Current control | `CM1`, `kRCI`, `kRCA`, `m`, `n`, `dbmin`, `dbmax` | |
-| 34 | `BM` | Battery module flag | |
+| 3 | `ratemax` | Maximum rate of rise of the active current | pu/s |
+| 4 | `Tg` | Time constant of the current lags | s |
+| 5 | `Tm` | Voltage measurement time constant | s |
+| 6 | `tLVRT1` | LVRT trip delay for `Vmin` $\le V_m <$ `Vint` | s |
+| 7 | `tLVRT2` | LVRT trip delay at $V_m$ = `a` | s |
+| 8 | `tLVRTint` | LVRT trip delay at $V_m$ = `Vint` | s |
+| 9 | `Vmax` | Overvoltage trip threshold | pu |
+| 10 | `kpll` | PLL proportional gain | rad/s/pu |
+| 11 | `Vminpll` | Voltage below which the PLL angle is frozen | pu |
+| 12 | `a` | Voltage below which the LVRT timer runs; upper end of the LVRT curve | pu |
+| 13 | `Vmin` | Voltage below which the unit trips at once (`LVRT` = 1) | pu |
+| 14 | `Vint` | Intermediate voltage of the LVRT curve (`LVRT` = 1) | pu |
+| 15 | `fmin` | Underfrequency trip threshold, 50 Hz base | Hz |
+| 16 | `fmax` | Overfrequency trip threshold, 50 Hz base | Hz |
+| 17 | `fstart` | Frequency above which active power is reduced, 50 Hz base | Hz |
+| 18 | `b` | Power reduction gain: fraction of $P_0$ per pu frequency above `fstart` | pu/pu |
+| 19 | `fr` | Frequency below which the power reduction is released, 50 Hz base | Hz |
+| 20 | `Tr` | Time at zero output after an LVRT trip (at most 5) | s |
+| 21 | `Re` | Resistance between the bus and the controlled voltage | pu |
+| 22 | `Xe` | Reactance between the bus and the controlled voltage | pu |
+| 23 | `CM1` | 1: reactive injection below `dbmin`, dip limit `Imax`; 0: off | |
+| 24 | `kRCI` | Reactive current injection gain below `dbmin` | pu/pu |
+| 25 | `kRCA` | Reactive current absorption gain above `dbmax` | pu/pu |
+| 26 | `m` | Step of reactive current injected below `dbmin`, in multiples of `IN` | |
+| 27 | `n` | Step of reactive current absorbed above `dbmax`, in multiples of `IN` | |
+| 28 | `dbmin` | Lower edge of the voltage deadband | pu |
+| 29 | `dbmax` | Upper edge of the voltage deadband | pu |
+| 30 | `HVRT` | 1: `kRCA` term active above `dbmax`; 0: off | |
+| 31 | `LVRT` | 1: LVRT curve uses `Vmin` and `Vint`; 0: 0.8 pu replaces both | |
+| 32 | `CM2` | 1: reactive injection below `dbmin`, dip limit 0.707 `Imax`; 0: off | |
+| 33 | `CM3` | 1: reactive injection below `dbmin` with a PI voltage term; 0: off | |
+| 34 | `BM` | Blocking mode. 1: no active current and no initial reactive current below 0.9 pu; 0: both kept | |
+
+**Observables:** `Ip`, `Iq`, `PLLPhaseAngle`, `Pgen`, `Qgen`, `Qreal`, `Vm`, `Vt`, `Ipmax`, `Iqmax`, `Iqadd`, `Iqext`, `Iqcmd`, `Ptot`, `deltaPlim`, `deltaPfin`, `deltaP`, `fmfilt`, `fm`.
 
 ### Usage Example
 
@@ -265,7 +347,7 @@ INJEC  PV  PV1  BUS_PV
       20.0
       # fr: While filtered frequency >= fr the power reduction is held at its maximum; below fr it follows frequency again (Hz)
       50.05
-      # Tr: Time the current output stays at zero after an LVRT trip before it is restored (at most 5 s takes effect) (s)
+      # Tr: Time the current output stays at zero after an LVRT trip before it is restored; above 5 s it is never restored (s)
       1.0
       # Re: Resistance between the terminal bus and the controlled (converter side) voltage (pu)
       0.0
@@ -306,13 +388,13 @@ INJEC  PV  PV1  BUS_PV
 
 ### Description
 
-A grid-forming voltage source converter implementing Virtual Synchronous Machine (VSM) dynamics, modelled under the phasor approximation. The converter is an MMC-type VSC connected to the grid through its transformer (no LC filter); the DC side is not modelled (the DC voltage is assumed constant) so the focus is on the AC grid dynamics.
+A grid-forming voltage source converter (VSC) controlled as a virtual synchronous machine (VSM). It represents a modular multilevel converter (MMC) connected to the grid through its transformer, without an LC filter. The DC voltage is assumed constant and the DC side is not modelled.
 
 The modulated voltage magnitude is held at its setpoint $V_m^0$ in normal operation, while the phase angle $\delta_m$ is driven by a synthetic swing equation with inertia emulation ($H$) and oscillation damping ($D$) against a PLL estimate of the grid frequency. Participation in primary frequency control is optional, through the droop $R_{\mathrm{droop}}$. Overcurrents are limited by proportionally scaling the $d$-$q$ current vector back to the $I_{\mathrm{max}}$ circle with a small time constant.
 
 ### Scientific Description
 
-**Reference frame.** The $d$ axis is attached to the internal phase angle $\delta_m$ of the modulated voltage. Voltages and currents at the point of common coupling are transformed as:
+**Reference frame.** The $d$ axis is attached to the internal phase angle $\delta_m$ of the modulated voltage. The voltages at the point of common coupling (PCC), which is the bus of the record, are transformed as:
 
 $$v_d = v_x\cos\delta_m + v_y\sin\delta_m, \qquad v_q = -v_x\sin\delta_m + v_y\cos\delta_m$$
 
@@ -322,11 +404,11 @@ with the analogous transformation for the converter-side currents $i_{xt} = k\, 
 
 $$v_{md} = \frac{v_d}{r} + R\, i_d - \omega_m L\, i_q, \qquad v_{mq} = \frac{v_q}{r} + R\, i_q + \omega_m L\, i_d$$
 
-**PLL.** The PLL only serves to estimate the grid angular frequency $\tilde{\omega}_g$ for the damping term. It is the same model as in the grid-following converter (see the [PLL diagram there](#gfol-grid-following-converter)), with PI gains derived from the time constant $T_{\mathrm{pll}}$:
+**PLL.** The PLL only estimates the grid angular frequency $\tilde{\omega}_g$ for the damping term. Its diagram is that of [`GFOL`](#gfol-grid-following-converter), with PI gains derived from the time constant $T_{\mathrm{pll}}$:
 
 $$K_{p\omega} = \frac{10}{\omega_N T_{\mathrm{pll}}}, \qquad K_{i\omega} = \frac{25}{\omega_N T_{\mathrm{pll}}^2}, \qquad \omega_N = 2\pi f_N$$
 
-The PLL is frozen (hysteresis) when the PCC voltage falls below 0.4 pu and reactivated when it recovers above 0.5 pu (fixed thresholds in this model).
+The PLL is frozen when the PCC voltage falls below 0.4 pu and reactivated when it recovers above 0.5 pu. These thresholds are fixed.
 
 **Active power and phase angle control (VSM).**
 
@@ -345,7 +427,7 @@ where $P^*$ is the active power setpoint and $P_{\mathrm{virt}}$ is the *virtual
 
 $$P_{\mathrm{virt}} = \frac{v_d}{r}\, i_d^* + \frac{v_q}{r}\, i_q^*$$
 
-$P_{\mathrm{virt}}$ equals the actual active power $P$ when the current is not limited, and yields improved large-disturbance stability while the current is limited (the angle dynamics do not wind up).
+$P_{\mathrm{virt}}$ equals the actual active power $P$ when the current is not limited.
 
 **Current limitation.** The currents $(i_d^*, i_q^*)$ that would result from normal voltage control (i.e. $v_{md} = V_m^0$, $v_{mq} = 0$) are first determined from:
 
@@ -387,11 +469,11 @@ Default values correspond to a 1100 MVA converter. Per-unit values refer to the 
 
 A very large `Rdroop` (e.g. 999) effectively disables participation in primary frequency control.
 
-Five additional parameters are computed at initialization from the power-flow solution: `k` (current conversion factor), `vmx0`, `vmy0` (components of the initial modulated voltage), `Vmo` (its magnitude $V_m^0$, i.e. the voltage setpoint) and `Po` (the active power setpoint $P^*$, pu on `Snom` base). `Vmo` and `Po` can be modified during the simulation with `CHGPRM` disturbances to change the voltage and active power setpoints.
+The voltage and active power setpoints can be changed during the simulation with [`CHGPRM`](/user-guide/disturbances/#injector--two-port--discrete-controller-parameters) disturbances. Their names are `Vmo` ($V_m^0$, pu) and `Po` ($P^*$, pu on `Snom`). Both are initialized from the power-flow solution.
 
 ### State Variables
 
-The model has 33 states (2 output currents + 31 internal). Key internal states:
+The main state variables are:
 
 | Variable | Description | Unit |
 |----------|-------------|------|
@@ -448,7 +530,7 @@ INJEC  GFOR  HVDC  A
 </details>
 
 :::note
-At operating points where the initial current is below $I_{\mathrm{max}}$, RAMSES reports a small initial mismatch on the $\rho_s$ lag equation ("INJECTORS NOT IN STEADY STATE"). This is benign: $\rho_s$ starts exactly at its lower limit of 1 and is clamped there by the discrete update within the first time step.
+When the initial current is below $I_{\mathrm{max}}$, RAMSES reports `INJECTORS NOT IN STEADY STATE` for this model. The message can be ignored: the converter starts in steady state.
 :::
 
 ---
@@ -457,11 +539,11 @@ At operating points where the initial current is below $I_{\mathrm{max}}$, RAMSE
 
 ### Description
 
-A grid-following voltage source converter modelled under the phasor approximation. As for the grid-forming model, the converter is an MMC-type VSC connected through its transformer (no LC filter) and the DC side is not modelled. The model is rather detailed: it includes measurement low-pass filters, a PLL with blocking/unblocking hysteresis, outer active power and voltage/reactive power control loops, inner $d$-$q$ current control loops, a rate-limited $d$-axis current limit with priority to the reactive current, and a piecewise-linear dynamic voltage support characteristic.
+A grid-following voltage source converter (VSC). It represents a modular multilevel converter (MMC) connected to the grid through its transformer, without an LC filter. The DC side is not modelled. The model includes measurement low-pass filters, a PLL with blocking/unblocking hysteresis, outer active power and voltage/reactive power control loops, inner $d$-$q$ current control loops, a rate-limited $d$-axis current limit with priority to the reactive current, and a piecewise-linear dynamic voltage support characteristic.
 
 ### Scientific Description
 
-**Reference frame.** The VSC control frame $(d, q)$ tracks the PCC voltage phasor through the PLL angle $\tilde{\delta}_g$ (state `theta_pll`):
+**Reference frame.** The control frame $(d, q)$ tracks the voltage phasor at the point of common coupling (PCC), which is the bus of the record, through the PLL angle $\tilde{\delta}_g$ (state `theta_pll`):
 
 $$v_d = v_x\cos\tilde{\delta}_g + v_y\sin\tilde{\delta}_g, \qquad v_q = -v_x\sin\tilde{\delta}_g + v_y\cos\tilde{\delta}_g$$
 
@@ -562,13 +644,13 @@ Default values correspond to a 1200 MVA converter. Per-unit values refer to the 
 | 23 | `iqmax` | Limit (±) on quadrature current component $i_{q1}$ | pu | 1.001 |
 | 24 | `vqswitch` | 1 = voltage control, 0 = reactive power control | flag | 1 |
 
-Setting `Vs1` and `Vs2` to large negative values (as in the defaults above) disables the dynamic voltage support; a more elaborate control is recommended for that function. Typical values of `Kiv` are 50 pu/s for voltage control and 10 pu/s for reactive power control.
+Setting `Vs1` and `Vs2` to large negative values (as in the defaults above) disables the dynamic voltage support. Typical values of `Kiv` are 50 pu/s for voltage control and 10 pu/s for reactive power control.
 
-Six additional parameters are computed at initialization from the power-flow solution: `k` (current conversion factor), `P0`, `Q0` (active/reactive power setpoints, pu on `Snom` base), `Vc0` (compensated voltage setpoint), `Imin` and `iq1max` ($= \min(\texttt{iqmax}, I_{\mathrm{max}})$). `P0`, `Q0` and `Vc0` can be modified during the simulation with `CHGPRM` disturbances.
+The setpoints `P0` and `Q0` (active and reactive power, pu on `Snom`) and `Vc0` (compensated voltage, pu) are initialized from the power-flow solution. They can be changed during the simulation with [`CHGPRM`](/user-guide/disturbances/#injector--two-port--discrete-controller-parameters) disturbances.
 
 ### State Variables
 
-The model has 52 states (2 output currents + 50 internal). Key internal states:
+The main state variables are:
 
 | Variable | Description | Unit |
 |----------|-------------|------|
@@ -592,7 +674,7 @@ The model has 52 states (2 output currents + 50 internal). Key internal states:
 
 ### Usage Example
 
-A 1200 MVA grid-following converter (record spanning multiple lines):
+A 1200 MVA grid-following converter:
 
 <details>
 <summary>Show the data record</summary>

@@ -134,8 +134,8 @@ def slots(D, M):
         sj = b1[3]
         c.poly([(b2[-1].r, y4), (sj.cx, y4), (sj.cx, sj.b)])
         c.out(b1[-1], "VVL", 40)
-        c.notes(14, 0, ["Δω: rotor speed deviation (pu); PE: electrical power (pu). The two transducers give ωLI and ωH.",
-                        "Each notch filter is (s² + WN²) / (s² + BW·s + WN²), WN and BW in rad/s; WN = 0 removes it."])
+        c.notes(14, 0, ["The transducer of the speed deviation Δω gives ωLI, and that of the electrical power PE gives ωH.",
+                        "Each notch filter is (s² + WN²) / (s² + BW·s + WN²), with its own WN and BW in rad/s. WN = 0 removes it."])
         return c
 
     def pss5c(t):
@@ -169,9 +169,9 @@ def slots(D, M):
         o, = c.row(s.r + 30, s.cy, [lim("VSTmax", "VSTmin")])
         c.link(s, o)
         c.out(o, "VS", 40)
-        c.notes(14, 360, ["Band with centre frequency F: G1 = (1 + s/(k3·F)) / (1 + s/(k2·F)), "
+        c.notes(14, 360, ["For a band with centre frequency F, the two branches are G1 = (1 + s/(k3·F)) / (1 + s/(k2·F)) and "
                           "G2 = (1 + s/(k2·F)) / (1 + s/(k1·F)),",
-                          "k1 = 2π/√1.2, k2 = 2π·√1.2, k3 = 2π·1.2·√1.2."])
+                          "where k1 = 2π/√1.2, k2 = 2π·√1.2 and k3 = 2π·1.2·√1.2."])
         return c
 
     def canonical(c, x, y, sig="SU"):
@@ -254,11 +254,12 @@ def slots(D, M):
         c.wrap(s, n[0], y1 + 82)
         c.out(n[-1], "VOEL", 40)
         c.notes(14, 380, [
-            "Timer logic: the timer integrates W = Fixedrd + IERRinv2 while Ipu ≤ ITFpu and W = Fixedru + IERRinv2 above,",
-            "less KFB times the timer. Terr = TFCL − timer.",
+            "Signals: Ipu is the input after KSCALE and the filter TRoel, Iact = Kact·Ipu, and Iref is the reference.",
+            "Timer logic: the timer integrates W − KFB·timer, where W = Fixedrd + IERRinv2 while Ipu ≤ ITFpu and W = Fixedru + IERRinv2 above ITFpu.",
+            "Terr = TFCL − timer is the margin left before the limiter acts.",
             "IERRinv1 = K1·((Ipu/ITFpu)^c1 − 1) and IERRinv2 = K2·((Ipu/ITFpu)^c2 − 1), the latter limited to [VINVmin, VINVmax].",
-            "Ramp rate logic: Iref rises at KRU (SW1 = 0) or IERRinv1 while Terr ≥ KZRU·TFCL, falls at KRD or IERRinv1",
-            "while Terr ≤ 0, and holds in between.",
+            "Ramp rate logic: Iref rises while Terr ≥ KZRU·TFCL, falls",
+            "while Terr ≤ 0, and holds in between. The rates are KRU and KRD with SW1 = 0, and IERRinv1 otherwise.",
             "Activation logic: Ibias = 0 (enabled) once Terr ≤ 0 or Iact > Iref has lasted Ten; Ibias = Ireset (reset)",
             "once Iref = Iinst and Iref − Iact > ITHoff have lasted Toff."])
         return c
@@ -309,7 +310,7 @@ def slots(D, M):
         c.poly([(k.r, y2), (a[1].cx, y2), (a[1].cx, a[1].b)])
         c.sig(k.r + 5, y2 - 7, "VUR", anchor="start", size=10)
         c.out(a[-1], "VUEL", 40)
-        c.notes(14, 230, ["IT = (P − jQ) / VT, with P and Q in per unit on the machine rating."])
+        c.notes(14, 230, ["IT = (P − jQ) / VT, with P and Q in pu on the machine rating."])
         return c
 
     def uel2c(t):
@@ -332,8 +333,8 @@ def slots(D, M):
         c.bot_in(n[0], "Kfix (SW1 = 0) or Kadj (SW1 ≠ 0)", length=36)
         c.out(n[-1], "VUEL", 40)
         c.notes(14, 390, [
-            "u = max(VTF, min(1, VTF/Vbias)), with VTF = VT / (1 + sTUV).",
-            "Kadj = (VT²/XQ + Q) / |VT²/XQ + Q + jP|, through 1/(1 + sTadj) limited to [0.1, 1]."])
+            "The voltage bias is u = max(VTF, min(1, VTF/Vbias)), with VTF = VT / (1 + sTUV). Vbias = 1 gives u = VTF.",
+            "Kadj = (VT²/XQ + Q) / |VT²/XQ + Q + jP|, filtered by 1/(1 + sTadj) and limited to [0.1, 1]."])
         return c
 
     # ---------------------------------------------------------------- SCL
@@ -362,9 +363,9 @@ def slots(D, M):
         c.poly([(b[-1].r, y2), (s.cx, y2), (s.cx, s.b)])
         c.out(s, "VSCL", 40)
         c.notes(14, y3, [
-            "IT = √(P² + Q²) / VT and IQ = Q/VT; IQ^K keeps the sign of IQ, after 1/(1 + sTQSCL).",
-            "Pickup (SW1 ≠ 0): ISCLerr above zero for TDSCL (SW2 = 0), or the inverse-time signal",
-            "IT/(1 + sTINV) − ISCLlim above zero (SW2 ≠ 0). VSCL enters the summation point (a) of the exciter."])
+            "IT = √(P² + Q²) / VT is the stator current and IQ = Q/VT the reactive current, filtered by 1/(1 + sTQSCL). IQ^K keeps the sign of IQ.",
+            "Pickup, used only with SW1 ≠ 0: with SW2 = 0 the limiter acts once ISCLerr has been above zero for TDSCL. With SW2 ≠ 0 it acts while the inverse-time signal",
+            "IT/(1 + sTINV) − ISCLlim is above zero."])
         return c
 
     def scl2c(t):
@@ -401,14 +402,14 @@ def slots(D, M):
         c.arrow(32, y3, 56, y3)
         c.out(r[-1], "IrefOEL; IrefUEL = min(IrefOEL, IinstUEL)", 40)
         c.notes(14, 430, [
-            "IP = P/VT, IQ = Q/VT, IT = √(P² + Q²) / VT. YO and YU are the filtered reactive currents of each channel.",
-            "Timer and ramp rate logic as for OEL2C, with TSCL in place of TFCL; I′ref also falls while VTfilt &lt; VTreset.",
+            "IP = P/VT, IQ = Q/VT and IT = √(P² + Q²) / VT are the active, reactive and total stator currents. VTfilt is the filtered terminal voltage. YO and YU are the scaled and filtered reactive currents of the OEL and UEL channels.",
+            "The timer and ramp rate logic is that of OEL2C, with TSCL in place of TFCL. The reference I′ref also falls while VTfilt &lt; VTreset.",
             "Reference logic: Iref = √(I′ref² − IPref²) when KPref > 0 and |I′ref| > |IPref|, Iref = I′ref otherwise,",
             "with IPref = KPref times the filtered active current of the OEL channel.",
-            "IOELbias = 0 (enabled) once VTfilt > VTmin and either Terr ≤ 0 or IACToel > IrefOEL has lasted TenOEL; Ireset once",
-            "VTfilt &lt; VTreset, or once I′ref = Iinst and IrefOEL − IACToel > ITHoff have lasted Toff. IUELbias alike, with TenUEL",
-            "and IrefUEL = IinstUEL, without the voltage conditions.",
-            "VSCLoel goes to the LV gate and VSCLuel to the HV gate of a take-over exciter; their sum goes to the summation point."])
+            "OEL activation: IOELbias = 0 (enabled) once VTfilt > VTmin and either Terr ≤ 0 or IACToel > IrefOEL has lasted TenOEL. IOELbias = Ireset (reset) once",
+            "VTfilt &lt; VTreset, or once I′ref = Iinst and IrefOEL − IACToel > ITHoff have lasted Toff.",
+            "UEL activation: IUELbias = 0 once Terr ≤ 0 or IACTuel > IrefUEL has lasted TenUEL. IUELbias = Ireset once IrefUEL = IinstUEL and IrefUEL − IACTuel > ITHoff have lasted Toff.",
+            "At a take-over location of the exciter, VSCLoel enters the LV gate and VSCLuel the HV gate. At a summation point, their sum enters."])
         return c
 
     return {

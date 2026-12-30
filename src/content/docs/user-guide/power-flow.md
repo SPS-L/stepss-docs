@@ -3,16 +3,15 @@ title: Power Flow
 description: Power flow data records and solver settings for the Helios engine
 ---
 
-**Helios** is the STEPSS AC power-flow engine. It solves the Newton-Raphson power
-flow in polar coordinates with reactive limit enforcement, transformer tap
-adjustment, SVC modelling and AC/DC converters joining DC grids to the AC
-network, and it produces the operating point that
-initialises a RAMSES dynamic simulation.
+**Helios** is the power-flow program of STEPSS. It computes the operating point
+from which a RAMSES dynamic simulation starts. It uses the Newton-Raphson method,
+and takes into account reactive power limits, transformer tap adjustment, static
+var compensators, and converters between DC grids and the AC network.
 
-Helios is reached two ways, both reading the same data files:
+You can run Helios in two ways, with the same data files:
 
-- **Run power flow** on the [Power Flow Simulation tab](/gui/interface/#power-flow-simulation) of STEPSS GUI, which carries the engine rather than asking you to download it;
-- `stepss.helios.HeliosSession` from Python, see [Power Flow with Helios](/python/helios/).
+- in STEPSS GUI, with **Run power flow** on the [Power Flow Simulation tab](/gui/interface/#power-flow-simulation);
+- in Python, with `stepss.helios.HeliosSession`; see [Power Flow with Helios](/python/helios/).
 
 The power flow uses the following network records documented in [Network Modeling](/user-guide/network/): BUS, BUSDC, LINE, SWITCH, TRANSFO, TRFO, NRTP.
 
@@ -75,7 +74,7 @@ For PV buses, if the upper reactive power limit QMAX is exceeded, the bus switch
 
 QMIN and QMAX are used only if VIMP is nonzero (PV bus).
 
-When the solved case is dumped to a data file (`write_dump()` in the [Python API](/python/helios/)), each GENER record gets the solved P and Q, and VIMP is kept as read. A PQ unit keeps VIMP = 0 and its Q. A PV unit keeps its voltage set-point, also when it ended at QMIN or QMAX; its Q field then holds that limit, and the unit switches to the limit again when the dumped file is solved. The dumped file can therefore be edited and solved again with each generator under the same control as in the original case.
+In Python, [`write_dump()`](/python/helios/) saves the solved case as a data file that can be edited and solved again. Its GENER records contain the solved P and Q, and the VIMP of the original data, so each generator keeps its type (PV or PQ). A PV generator that ended at QMIN or QMAX is also written with its original VIMP.
 
 An extended variant with active power limits and a participation factor exists:
 
@@ -89,13 +88,18 @@ GENER NAME BUS P Q VIMP SNOM QMIN QMAX PMIN PMAX PART BR ;
 | `PMAX` | Maximum active power the generator can produce | MW |
 | `PART` | Participation factor used when redistributing an active power imbalance | |
 
-`PMIN`/`PMAX` are not enforced during Newton iterations. They are used to clamp the specified `P` before the computation (the slack generator is exempted by default; see `$PLIM` below), and together with `PART` when generation is redispatched after system modifications or contingencies.
+`PMIN` and `PMAX` are applied in two cases:
 
-Both variants also accept an additional bus-name field between `BUS` and `P` (making 10 or 13 fields in total); that field is accepted and ignored.
+- Before the computation, a `P` outside the limits is set to the nearest limit. The slack generator is exempt by default; see `$PLIM` in [Computation Control Parameters](#computation-control-parameters).
+- When generation is redistributed after a change of the system or a contingency, the generators share the imbalance in proportion to `PART`, within these limits.
+
+They are not checked during the Newton iterations, so the solved power of the slack generator can be outside its limits.
+
+In both forms, an extra bus name between `BUS` and `P` is accepted and ignored.
 
 Only one generator is allowed per bus.
 
-All generators are memorized, even those which are disconnected. A disconnected generator has zero power output but can be put into service during dynamic simulation.
+A disconnected generator (`BR` = 0) produces no power.
 
 :::note
 A generator producing constant active and reactive powers can be modeled as a negative load using the BUS record (negative PLOAD/QLOAD) without a GENER record.
@@ -103,7 +107,7 @@ A generator producing constant active and reactive powers can be modeled as a ne
 
 ## Slack Bus
 
-A slack bus is **mandatory** for power flow computations: not all buses can be of PV or PQ type, since this would require knowing the active power losses in the network before performing the calculation.
+The slack bus is **mandatory**. Its generator balances the active power of the network, losses included.
 
 A PV-type generator must be connected to the slack bus. Its voltage magnitude (from the GENER record) is imposed, and the voltage phase angle is set to zero.
 
@@ -115,13 +119,13 @@ SLACK NAME ;
 |-------|-------------|
 | `NAME` | Bus name (max 8 characters) |
 
-A SLACK record may appear once per AC island, where an island is a set of AC buses joined by in-service branches; two SLACK records in one island are an error. At least one SLACK record is required. SLACK records in separate AC islands are each solved, each slack generator balancing its own island, and the power balance reports the sum over all slack generators.
+A SLACK record may appear once per AC island, where an island is a set of AC buses joined by in-service branches; two SLACK records in one island are an error. At least one SLACK record is required. Each slack generator balances its own island, and the global power balance reports the sum of all slack generators.
 
 An island without a SLACK takes as its reference the first in-service [AC/DC converter](#acdc-converters-acdc) on it, in record order, with `VAC` given; that converter must have `VDC` `*`, and the log names it. Islands with neither a SLACK nor such a converter are ignored with a warning. Only islands with a reference, and the DC grids their converters energise, are solved.
 
 ## Static Var Compensators (SVC)
 
-Although reference is made to an SVC, the model can be used in general for any component controlling voltage with a droop. The SVC is assumed lossless: the active current injected at the controlled bus is zero.
+The SVC record can represent any component that controls voltage with a droop. It has no active power losses.
 
 The SVC is modeled with a controllable susceptance $B$ at a controlled bus $i$, regulating the voltage at a monitored bus $j$:
 
@@ -160,13 +164,13 @@ For SVCs with nonzero V0, the voltage control equation is solved initially. If t
 
 Only one SVC is allowed per bus. It is not allowed to connect both a generator and an SVC to the same bus.
 
-All SVCs are memorized, even those which are disconnected. A disconnected SVC can be put into service during dynamic simulation.
+RAMSES ignores the SVC record. For the dynamic simulation, represent the SVC with an injector such as [`SVC_GENERIC1`](/models/injectors/compensation-measurement/#svc_generic1-generic-static-var-compensator).
 
 ## AC/DC Converters (ACDC)
 
-Helios solves a combined AC-DC power flow: the AC network, the [DC buses](/user-guide/network/#dc-buses) and [DC lines](/user-guide/network/#dc-lines-and-cables) of one or more DC grids, and the static converters joining them are solved together in the same Newton iteration. The `ACDC` record describes a voltage-source converter between an AC bus and a DC bus, with optional DC voltage droop, quadratic converter losses and a converter station. It is read from Helios 1.6.0 onward.
+Helios solves the AC network together with one or more DC grids, made of [DC buses](/user-guide/network/#dc-buses) and [DC lines](/user-guide/network/#dc-lines-and-cables). The `ACDC` record describes a voltage-source converter between an AC bus and a DC bus, with optional DC voltage droop, quadratic converter losses and a converter station.
 
-The AC bus of the record is the point of common coupling (PCC), where the AC set-points apply. Without a station the converter sits directly at the PCC. With a station, a transformer ($R_{TF} + jX_{TF}$) runs from the PCC to a filter node carrying the filter susceptance $B_F$, and a phase reactor ($R_C + jX_C$) runs from the filter node to the converter node, whose voltage is $V_c$ and whose power into the converter is $P_c + jQ_c$. The losses of the conversion itself sit between the converter node and the DC bus.
+The AC bus of the record is the point of common coupling (PCC), where the AC set-points apply. Without a station the converter sits directly at the PCC. With a station, a transformer ($R_{TF} + jX_{TF}$) runs from the PCC to a filter node carrying the filter susceptance $B_F$, and a phase reactor ($R_C + jX_C$) runs from the filter node to the converter node, whose voltage is $V_c$ and whose power into the converter is $P_c + jQ_c$. The converter losses are between the converter node and the DC bus.
 
 ### Data Format
 
@@ -244,7 +248,7 @@ $$
 P_c - P_{DC} = \text{LOSSA} + \text{LOSSB}\cdot I + \text{LOSSC}\cdot I^2, \qquad I = \frac{|S_c|}{\sqrt{3}\,|V_c|\,\text{KVC}} \ \text{(kA)}
 $$
 
-where `LOSSC` is `LOSSCR` when the converter is physically rectifying ($P_c > 0$) and `LOSSCI` when it is inverting. Internally the coefficients are converted to pu on $S_B$ = `$SBASE` as $a = \text{LOSSA}/S_B$, $b = \text{LOSSB}/(\sqrt{3}\,\text{KVC})$ and $c = \text{LOSSC}\cdot S_B/(3\,\text{KVC}^2)$, and the droop gain as $K = K_{DROOP}/S_B$.
+where `LOSSC` is `LOSSCR` when the converter is physically rectifying ($P_c > 0$) and `LOSSCI` when it is inverting.
 
 A converter whose `PAC` is free (fixed `PDC`, constant DC voltage or droop) can deliver at most a certain `PDC`: beyond it the losses grow faster than the power. A solve that ends with a converter asked for more stops with the status `CONVERTER_INFEASIBLE` (see [Solver Outcomes](#solver-outcomes)).
 
@@ -259,7 +263,7 @@ A converter whose `PAC` is free (fixed `PDC`, constant DC voltage or droop) can 
 
 **Efficiency-only converter with `VDC` given**: the solver finds the power. `EFF` must be given, unless `PAC` and `PDC` are both given and non-zero, in which case their ratio fixes it. `PAC` and `PDC` both zero with `EFF` `*` is refused.
 
-**Converter with `LOSS` fields or a station**: `PDC`/`PAC` is no efficiency, so no ratio, sign or `EFF` inference applies.
+**Converter with `LOSS` fields or a station**: `EFF` is never derived from `PAC` and `PDC`, and their signs and ratio are not checked.
 
 - A free-power converter (constant DC voltage, droop, or the reference of its AC island) takes `PAC` and `PDC` as starting guesses only, with any values and signs. A droop converter's `PDC` is still its $P_{SET}$.
 - A fixed-power converter takes exactly one of `PAC` and `PDC` as its set-point; the other follows through the station and the losses. Giving both is an error, except for a converter with `VAC` given and `VDC` `*` that becomes the reference of its AC island.
@@ -276,7 +280,7 @@ A converter with `VAC` given and `VDC` `*` may leave both `PAC` and `PDC` as `*`
 
 ### Converter Results
 
-In the Helios text interface, the display menu offers `C : AC/DC Converters` when the case has converters. It asks for a converter name or `A` for all. For each converter the table gives `PAC`, `QAC` and `PDC`, the converter-node voltage $V_c$ and powers $P_c$ and $Q_c$, the station loss $P_{AC} - P_c$, the converter loss $P_c - P_{DC}$ and their sum. Its mode column names how each converter's power is set:
+In Python, [`get_converter_info()`](/python/helios/#acdc-converters) gives the results of each converter: `PAC`, `QAC` and `PDC`, the voltage $V_c$ and the powers $P_c$ and $Q_c$ at the converter node, the station loss $P_{AC} - P_c$ and the converter loss $P_c - P_{DC}$. Its `mode` shows how the power of the converter is set:
 
 | Mode | Meaning |
 |------|---------|
@@ -287,15 +291,7 @@ In the Helios text interface, the display menu offers `C : AC/DC Converters` whe
 | `DROOP` | Droop converter on its law, inside or outside its deadband |
 | `LIMIT` | Droop converter held at `PMIN` or `PMAX` |
 
-`X` (export) then writes the table to a file; a name ending in `.csv` gives the columns
-
-```
-name,ac_bus,dc_bus,status,mode,qctl,pac_mw,qac_mvar,pdc_mw,loss_mw,direction,vc_pu,pc_mw,qc_mvar,pstation_mw,pconv_mw
-```
-
-where `loss_mw` is $P_{AC} - P_{DC}$, the sum of the station and converter losses.
-
-When the data are dumped, constant-voltage and island-reference converters are written with their solved `PAC` and `PDC`, which read back as starting guesses, so a dumped case solves to the same point. A droop converter keeps its $P_{SET}$ in `PDC`; its solved power appears in the converter table, and from Python in `get_converter_info()`, see [AC/DC Converters](/python/helios/#acdc-converters).
+In a case saved with `write_dump()`, constant-voltage converters and island references have their solved `PAC` and `PDC`, which are starting guesses when the file is solved again. A droop converter keeps its set-point $P_{SET}$ in `PDC`.
 
 ### Solver Outcomes
 
@@ -304,7 +300,7 @@ Two outcomes are specific to AC-DC cases. Both end the solve as not converged an
 | Status | Cause | Message |
 |--------|-------|---------|
 | `NO_DC_REGULATION` | A DC grid has no converter regulating its voltage: no constant-voltage converter, and every droop converter is inside its deadband or at `PMIN` or `PMAX` | `the DC grid containing BUSDC '<name>' has no converter regulating its voltage` |
-| `CONVERTER_INFEASIBLE` | A converter cannot deliver the `PDC` it must through its losses and station, or free converter powers form a ring | `ACDC '<name>' cannot deliver PDC = <p> MW: its losses and station allow at most <pmax> MW at the PCC voltage reached` (for the first cause) |
+| `CONVERTER_INFEASIBLE` | A converter cannot deliver the `PDC` it must through its losses and station, or converters whose powers are not fixed form a ring in which each power depends on the others | `ACDC '<name>' cannot deliver PDC = <p> MW: its losses and station allow at most <pmax> MW at the PCC voltage reached` (for the first cause) |
 
 STEPSS GUI shows the status and the message in the Power Flow Simulation pane; from Python they are `pf.solver_status` and `pf.last_error`, see [AC/DC Converters](/python/helios/#acdc-converters).
 
@@ -324,12 +320,12 @@ ACDC C2 3 D2 0 * 1 * 1 * * * * * * * 1.103 0.887 4.371 2.885 345 0.0015 0.1121 0
 
 A MatACDC case maps onto the ACDC record field by field:
 
-- `rtf xtf bf rc xc` go to `RTF XTF BF RC XC`, multiplied by `baseMVA/baseMVAac` (the factor MatACDC applies itself when it converts station data to the AC base; it is 1 in the four published cases). `basekVac` goes to `KVC`, and `LossA LossB` to `LOSSA LOSSB`.
-- `LossCrec` goes to `LOSSCI` and `LossCinv` to `LOSSCR`: MatACDC applies `LossCrec` when the converter-node power it injects into the AC grid is positive, which is inverter operation, while `LOSSCR` here means physical rectification.
+- `rtf xtf bf rc xc` go to `RTF XTF BF RC XC`, multiplied by `baseMVA/baseMVAac` (1 in the four published cases). `basekVac` goes to `KVC`, and `LossA LossB` to `LOSSA LOSSB`.
+- `LossCrec` goes to `LOSSCI` and `LossCinv` to `LOSSCR`. The two are swapped because MatACDC uses `LossCrec` when the converter injects power into the AC grid, which is inverter operation.
 - `P_g` and `Q_g` are injections into the AC grid, so `PAC = -P_g` and `QAC = Q_g`; `Vtar` goes to `VAC`.
 - A DC slack converter holds `VDC` at the `busdc` voltage. A droop converter takes `KDROOP = 1/DROOP` (MatACDC's unit is pu of voltage per MW), `PDC = -Pdcset`, `VDC = Vdcset` and `DVDB = dVdcset`.
-- A PV converter on a bus with a PV generator becomes fixed `QAC = 0`, which is what MatACDC does with it internally.
-- BUSDC `VNOM` is MatACDC's `basekVdc`. With `pol = 2` a DC line's `R` is `r * basekVdc^2 / baseMVAdc` Ω; with `pol = 1` it is twice that, because the pole-to-neutral base $2\,V_{NOM}^2/S_B$ equals MatACDC's `pol = 2`.
+- A PV converter on a bus with a PV generator becomes fixed `QAC = 0`, as in MatACDC.
+- BUSDC `VNOM` is MatACDC's `basekVdc`. With `pol = 2` a DC line's `R` is `r * basekVdc^2 / baseMVAdc` Ω; with `pol = 1` it is twice that.
 
 ## Transformer Ratio Adjustment for Voltage Control
 
@@ -361,7 +357,7 @@ Relevant fields in the TRFO record:
 
 ### Via LTC-V Record
 
-The second way to specify ratio adjustment is through a separate LTC-V record. This is more natural in association with a TRANSFO record.
+The ratio adjustment can also be given in a separate LTC-V record. Use it for a transformer defined with a TRANSFO record.
 
 ```
 LTC-V NAME CON_BUS NFIRST NLAST NBPOS TOLV VDES ;
@@ -379,7 +375,7 @@ LTC-V NAME CON_BUS NFIRST NLAST NBPOS TOLV VDES ;
 
 A transformer can be controlled by a **single tap changer only**. The LTC-V record can also be associated with a TRFO record, provided that no adjustment is specified in the TRFO record itself.
 
-Only this seven-field linear-ratio form is supported; there is no per-tap reactance variant.
+The record has exactly seven fields.
 
 ## Phase-Shifting Transformer Adjustment (PSHIFT-P)
 
@@ -396,7 +392,7 @@ PSHIFT-P CONTRFO MONBRANCH PHAFIRST PHALAST NBPOS SIGN PDES TOLP ;
 | `PHAFIRST` | Phase angle $\phi$ at first tap position (lower bound) | degrees |
 | `PHALAST` | Phase angle $\phi$ at last tap position (upper bound) | degrees |
 | `NBPOS` | Number of tap positions | |
-| `SIGN` | Direction indicator: `1` means $\phi$ must increase to increase power flow; `-1` means decrease. Any other value causes the program to stop | |
+| `SIGN` | Direction indicator: `1` means $\phi$ must increase to increase power flow; `-1` means it must decrease. Any other value is an error | |
 | `PDES` | Desired active power flow | MW |
 | `TOLP` | Tolerance $\epsilon$ | MW |
 
@@ -408,13 +404,21 @@ $$
 
 The initial phase angle from the `PHI` field of the TRANSFO record is adjusted to the nearest tap position before starting the power flow computation.
 
-A sensitivity analysis determines whether the phase angle should be increased or decreased. If this analysis indicates a direction opposite to SIGN, a warning is issued and SIGN is ignored. On output, SIGN is set to the value from the sensitivity analysis.
+Helios also computes in which direction the phase angle must move. If the result is opposite to SIGN, Helios uses its own result.
 
 Only one PSHIFT-P record per transformer is allowed. The PSHIFT-P record is intended for use with a TRANSFO record, but can also be used with a TRFO record (in which case the angle is initialized to zero).
 
 A transformer cannot be controlled by both an LTC-V and a PSHIFT-P record.
 
-A detailed form with per-tap data (10 + 4k fields) is also accepted.
+If the reactance or the ratio changes with the tap position, add the data of each position to the record:
+
+```
+PSHIFT-P CONTRFO MONBRANCH PHAFIRST PHALAST NBPOS SIGN PDES TOLP 0 0
+         POS1 X1 N1 PHI1
+         POS2 X2 N2 PHI2 ... ;
+```
+
+The two fields after `TOLP` are not used, but must be present. Each group of four fields gives a tap position, the reactance (%), the ratio (%) and the phase angle (degrees). Give at least two groups, in increasing order of position, starting with position 1. Values between two given positions are interpolated. `PHAFIRST`, `PHALAST` and `NBPOS` are then not used.
 
 :::caution[Records that are not supported]
 `PSHIFT-I` and `TURLIM` are not supported and are rejected with an error. For active power limits, use the 12/13-field GENER variant above, which carries PMIN, PMAX and PART.
@@ -437,7 +441,7 @@ BUSPART ZONE_NAME BUS_NAME PARTP PARTQ ;
 | `PARTP` | Active power participation weight of this bus in the zone |
 | `PARTQ` | Reactive power participation weight of this bus in the zone |
 
-Zones drive the zone-power display and the zone-wide load and generation changes of the modify menu. Buses with unrecognised names are skipped.
+In Python, `change_zone_load()` and `change_zone_generation()` change the load or the generation of a zone, shared among its buses with these weights. A record with an unknown bus name is skipped.
 
 ```
 BRAPART CUT_NAME BRANCH_NAME BUS_NAME SIGN ;
@@ -450,7 +454,7 @@ BRAPART CUT_NAME BRANCH_NAME BUS_NAME SIGN ;
 | `BUS_NAME` | One endpoint of the branch, fixing the direction of the flow that is summed |
 | `SIGN` | `+1` or `-1`, applied to that branch's contribution |
 
-The cut power is the signed sum of the member branch flows, reported per branch and as a total.
+The power through the cut is the sum of its branch flows, with their signs. In Python, `get_cut_flow()` returns it.
 
 ## Bus Voltages: Initial Values and Results (LFRESV)
 
@@ -466,26 +470,16 @@ LFRESV BUS MODV PHASV ;
 | `MODV` | Voltage magnitude | pu |
 | `PHASV` | Voltage phase angle, referenced to slack bus | radians |
 
-:::note
-If LFRESV records are provided as input, they are used as initial voltages for Newton iterations.
-:::
+If the input data contain LFRESV records, the Newton iterations start from these voltages. Without them, PQ buses start at 1 pu and PV buses at the voltage of their generator, all with zero angle.
 
-:::note
-Default initialization: PQ buses start at 1 pu magnitude and 0 angle; PV buses start at the generator-specified voltage and 0 angle.
-:::
+To check that a set of LFRESV records belongs to a network, solve the power flow with both. It converges without iterations if they match and no generator is at a reactive limit. With a generator at a limit, it takes a few iterations.
 
-:::note
-The output LFRESV records can be fed back as input. This results in zero Newton iterations (round-trip property) when no generator ended at a reactive limit. A generator at a limit starts as a PV unit again and switches back to the limit, which takes a few iterations and ends at the same operating point. This is an easy way to verify that system data come with their corresponding voltages.
-:::
-
-:::note
-LFRESV is the output that initializes RAMSES dynamic simulation.
-:::
+RAMSES starts the dynamic simulation from the voltages in the LFRESV records.
 
 :::note
 The exported operating-point file (**Add Helios results to data** in the GUI, `write_voltrat()` in the API) contains one LFRESV record per bus and one TRANSFO record per in-service LTC transformer, with its *solved* ratio. Give this file to RAMSES after the network file: each TRANSFO record then replaces the parameters of the transformer of the same name, whether the network file defines it with a TRANSFO or a TRFO record (see [Transformers](/user-guide/network/#transformers)).
 
-A hand-maintained operating-point file with TRFO records (e.g. `volt_rat_B.dat` of the Nordic test system) is used differently. A TRFO record cannot be repeated, so such a file takes the place of the TRFO records of the network file and cannot be added to them. RAMSES ignores the LTC fields of a TRFO record (see the record-sharing table below), and dynamic tap-changer behaviour is defined by the DCTL LTC records of the dynamic data.
+A hand-maintained operating-point file with TRFO records (e.g. `volt_rat_B.dat` of the Nordic test system) is used differently. A TRFO record cannot be repeated, so such a file takes the place of the TRFO records of the network file and cannot be added to them. RAMSES ignores the tap-changer fields of a TRFO record. To move the taps during the simulation, add a [DCTL LTC](/models/discrete-controllers/tap-changers/#ltc-load-tap-changer-standard) record to the dynamic data.
 :::
 
 ## Computation Control Parameters
@@ -495,9 +489,9 @@ The power flow uses Newton-Raphson iterations to solve the power flow equations.
 Three convergence indices are used:
 - $\epsilon_P$: largest absolute mismatch of the active power equations
 - $\epsilon_Q$: largest absolute mismatch of the reactive power equations
-- $\epsilon_S$: largest apparent power mismatch, used to trigger limit checks (via `$MISQLIM`), factorization reuse (via `$MISBLOC`), and transformer adjustments (via `$MISADJ`)
+- $\epsilon_S$: largest apparent power mismatch, compared with `$MISQLIM`, `$MISBLOC` and `$MISADJ` below
 
-The following records control the computation. Each record starts with `$` and has a single numeric field; a known `$` record with any other field count is a hard error, and an unknown `$` key is ignored.
+The following records control the computation. Each record starts with `$` and has a single numeric field; any other number of fields is an error. An unknown `$` record is ignored without a message.
 
 | Parameter | Default | Unit | Description |
 |-----------|---------|------|-------------|
@@ -506,20 +500,16 @@ The following records control the computation. Each record starts with `$` and h
 | `$TOLREAC` | 0.1 | Mvar | Convergence tolerance on reactive power mismatch ($\epsilon_Q$) |
 | `$NBITMA` | 20 | | Maximum number of Newton iterations |
 | `$MISQLIM` | 20 | MVA | Apparent power mismatch threshold below which generator/SVC reactive limits are checked and enforced (set to 0 to skip) |
-| `$MISBLOC` | 10 | MVA | Apparent power mismatch threshold below which the Jacobian factorization reuses the previous pivot ordering. Jacobian values are recomputed at every iteration regardless |
+| `$MISBLOC` | 10 | MVA | Apparent power mismatch threshold below which a faster factorization of the Jacobian is used. It affects the computing time only |
 | `$MISADJ` | 10 | MVA | Apparent power mismatch threshold below which transformer ratios and phase shifts are adjusted (set to 0 to skip) |
 | `$DIVDET` | 0 | | Set to 1 to activate divergence detection; 0 to skip |
-| `$PLIM` | 1 | | 1 = the slack generator's PMIN/PMAX are bypassed during initial P clamping; 0 = the slack is clamped like any other generator |
+| `$PLIM` | 1 | | 1 = the `P` of the slack generator is not limited to PMIN and PMAX before the computation; 0 = it is limited, as for the other generators. Used only with GENER records that contain PMIN and PMAX |
 
-:::note
-Divergence is detected when $\varphi(k) > 1.1\,\varphi(k-1)$, where:
+With `$DIVDET` set to 1, divergence is detected when $\varphi(k) > 1.1\,\varphi(k-1)$, where:
 
-$$\varphi(k) = \sum_i \sqrt{(f_i - P_i^o)^2 + (g_i - Q_i^o)^2}$$
+$$\varphi(k) = \sqrt{\sum_i \left[(f_i - P_i^o)^2 + (g_i - Q_i^o)^2\right]}$$
 
-Under normal convergence, $\varphi$ decreases at each iteration; an increase signals divergence. The test is temporarily suspended following limit adjustments or transformer ratio changes, as these cause increases in $\varphi$ unrelated to divergence.
-:::
-
-`$PLIM` only affects 12/13-field GENER records, the only ones that carry real active power limits.
+measures the power mismatches of all buses $i$ at iteration $k$. $f_i$ and $g_i$ are the computed active and reactive power injections, and $P_i^o$ and $Q_i^o$ the specified ones. The test is suspended after a limit is enforced or a transformer ratio is changed.
 
 ## Run Outcome
 
@@ -624,7 +614,7 @@ The following table summarises which records are used by the power flow and by R
 | GENER | All fields | Bus name only, for the [warning about automatic loads](/user-guide/dynamic-models/#impedance-loads) |
 | SVC | All fields | Ignored |
 | ACDC | All fields | Ignored |
-| SLACK | Used | Used |
+| SLACK | All fields | Ignored |
 | LFRESV | Input: initial values; Output: solution | Input: initial values for RAMSES |
 | LTC-V | Used | Ignored |
 | PSHIFT-P | Used | Ignored |
@@ -632,9 +622,9 @@ The following table summarises which records are used by the power flow and by R
 
 ## Annotated One-line Diagram
 
-Helios can render a solved case onto an SVG drawing of the network instead of, or alongside, reading the same numbers off a table.
+Helios can write the results of a solved case on an SVG drawing of the network.
 
-A **template** is an SVG file with placeholder codes typed into its text elements as plain text. Any general-purpose SVG editor works: Helios finds a placeholder by its text content when it renders, not by any tool-specific metadata. A placeholder is a code letter directly followed by its argument, with no space, so `%A` (bus voltage magnitude) applied to bus `E` is written `%AE`. A branch code takes the branch name and the bus end separated by a comma: `%D` (P flow) on branch `D-E` at its `E` end is `%DD-E,E`.
+A **template** is an SVG file with placeholder codes typed into its text elements as plain text. You can draw it with any SVG editor. A placeholder is a code letter directly followed by its argument, with no space, so `%A` (bus voltage magnitude) applied to bus `E` is written `%AE`. A branch code takes the branch name and the bus end separated by a comma: `%D` (P flow) on branch `D-E` at its `E` end is `%DD-E,E`.
 
 | Code | Argument | Value |
 |---|---|---|
@@ -655,16 +645,16 @@ A **template** is an SVG file with placeholder codes typed into its text element
 | `%U` | generator | breaker status, blank or `X` |
 
 :::caution[Codes that are not supported]
-`%I` and `%M` through `%Q` are recognised but not implemented, and render as the literal word `unknown`.
+`%I` and `%M` to `%Q` have no value: the word `unknown` appears in their place. The same word appears when the name in a placeholder is not in the case.
 :::
 
-Every **Run power flow** in the GUI runs this substitution; from Python, `pf.write_diagram('template.svg', 'diagram.svg')` does the same, see [Power Flow with Helios](/python/helios/).
+In Python, `pf.write_diagram('template.svg', 'diagram.svg')` fills in the template; see [Power Flow with Helios](/python/helios/).
 
 ### In STEPSS GUI
 
-The template goes in the one-line diagram slot of the *System Data* tab, whose button opens the file in the platform's default SVG viewer or editor. Every **Run power flow** opens the rendered diagram in a window of its own, described under [The Interface](/gui/interface/#power-flow-simulation).
+Load the template in the one-line diagram field of the *System Data* tab. Each **Run power flow** then opens the diagram with the results in a new window, described under [The Interface](/gui/interface/#power-flow-simulation).
 
-**Worked example:** [SPS-L/stepss-6-bus-MG](https://github.com/SPS-L/stepss-6-bus-MG), bundled in STEPSS GUI under *File > Open Examples*, ships `6bus.svg`, a template carrying these placeholder codes; Run Power Flow fills it in with the solved voltages, angles and flows.
+**Worked example:** [SPS-L/stepss-6-bus-MG](https://github.com/SPS-L/stepss-6-bus-MG), bundled in STEPSS GUI under *File > Open Examples*, contains the template `6bus.svg`. Open the example and press **Run power flow** to see the diagram with the solved voltages, angles and flows.
 
 ## Next Steps
 

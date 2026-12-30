@@ -7,7 +7,7 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 
 The simplest excitation model: a constant field voltage.
 
-The `EXC` sub-record these models are entered with, and the table of IEEE model variants, are on the [Exciter Models](/models/exciters/) page.
+It is entered on the `EXC` line of the [`SYNC_MACH` record](/user-guide/dynamic-models/#synchronous-machines).
 
 ## CONSTANT
 
@@ -19,7 +19,7 @@ $$
 V_f(t) = V_{f0} \quad \forall t
 $$
 
-This model is useful for open-loop tests, for machines that are not equipped with a voltage regulator, or as a placeholder during model development.
+Use it for a machine without a voltage regulator or in manual excitation mode.
 
 **Observables:** `vf`, `if`.
 
@@ -27,7 +27,7 @@ This model is useful for open-loop tests, for machines that are not equipped wit
 
 | Parameter | Description |
 |-----------|-------------|
-| *(none)* | No user-supplied data parameters. The field voltage is taken from the initialisation (load-flow) value automatically. |
+| *(none)* | The field voltage is taken from the initial power flow. |
 
 ### Usage Example
 
@@ -49,7 +49,7 @@ SYNC_MACH  GEN1  BUS1
       3.
       # D: Damping coefficient (usually set to zero when the damper windings are modelled) (pu)
       0.
-      # IBRATIO: Field current base ratio I_fB^mac/I_fB^exc (see above) (pu)
+      # IBRATIO: Field current base ratio I_fB^mac/I_fB^exc (pu)
       0.95
       # TYPE_MOD: Parameter format keyword: RL or XT (case-insensitive)
       XT
@@ -88,9 +88,5 @@ TOR  CONSTANT
 
 </details>
 
-</TabItem>
-<TabItem label="Notes">
-- No parameters need to be supplied; the model self-initialises to the load-flow $V_f$ value.
-- Useful for simulation of machines operating in manual excitation mode.
 </TabItem>
 </Tabs>

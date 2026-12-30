@@ -3,7 +3,7 @@ title: Automata & Timer Blocks
 description: Finite state automata, two-state automata, and delay timers
 ---
 
-Blocks driven by discrete logic rather than differential equations: automata that switch on signal conditions, and timers that fire after a delay.
+Automata, which switch between equations or values when a condition is met, and timers, which act after a delay.
 
 ---
 
@@ -17,7 +17,7 @@ This block forces a set of $n$ algebraic equations. There are $s$ possible sets,
 
 **Syntax**
 
-The block is specified via an inline example. For $s = 3$ states and $n = 2$ algebraic constraints per state:
+Example with $s = 3$ states and $n = 2$ algebraic constraints per state:
 
 ```
 & fsa
@@ -46,7 +46,7 @@ boolean expression C5
 
 **Internal states:** none
 
-**Discrete variable:** $z$. The index of the currently active state
+**Discrete variable:** $z$, the number of the active state
 
 **Syntax rules**
 
@@ -55,13 +55,14 @@ boolean expression C5
 | `# N` | Begins the section for state $N$. States must be numbered consecutively from 1 to $s$ in increasing order. |
 | `##`  | Marks the end of the state list. |
 | `-> N` | Declares a transition to state $N$. The following line is the Boolean expression that triggers the transition. |
-| Second line | Integer specifying the initial state of the automaton. |
+| `initial_state` | Number of the initial state, or an expression that gives it. |
 
 **Notes**
 
 - The number $n$ of algebraic constraints must be identical across all states.
-- Multiple transitions from the same state to the same target state are permitted (e.g., two separate conditions C3 and C4 both targeting state 3 in the example). Alternatively a single transition with the combined condition `C3 or C4` may be used.
-- Transitions and algebraic constraints may involve any model states and parameters.
+- Every state must have at least one transition.
+- A state may have several transitions to the same target, such as those with conditions C3 and C4 in the example. A single transition with the condition `(C3).or.(C4)` does the same.
+- Constraints and conditions may involve any state (in `[]`) and any data or parameter (in `{}`) of the model. Write conditions in Fortran syntax, for example `[v].lt.{Vmin}`.
 
 ---
 
@@ -76,7 +77,7 @@ The output state $x_k$ can take two values: $v_1$ or $v_2$. When $x_k = v_1$, a 
 **Syntax**
 
 ```
-& 2sa
+& tsa
 name of variable x_1   (trigger for transition to v_2)
 name of variable x_2   (trigger for transition to v_1)
 name of variable x_k   (output)
@@ -179,7 +180,7 @@ $$x_1 \leftarrow 0, \qquad z \leftarrow -1$$
 
 - The $v_i$ values must be non-decreasing: $v_1 \le v_2 \le \cdots \le v_n$.
 - Typical use: approximating an inverse-time characteristic with $T_1 \ge T_2 \ge \cdots \ge T_n$.
-- Non-decreasing $T$ values are also allowed (i.e., $T_1 \le T_2$ is permitted).
+- Increasing $T$ values are also allowed.
 - If $x_i > v_1$ at $t = 0$, $x_j$ will trip to one after $\tau(x_i)$ unless $x_i$ drops below $v_1$ first.
 
 ---
@@ -190,7 +191,7 @@ $$x_1 \leftarrow 0, \qquad z \leftarrow -1$$
 
 <img src="/images/codegen/timersc.svg" alt="timersc block diagram" style="width:60%" />
 
-Identical behaviour to `timer` except that the delay function $\tau(x_i)$ is a staircase (step) function instead of a piecewise linear interpolation.
+The block works like [`timer`](#timer), but the delay $\tau(x_i)$ is a staircase function: it is $T_k$ for $v_k < x_i \le v_{k+1}$, and $T_n$ above $v_n$.
 
 **Syntax**
 
@@ -202,7 +203,7 @@ data/parameter/expression for v_1
 data/parameter/expression for T_1
 ```
 
-For `timersc2`–`timersc6`, append additional $(v_k, T_k)$ pairs up to the required $n$.
+For `timersc2` to `timersc6`, append additional $(v_k, T_k)$ pairs up to the required $n$.
 
 **Internal States**
 
@@ -249,7 +250,7 @@ $$x_1 \leftarrow 0, \qquad z \leftarrow -1$$
 
 - The $v_i$ values must be non-decreasing: $v_1 \le v_2 \le \cdots \le v_n$.
 - The staircase characteristic is typically used to approximate an inverse-time protection curve.
-- Non-decreasing $T$ values are also allowed.
+- Increasing $T$ values are also allowed.
 - If $x_i > v_1$ at $t = 0$, $x_j$ trips to one after $\tau(x_i)$ unless $x_i$ drops below $v_1$ first.
 
 ---
@@ -258,4 +259,4 @@ $$x_1 \leftarrow 0, \qquad z \leftarrow -1$$
 
 - [Block Index](/developer/codegen-blocks/), all CODEGEN blocks by category
 - [CODEGEN Model Examples](/developer/codegen-examples/), complete models built from these blocks
-- [User-Defined Models](/developer/user-models/), the DSL file format
+- [User-Defined Models](/developer/user-models/), the model file format

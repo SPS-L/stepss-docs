@@ -1,7 +1,13 @@
 """Governor diagrams. See ieee_diagrams.py."""
 
-TM = "The machine receives the torque Tm = Pm / ω. Δω = ω − 1 is the speed deviation."
-DB = "Deadband: no output within ±db of zero, the input less ±db outside."
+TM = "ω is the rotor speed (pu) and Δω = ω − 1 its deviation. The torque applied to the machine is Tm = Pm / ω."
+
+
+def DB(datum):
+    return (f"Deadband: the output is zero while the input is within ±{datum}. "
+            f"Outside, it is the input reduced by {datum} in magnitude.")
+
+
 CURVE = "Five-point curves are extended linearly beyond their first and last points."
 
 
@@ -126,9 +132,8 @@ def governors(D, M):
         c.start(14, y, "Δω")
         s = ieeeg1_body(c, 50, y)
         c.top_in(s, "Pref")
-        c.notes(14, 0, ["Uo and Uc limit the valve opening and closing rates; the valve position has non-windup limits.",
-                          "K1, K3, K5, K7 (high pressure) and K2, K4, K6, K8 (low pressure) all act on this shaft.",
-                          DB, TM])
+        c.notes(14, 0, ["Uo and Uc limit the valve opening and closing rates. The valve position has the non-windup limits Pmax and Pmin.",
+                          DB("db1"), TM])
         return c
 
     def ieeeg1_lcfb1(t):
@@ -147,10 +152,9 @@ def governors(D, M):
         s = ieeeg1_body(c, 50, y)
         lane = y - 52
         c.poly([(r[-1].r, y0), (r[-1].r + 16, y0), (r[-1].r + 16, lane), (s.cx, lane), (s.cx, s.t)])
-        c.notes(14, 0, ["LCFB1: the outer power loop shifts the load reference of the governor; its integrator is limited to ±Irmax.",
-                          "Uo and Uc limit the valve opening and closing rates; the valve position has non-windup limits.",
-                          "K1, K3, K5, K7 (high pressure) and K2, K4, K6, K8 (low pressure) all act on this shaft.",
-                          DB, TM])
+        c.notes(14, 0, ["LCFB1: the deadband db is followed by the error limit ±emax. The integrator and the output are limited to ±Irmax, without windup.",
+                          "Uo and Uc limit the valve opening and closing rates. The valve position has the non-windup limits Pmax and Pmin.",
+                          DB("db1") + " The deadband db of LCFB1 works in the same way.", TM])
         return c
 
     # ------------------------------------------------------------ gas
@@ -167,8 +171,8 @@ def governors(D, M):
         back(c, (tx, y), n[2], y + 90, [(["1", "1 + sT3"], True), ["AT + KT·(AT − x)"]])
         c.bot_in(n[-1], "DTURB·Δω")
         c.out(n[-1], "Pm", 40)
-        c.notes(14, 0, ["The load limit AT + KT·(AT − x), with x the measured turbine power, caps the fuel demand at the LV gate.",
-                          "The fuel valve lag has non-windup limits.", TM])
+        c.notes(14, 0, ["The fuel demand cannot exceed the load limit AT + KT·(AT − x), where x is the measured turbine power. The low value (LV) gate passes the lower of the two.",
+                          "The fuel valve lag has the non-windup limits VMAX and VMIN.", TM])
         return c
 
     def power_loop(c, y, kp="Kmwp", ki="Kmwi"):
@@ -221,8 +225,8 @@ def governors(D, M):
         return t
 
     CIGRE_NOTES = [
-        "F(ω) is a five-point curve of the speed, extended linearly beyond its first and last points; Fm is 0 or 1.",
-        DB + " The error is then limited to ±errlim."]
+        "F(ω) is a five-point curve of the speed, extended linearly beyond its first and last points.",
+        DB("dbd") + " The error is then limited to ±errlim."]
 
     def cigre_gt(t):
         c = D(600, 100, t)
@@ -251,7 +255,7 @@ def governors(D, M):
         c.poly([(p[-1].r, y6), (s[4].cx, y6), (s[4].cx, s[4].b)])
         c.sig(p[-1].r + 5, y6 - 7, "vs", anchor="start", size=10)
         c.notes(14, 0, CIGRE_NOTES + [
-            "Steam: the bypass flow is qb = Bv·√Pt. F(Pgt) is a five-point curve.",
+            "Steam side: Pt is the pressure at the turbine inlet and the bypass flow is qb = Bv·√Pt. The heat F(Pgt) is a five-point curve, extended linearly beyond its first and last points.",
             "Pm = (1 − KST)·Pgt + KST·Pst. " + TM])
         return c
 
@@ -284,10 +288,11 @@ def governors(D, M):
         c.top_in(h[3], "Tlimit")
         c.out(h[-1], "yt", 40)
         c.notes(14, 0, [
-            "The governor input is limited to ±lim2 while |Δω| > del, to ±lim1 otherwise. " + DB,
-            "Tlimit = 1/Kt + Wfo, tmax = Tlimit·F and gmax = tmax + 0.025; both controllers are limited from below by minf.",
+            "The governor input is limited to ±lim2 while |Δω| > del, to ±lim1 otherwise.",
+            DB("dbd"),
+            "The temperature limit is Tlimit = 1/Kt + Wfo. The upper limit of the temperature controller is tmax = Tlimit·F and that of the governor gmax = tmax + 0.025. The lower limit of both is minf.",
             "F = [(a1 − a2·(Temp − To))·(1 + a3·x + a4·x² + a5·x³)/uo + Kt·Wfo] / [(1 + Kt·Wfo)·ω],",
-            "with x = ω·√((273.15 + To)/(273.15 + Temp)) − 1 and uo the value of the cubic at ω = 1.",
+            "with x = ω·√((273.15 + To)/(273.15 + Temp)) − 1 and uo the value of the cubic in x at ω = 1.",
             TM])
         return c
 
@@ -342,10 +347,10 @@ def governors(D, M):
         c.bot_in(ac[-1], "fsr/(1 + sTacc), Tacc = 0.02 s", anchor="start")
         c.out(ac[-1], "fsra", 40)
         c.notes(14, 0, [
-            "The governor feeds back r times PE (rselect = 1), the valve stroke (−1) or fsr (−2); rselect = 0 is isochronous.",
-            "While the governor or the load limiter is not selected, its integral term follows the select output fsr.",
-            "The load limiter input wf·ω^Dm reduces the fuel flow at low speed when Dm &lt; 0; Dm > 0 acts as damping on Pm instead.",
-            DB, TM])
+            "The droop r acts on the electrical power PE (rselect = 1), the valve stroke (rselect = −1) or the fuel demand fsr (rselect = −2). With rselect = 0 the governor is isochronous (no droop).",
+            "While the governor or the load limiter is not selected, its integral term follows fsr, so that it takes over without a jump.",
+            "With Dm &lt; 0 the load limiter input is wf·ω^Dm, which reduces the fuel flow at low speed. With Dm > 0 the damping term Dm·Δω is subtracted from Pm instead.",
+            DB("db"), TM])
         return c
 
     # ------------------------------------------------------------ hydro
@@ -364,10 +369,11 @@ def governors(D, M):
         return n
 
     HNOTES = ["q is the water flow and h the head at the turbine.",
-              "The gate curve gv(g) has five points and is extended linearly beyond them; on the line gv = g it has no effect.",
-              "The gate position has non-windup limits Pmin, Pmax and its velocity is limited to VELcl, VELop.",
-              "Backlash: g holds while its input stays within db2/2 of it, and follows the input at a distance db2/2 when pushed beyond.",
-              DB, TM]
+              "The curve gv(g) between the gate g and the effective gate gv has five points and is extended linearly beyond them. Points on the line gv = g remove its effect.",
+              "The head is h = (q/gv)² − beta·Δω and the turbine power Pm = At·h·(q − qnl) − Dt·Δω·g.",
+              "The gate position has the non-windup limits Pmin and Pmax. Its velocity is limited to VELcl (closing) and VELop (opening).",
+              "Backlash: the gate g does not move while the servo position is within db2/2 of it. Beyond that it follows at a distance of db2/2. db2 = 0 removes the backlash.",
+              DB("db1"), TM]
 
     def hydro(t, lead, fb=None, droop="Rp·(Fpe·PE/(1 + sTt) + (1 − Fpe)·u)", pid=None):
         c = D(600, 100, t)
@@ -445,10 +451,9 @@ def governors(D, M):
         c.poly([(b[-1].r, y3), (k[1].cx, y3), (k[1].cx, k[1].b)])
         c.sig(b[-1].r + 5, y3 - 7, "b", anchor="start", size=10)
         c.notes(14, 0, [
-            "q is the water flow and h the head at the turbine. qg(g), bs(u) and eff(g) are five-point curves, extended linearly beyond their first and last points.",
-            "The efficiency drops by Keff·(bs − b)² while the blades lag their setting.",
-            "Backlash: g holds while its input stays within db2/2 of it, and follows the input at a distance db2/2 when pushed beyond.",
-            "The gate position has non-windup limits Pmin, Pmax and its velocity is limited to VELcl, VELop.", DB, TM])
+            "q is the water flow and h the head at the turbine. The flow coefficient qg(g), the blade setting bs(u) and the efficiency eff(g) are five-point curves of the gate g or of the gate command u, extended linearly beyond their first and last points.",
+            "Backlash: the gate g does not move while the servo position is within db2/2 of it. Beyond that it follows at a distance of db2/2. db2 = 0 removes the backlash.",
+            "The gate position has the non-windup limits Pmin and Pmax. Its velocity is limited to VELcl (closing) and VELop (opening).", DB("db1"), TM])
         return c
 
     def hygov(t):
@@ -468,8 +473,8 @@ def governors(D, M):
         c.wrap(D.N(tx - 16, y - 1, 0, 2), w[0], y + 110)
         c.out(w[-1], "Pm", 40)
         c.notes(14, 0, ["q is the water flow and h the head at the turbine.",
-                        "The gate position c has non-windup limits Gmin, Gmax; its velocity is limited to ±VELM.",
-                              "Po is the gate opening at the operating point. " + TM])
+                        "The gate position c has the non-windup limits Gmin and Gmax. Its velocity is limited to ±VELM.",
+                              "Po is the gate opening at the initial operating point. " + TM])
         return c
 
     def degov1(t):
@@ -487,8 +492,9 @@ def governors(D, M):
         c.poly([(tx, y), (tx, y + 90), (k.r, y + 90)])
         c.poly([(k.l, y + 90), (n[0].cx, y + 90), (n[0].cx, n[0].b)])
         c.out(n[-1], "Tm", 40)
-        c.notes(14, 0, ["The actuator integrator has non-windup limits TMIN, TMAX. The output is the mechanical torque Tm,",
-                          "and Pm = Tm·ω. The dead time is a second-order Padé approximation. Δω = ω − 1."])
+        c.notes(14, 0, ["The actuator integrator has the non-windup limits TMIN and TMAX.",
+                          "The engine dead time TD is represented by a second-order Padé approximation.",
+                          "ω is the rotor speed (pu) and Δω = ω − 1 its deviation. The output is the torque Tm applied to the machine, and Pm = Tm·ω."])
         return c
 
     return {

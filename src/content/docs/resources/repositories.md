@@ -3,7 +3,7 @@ title: Repositories
 description: The public STEPSS repositories on GitHub
 ---
 
-The public STEPSS repositories are hosted under the [SPS-L GitHub organization](https://github.com/SPS-L). The engines, RAMSES, Helios, CODEGEN and DYNGRAPH, are distributed as binaries inside STEPSS GUI and `stepss`.
+The public STEPSS repositories are hosted under the [SPS-L GitHub organization](https://github.com/SPS-L). The source code of the engines is not public. They are included, as compiled programs, in [the packages that use them](/getting-started/license/#packages-that-bundle-an-engine).
 
 | Repository | What it holds | License |
 |------------|---------------|---------|

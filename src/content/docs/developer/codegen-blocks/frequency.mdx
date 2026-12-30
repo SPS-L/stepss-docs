@@ -3,7 +3,7 @@ title: Frequency Estimation Blocks
 description: Blocks exposing the estimated frequency at an injector or two-port bus
 ---
 
-Blocks that expose the frequency RAMSES estimates at the bus a device is connected to. Which block to use depends on the model type.
+Blocks that estimate the frequency at the bus of an injector (`f_inj`), or at one of the two buses of a two-port (`f_twop_bus1`, `f_twop_bus2`).
 
 ---
 
@@ -19,7 +19,7 @@ f
 {T}
 ```
 
-`f` is the name of the estimated frequency variable; `T` is the measurement time constant (data name, parameter name, or math expression). The voltage components $v_x$ and $v_y$ are automatically inherited and must not be declared.
+`f` is the name of the estimated frequency variable; `T` is the measurement time constant (data name, parameter name, or math expression). The block reads the voltage components $v_x$ and $v_y$ by itself; do not list them as arguments.
 
 **Internal states:** $v_{xm}$ and $v_{ym}$ (measured/filtered voltage components)
 
@@ -51,12 +51,12 @@ The per-unit frequency is therefore:
 
 $$f = \frac{\omega}{2\pi f_N} = \omega_{ref,pu} + \frac{1}{2\pi f_N}\frac{d}{dt}\!\left(\arctan\frac{v_y}{v_x}\right) = \omega_{ref,pu} + \frac{1}{2\pi f_N}\frac{\dot{v}_y v_x - \dot{v}_x v_y}{v_x^2 + v_y^2}$$
 
-where $f_N$ is the nominal frequency (known from the system data). To filter transients, $v_x$ and $v_y$ are passed through first-order filters with time constant $T$, yielding the measured values $v_{xm}$ and $v_{ym}$. Substituting the filter derivatives into the frequency expression yields the third equation above.
+where $f_N$ is the nominal frequency and $\omega_{ref,pu}$ the speed of the reference axes in per unit. To filter transients, $v_x$ and $v_y$ pass through first-order filters with time constant $T$, which give the measured values $v_{xm}$ and $v_{ym}$. With these values, the expression becomes the third equation above.
 
 **Notes**
 
 - A recommended value for $T$ is in the range $0.05$–$0.10$ s.
-- $T = 0$ is not allowed. If $T$ is too small, the solver may encounter a singularity and the simulation may fail.
+- A value of $T$ below $0.05$ s is replaced by $0.05$ s.
 
 ---
 
@@ -78,7 +78,7 @@ f
 
 **Discrete variables:** none
 
-**Equations, initialization, and notes:** identical to **f\_inj**, refer to that block for the full mathematical description. The only difference is that this block uses the voltage at the first bus of a two-port rather than an injector bus.
+**Equations, initialization, and notes:** as for [`f_inj`](#f_inj), with the voltage at the first bus of the two-port.
 
 ---
 
@@ -100,7 +100,7 @@ f
 
 **Discrete variables:** none
 
-**Equations, initialization, and notes:** identical to **f\_inj**, refer to that block for the full mathematical description. The only difference is that this block uses the voltage at the second bus of a two-port rather than an injector bus.
+**Equations, initialization, and notes:** as for [`f_inj`](#f_inj), with the voltage at the second bus of the two-port.
 
 ---
 
@@ -108,4 +108,4 @@ f
 
 - [Block Index](/developer/codegen-blocks/), all CODEGEN blocks by category
 - [CODEGEN Model Examples](/developer/codegen-examples/), complete models built from these blocks
-- [User-Defined Models](/developer/user-models/), the DSL file format
+- [User-Defined Models](/developer/user-models/), the model file format

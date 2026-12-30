@@ -14,13 +14,11 @@ The `INJEC` record these models are entered with, and the rules on model names, 
 A dynamic SVC injecting a purely reactive current at its bus. A PI voltage
 regulator with droop drives a susceptance $B_{svc}$ between `Bmin` and `Bmax`,
 and two lead-lag stabiliser channels can add a supplementary signal to the
-voltage reference. This is the dynamic counterpart of the static
-[SVC record](/user-guide/power-flow/#static-var-compensators-svc) used by the
-power flow: the static record fixes the operating point, this model governs how
-the device behaves during the simulation.
+voltage reference. The stabiliser input is the speed deviation of the centre of
+inertia. The power flow has its own
+[SVC record](/user-guide/power-flow/#static-var-compensators-svc).
 
-The voltage reference is initialised from the power flow solution, so that the
-model starts in equilibrium:
+The voltage reference is initialised from the power flow solution:
 
 $$V_{ref} = V_0 + B_p \cdot B_{svc,0}$$
 
@@ -54,9 +52,9 @@ The record carries 17 data parameters, in order:
 | 12 | `Kp` | Proportional gain of the voltage regulator |
 | 13 | `Ki` | Integral gain of the voltage regulator |
 | 14 | `Bp` | Droop, in pu on the SVC base |
-| 15 | `Bmax` | Maximum susceptance (Mvar at 1 pu voltage) |
-| 16 | `Bmin` | Minimum susceptance (Mvar at 1 pu voltage) |
-| 17 | `Bnom` | Susceptance base used for the per-unit conversion (Mvar) |
+| 15 | `Bmax` | Maximum susceptance, in pu of `Bnom` |
+| 16 | `Bmin` | Minimum susceptance, in pu of `Bnom` |
+| 17 | `Bnom` | Susceptance base of `Bmax`, `Bmin` and `Bp` (Mvar at 1 pu voltage) |
 
 One additional parameter is computed at initialisation:
 
@@ -66,7 +64,13 @@ One additional parameter is computed at initialisation:
 
 ### Observables
 
-`Q`, `dvpss`, `Bsvc`, `Vref`, `Vb`
+| Name | Description | Unit |
+|------|-------------|------|
+| `Q` | Reactive power injected | pu on system base |
+| `dvpss` | Stabiliser output | pu |
+| `Bsvc` | Susceptance | pu on system base |
+| `Vref` | Voltage reference | pu |
+| `Vb` | Bus voltage magnitude | pu |
 
 ---
 
@@ -74,16 +78,13 @@ One additional parameter is computed at initialisation:
 
 ### Description
 
-A measurement-only injector: it injects **zero current** at its bus and exists
-purely to expose bus quantities as observables. It reports a filtered local
-frequency estimate computed the same way as the `f_inj` block, together with the
-bus voltage magnitude and angle and the speed and angle of the moving DQ
-reference frame. Attach one to any bus whose frequency you want to record
-without perturbing the solution.
+A measurement-only injector: it injects **zero current** at its bus and reports a filtered
+local frequency estimate, the bus voltage magnitude and angle, and the speed and
+angle of the moving DQ reference frame. Attach one to any bus whose frequency you
+want to record.
 
 The frequency estimate is a first-order filter on the bus voltage phasor. The
-measurement time constant is clamped to a floor of 0.05 s, so values below that
-have no effect.
+measurement time constant is at least 0.05 s: smaller values are raised to it.
 
 <img src="/images/models/inj-pmu-light.svg"
      alt="Phasor measurement unit block diagram. The bus voltage feeds three independent measurement chains: the voltage magnitude and angle, a first-order frequency estimate whose time constant is floored at 0.05 seconds, and the speed and angle of the moving DQ reference frame. The model injects zero current."
@@ -96,10 +97,7 @@ have no effect.
 
 | # | Name | Description | Unit |
 |---|------|-------------|------|
-| 1 | `Tf` | Frequency measurement time constant, recommended 0.05 to 0.10; values below 0.05 are clamped | s |
-
-Three additional parameters are set at initialisation: `wnom` (nominal angular
-frequency), `vm0` and `va0` (the initial bus voltage magnitude and angle).
+| 1 | `Tf` | Frequency measurement time constant, recommended 0.05 to 0.10; values below 0.05 are raised to 0.05 | s |
 
 ### Observables
 
@@ -113,7 +111,7 @@ frequency), `vm0` and `va0` (the initial bus voltage magnitude and angle).
 
 :::caution
 `dwref` and `thref` are only meaningful under `$OMEGA_REF COI`. With
-`$OMEGA_REF SYN` the reference frame rotates at nominal speed by construction,
+`$OMEGA_REF SYN` the reference frame rotates at nominal speed,
 so both stay at zero.
 :::
 
@@ -126,7 +124,7 @@ so both stay at zero.
 INJEC  PMU  PMU_1041  1041
       # FP FQ P Q: share of the power-flow injection (FP, FQ) or initial power (P in MW, Q in Mvar)
       0.  0.  0.  0.
-      # Tf: Frequency measurement time constant, recommended 0.05 to 0.10; values below 0.05 are clamped (s)
+      # Tf: Frequency measurement time constant, recommended 0.05 to 0.10; values below 0.05 are raised to 0.05 (s)
       0.05
 ;
 ```

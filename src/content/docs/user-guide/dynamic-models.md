@@ -59,14 +59,13 @@ EXC EXC_TYPE parameters_passed_to_EXC
 TOR TOR_TYPE parameters_passed_to_TOR ;
 ```
 
-The bracketed lines are optional. Each fills one slot of the excitation system with a stabilizer (`PSS`), an overexcitation limiter (`OEL`), an underexcitation limiter (`UEL`) or a stator current limiter (`SCL`), at most once each and in any order between `EXC` and `TOR`. Where each signal enters the exciter is set by the exciter's own data; see [Stabilizer and limiter slots](/models/exciters/#stabilizer-and-limiter-slots).
+The bracketed lines are optional. They add a stabilizer (`PSS`), an overexcitation limiter (`OEL`), an underexcitation limiter (`UEL`) or a stator current limiter (`SCL`) to the excitation system, at most once each and in any order between `EXC` and `TOR`. Where each signal enters the exciter is set by the exciter's own data; see [Stabilizer and limiter slots](/models/exciters/#stabilizer-and-limiter-slots).
 
 For the complete mathematical model, the per unit system, and the parameter list,
 see the [Synchronous Machine Model](/models/synchronous-machine/) page.
 
 The `parameters_passed_to_EXC` and `parameters_passed_to_TOR` fields are the model's
-data parameters, in the order the model declares them. That order is authoritative
-per model:
+data parameters, in the order given on the page of the model:
 
 - [Exciter Models](/models/exciters/)
 - [Governor Models](/models/governors/)
@@ -79,12 +78,10 @@ An injector is a component connected to a single AC bus:
 INJEC INJ_TYPE NAME BUS_NAME FP FQ P Q parameters_passed_to_INJ ;
 ```
 
-The trailing fields are the model's data parameters in declaration order. For the
-catalogue of injector models and their parameters, see
+The last fields are the data parameters of the model, in the order given in
 [Injector Models](/models/injectors/).
 
-One injector affects the whole simulation rather than one bus:
-**`THEVEQ`** imposes a constant-frequency voltage source and forces the
+The injector **`THEVEQ`** affects the whole simulation, not only its bus. It imposes a constant-frequency voltage source and forces the
 synchronous reference frame. Its single data parameter is the three-phase
 short-circuit power of the equivalent network, in MVA, which RAMSES converts to
 the Thévenin reactance at initialization. See
@@ -92,8 +89,7 @@ the Thévenin reactance at initialization. See
 
 ## Impedance Loads
 
-`IMPLOAD` is a record in its own right, not an `INJEC` model, and takes no model
-parameters:
+An impedance load has its own record, `IMPLOAD`:
 
 ```
 IMPLOAD loadname BUS_NAME FP FQ P Q ;
@@ -144,7 +140,7 @@ TWOP MODEL_NAME TWOP_NAME BUS1 BUS2 IND FP1 FQ1 P1 Q1 FP2 FQ2 P2 Q2 DATA1 DATA2 
 | `IND` | `S` keeps the two buses in the same electrical island, as for an AC link; `A` makes the link asynchronous, so the two ends can run at different frequencies, as an HVDC link must |
 | `FP1` … `Q1` | Injection group for end 1, as in [Common Injection Fields](#common-injection-fields) |
 | `FP2` … `Q2` | Injection group for end 2 |
-| `DATA1 DATA2 …` | Model data parameters, in declaration order |
+| `DATA1 DATA2 …` | Model data parameters, in the order given on the page of the model |
 
 For the available models and their parameters, see
 [Two-Port Models](/models/two-port-models/).

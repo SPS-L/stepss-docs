@@ -67,11 +67,11 @@ Some open-source components ship engine executables. Installing one means accept
 
 ## Requesting a Commercial License
 
-Which license, and from whom, depends on which engines you use, since they have different owners. A use that involves one engine is a narrower question than one that involves all three.
+The engines have different owners, so the license you need depends on the engines you use.
 
 Write to **stepss@sps-lab.org**, whichever engines the request concerns.
 
-A first message that covers the following can be answered without a round of questions first:
+Include in your message:
 
 - **Which engines** the work needs. If you are unsure, describe what you want to do.
 - **What the use is**: consulting for a client, a product you sell, an internal tool, or a funded project with a commercial partner.

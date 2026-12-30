@@ -9,8 +9,6 @@ An injector is an `INJEC` record of its own in the dynamic data file; [Dynamic D
 
 ## Model Families
 
-The models are documented by family, one page each.
-
 | Page | Models |
 |------|--------|
 | [Loads and Equivalents](/models/injectors/loads/) | [`LOAD`](/models/injectors/loads/#load-exponential-recovery-load), [`vfd_load`](/models/injectors/loads/#vfd_load-voltage-and-frequency-dependent-load), [`RESTLD`](/models/injectors/loads/#restld-restorative-load), [`PQ`](/models/injectors/loads/#pq-constant-pq-load), [`THEVEQ`](/models/injectors/loads/#theveq-thévenin-equivalent) |

@@ -3,33 +3,32 @@ title: WECC Wind and Storage
 description: The WT3 and WT4 wind turbine models and the BESS model, built from WECC generic blocks
 ---
 
-The three models on this page are assembled from WECC generic blocks: `WT3` and `WT4` from the second-generation renewable energy system blocks, and `BESS` from REPC_A, REEC_C and REGC_A. [WECC Model Status](#wecc-model-status) comes first because it applies to both wind turbine models: it lists the blocks RAMSES implements, their approval status and the newer blocks it does not implement.
+The three models on this page are assembled from WECC generic blocks: the wind turbines `WT3` and `WT4`, and the battery storage model `BESS`.
 
 The `INJEC` record these models are entered with, and the rules on model names, are on the [Injector Models](/models/injectors/) page.
 
 ## WECC Model Status
 
-`WT3` and `WT4` are assembled from the WECC **second-generation** generic renewable energy system (RES) blocks. Their specification dates from January 2014 [1, 2, 3], and WECC approved the blocks on 19 March 2014 [4]. They are not the first-generation WECC wind models (`wt3g`, `wt3e`, `wt3t`, `wt3p`, `wt4g`, `wt4e`, `wt4t`), which WECC retired on 22 April 2020 [4]; the EPRI user guide [6] explains how to convert data written for those.
-
-Every block that RAMSES implements is on the WECC approved model list [4].
+The models use the WECC **second-generation** generic renewable energy system blocks [1, 2, 3], all of which are on the WECC approved model list [4]. Data written for the first-generation wind models (`wt3g`, `wt3e`, `wt3t`, `wt3p`, `wt4g`, `wt4e`, `wt4t`) must be converted first; the EPRI user guide [6] explains how.
 
 **Implemented in RAMSES**
 
-| WECC block | Role | WT3 | WT4 |
-|---|---|---|---|
-| REGC_A | Generator/converter interface, current source | Yes | Yes |
-| REEC_A | Electrical control | Yes | Yes |
-| REPC_A | Plant control | Yes | Yes |
-| WTGT_A | Two-mass drivetrain | Yes | Yes |
-| WTGA_A (`WTGAR_A` here) | Aerodynamics | Yes | No |
-| WTGP_A (`WTGPT_A` here) | Pitch control | Yes | No |
-| WTGQ_A (`WTGTRQ_A` here) | Torque control | Yes | No |
+| WECC block | Role | WT3 | WT4 | BESS |
+|---|---|---|---|---|
+| REGC_A | Generator/converter interface, current source | Yes | Yes | Yes |
+| REEC_A | Electrical control | Yes | Yes | No |
+| REEC_C | Electrical control for storage | No | No | Yes |
+| REPC_A | Plant control | Yes | Yes | Yes |
+| WTGT_A | Two-mass drivetrain | Yes | Yes | No |
+| WTGA_A (`WTGAR_A` on this page) | Aerodynamics | Yes | No | No |
+| WTGP_A (`WTGPT_A` on this page) | Pitch control | Yes | No | No |
+| WTGQ_A (`WTGTRQ_A` on this page) | Torque control | Yes | No | No |
 
-The PLL of both models (parameters `vPLL` to `wrefPLL`) is not one of the WECC blocks. RAMSES uses the block names of the 2014 reports, which are also those of PowerWorld; WECC's own names are in the first column.
+All three models also have a phase-locked loop (PLL, parameters `vPLL` to `wrefPLL`), which is not a WECC block.
 
-The newer WECC blocks (REGC_B, REGC_C, REEC_D, REEC_E, REPC_C, REPC_D, REPC_E, WTGT_B, WTGP_B, WTGWGO_A and WTGIBFFR_A) and the storage and grid-forming blocks are not implemented.
+**Not implemented.** REGC_B, REGC_C, REEC_D, REEC_E, REPC_C, REPC_D, REPC_E, WTGT_B, WTGP_B, WTGWGO_A, WTGIBFFR_A, and the other WECC storage and grid-forming blocks.
 
-**Type 4 drivetrain.** WECC states that a Type 4 turbine needs none of the mechanical blocks for stability studies, and recommends WTGT_B over WTGT_A when the torsional ripple in the electrical power is to be emulated, because of a problem seen with WTGT_A on Type 4 units [5]. RAMSES `WT4` has WTGT_A only. Set `PFlag` = 0 to take the drivetrain out of the output entirely.
+**Type 4 drivetrain.** WECC states that a Type 4 turbine needs none of the mechanical blocks for stability studies [5]. Set `PFlag` = 0 in `WT4` to remove the effect of the drivetrain on the output. To reproduce the torsional ripple in the electrical power, WECC recommends WTGT_B over WTGT_A [5]; `WT4` has WTGT_A only.
 
 ### References
 
@@ -44,12 +43,9 @@ The newer WECC blocks (REGC_B, REGC_C, REEC_D, REEC_E, REPC_C, REPC_D, REPC_E, W
 
 ## WT3: Type 3 Wind Turbine (DFIG)
 
-:::note
-:::
-
 ### Description
 
-A generic Type 3 (doubly-fed induction generator) wind turbine built from the WECC second-generation renewable blocks. As in the WECC model, the machine and its rotor-side converter are not represented electrically: the generator/converter block injects a controlled current into the network, and the mechanical side only shapes the active power order. The model has six WECC blocks and a PLL, laid out in the data record in this order:
+A generic Type 3 (doubly-fed induction generator) wind turbine built from the WECC second-generation renewable blocks. As in the WECC model, the machine and its rotor-side converter are not represented electrically: the generator/converter block injects a controlled current into the network, and the mechanical side only shapes the active power order. The model has seven WECC blocks and a PLL, in this order in the data record:
 
 | Block | Role | WT3 # |
 |---|---|---|
@@ -76,7 +72,7 @@ A generic Type 3 (doubly-fed induction generator) wind turbine built from the WE
 
 ### Scientific Description
 
-The equations below are those coded in RAMSES. A flag "= 1" is tested in the dynamics as flag $\geq 0.5$, but initialization tests for exactly 1, so give every flag as exactly `0` or `1`.
+Give every flag as `0` or `1`.
 
 **Measurements.** With $v_t = |\bar V|$ the terminal voltage:
 
@@ -98,11 +94,11 @@ $$e_P = P_{\mathrm{plantref}} - \frac{P_{\mathrm{branch}}}{1+sT_p} + \min(D_{dn}
 
 so `Ddn` acts on over-frequency and `Dup` on under-frequency. $e_P$ is limited to [`femin`, `femax`] and fed to a PI (`kpg`, `kig`) limited to [`Pmin`, `Pmax`], then a lag $1/(1+sT_{\mathrm{lag}})$. The result replaces the active power reference $P_{\mathrm{refo}}$ only when FreqFlag = 1.
 
-**WTGTRQ_A, torque controller.** The electrical power is filtered, $x_{27} = P_e/(1+sT_p)$, and a piecewise-linear table through (`p1`, `spd1`) … (`p4`, `spd4`), flat outside its end points, gives the speed reference:
+**WTGTRQ_A, torque controller.** The electrical power is filtered, $P_{e,\mathrm{filt}} = P_e/(1+sT_p)$, and a piecewise-linear table through (`p1`, `spd1`) … (`p4`, `spd4`), flat outside its end points, gives the speed reference:
 
-$$\omega_{\mathrm{ref}} = \frac{f_{\mathrm{spd}}(x_{27})}{1 + sT_{\mathrm{wref}}}$$
+$$\omega_{\mathrm{ref}} = \frac{f_{\mathrm{spd}}(P_{e,\mathrm{filt}})}{1 + sT_{\mathrm{wref}}}$$
 
-The error is $(P_{\mathrm{refo}} - x_{27})/\omega_g$ when Tflag = 1 (power error) and $\omega_g - \omega_{\mathrm{ref}}$ when Tflag = 0 (speed error). A PI (`Kpp`, `Kip`), integrator and output limited to [`Temin`, `Temax`], gives the torque order $P_{\mathrm{ref}}$. The integrator is frozen during a voltage dip.
+The error is $(P_{\mathrm{refo}} - P_{e,\mathrm{filt}})/\omega_g$ when Tflag = 1 (power error) and $\omega_g - \omega_{\mathrm{ref}}$ when Tflag = 0 (speed error). A PI (`Kpp`, `Kip`), integrator and output limited to [`Temin`, `Temax`], gives the torque order $P_{\mathrm{ref}}$. The integrator is frozen during a voltage dip.
 
 **WTGPT_A, pitch controller.** Two PI controllers, each limited to [`ThetaMin`, `ThetaMax`], act on the speed error and on the power error:
 
@@ -134,13 +130,13 @@ is added to the reactive current command, with $v_{t,\mathrm{filt}} = v_t/(1+sT_
 
 **REEC_A, reactive power chain.** The reactive power reference is
 
-$$Q_r = \mathrm{lim}_{[q_{\min},\, q_{\max}]}\begin{cases} x_{27}\tan(\mathrm{pfaref}) & \text{PFFlag} = 1 \text{ (constant power factor)} \\ Q_{\mathrm{ext}} & \text{PFFlag} = 0 \end{cases}$$
+$$Q_r = \begin{cases} P_{e,\mathrm{filt}}\tan(\mathrm{pfaref}) & \text{PFFlag} = 1 \text{ (constant power factor)} \\ Q_{\mathrm{ext}} & \text{PFFlag} = 0 \end{cases}$$
 
 With QFlag = 0 the reactive current command is $\big(Q_r/v_{t,\mathrm{filt}}\big)/(1+sT_{iq})$. With QFlag = 1 it is the output of a voltage PI (`kvp`, `kvi`) on $V_{\mathrm{ref}} - v_{t,\mathrm{filt}}$, limited to [$I_{q\min}$, $I_{q\max}$], where
 
-$$V_{\mathrm{ref}} = \mathrm{lim}_{[v_{\min},\, v_{\max}]}\begin{cases} \text{Q PI } (k_{qp}, k_{qi}) \text{ on } Q_r - Q_{\mathrm{gen}} & \text{vFlag} = 1 \\ Q_r + v_{\mathrm{ref1}} & \text{vFlag} = 0 \end{cases}$$
+$$V_{\mathrm{ref}} = \mathrm{lim}_{[v_{\min},\, v_{\max}]}\begin{cases} \text{Q PI } (k_{qp}, k_{qi}) \text{ on } \mathrm{lim}_{[q_{\min},\, q_{\max}]}(Q_r) - Q_{\mathrm{gen}} & \text{vFlag} = 1 \\ Q_r + v_{\mathrm{ref1}} & \text{vFlag} = 0 \end{cases}$$
 
-In both cases $I_{q\mathrm{cmd}} = \mathrm{lim}_{[I_{q\min},\, I_{q\max}]}(I_{q,\mathrm{inj}} + \cdots)$.
+The limits `qmin` and `qmax` act only on the input of the Q PI, so they have no effect when vFlag = 0 or QFlag = 0. For both values of QFlag, $I_{q\mathrm{cmd}} = \mathrm{lim}_{[I_{q\min},\, I_{q\max}]}(I_{q,\mathrm{inj}} + \cdots)$.
 
 **REEC_A, active power chain.** $P_{\mathrm{ref}}$ is rate-limited to [`dPmin`, `dPmax`] (per second). With PFlag = 1 it is multiplied by $\omega_g$, which makes $P_{\mathrm{ref}}$ a torque and lets drivetrain oscillations reach the output. Then
 
@@ -186,7 +182,7 @@ A positive $I_{qf}$ injects reactive power. [WT4](#wt4-type-4-wind-turbine-full-
 
 ### Parameters
 
-RAMSES applies **no default values**: a `WT3` record must carry exactly 128 values, and one with more or fewer is refused. The *Example* column is the record in the usage example below. Per-unit values are on `SNOM` unless stated. The REPC_A, REEC_A, REGC_A and PLL blocks are the same code in WT4 at the indices given in the *WT4 #* column.
+RAMSES applies **no default values**: a `WT3` record must carry exactly 128 values, and one with more or fewer is refused. The *Example* column is the record in the usage example below. Per-unit values are on `SNOM` unless stated. The REPC_A, REEC_A, REGC_A and PLL blocks are identical in WT4, where the parameters have the numbers of the *WT4 #* column.
 
 **Rating and REPC_A plant controller**
 
@@ -225,7 +221,7 @@ RAMSES applies **no default values**: a `WT3` record must carry exactly 128 valu
 | 31 | 31 | `Tmesf` | Frequency measurement time constant, raised to 0.05 if smaller | s | 0.02 |
 | 32 | 32 | `QextFlag` | 1: plant V/Q loop sets $Q_{\mathrm{ext}}$; 0: $Q_{\mathrm{ext}}$ held at its initial value | | 0 |
 
-With `FreqFlag` = 0 and `QextFlag` = 0, as in the example, REPC_A is computed but drives nothing.
+With `FreqFlag` = 0 and `QextFlag` = 0, as in the example, REPC_A has no effect on the output.
 
 **WTGTRQ_A torque controller** (WT3 only)
 
@@ -286,8 +282,8 @@ With `FreqFlag` = 0 and `QextFlag` = 0, as in the example, REPC_A is computed bu
 | 70 | 45 | `kqv` | Dip reactive current gain | pu/pu | 2 |
 | 71 | 46 | `Iqh1` | Upper limit of the dip injection | pu | 1.05 |
 | 72 | 47 | `Iql1` | Lower limit of the dip injection | pu | -1.05 |
-| 73 | 48 | `qmax` | Upper limit of $Q_r$ | pu | 0.44 |
-| 74 | 49 | `qmin` | Lower limit of $Q_r$ | pu | -0.44 |
+| 73 | 48 | `qmax` | Upper limit of $Q_r$ at the input of the Q PI | pu | 0.44 |
+| 74 | 49 | `qmin` | Lower limit of $Q_r$ at the input of the Q PI | pu | -0.44 |
 | 75 | 50 | `vmax` | Upper limit of $V_{\mathrm{ref}}$ and of the Q PI | pu | 1.1 |
 | 76 | 51 | `vmin` | Lower limit of $V_{\mathrm{ref}}$ and of the Q PI | pu | 0.9 |
 | 77 | 52 | `kqp` | Q PI proportional gain | pu/pu | 0 |
@@ -297,20 +293,20 @@ With `FreqFlag` = 0 and `QextFlag` = 0, as in the example, REPC_A is computed bu
 | 81 | 56 | `Tiq` | Reactive current lag (QFlag = 0) | s | 0.02 |
 | 82 | 57 | `vq1` | VDL1, voltage of point 1 | pu | 0.2 |
 | 83 | 58 | `Iq1` | VDL1, reactive current limit at point 1 | pu | 1 |
-| 84 | 59 | `vq2` | VDL1, point 2 | pu | 0.4 |
-| 85 | 60 | `Iq2` | | pu | 1 |
-| 86 | 61 | `vq3` | VDL1, point 3 | pu | 0.8 |
-| 87 | 62 | `Iq3` | | pu | 1 |
-| 88 | 63 | `vq4` | VDL1, point 4 | pu | 1 |
-| 89 | 64 | `Iq4` | | pu | 1 |
+| 84 | 59 | `vq2` | VDL1, voltage of point 2 | pu | 0.4 |
+| 85 | 60 | `Iq2` | VDL1, reactive current limit at point 2 | pu | 1 |
+| 86 | 61 | `vq3` | VDL1, voltage of point 3 | pu | 0.8 |
+| 87 | 62 | `Iq3` | VDL1, reactive current limit at point 3 | pu | 1 |
+| 88 | 63 | `vq4` | VDL1, voltage of point 4 | pu | 1 |
+| 89 | 64 | `Iq4` | VDL1, reactive current limit at point 4 | pu | 1 |
 | 90 | 65 | `vp1` | VDL2, voltage of point 1 | pu | 0.2 |
 | 91 | 66 | `Ip1` | VDL2, active current limit at point 1 | pu | 1 |
-| 92 | 67 | `vp2` | VDL2, point 2 | pu | 0.4 |
-| 93 | 68 | `Ip2` | | pu | 1 |
-| 94 | 69 | `vp3` | VDL2, point 3 | pu | 0.8 |
-| 95 | 70 | `Ip3` | | pu | 1 |
-| 96 | 71 | `vp4` | VDL2, point 4 | pu | 1 |
-| 97 | 72 | `Ip4` | | pu | 1 |
+| 92 | 67 | `vp2` | VDL2, voltage of point 2 | pu | 0.4 |
+| 93 | 68 | `Ip2` | VDL2, active current limit at point 2 | pu | 1 |
+| 94 | 69 | `vp3` | VDL2, voltage of point 3 | pu | 0.8 |
+| 95 | 70 | `Ip3` | VDL2, active current limit at point 3 | pu | 1 |
+| 96 | 71 | `vp4` | VDL2, voltage of point 4 | pu | 1 |
+| 97 | 72 | `Ip4` | VDL2, active current limit at point 4 | pu | 1 |
 | 98 | 73 | `dPmax` | Upper rate limit of $P_{\mathrm{ref}}$ | pu/s | 999 |
 | 99 | 74 | `dPmin` | Lower rate limit of $P_{\mathrm{ref}}$ | pu/s | -999 |
 | 100 | 75 | `pmax` | Upper limit of $P_{\mathrm{ord}}$ | pu | 1 |
@@ -350,11 +346,17 @@ With `FreqFlag` = 0 and `QextFlag` = 0, as in the example, REPC_A is computed bu
 
 **Time constants.** A zero `Tfltr`, `Tp`, `Tlag`, `Twref` or `Trv` turns its block into a direct pass-through. `Ttheta` below 0.001 does the same for the pitch actuator but also removes every pitch limit, including those of the two PIs.
 
-:::caution
-Keep `Tiq`, `Tpord` and `Tg` at 0.005 s or more, and `Ht` and `Hg` well above zero. Below that threshold RAMSES switches these blocks to an algebraic form that does not reduce to a pass-through: `Tiq` and `Tpord` then give half the intended value, and `Tg` breaks the active current channel.
-:::
+Keep `Tiq`, `Tpord` and `Tg` at 0.005 s or more: below that value the results can be wrong. Keep `Ht` and `Hg` well above zero.
 
-Thirty-one further parameters are computed at initialization. Among them are the power-flow quantities `vto`, `Peo`, `Qgeno` and `pfaref` (the initial power factor angle, rad), the references `Qextini`, `Prefini`, `vref`, `Qref` and `Plantpref` held by REPC_A, and `wo`, the initial speed read off the power-speed table.
+**Setpoints.** These references are set from the power flow at initialization, and can be changed during the simulation with [`CHGPRM`](/user-guide/disturbances/#injector--two-port--discrete-controller-parameters):
+
+| Name | Setpoint | Used when |
+|---|---|---|
+| `Qextini` | Reactive power reference $Q_{\mathrm{ext}}$ (pu) | `QextFlag` = 0 |
+| `Prefini` | Active power reference $P_{\mathrm{refo}}$ (pu) | `FreqFlag` = 0 |
+| `vref` | Plant voltage reference $v_{\mathrm{ref}}$ (pu) | `RefFlag` = 1 |
+| `Qref` | Plant reactive power reference $Q_{\mathrm{ref}}$ (pu) | `RefFlag` = 0 |
+| `Plantpref` | Plant active power reference $P_{\mathrm{plantref}}$ (pu) | `FreqFlag` = 1 |
 
 ### Observables
 
@@ -374,13 +376,13 @@ All quantities are in pu on `SNOM`.
 
 ### Initialization
 
-The model initializes from the power-flow voltage and injection: the PLL angle from the bus voltage angle, the converter currents by rotation into that frame, then every block backwards to its references. The mechanical side starts with $P_m = P_e$ and the speed read off the power-speed table.
+The model starts in steady state from the power-flow voltage and injection, with $P_m = P_e$ and the speed read off the power-speed table.
 
-RAMSES stops the simulation if the initial point violates the current limits or the dip thresholds: $I_{q\mathrm{cmd}}$ outside $\pm I_{q\max}$, $I_{p\mathrm{cmd}}$ outside $[0, I_{p\max}]$ (which also rejects a unit absorbing active power), or $v_t$ outside [`vdip`, `vup`]. No other limit is checked, so a PI or a lag can start on its limit without a warning. The initial voltage must also exceed `lvpnt0`.
+RAMSES stops the simulation if the initial point violates the current limits or the dip thresholds: $I_{q\mathrm{cmd}}$ outside $\pm I_{q\max}$, $I_{p\mathrm{cmd}}$ outside $[0, I_{p\max}]$ (which also rejects a unit absorbing active power), or $v_t$ outside [`vdip`, `vup`]. No other limit is checked. The initial voltage must also exceed `lvpnt0`.
 
 ### Usage Example
 
-A 1.667 MVA unit taking its whole operating point from the power flow (`FP` = `FQ` = 1), with the plant controller disconnected (`FreqFlag` = `QextFlag` = 0), constant reactive power and the drivetrain coupled to the output (`PFlag` = 1). This is the record of the `3-bus` case in `stepss-test-systems`. Lines starting with `#` inside a record are ignored.
+A 1.667 MVA unit taking its whole operating point from the power flow (`FP` = `FQ` = 1), with the plant controller disconnected (`FreqFlag` = `QextFlag` = 0), constant reactive power and the drivetrain coupled to the output (`PFlag` = 1).
 
 <details>
 <summary>Show the data record</summary>
@@ -395,7 +397,7 @@ INJEC  WT3  DFIGB03  B03
       0
       # Xc: Compensation reactance (droop or line-drop) (pu)
       0
-      # vcompFlag: 1: regulate lvertbar v_conrvert (line-drop compensation); 0: regulate v_t + K_c Q_branch (droop)
+      # vcompFlag: 1: regulate the magnitude of v_con (line-drop compensation); 0: regulate v_t + K_c Q_branch (droop)
       0
       # Kc: Reactive droop gain (used when vcompFlag = 0) (pu/pu)
       0
@@ -403,7 +405,7 @@ INJEC  WT3  DFIGB03  B03
       0.02
       # RefFlag: 1: voltage control; 0: reactive power control
       1
-      # dbd: Deadband on the V/Q error, symmetric, geq 0 (pu)
+      # dbd: Deadband on the V/Q error, symmetric, >= 0 (pu)
       0
       # emax: Upper limit on the V/Q error (pu)
       0.1
@@ -425,9 +427,9 @@ INJEC  WT3  DFIGB03  B03
       0.7
       # Tp: Filter on P_branch; also the P_e filter of WTGTRQ_A (WT3) and of the power-factor reference (s)
       0.05
-      # fdbd1: Frequency deadband, lower edge, leq 0 (pu)
+      # fdbd1: Frequency deadband, lower edge, <= 0 (pu)
       -0.0006
-      # fdbd2: Frequency deadband, upper edge, geq 0 (pu)
+      # fdbd2: Frequency deadband, upper edge, >= 0 (pu)
       0.0006
       # Ddn: Droop for over-frequency (pu/pu)
       20
@@ -523,9 +525,9 @@ INJEC  WT3  DFIGB03  B03
       1
       # vref1: Bias added to Q_r when vFlag = 0 (pu)
       1
-      # dbd1: Dip injection deadband, lower edge, leq 0 (pu)
+      # dbd1: Dip injection deadband, lower edge, <= 0 (pu)
       -0.05
-      # dbd2: Dip injection deadband, upper edge, geq 0 (pu)
+      # dbd2: Dip injection deadband, upper edge, >= 0 (pu)
       0.05
       # kqv: Dip reactive current gain (pu/pu)
       2
@@ -533,9 +535,9 @@ INJEC  WT3  DFIGB03  B03
       1.05
       # Iql1: Lower limit of the dip injection (pu)
       -1.05
-      # qmax: Upper limit of the reactive power reference (pu)
+      # qmax: Upper limit of the reactive power reference at the input of the Q PI (pu)
       0.44
-      # qmin: Lower limit of the reactive power reference (pu)
+      # qmin: Lower limit of the reactive power reference at the input of the Q PI (pu)
       -0.44
       # vmax: Upper limit of V_ref and of the Q PI (pu)
       1.1
@@ -555,33 +557,33 @@ INJEC  WT3  DFIGB03  B03
       0.2
       # Iq1: VDL1, reactive current limit at point 1 (pu)
       1
-      # vq2: VDL1, point 2 (pu)
+      # vq2: VDL1, voltage of point 2 (pu)
       0.4
-      # Iq2:  (pu)
+      # Iq2: VDL1, reactive current limit at point 2 (pu)
       1
-      # vq3: VDL1, point 3 (pu)
+      # vq3: VDL1, voltage of point 3 (pu)
       0.8
-      # Iq3:  (pu)
+      # Iq3: VDL1, reactive current limit at point 3 (pu)
       1
-      # vq4: VDL1, point 4 (pu)
+      # vq4: VDL1, voltage of point 4 (pu)
       1
-      # Iq4:  (pu)
+      # Iq4: VDL1, reactive current limit at point 4 (pu)
       1
       # vp1: VDL2, voltage of point 1 (pu)
       0.2
       # Ip1: VDL2, active current limit at point 1 (pu)
       1
-      # vp2: VDL2, point 2 (pu)
+      # vp2: VDL2, voltage of point 2 (pu)
       0.4
-      # Ip2:  (pu)
+      # Ip2: VDL2, active current limit at point 2 (pu)
       1
-      # vp3: VDL2, point 3 (pu)
+      # vp3: VDL2, voltage of point 3 (pu)
       0.8
-      # Ip3:  (pu)
+      # Ip3: VDL2, active current limit at point 3 (pu)
       1
-      # vp4: VDL2, point 4 (pu)
+      # vp4: VDL2, voltage of point 4 (pu)
       1
-      # Ip4:  (pu)
+      # Ip4: VDL2, active current limit at point 4 (pu)
       1
       # dPmax: Upper rate limit of P_ref (pu/s)
       999
@@ -609,7 +611,7 @@ INJEC  WT3  DFIGB03  B03
       0
       # PQFlag: 1: active current priority; 0: reactive current priority
       0
-      # PFlag: 1: power order is P_ref,omega_g; 0: power order is P_ref
+      # PFlag: 1: power order is P_ref times omega_g; 0: power order is P_ref
       1
       # Iqrmax: Reactive current rate limit, used when Q_0 > 0 (pu/s)
       999
@@ -650,20 +652,13 @@ INJEC  WT3  DFIGB03  B03
 
 </details>
 
-:::note
-With this record RAMSES reports `INJECTORS NOT IN STEADY STATE` at initialization. The residuals are on the Q and V PI controllers of REEC_A, which `QFlag` = 0 takes out of the loop, and whose initial values the model does not yet set consistently; one of their limiters also toggles during the first time step.
-:::
-
 ---
 
 ## WT4: Type 4 Wind Turbine (Full Converter)
 
-:::note
-:::
-
 ### Description
 
-A generic Type 4 (full converter) wind turbine. It is [WT3](#wt3-type-3-wind-turbine-dfig) without the torque controller, the pitch controller and the aerodynamic block: the generator is decoupled from the grid by the converter, the mechanical torque is constant, and a two-mass drivetrain is kept only so that its torsional oscillations can appear in the output. Its WECC blocks, their approval status and the newer blocks RAMSES does not implement are listed under [WECC Model Status](#wecc-model-status).
+A generic Type 4 (full converter) wind turbine. It is [WT3](#wt3-type-3-wind-turbine-dfig) without the torque controller, the pitch controller and the aerodynamic block: the generator is decoupled from the grid by the converter, the mechanical torque is constant, and a two-mass drivetrain is kept only so that its torsional oscillations can appear in the output.
 
 | Block | Role | WT4 # |
 |---|---|---|
@@ -674,7 +669,7 @@ A generic Type 4 (full converter) wind turbine. It is [WT3](#wt3-type-3-wind-tur
 | REGC_A | Generator/converter interface, [as in WT3](#wt3-type-3-wind-turbine-dfig) | 87–99 |
 | PLL | Angle of the injected current, [as in WT3](#wt3-type-3-wind-turbine-dfig) | 100–103 |
 
-REPC_A, REEC_A, REGC_A, the PLL and the network interface are the same code as in WT3, and their equations are given in the [WT3 description](#wt3-type-3-wind-turbine-dfig). Every power, current and torque is in per unit on `SNOM`.
+REPC_A, REEC_A, REGC_A, the PLL and the network interface are identical to those of WT3; their equations are in the [WT3 description](#wt3-type-3-wind-turbine-dfig). Every power, current and torque is in per unit on `SNOM`.
 
 <img src="/images/models/inj-wt4-light.svg"
      alt="WT4 block diagram. The plant controller REPC_A feeds a power order ramp limited by dPmax and dPmin, then the electrical controller REEC_A and the generator interface REGC_A, which injects ix and iy. Below, the constant mechanical torque Tmo drives the two-mass drivetrain WTGT_A to give the generator speed, which returns to the electrical controller when PFlag is 1, with the electrical torque acting on the drivetrain from the electrical controller. There is no pitch controller and no aerodynamic rotor."
@@ -709,9 +704,7 @@ RAMSES applies **no default values**: a `WT4` record must carry exactly 103 valu
 | 36 | `Dshaft` | Shaft damping | pu/pu | 2.344 |
 | 37 | `Kshaft` | Shaft stiffness, per pu·s of twist | pu | 1.387 |
 
-The time-constant caution under the [WT3 parameters](#wt3-type-3-wind-turbine-dfig) applies here too.
-
-Twenty-eight further parameters are computed at initialization, the same as WT3 less the mechanical ones, plus `Tmo`, the constant mechanical torque.
+The rules on small time constants and the setpoints that `CHGPRM` can change are those of the [WT3 parameters](#wt3-type-3-wind-turbine-dfig).
 
 ### Observables
 
@@ -748,7 +741,7 @@ INJEC  WT4  WT4B03  B03
       0
       # Xc: Compensation reactance (droop or line-drop) (pu)
       0
-      # vcompFlag: 1: regulate lvertbar v_conrvert (line-drop compensation); 0: regulate v_t + K_c Q_branch (droop)
+      # vcompFlag: 1: regulate the magnitude of v_con (line-drop compensation); 0: regulate v_t + K_c Q_branch (droop)
       0
       # Kc: Reactive droop gain (used when vcompFlag = 0) (pu/pu)
       0
@@ -756,7 +749,7 @@ INJEC  WT4  WT4B03  B03
       0.02
       # RefFlag: 1: voltage control; 0: reactive power control
       1
-      # dbd: Deadband on the V/Q error, symmetric, geq 0 (pu)
+      # dbd: Deadband on the V/Q error, symmetric, >= 0 (pu)
       0
       # emax: Upper limit on the V/Q error (pu)
       0.1
@@ -778,9 +771,9 @@ INJEC  WT4  WT4B03  B03
       0.7
       # Tp: Filter on P_branch and on the power-factor reference (s)
       0.05
-      # fdbd1: Frequency deadband, lower edge, leq 0 (pu)
+      # fdbd1: Frequency deadband, lower edge, <= 0 (pu)
       -0.0006
-      # fdbd2: Frequency deadband, upper edge, geq 0 (pu)
+      # fdbd2: Frequency deadband, upper edge, >= 0 (pu)
       0.0006
       # Ddn: Droop for over-frequency (pu/pu)
       20
@@ -810,7 +803,7 @@ INJEC  WT4  WT4B03  B03
       3.395
       # Hg: Generator inertia (s)
       0.962
-      # wo: Initial generator speed, the reference of Deltaomega_g (pu)
+      # wo: Initial generator speed, the reference of the speed deviation (pu)
       1
       # Dshaft: Shaft damping (pu/pu)
       2.344
@@ -826,9 +819,9 @@ INJEC  WT4  WT4B03  B03
       1
       # vref1: Bias added to Q_r when vFlag = 0 (pu)
       1
-      # dbd1: Dip injection deadband, lower edge, leq 0 (pu)
+      # dbd1: Dip injection deadband, lower edge, <= 0 (pu)
       -0.05
-      # dbd2: Dip injection deadband, upper edge, geq 0 (pu)
+      # dbd2: Dip injection deadband, upper edge, >= 0 (pu)
       0.05
       # kqv: Dip reactive current gain (pu/pu)
       2
@@ -836,9 +829,9 @@ INJEC  WT4  WT4B03  B03
       1.05
       # Iql1: Lower limit of the dip injection (pu)
       -1.05
-      # qmax: Upper limit of the reactive power reference (pu)
+      # qmax: Upper limit of the reactive power reference at the input of the Q PI (pu)
       0.44
-      # qmin: Lower limit of the reactive power reference (pu)
+      # qmin: Lower limit of the reactive power reference at the input of the Q PI (pu)
       -0.44
       # vmax: Upper limit of V_ref and of the Q PI (pu)
       1.1
@@ -858,33 +851,33 @@ INJEC  WT4  WT4B03  B03
       0.2
       # Iq1: VDL1, reactive current limit at point 1 (pu)
       1
-      # vq2: VDL1, point 2 (pu)
+      # vq2: VDL1, voltage of point 2 (pu)
       0.4
-      # Iq2:  (pu)
+      # Iq2: VDL1, reactive current limit at point 2 (pu)
       1
-      # vq3: VDL1, point 3 (pu)
+      # vq3: VDL1, voltage of point 3 (pu)
       0.8
-      # Iq3:  (pu)
+      # Iq3: VDL1, reactive current limit at point 3 (pu)
       1
-      # vq4: VDL1, point 4 (pu)
+      # vq4: VDL1, voltage of point 4 (pu)
       1
-      # Iq4:  (pu)
+      # Iq4: VDL1, reactive current limit at point 4 (pu)
       1
       # vp1: VDL2, voltage of point 1 (pu)
       0.2
       # Ip1: VDL2, active current limit at point 1 (pu)
       1
-      # vp2: VDL2, point 2 (pu)
+      # vp2: VDL2, voltage of point 2 (pu)
       0.4
-      # Ip2:  (pu)
+      # Ip2: VDL2, active current limit at point 2 (pu)
       1
-      # vp3: VDL2, point 3 (pu)
+      # vp3: VDL2, voltage of point 3 (pu)
       0.8
-      # Ip3:  (pu)
+      # Ip3: VDL2, active current limit at point 3 (pu)
       1
-      # vp4: VDL2, point 4 (pu)
+      # vp4: VDL2, voltage of point 4 (pu)
       1
-      # Ip4:  (pu)
+      # Ip4: VDL2, active current limit at point 4 (pu)
       1
       # dPmax: Upper rate limit of P_ref (pu/s)
       999
@@ -912,7 +905,7 @@ INJEC  WT4  WT4B03  B03
       0
       # PQFlag: 1: active current priority; 0: reactive current priority
       0
-      # PFlag: 1: power order is P_ref,omega_g; 0: power order is P_ref
+      # PFlag: 1: power order is P_ref times omega_g; 0: power order is P_ref
       1
       # Iqrmax: Reactive current rate limit, used when Q_0 > 0 (pu/s)
       999
@@ -953,27 +946,13 @@ INJEC  WT4  WT4B03  B03
 
 </details>
 
-:::note
-With this record, as with the WT3 one, RAMSES reports `INJECTORS NOT IN STEADY STATE` at initialization. The residuals are on the Q and V PI controllers of REEC_A, which `QFlag` = 0 takes out of the loop, and whose initial values the model does not yet set consistently; one of their limiters also toggles during the first time step.
-:::
-
 ---
 
 ## BESS: Battery Energy Storage System
 
 ### Description
 
-A comprehensive BESS model implementing the full WECC framework (REPC_A + REEC_C + REGC_A) plus battery state of charge (SOC) tracking. The model supports both grid-following operation (bidirectional active power dispatch) and reactive power / voltage regulation. It is built on the same REPC_A plant controller as the wind turbine models, and uses the REEC_C converter electrical controller which handles a piecewise-linear $I_q$-vs-$V$ and $I_p$-vs-$V$ characteristic for fault ride-through.
-
-The battery SOC evolves through integration of injected power:
-
-$$\frac{d\mathrm{SOC}}{dt} = -\frac{P_{\mathrm{bess}}}{C_{\mathrm{bat}} \cdot S_{\mathrm{nom}}}$$
-
-with hard clamps at `SOCmin` and `SOCmax` that modify the active power limits `Pmax`/`Pmin` dynamically:
-
-$$P_{\max} = \begin{cases} 0 & \mathrm{SOC} \ge \mathrm{SOC}_{\max}\\ P_{\max,\mathrm{rated}} & \text{otherwise}\end{cases}$$
-
-$$P_{\min} = \begin{cases} 0 & \mathrm{SOC} \le \mathrm{SOC}_{\min}\\ P_{\min,\mathrm{rated}} & \text{otherwise}\end{cases}$$
+A battery storage unit that can charge and discharge, built from the REPC_A plant controller, the REEC_C electrical controller and the REGC_A converter interface, with tracking of the battery state of charge (SOC). Every power and current is in per unit on `SNOM`. Active power is positive when the battery discharges.
 
 <img src="/images/models/inj-bess-light.svg"
      alt="Battery energy storage block diagram. The active power and voltage references pass the REPC_A plant controller, the REEC_C converter electrical controller with its piecewise current-versus-voltage characteristics, and the REGC_A generator interface, which injects ix and iy. The injected power is integrated into the state of charge, whose clamps at SOCmin and SOCmax drive the active power limits Pmax and Pmin of the converter controller to zero."
@@ -982,35 +961,70 @@ $$P_{\min} = \begin{cases} 0 & \mathrm{SOC} \le \mathrm{SOC}_{\min}\\ P_{\min,\m
      alt="Battery energy storage block diagram. The active power and voltage references pass the REPC_A plant controller, the REEC_C converter electrical controller with its piecewise current-versus-voltage characteristics, and the REGC_A generator interface, which injects ix and iy. The injected power is integrated into the state of charge, whose clamps at SOCmin and SOCmax drive the active power limits Pmax and Pmin of the converter controller to zero."
      class="light:sl-hidden" />
 
-### Parameters (key parameters)
+### Scientific Description
 
-| # | Name | Sub-model | Description | Unit |
-|---|------|-----------|-------------|------|
-| 1 | `SNOM` | | Nominal power | MW |
-| 2–32 | | REPC_A | Plant controller (same as WT3/WT4) | various |
-| 33–76 | | REEC_C | Electrical controller with piecewise $I_q(V)$, $I_p(V)$ | various |
-| 68 | `CapBat` | BESS | Battery energy capacity | MWh |
-| 69 | `SOCini` | BESS | Initial state of charge | pu |
-| 70 | `SOCmax` | BESS | Maximum SOC limit | pu |
-| 71 | `SOCmin` | BESS | Minimum SOC limit | pu |
-| 72–73 | `dPmax`, `dPmin` | BESS | Active power ramp rate limits | pu/s |
-| 74–75 | `pmax`, `pmin` | REEC_C | Active current limits (pu on SNOM) | pu |
-| 76 | `Tpord` | REEC_C | Active power order time constant | s |
+REPC_A, REGC_A, the PLL and the network interface are identical to those of WT3; their equations are in the [WT3 description](#wt3-type-3-wind-turbine-dfig).
 
-Full parameter listing has approximately 125 parameters; refer to a working example data file for the complete ordering.
+**State of charge.** With $P$ in pu on `SNOM` and $C_{\mathrm{bat}}$ (`CapBat`) in MWh:
 
-### State Variables
+$$\frac{d\,\mathrm{SOC}}{dt} = -\frac{P\,S_{\mathrm{nom}}}{3600\,C_{\mathrm{bat}}}, \qquad \mathrm{SOC}_{\min} \le \mathrm{SOC} \le \mathrm{SOC}_{\max}$$
 
-The BESS model uses over 40 internal states reflecting the three sub-models. Key states include:
+The SOC limits act on the active current limits:
 
-| Variable | Description |
-|----------|-------------|
-| `SOC` | State of charge | pu |
-| `Pref` | Active power reference | pu |
-| `Qext` | Reactive power reference from REPC_A | pu |
-| `Ip`, `Iq` | Active/reactive current outputs | pu |
-| `PLLPhaseAngle` | PLL phase angle | rad |
-| `Pgen`, `Qgen` | Generated powers | pu |
+| State of charge | $I_{p\min}$ | $I_{p\max}$ |
+|---|---|---|
+| At `SOCmax` (full) | 0: no charging | From the current limits |
+| Between the limits | $-I_{p\max}$ | From the current limits |
+| At `SOCmin` (empty) | $-I_{p\max}$, from the current limits | 0: no discharging |
+
+**REEC_C, electrical controller.** The control loops are those of [REEC_A](#wt3-type-3-wind-turbine-dfig), with these differences:
+
+- The active current command is $I_{p\mathrm{cmd}} = P_{\mathrm{ord}}/v_{t,\mathrm{filt}} + P_{\mathrm{aux}}$, limited to [$I_{p\min}$, $I_{p\max}$].
+- The reactive current injection $I_{q,\mathrm{inj}}$ acts whenever the voltage error leaves the deadband [`dbd1`, `dbd2`], not only during a voltage dip. There is no hold after a dip (no `Thld`, `Thld2`, `Iqfrz`).
+- With vFlag = 0, $V_{\mathrm{ref}} = Q_r$: there is no `vref1`, so the reactive power reference is read as a voltage.
+- There is no drivetrain and no `PFlag`.
+
+### Parameters
+
+RAMSES applies **no default values**: a `BESS` record must carry exactly 98 values. The parameters shared with WT3 are described in the [WT3 parameter tables](#wt3-type-3-wind-turbine-dfig), under the number of the *WT3 #* column. The usage example below lists all of them in order.
+
+| BESS # | WT3 # | Name | Description | Unit |
+|---|---|---|---|---|
+| 1 | 1 | `SNOM` | Rating, base of every per-unit quantity in the model | MVA |
+| 2–32 | 2–32 | `Rc` to `QextFlag` | REPC_A plant controller. With `FreqFlag` = 1, `Pmin` must be negative for the unit to charge | |
+| 33–36 | 63–66 | `vdip`, `vup`, `Trv`, `vref0` | Dip thresholds, voltage filter, reference of the reactive injection | |
+| 37–66 | 68–97 | `dbd1` to `Ip4` | Reactive injection, Q and V control, VDL1 and VDL2 current limits | |
+| 67 | | `Paux` | Constant added to the active current command | pu |
+| 68 | | `CapBat` | Battery energy capacity | MWh |
+| 69 | | `SOCini` | Initial state of charge, between `SOCmin` and `SOCmax` | pu |
+| 70 | | `SOCmax` | Upper limit of the state of charge | pu |
+| 71 | | `SOCmin` | Lower limit of the state of charge | pu |
+| 72–73 | 98–99 | `dPmax`, `dPmin` | Rate limits of the active power reference | pu/s |
+| 74–75 | 100–101 | `pmax`, `pmin` | Limits of the power order; `pmin` must be negative for the unit to charge | pu |
+| 76 | 102 | `Tpord` | Power order lag | s |
+| 77 | 103 | `Imax` | Converter current limit | pu |
+| 78–81 | 107–110 | `PFFlag`, `vFlag`, `QFlag`, `PQFlag` | Control mode flags | |
+| 82–98 | 112–128 | `Iqrmax` to `wrefPLL` | REGC_A converter interface and PLL | |
+
+The setpoints that `CHGPRM` can change are those of [WT3](#wt3-type-3-wind-turbine-dfig).
+
+:::caution
+Keep `Tiq`, `Tpord` and `Tg` at 0.005 s or more. Below that value the reactive current, the power order and the converter current are wrong.
+:::
+
+### Observables
+
+`Pe`, `Qgen`, `vt`, `Freq`, `vcon`, `vref`, `Qref`, `Plantpref`, `Pbranch`, `Qbranch`, `Pref`, `Qext`, `Iqinj`, `Ipcmd`, `Iqcmd`, `Ipmax`, `Ipmin`, `Iqmax`, `Iqmin`, `Ip`, `Iq`, `Ipf`, `Iqf`, `pfaref`, and `SOC`, the state of charge as a fraction of `CapBat`. The others have the meaning given for [WT4](#wt4-type-4-wind-turbine-full-converter).
+
+### Initialization
+
+RAMSES stops the simulation if the initial point violates the current limits or the dip thresholds: $I_{q\mathrm{cmd}}$ outside $\pm I_{q\max}$, $I_{p\mathrm{cmd}}$ outside $\pm I_{p\max}$, or $v_t$ outside [`vdip`, `vup`].
+
+RAMSES may report `INJECTORS NOT IN STEADY STATE` for this model. With the record below the message can be ignored: the initial powers are maintained.
+
+:::caution
+The simulation fails if the initial active and reactive power are both exactly zero. For an idle battery, give a small initial power, for example 0.001 MW.
+:::
 
 ### Usage Example
 
@@ -1027,7 +1041,7 @@ INJEC  BESS  BESS1  BUS_ST
       0
       # Xc: Compensation reactance (droop or line-drop) (pu)
       0
-      # vcompFlag: 1: regulate lvertbar v_conrvert (line-drop compensation); 0: regulate v_t + K_c Q_branch (droop)
+      # vcompFlag: 1: regulate the magnitude of v_con (line-drop compensation); 0: regulate v_t + K_c Q_branch (droop)
       0
       # Kc: Reactive droop gain (used when vcompFlag = 0) (pu/pu)
       0
@@ -1035,7 +1049,7 @@ INJEC  BESS  BESS1  BUS_ST
       0.02
       # RefFlag: 1: voltage control; 0: reactive power control
       1
-      # dbd: Deadband on the V/Q error, symmetric, geq 0 (pu)
+      # dbd: Deadband on the V/Q error, symmetric, >= 0 (pu)
       0
       # emax: Upper limit on the V/Q error (pu)
       0.1
@@ -1057,9 +1071,9 @@ INJEC  BESS  BESS1  BUS_ST
       0.7
       # Tp: Filter on P_branch and on the power-factor reference (s)
       0.05
-      # fdbd1: Frequency deadband, lower edge, leq 0 (pu)
+      # fdbd1: Frequency deadband, lower edge, <= 0 (pu)
       -0.0006
-      # fdbd2: Frequency deadband, upper edge, geq 0 (pu)
+      # fdbd2: Frequency deadband, upper edge, >= 0 (pu)
       0.0006
       # Ddn: Droop for over-frequency (pu/pu)
       20
@@ -1093,9 +1107,9 @@ INJEC  BESS  BESS1  BUS_ST
       0.02
       # vref0: Reference for the dip injection; used as given, so 0 is not replaced by the initial voltage (pu)
       1
-      # dbd1: Dip injection deadband, lower edge, leq 0 (pu)
+      # dbd1: Dip injection deadband, lower edge, <= 0 (pu)
       -0.05
-      # dbd2: Dip injection deadband, upper edge, geq 0 (pu)
+      # dbd2: Dip injection deadband, upper edge, >= 0 (pu)
       0.05
       # kqv: Dip reactive current gain (pu/pu)
       2
@@ -1103,9 +1117,9 @@ INJEC  BESS  BESS1  BUS_ST
       1.05
       # Iql1: Lower limit of the dip injection (pu)
       -1.05
-      # qmax: Upper limit of the reactive power reference (pu)
+      # qmax: Upper limit of the reactive power reference at the input of the Q PI (pu)
       0.44
-      # qmin: Lower limit of the reactive power reference (pu)
+      # qmin: Lower limit of the reactive power reference at the input of the Q PI (pu)
       -0.44
       # vmax: Upper limit of V_ref and of the Q PI (pu)
       1.1
@@ -1125,39 +1139,39 @@ INJEC  BESS  BESS1  BUS_ST
       0.2
       # Iq1: VDL1, reactive current limit at point 1 (pu)
       1
-      # vq2: VDL1, point 2 (pu)
+      # vq2: VDL1, voltage of point 2 (pu)
       0.4
-      # Iq2:  (pu)
+      # Iq2: VDL1, reactive current limit at point 2 (pu)
       1
-      # vq3: VDL1, point 3 (pu)
+      # vq3: VDL1, voltage of point 3 (pu)
       0.8
-      # Iq3:  (pu)
+      # Iq3: VDL1, reactive current limit at point 3 (pu)
       1
-      # vq4: VDL1, point 4 (pu)
+      # vq4: VDL1, voltage of point 4 (pu)
       1
-      # Iq4:  (pu)
+      # Iq4: VDL1, reactive current limit at point 4 (pu)
       1
       # vp1: VDL2, voltage of point 1 (pu)
       0.2
       # Ip1: VDL2, active current limit at point 1 (pu)
       1
-      # vp2: VDL2, point 2 (pu)
+      # vp2: VDL2, voltage of point 2 (pu)
       0.4
-      # Ip2:  (pu)
+      # Ip2: VDL2, active current limit at point 2 (pu)
       1
-      # vp3: VDL2, point 3 (pu)
+      # vp3: VDL2, voltage of point 3 (pu)
       0.8
-      # Ip3:  (pu)
+      # Ip3: VDL2, active current limit at point 3 (pu)
       1
-      # vp4: VDL2, point 4 (pu)
+      # vp4: VDL2, voltage of point 4 (pu)
       1
-      # Ip4:  (pu)
+      # Ip4: VDL2, active current limit at point 4 (pu)
       1
       # Paux: Constant added to the active current command after dividing Pord by voltage (Ipcmd = Pord/V + Paux), on SNOM base (pu)
       0.
       # CapBat: Battery energy capacity (MWh)
       100.
-      # SOCini: Initial state of charge as a fraction of CapBat; must lie strictly between SOCmin and SOCmax (pu)
+      # SOCini: Initial state of charge as a fraction of CapBat; between SOCmin and SOCmax (pu)
       0.5
       # SOCmax: Upper SOC limit; at it the battery is full and charging current is blocked (Ipmin = 0) (pu)
       0.9
@@ -1177,7 +1191,7 @@ INJEC  BESS  BESS1  BUS_ST
       1.11
       # PFFlag: 1: constant power factor; 0: reactive power reference Q_ext
       0
-      # vFlag: 1: V_ref from the Q PI; 0: V_ref = Q_r + v_ref1
+      # vFlag: 1: V_ref from the Q PI; 0: V_ref = Q_r, read as a voltage
       0
       # QFlag: 1: reactive current from the voltage PI; 0: from Q_r/v_t
       0

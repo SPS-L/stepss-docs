@@ -117,8 +117,6 @@ load LOAD1: xPmaxLB = 1.000000000000 must be greater than 1
 The number of data given for injector LOAD1 do not match the demanded (  14/=  12 or   16).
 ```
 
-A lower bound of exactly 1 is refused because $x_P$ and $x_Q$ start at 1. With an exponent of 2 they stay at 1, and rounding would make a limit of 1 act and release repeatedly. A value slightly above 1 is accepted.
-
 #### Parameters for CHGPRM
 
 [`CHGPRM`](/user-guide/disturbances/#injector--two-port--discrete-controller-parameters) uses the names of the table, written exactly as here, since upper and lower case differ. It can also change these parameters, computed at initialization:
@@ -218,7 +216,7 @@ INJEC  LOAD  LOAD2  BUS2
 
 ### Description
 
-`vfd_load` is a static load, a sum of three exponential terms in the voltage with a frequency factor, that switches to a constant admittance below a threshold voltage given in the record. The switch avoids the high currents, and the numerical difficulties, that a constant-power or constant-current characteristic causes in deep voltage dips. Unlike `LOAD`, the model has no recovery dynamics: the powers follow the voltage through a 3 ms filter.
+`vfd_load` is a static load, a sum of three exponential terms in the voltage with a frequency factor, that switches to a constant admittance below a threshold voltage given in the record. The switch avoids the high currents that a constant-power or constant-current characteristic causes in deep voltage dips. Unlike `LOAD`, the model has no recovery dynamics: the powers follow the voltage through a 3 ms filter.
 
 <img src="/images/models/inj-vfd-load-light.svg"
      alt="Voltage and frequency dependent load block diagram. The bus voltage passes a 3 ms filter. At or above the threshold Vmin the powers are a three-term exponential characteristic of the filtered voltage, with fractions a1 and a2 and exponents alpha1, alpha2 and alpha3, normalised at the initial voltage and multiplied by one plus Dp times the frequency deviation. Below Vmin they are those of a constant admittance Geq and Beq, without a frequency factor. The frequency deviation comes either from the local bus, measured with time constant Tmes, or from the centre-of-inertia speed."
@@ -342,7 +340,7 @@ INJEC  vfd_load  LOAD2  BUS2
 
 ### Description
 
-The restorative load model represents loads that self-restore toward a nominal characteristic after a voltage disturbance. The load's active and reactive powers are governed by two internal recovery variables that evolve dynamically, allowing the simulation to capture the slow restoration of thermostatically controlled loads (heating, cooling) and similar self-restoring demand.
+The restorative load model represents loads that self-restore toward a nominal characteristic after a voltage disturbance. The load's active and reactive powers are governed by two internal recovery variables that evolve dynamically, for example to represent the slow restoration of thermostatically controlled loads (heating, cooling).
 
 <img src="/images/models/inj-restld-light.svg"
      alt="Restorative load block diagram. The steady-state term, V/V0 raised to alpha-s, has the recovery state multiplied by V/V0 raised to alpha-t subtracted from it. The difference drives an integrator of time constant Tr limited between xPmin and xPmax, whose state scales the injected currents through the initial conductance and susceptance and the frequency factors. The reactive side has the same structure with exponents beta-s and beta-t."
@@ -440,7 +438,7 @@ INJEC  RESTLD  RESTLD1  BUS2
 
 ### Description
 
-The simplest injector model: maintains constant active and reactive power consumption regardless of bus voltage or frequency. The power is fixed at its initial operating-point value. A small first-order filter (time constant `Tout`) drives the injected currents smoothly to their target values, preventing algebraic loops.
+A load of constant active and reactive power, whatever the bus voltage (above 0.1 pu) or frequency. The powers keep their initial values. The injected currents follow their target values through a first-order filter of time constant `Tout`.
 
 <img src="/images/models/inj-pq-light.svg"
      alt="Constant PQ load block diagram. The two current references are formed from the initial powers and the measured voltage components divided by the voltage squared (not less than 0.01), and each passes a first-order filter of time constant Tout to give the injected current. The initial powers are fixed, so the power drawn does not follow the voltage."
@@ -466,8 +464,6 @@ The powers are constant down to 0.1 pu. Below that voltage the divisor is consta
 | # | Name | Description | Unit |
 |---|------|-------------|------|
 | 1 | `Tout` | Output filter time constant (recommended: 0.01 s) | s |
-
-Initial conditions $P_0$, $Q_0$, $V_0$ are computed automatically at initialization.
 
 ### State Variables
 
@@ -505,7 +501,7 @@ INJEC  PQ  LOAD_PQ  BUS3
 
 ### Description
 
-Models an external network or generator cluster as a Thévenin equivalent: an ideal voltage source $\bar{E}_{\mathrm{th}}$ behind a pure reactance $X_{\mathrm{th}}$. The model computes the internal voltage magnitude and phase angle at initialization from the initial bus conditions and holds them constant during the simulation. It is useful for representing neighbouring system equivalents or simplified machine representations.
+Models an external network or generator cluster as a Thévenin equivalent: an ideal voltage source $\bar{E}_{\mathrm{th}}$ behind a pure reactance $X_{\mathrm{th}}$. The model computes the internal voltage magnitude and phase angle at initialization from the initial bus conditions and holds them constant during the simulation.
 
 <img src="/images/models/inj-theveq-light.svg"
      alt="Thevenin equivalent block diagram. The internal voltage magnitude and phase angle are fixed at initialisation, and the injected currents follow directly from them, the terminal voltage and the Thevenin reactance. The model has no state."
@@ -536,7 +532,7 @@ $$i_y = -\frac{E_{\mathrm{th}}\cos\phi - v_x}{X_{\mathrm{th}}}, \qquad i_x = \fr
 |---|------|-------------|------|
 | 1 | `XTH` | Short-circuit power of the equivalent (converted to $X_{\mathrm{th}}$ at initialization) | MVA |
 
-Internal parameters `ETH` (Thévenin voltage magnitude, pu) and `phase` (internal angle, rad) are computed automatically.
+The Thévenin voltage magnitude `ETH` (pu) and angle `phase` (rad) are computed at initialization.
 
 ### State Variables
 
@@ -545,7 +541,7 @@ Internal parameters `ETH` (Thévenin voltage magnitude, pu) and `phase` (interna
 | `iy` | Injected $y$-current | pu |
 | `ix` | Injected $x$-current | pu |
 
-**Observables:** `P`, `Q` (in MW and Mvar at system base)
+**Observables:** `P`, `Q` (injected into the network, in MW and Mvar)
 
 ### Usage Example
 

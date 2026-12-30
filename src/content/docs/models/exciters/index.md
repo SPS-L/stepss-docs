@@ -20,9 +20,9 @@ IEEE Std 421.5-2016 draws every excitation system with up to four input signals 
 
 Each slot is optional and appears at most once; the slots may come in any order, but all of them sit between the `EXC` line and the `TOR` line. A slot that is left out contributes nothing: its signal is zero at the summation point and never wins at a take-over gate.
 
-Where a signal enters the exciter is a datum of the exciter, not of the slot. The exciters carry the selectors `PSS_LOC`, `OEL_LOC`, `UEL_LOC` and `SCL_LOC`, one per signal the standard lets the user place, and their values follow the letters of the exciter's figure in the standard: in most models 1 is the summation point (a), 2 the take-over gate at the voltage error (b), and 3, where the figure has it, the take-over gate at the regulator output (c). The section of each exciter lists what its selectors mean. Signals that the standard draws at a single place have no selector.
+The place where a signal enters the exciter is chosen in the data of the exciter, with the selectors `PSS_LOC`, `OEL_LOC`, `UEL_LOC` and `SCL_LOC`. In most models, 1 is the summation point, 2 the take-over gate at the voltage error, and 3 the take-over gate at the regulator output. The section of each exciter lists its selectors and their values. A signal that has a single possible place has no selector.
 
-The slots feed the IEEE Std 421.5-2016 exciters of the [DC](/models/exciters/ieee-dc/), [AC](/models/exciters/ieee-ac/) and [ST](/models/exciters/ieee-st/) pages; `DC3A`, whose figure has none of these inputs, ignores them. The other exciters ignore all four.
+The slots feed the IEEE Std 421.5-2016 exciters of the [DC](/models/exciters/ieee-dc/), [AC](/models/exciters/ieee-ac/) and [ST](/models/exciters/ieee-st/) pages; `DC3A` has none of these inputs and ignores them. `CONSTANT`, `GENERIC1`, `GENERIC2` and `AVR_DG` also ignore all four.
 
 The generator of the [5-bus test system](/test-systems/5bus/), with an AC4C exciter, a PSS1A stabilizer and an OEL3C limiter:
 
@@ -41,8 +41,6 @@ SYNC_MACH   G   5   1.   1.   0.   0.   500. 460.  4.  0.  2.05
 </details>
 
 ## Model Families
-
-The models are documented by family, one page each.
 
 | Page | Models |
 |------|--------|

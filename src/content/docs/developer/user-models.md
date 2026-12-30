@@ -3,7 +3,7 @@ title: User-Defined Models
 description: Creating custom models with CODEGEN
 ---
 
-CODEGEN allows you to define custom models that are compiled into Fortran 2003 code and linked with RAMSES. This page covers the model framework, state variables, equations, discrete transitions, and the complete model file syntax specification.
+You can add models of your own to RAMSES. You describe the model in a text file, CODEGEN translates the file into Fortran, and the **Compile** button of STEPSS GUI builds the result into the simulator. This page explains how a model is structured, gives the full syntax of the model file, and ends with the steps to build the model.
 
 ## Watch it
 
@@ -48,20 +48,20 @@ Every model has three categories of states:
 | twop | `[vx1]`, `[vy1]`, `[vx2]`, `[vy2]`, `[omega1]`, `[omega2]` | `[ix1]`, `[iy1]`, `[ix2]`, `[iy2]` |
 
 **Notation**:
-- `[v]`: terminal voltage (pu), `[p]`/`[q]`: active/reactive power (pu on $S_{nom}$)
+- `[v]`: terminal voltage (pu), `[p]`/`[q]`: active/reactive power produced by the machine (pu on $S_{nom}$; for `tor`, `[p]` is in pu on the turbine rated power)
 - `[omega]`: rotor speed (pu), `[if]`/`[vf]`: field current/voltage (pu on exciter base)
 - `[tm]`: mechanical torque (pu on turbine rated torque)
 - `[vx]`, `[vy]`: rectangular voltage components, `[ix]`, `[iy]`: rectangular current components
 - `[omega]` (for `inj`): center-of-inertia angular frequency (pu)
-- `[omega1]`, `[omega2]` (for `twop`): COI angular frequency for each subsystem (pu)
+- `[omega1]`, `[omega2]` (for `twop`): center-of-inertia (COI) angular frequency of the subsystem of each bus (pu)
 
-Note that not all input states need to be used by a given model.
+A model does not have to use all its input states.
 
 ### Stabilizer and Limiter Models
 
-A stabilizer, an overexcitation limiter, an underexcitation limiter and a stator current limiter are each a model of its own, of type `pss`, `oel`, `uel` or `scl`. In a data file they sit in the [slots of the `SYNC_MACH` record](/models/exciters/#stabilizer-and-limiter-slots), between the `EXC` and `TOR` lines, and each one feeds its output to the exciter of the same machine. A slot model reads the same machine quantities as an exciter, plus the field voltage `[vf]`, which it reads but does not compute.
+A stabilizer (`pss`), an overexcitation limiter (`oel`), an underexcitation limiter (`uel`) and a stator current limiter (`scl`) are separate models. In a data file each one has its own optional line, called a slot, between the `EXC` and `TOR` lines of the [`SYNC_MACH` record](/models/exciters/#stabilizer-and-limiter-slots). Its output goes to the exciter of the same machine. These models read the same machine quantities as an exciter, and also the field voltage `[vf]`.
 
-The exciter decides where each signal enters, so a slot model only computes its output. An `exc` model reads the slot outputs under these names:
+The exciter model decides where each signal enters. An `exc` model reads the signals under these names:
 
 | Name in an `exc` model | Comes from | Value when the slot is empty |
 |------------------------|------------|------------------------------|
@@ -74,15 +74,17 @@ The exciter decides where each signal enters, so a slot model only computes its 
 | `[vscloel]` | `[vscloel]` of the `scl` model, for a low-value gate | 9999 |
 | `[vscluel]` | `[vscluel]` of the `scl` model, for a high-value gate | -9999 |
 
-`[voelsum]` and `[voelto]` carry the same signal; the exciter uses the one that matches where it places the limiter, and the value for an empty slot is the one that never wins at that place. The IEEE exciters let the user choose the place with a datum (`PSS_LOC`, `OEL_LOC`, `UEL_LOC`, `SCL_LOC`), as in this line of `exc_ST1C`, which adds every signal placed at the summing point to the voltage error:
+`[voelsum]` and `[voelto]` carry the same signal, and so do `[vuelsum]` and `[vuelto]`. They differ only in their value when the slot is empty: use the `sum` name when the exciter adds the signal, and the `to` name when the signal enters a minimum or maximum gate. An empty slot then has no effect.
+
+The IEEE exciters let the user choose the place of each signal with a data value (`PSS_LOC`, `OEL_LOC`, `UEL_LOC`, `SCL_LOC`). For example, this line of `exc_ST1C` adds to the voltage error every signal whose value is 1:
 
 ```
 {VREF}-[VC]+equal({PSS_LOC},1.d0)*[vs]+equal({OEL_LOC},1.d0)*[voelsum]+equal({UEL_LOC},1.d0)*[vuelsum]+equal({SCL_LOC},1.d0)*[vsclsum]-[VFB]-[VERR]
 ```
 
-A user exciter may use any subset of these names, or none. An exciter that uses none ignores whatever the slots hold.
+Your exciter may use any of these names, or none. A signal that the exciter does not use has no effect.
 
-A slot model declares its output, or its three outputs for `scl`, in `%states` with an initial value, like any internal state. CODEGEN refuses a slot model whose output does not appear in a block. The models of [Stabilizers and Limiters](/models/exciters/stabilizers-limiters/) are complete examples; their CODEGEN files are linked from that page.
+A `pss`, `oel`, `uel` or `scl` model must declare its output (all three outputs for `scl`) in `%states` with an initial value, and must use it in a block; otherwise CODEGEN stops with an error. The models of [Stabilizers and Limiters](/models/exciters/stabilizers-limiters/) are complete examples, with their CODEGEN files to download.
 
 ## Equations
 
@@ -112,11 +114,9 @@ At initialization ($t = 0$, steady state assumed):
 1. **Input states**: given from power flow solution
 2. **Output states**: also given (from machine/network equations)
 3. **Internal states**: initialized explicitly or automatically
-4. **Parameters $\mathbf{u}$**: determined from the initial state (the number of $\mathbf{u}$ parameters equals the number of output states)
+4. **Parameters $\mathbf{u}$**: computed from the initial input and output states, so that the model starts in steady state. One parameter is needed per output state, typically a setpoint
 
-At first glance, specifying both input and output states would lead to an overdetermined system with more equations than states. This is not the case: the excess equations are used to initialize the operating-point dependent parameters $\mathbf{u}$.
-
-During simulation, the input, internal, and output states are computed together with the other system states. The operating-point dependent parameters remain constant unless modified by a user action.
+During simulation, the input, internal, and output states are computed together with the other system states. The parameters $\mathbf{u}$ remain constant unless a [disturbance](/user-guide/disturbances/) changes them.
 
 ### Example: Simple AVR
 
@@ -142,9 +142,9 @@ At initialization ($\dot{v}_f = 0$): $dV(0) = v_f(0)/G$, then $V^o = V(0) + dV(0
 
 CODEGEN decomposes a model into a set of simple, interconnected **modelling blocks** (time constants, integrators, controllers, non-linearities, etc.). Each block contributes its algebraic and/or differential equations, which together form the complete DAE system.
 
-Blocks are interconnected through **links**. A distinct internal state is associated with each link. Each of these states must be given by the user a unique name as well as an initial value.
+Blocks are interconnected through **links**. Each link is an internal state: give it a unique name and an initial value.
 
-Most blocks also involve their own internal states. Unlike the states associated with links between blocks, the user does not need to name or initialize these. This is done automatically by the code generated by CODEGEN.
+Many blocks also have internal states of their own. You do not name or initialize these.
 
 Some modelling blocks also involve discrete variables $\mathbf{z}$.
 
@@ -175,37 +175,32 @@ elif z == -1:
     if (-v_f + G*dV)/T > 0:  z = 0  # release from lower
 ```
 
-:::note
-Discrete transitions are handled automatically by STEPSS/RAMSES. Differential equations can be changed to algebraic and vice versa during transitions.
+RAMSES handles the transitions during the simulation. When an inequality is violated at the end of a time step, it changes $\mathbf{z}$ and computes the time step again with the new equations.
+
+:::caution
+If $\mathbf{z}$ keeps switching back and forth within a time step, the simulation can stop. Adjust the model so that its conditions do not contradict each other, for example with a margin between entering and leaving a limit.
 :::
-
-The solver handles discrete transitions as follows:
-
-1. For the current discrete variables $\mathbf{z}$, integrate from $t$ to $t+h$ with full accuracy
-2. At the resulting point, check inequality constraints. If needed, update $\mathbf{z}$
-3. Cancel the integration step, reset all states to their values at time $t$, and re-integrate from $t$ to $t+h$ with the new equations
-4. Repeat steps 2-3 until no change in $\mathbf{z}$. If a limit cycle is detected (maximum number of changes reached), the time step is temporarily decreased to $h_{min}$. If the problem persists, the simulation stops and the model should be adjusted
-
-See: D. Fabozzi, A. S. Chieh, P. Panciatici and T. Van Cutsem, "On simplified handling of state events in time-domain simulation," *Proc. 17th PSCC*, 2011.
 
 ## Model File Structure
 
-A CODEGEN model file is a text description containing six mandatory sections, which must appear in the following exact order:
+A CODEGEN model file is a text file with six mandatory parts, in this order:
 
 1. **Header**: model type and name
 2. **%data**: input data values read from the simulation data file
 3. **%parameters**: operating-point dependent parameters computed at initialization
-4. **%states**: internal and output state declarations with initial conditions
+4. **%states**: internal states and their initial values
 5. **%observables**: quantities available for plotting
 6. **%models**: modelling blocks and their interconnections
 
-All keywords must be written exactly as specified (case-sensitive, no extra spaces).
+All keywords must be written exactly as specified (case-sensitive), each on its own line.
+
+Write each definition, each expression and each block argument on **one line** of at most 1000 characters. An expression cannot continue on the next line.
 
 ## Model File Syntax Specification
 
 ### Header
 
-The header consists of exactly two lines:
+The first two lines of the file are the type and the name of the model:
 
 ```
 <type of model>
@@ -213,9 +208,11 @@ The header consists of exactly two lines:
 ```
 
 - **Line 1**: model type, must be `exc`, `pss`, `oel`, `uel`, `scl`, `tor`, `inj`, or `twop`
-- **Line 2**: model name. a string of at most **20 characters** (`mxcharname` in CODEGEN)
+- **Line 2**: model name, at most **20 characters**
 
-The output file will be named `{type}_{name}.f90`. For example, type `exc` and name `simple_avr` produces `exc_simple_avr.f90`, and type `pss` and name `MYPSS` produces `pss_MYPSS.f90`. A data file names the model without the prefix: `EXC simple_avr` or `PSS MYPSS`.
+Comment lines may follow, before `%data`.
+
+The generated file is named `{type}_{name}.f90`. For example, type `exc` and name `simple_avr` produces `exc_simple_avr.f90`, and type `pss` and name `MYPSS` produces `pss_MYPSS.f90`. A data file names the model without the prefix: `EXC simple_avr` or `PSS MYPSS`.
 
 ### Data Section
 
@@ -223,23 +220,21 @@ Starts with the keyword `%data`.
 
 Each data item must be given a unique name. That name, enclosed with curly braces `{name}`, is used everywhere else in the model description.
 
-**Important**: braces must **not** be used when a data name is first defined (i.e., before the `=` sign). If braces are used at definition, they become part of the name and will cause an error.
+Do **not** write the braces in this section, where the name is defined.
 
 Each name may be followed by a comment on the same line, starting with `!`.
 
-At initialization, RAMSES maps the data values from the simulation data file to the names declared in this section, in the order they are listed.
+The record in the simulation data file gives the values in the same order as the names in this section.
 
 #### Reserved Base Power Names
 
-The following base power names are available by default in `inj` and `twop` models and must not be used for other data:
+The following base powers are available in the expressions of `inj` and `twop` models. Write them **without** braces, and do not use these names for anything else:
 
 | Model Type | Name | Meaning |
 |-----------|------|---------|
-| exc | | |
-| tor | | |
-| inj | `{sbase}` | System base power (MVA) |
-| twop | `{sbase1}` | Base power of subnetwork including bus 1 (MVA) |
-| twop | `{sbase2}` | Base power of subnetwork including bus 2 (MVA) |
+| inj | `sbase` | System base power (MVA) |
+| twop | `sbase1` | Base power of the subnetwork that includes bus 1 (MVA) |
+| twop | `sbase2` | Base power of the subnetwork that includes bus 2 (MVA) |
 
 ### Parameter Section
 
@@ -250,28 +245,28 @@ Each parameter is defined with:
 <name> = <mathematical expression>
 ```
 
-Parameter names are enclosed with `{name}` when referenced in expressions, but **not** at the point of definition (before `=`).
+Refer to a parameter as `{name}` in expressions, but write its name without braces before the `=` sign.
 
 Rules:
 - A data and a parameter **cannot share the same name**
-- Expressions may involve data names (in `{}`) or previously defined parameter names (in `{}`)
+- Expressions may involve data and previously defined parameters (in `{}`), and the initial values of the input and output states (in `[]`). Internal states are not allowed
 - Mathematical expressions use **FORTRAN syntax**:
   - Exponent: `**` (not `^` as in MATLAB)
   - Boolean operators: `.lt.` (less than), `.le.` (less or equal), `.gt.` (greater than), `.ge.` (greater or equal), `.eq.` (equal), `.ne.` (not equal)
-  - Standard math functions (`cos`, `sqrt`, `abs`, etc.) follow Intel Fortran syntax
+  - The Fortran math functions (`cos`, `sqrt`, `abs`, `max`, etc.) and the [CODEGEN functions](/developer/codegen-blocks/functions/) can be used
 
 ### State Section
 
 Starts with the keyword `%states`.
 
-Only **internal states** are declared here. Input and output states (whose initial values are known from the power flow) are not declared.
+Declare here every **internal state**. Do not declare the input and output states, whose initial values are known from the power flow. The exception is the output of a `pss`, `oel`, `uel` or `scl` model, which must be given an initial value here.
 
 Each internal state is defined with:
 ```
 <name> = <initial value expression>
 ```
 
-State names are enclosed with `[name]` when referenced in expressions, but **not** at the point of definition (before `=`).
+Refer to a state as `[name]` in expressions, but write its name without brackets before the `=` sign.
 
 Rules:
 - A state **cannot share a name** with a data or parameter
@@ -290,13 +285,13 @@ The following names are reserved for input and output states and must not be use
 | exc | `[omega]` | Rotor speed (pu) |
 | exc | `[if]` | Field current (pu on exciter base) |
 | exc | `[vf]` | Field voltage (pu on exciter base) |
-| exc | `[vs]`, `[voelsum]`, `[voelto]`, `[vuelsum]`, `[vuelto]`, `[vsclsum]`, `[vscloel]`, `[vscluel]` | Slot signals (see [Stabilizer and Limiter Models](#stabilizer-and-limiter-models)) |
+| exc | `[vs]`, `[voelsum]`, `[voelto]`, `[vuelsum]`, `[vuelto]`, `[vsclsum]`, `[vscloel]`, `[vscluel]` | Signals of the stabilizer and limiters (see [Stabilizer and Limiter Models](#stabilizer-and-limiter-models)) |
 | pss, oel, uel, scl | `[v]`, `[p]`, `[q]`, `[omega]`, `[if]`, `[vf]` | Inputs, as for exc |
 | pss | `[vs]` | Stabilizer output |
 | oel | `[voel]` | Overexcitation limiter output |
 | uel | `[vuel]` | Underexcitation limiter output |
 | scl | `[vsclsum]`, `[vscloel]`, `[vscluel]` | Stator current limiter outputs |
-| tor | `[p]` | Mechanical power (pu on turbine rated) |
+| tor | `[p]` | Active power produced by the machine (pu on turbine rated power) |
 | tor | `[omega]` | Rotor speed (pu) |
 | tor | `[tm]` | Mechanical torque (pu on turbine rated) |
 | inj | `[vx]` | x-component of bus voltage |
@@ -323,7 +318,7 @@ Observable names must be written **without** enclosing braces or brackets, exact
 
 Starts with the keyword `%models`.
 
-Modelling blocks and their arguments are listed sequentially. Order does not matter.
+List the modelling blocks one after the other, each followed by its arguments. The order of the blocks does not matter.
 
 <img src="/images/states-links.svg" alt="Interconnected modelling blocks" style="width:60%" />
 
@@ -335,9 +330,7 @@ Each block is identified by:
 
 **The `&` symbol must be followed by a space**, then the block name. Each block declaration may be followed by a comment starting with `!`.
 
-Brackets must **not** be used when specifying the input and/or output states of a block, since CODEGEN expects to find a state name, there is no ambiguity. If brackets are used, they will be treated as part of the state name, likely causing a compilation error.
-
-After the block name, list the states (inputs/outputs of the block) followed by the data, parameters, or expressions required by the block, in the order specified by the block's definition (see [CODEGEN Blocks](/developer/codegen-blocks/)).
+After the block name, write one argument per line, in the order given for the block in [CODEGEN Blocks](/developer/codegen-blocks/). First come the input and output states of the block, by name **without** brackets. Then come the data, parameters or expressions of the block, with their braces.
 
 The model section ends at the end of the file.
 
@@ -405,11 +398,9 @@ vf
 {vfmax}
 ```
 
-When CODEGEN processes this file it produces `exc_simple_avr.f90` and prints an execution trace showing the counts of equations and states as each block is assembled.
+From this file CODEGEN produces `exc_simple_avr.f90`.
 
 ## Error Detection
-
-CODEGEN performs sanity checks to detect common mistakes.
 
 ### Errors CODEGEN catches
 
@@ -417,11 +408,14 @@ CODEGEN performs sanity checks to detect common mistakes.
 - Missing section keywords (`%data`, `%parameters`, `%states`, `%observables`, `%models`)
 - Multiply defined data, states, or parameters
 - Reserved name used for an internal state
-- Unknown state or block name (likely a typo)
+- Unknown state or block name
+- An expression that continues on a second line
 - Output variable not appearing in any equation
 - Number of states ≠ number of equations
 
 ### Errors CODEGEN does NOT catch (cause compiler errors)
+
+These appear only when you press **Compile**:
 
 - Typos in math function names (e.g., `cus` instead of `cos`)
 - Exponent written as `^` instead of `**`
@@ -432,59 +426,32 @@ CODEGEN performs sanity checks to detect common mistakes.
 
 ### INJEC Record (User-Defined Injectors)
 
-User-defined injector models are instantiated in the simulation data file using an `INJEC` record:
+Use an `INJEC` record to place your injector model at a bus:
 
 ```
 INJEC MODEL_NAME INJ_NAME BUS FP FQ P Q DATA1 DATA2 ... ;
 ```
 
-| Field | Description |
-|-------|-------------|
-| `MODEL_NAME` | Name of the injector model, as defined in the model file header (max 20 characters) |
-| `INJ_NAME` | Name of this particular instance of the model (max 20 characters) |
-| `BUS` | Name of the bus to which the injector is connected (max 8 characters) |
-| `FP` | Power participation fraction $f_{Pj}$ for active power |
-| `FQ` | Power participation fraction $f_{Qj}$ for reactive power |
-| `P` | Initial active power. Constraint: `FP` × `P` = 0 |
-| `Q` | Initial reactive power. Constraint: `FQ` × `Q` = 0 |
-| `DATA1 DATA2 ...` | Successive data values, in the order defined in the `%data` section of the model |
+`MODEL_NAME` is the name in the second line of the model file. `INJ_NAME` is the name you give to this injector (at most 20 characters), and `BUS` the bus it is connected to. `DATA1 DATA2 ...` are the values of the `%data` section, in the same order. `FP`, `FQ`, `P` and `Q` set the initial powers; see [Common Injection Fields](/user-guide/dynamic-models/#common-injection-fields).
 
 ### TWOP Record (User-Defined Two-Ports)
 
-User-defined two-port models are instantiated using a `TWOP` record:
+Use a `TWOP` record to place your two-port model between two buses:
 
 ```
 TWOP MODEL_NAME TWOP_NAME BUS1 BUS2 IND FP1 FQ1 P1 Q1 FP2 FQ2 P2 Q2 DATA1 DATA2 ... ;
 ```
 
-| Field | Description |
-|-------|-------------|
-| `MODEL_NAME` | Name of the two-port model, as defined in the model file header (max 20 characters) |
-| `TWOP_NAME` | Name of this particular instance of the model (max 20 characters) |
-| `BUS1` | Name of the first connection bus (max 8 characters) |
-| `BUS2` | Name of the second connection bus (max 8 characters) |
-| `IND` | Synchronization indicator: `S` = synchronous (same frequency, e.g. AC link); `A` = asynchronous (different frequencies, e.g. HVDC) |
-| `FP1` | Active power participation fraction at BUS1 |
-| `FQ1` | Reactive power participation fraction at BUS1 |
-| `P1` | Initial active power at BUS1. Constraint: `FP1` × `P1` = 0 |
-| `Q1` | Initial reactive power at BUS1. Constraint: `FQ1` × `Q1` = 0 |
-| `FP2` | Active power participation fraction at BUS2 |
-| `FQ2` | Reactive power participation fraction at BUS2 |
-| `P2` | Initial active power at BUS2. Constraint: `FP2` × `P2` = 0 |
-| `Q2` | Initial reactive power at BUS2. Constraint: `FQ2` × `Q2` = 0 |
-| `DATA1 DATA2 ...` | Successive data values, in the order defined in the `%data` section of the model |
-
-The `IND` field is operationally important: setting `IND = S` causes RAMSES to treat the two subnetworks as operating at the same frequency (appropriate for AC interconnections), while `IND = A` allows them to operate at different frequencies (required for HVDC links, where `[omega1]` and `[omega2]` will differ).
+`MODEL_NAME` is the name in the second line of the model file, `TWOP_NAME` the name you give to this component (at most 20 characters), and `DATA1 DATA2 ...` are the values of the `%data` section, in the same order. Set `IND` to `S` when both buses run at the same frequency, as with an AC link, or to `A` when they can run at different frequencies, as with an HVDC link; `[omega1]` and `[omega2]` can then differ. The other fields are described in [Two-Port Components](/user-guide/dynamic-models/#two-port-components).
 
 ## Building User Models
 
-A model file is built into the engine in STEPSS GUI, on the [Codegen tab](/gui/interface/#codegen):
+Build the model into the simulator on the [Codegen tab](/gui/interface/#codegen) of STEPSS GUI:
 
-1. Write the model description file.
-2. Run CODEGEN, which translates it into Fortran 2003 code.
-3. Press **Compile**, which builds the generated Fortran and links it against the engine, giving a custom simulator that recognises the model's name in a data file.
-
-The **Compile** button registers models of every type, `pss`, `oel`, `uel` and `scl` included.
+1. Write the model file as a `.txt` file.
+2. Press **Load files for Codegen** and select it.
+3. Press **Run Codegen** to translate it into Fortran.
+4. Press **Compile** to build a custom simulator that includes your model. The simulations you then start in the GUI use it, and a data file can name your model.
 
 Compiling needs a Fortran toolchain on the machine; [Installation](/getting-started/installation/#installing-stepss) says which routes bring it.
 
@@ -492,6 +459,6 @@ See the [CODEGEN Blocks](/developer/codegen-blocks/) reference for the available
 
 ## Next Steps
 
-- [CODEGEN Blocks](/developer/codegen-blocks/), Reference for all modeling blocks
+- [CODEGEN Blocks](/developer/codegen-blocks/), Reference for all modelling blocks
 - [CODEGEN Model Examples](/developer/codegen-examples/), Complete model files for each type
 - [The Codegen tab](/gui/interface/#codegen), Translate and compile a model in STEPSS GUI

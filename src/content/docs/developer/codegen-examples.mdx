@@ -1,11 +1,11 @@
 ---
 title: CODEGEN Model Examples
-description: Complete CODEGEN model files for each model type, exciter, governor, injector, and two-port
+description: Complete CODEGEN model files of an exciter, a governor, an injector, and a two-port
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-This page provides complete, annotated CODEGEN model files for each of the four model categories. These are real models from the RAMSES model library and can serve as templates for developing your own models.
+This page gives complete CODEGEN model files for an exciter, a governor, an injector and a two-port. You can use them as templates for your own models. For stabilizers and limiters, download the files on [Stabilizers and Limiters](/models/exciters/stabilizers-limiters/).
 
 For the block reference, see [CODEGEN Blocks](/developer/codegen-blocks/). For the model framework (states, equations, initialization), see [User-Defined Models](/developer/user-models/).
 
@@ -13,7 +13,7 @@ For the block reference, see [CODEGEN Blocks](/developer/codegen-blocks/). For t
 
 ## Exciter Model: `exc_ST1C`
 
-The IEEE Std 421.5-2016 ST1C is a potential-source controlled-rectifier excitation system. This model demonstrates the typical structure of an `exc`-type CODEGEN file: load compensation, a voltage regulator with two lead-lag stages, a field current limiter, a field voltage clamp that depends on the terminal voltage, and the inputs an exciter takes from the stabilizer and limiter slots of `SYNC_MACH`. Its parameters and data are documented on the [ST1C](/models/exciters/ieee-st/#st1c) model page.
+The IEEE Std 421.5-2016 ST1C is a potential-source controlled-rectifier excitation system. The file contains load compensation, a voltage regulator with two lead-lag stages, a field current limiter, a field voltage clamp that depends on the terminal voltage, and the inputs from the stabilizer and the limiters of the machine. Its parameters and data are documented on the [ST1C](/models/exciters/ieee-st/#st1c) model page.
 
 **Download:** [`exc_ST1C.txt`](/downloads/models/exc/exc_ST1C.txt)
 
@@ -232,28 +232,28 @@ exc          ← model type (exciter)
 ST1C         ← model name (used in the dynamic data file as EXC ST1C)
 ```
 
-The comment lines that follow the name are copied into the header of the generated `.f90`; they state the source, the licence and the documentation link.
+Comment lines may follow the name.
 
 ### `%data` Section
 
-Lists the parameters that the user provides in the dynamic data file. Each name becomes a `{name}` reference in expressions. The order here defines the order of values in the data file. The last four, `PSS_LOC` to `SCL_LOC`, select where the slot outputs enter the block diagram.
+Lists the parameters that the user provides in the dynamic data file. Each name becomes a `{name}` reference in expressions. The order here defines the order of values in the data file. The last four, `PSS_LOC` to `SCL_LOC`, select where the stabilizer and limiter signals enter the block diagram.
 
 ### `%parameters` Section
 
-Operating-point parameters computed at initialization. `VC0` is the compensated voltage, `VA0` the regulator output that gives the initial field voltage, and `VREF` the voltage setpoint that holds the operating point, including whatever the slot models contribute at the summing point.
+Operating-point parameters computed at initialization. `VC0` is the compensated voltage, `VA0` the regulator output that gives the initial field voltage, and `VREF` the voltage setpoint that holds the operating point, including the stabilizer and limiter signals added at the summing point.
 
 ### `%states` Section
 
-All internal and output states with their initial values. The initialization expressions use system variables (`[v]`, `[p]`, `[q]`, `[if]`, `[vf]`), the slot outputs (`[vs]`, `[voelsum]`, `[voelto]`, `[vuelsum]`, `[vuelto]`, `[vsclsum]`, `[vscloel]`, `[vscluel]`) and data values (`{KA}`, etc.). The state `vf` is the output state (field voltage). An unused take-over input is held at $\pm 9999$ so that its gate never acts.
+All internal states with their initial values. The expressions use the input and output states (`[v]`, `[p]`, `[q]`, `[if]`, `[vf]`), the stabilizer and limiter signals (`[vs]`, `[voelsum]`, `[voelto]`, `[vuelsum]`, `[vuelto]`, `[vsclsum]`, `[vscloel]`, `[vscluel]`) and data and parameters (`{KA}`, `{VA0}`, etc.). The field voltage `vf` is the output state and is not listed. An unused input of a maximum or minimum gate is held at $\pm 9999$, so that it has no effect.
 
 ### `%observables` Section
 
-States that can be recorded during simulation.
+The quantities that can be plotted after a simulation.
 
 ### `%models` Section: Signal Flow
 
 1. `algeq` + `tf1p`, load compensation $V_{C1} = \text{vcomp}(V, P, Q, 1, R_C, X_C)$, then the transducer with time constant $T_R$
-2. `algeq`, voltage error $V_{REF} - V_C - V_F$ plus the slot outputs that enter at the summation point
+2. `algeq`, voltage error $V_{REF} - V_C - V_F$ plus the stabilizer and limiter signals that enter at the summation point
 3. `lim`, error limits $[V_{IMIN}, V_{IMAX}]$
 4. `max2v` × 2 and `min2v` × 2, HV and LV take-over gates for the UEL, SCL and OEL outputs at the voltage error (location b)
 5. `tf1p1z` × 2, lead-lags $(1 + sT_C)/(1 + sT_B)$ and $(1 + sT_{C1})/(1 + sT_{B1})$
@@ -271,7 +271,7 @@ States that can be recorded during simulation.
 
 ## Governor Model: `tor_HYGOV`
 
-A hydraulic turbine-governor model with speed droop, a filter, a gate velocity limit, a gate servo and a non-linear turbine and water column. This demonstrates a `tor`-type model with both differential and algebraic equations. Its parameters and data are documented on the [HYGOV](/models/governors/ieee-hydro/#hygov) model page.
+A hydraulic turbine-governor model with speed droop, a filter, a gate velocity limit, a gate servo and a non-linear turbine and water column. Its parameters and data are documented on the [HYGOV](/models/governors/ieee-hydro/#hygov) model page.
 
 **Download:** [`tor_HYGOV.txt`](/downloads/models/tor/tor_HYGOV.txt)
 
@@ -416,9 +416,7 @@ HYGOV        ← model name (used as `TOR HYGOV` in the data file)
 
 ## Injector Model: `inj_vfd_load`
 
-A voltage- and frequency-dependent load model with exponential characteristics and low-voltage protection (constant admittance below a threshold). This is the most widely used load model in RAMSES. It demonstrates an `inj`-type model with current injection equations.
-
-**File:** `inj_vfd_load.txt`
+A voltage- and frequency-dependent load model with exponential characteristics and low-voltage protection (constant admittance below a threshold). Its parameters and data are described under [vfd_load](/models/injectors/loads/#vfd_load-voltage-and-frequency-dependent-load).
 
 <Tabs>
 <TabItem label="Full Model File">
@@ -454,10 +452,8 @@ denomQ = {b1}*{Vo}**{beta1}+{b2}*{Vo}**{beta2}+(1.d0-{b1}-{b2})*{Vo}**{beta3}
 Po = -[vx]*[ix]-[vy]*[iy]
 Qo =  [vx]*[iy]-[vy]*[ix]
 Vmin = max(1.d-01,{Vlow})
-Geq = {Po}*({a1}*{Vmin}**{alpha1}+{a2}*{Vmin}**{alpha2}
-      +(1.d0-{a1}-{a2})*{Vmin}**{alpha3})/({denomP}*{Vmin}**2)
-Beq =-{Qo}*({b1}*{Vmin}**{beta1}+{b2}*{Vmin}**{beta2}
-      +(1.d0-{b1}-{b2})*{Vmin}**{beta3})/({denomQ}*{Vmin}**2)
+Geq = {Po}*({a1}*{Vmin}**{alpha1}+{a2}*{Vmin}**{alpha2} +(1.d0-{a1}-{a2})*{Vmin}**{alpha3})/({denomP}*{Vmin}**2)
+Beq =-{Qo}*({b1}*{Vmin}**{beta1}+{b2}*{Vmin}**{beta2} +(1.d0-{b1}-{b2})*{Vmin}**{beta3})/({denomQ}*{Vmin}**2)
 
 %states
 
@@ -482,8 +478,7 @@ u
 fbus
 {Tmes}
 & algeq
-equal(1.d0,{foption})*([fbus]-1.d0)
-  + (1.d0-equal(1.d0,{foption}))*([omega]-1.d0) - [df]
+equal(1.d0,{foption})*([fbus]-1.d0) + (1.d0-equal(1.d0,{foption}))*([omega]-1.d0) - [df]
 & algeq         ! voltage at distribution bus = network voltage / trfo ratio
 dsqrt([vx]**2+[vy]**2)/{r}-[Vreal]
 & tf1p          ! small measurement time constant
@@ -503,15 +498,9 @@ u
 2.d0
 1.d0
 & algeq         ! active power function of V, u and f
-[u]*({Po}*(1.d0+{Dp}*[df])
-  *({a1}*[V]**{alpha1}+{a2}*[V]**{alpha2}
-    +(1.d0-{a1}-{a2})*[V]**{alpha3})/{denomP})
-  + (1.d0-[u])*{Geq}*[V]**2 -[P]
+[u]*({Po}*(1.d0+{Dp}*[df]) *({a1}*[V]**{alpha1}+{a2}*[V]**{alpha2} +(1.d0-{a1}-{a2})*[V]**{alpha3})/{denomP}) + (1.d0-[u])*{Geq}*[V]**2 -[P]
 & algeq         ! reactive power function of V, u and f
-[u]*({Qo}*(1.d0+{Dq}*[df])
-  *({b1}*[V]**{beta1}+{b2}*[V]**{beta2}
-    +(1.d0-{b1}-{b2})*[V]**{beta3})/{denomQ})
-  - (1.d0-[u])*{Beq}*[V]**2 -[Q]
+[u]*({Qo}*(1.d0+{Dq}*[df]) *({b1}*[V]**{beta1}+{b2}*[V]**{beta2} +(1.d0-{b1}-{b2})*[V]**{beta3})/{denomQ}) - (1.d0-[u])*{Beq}*[V]**2 -[Q]
 & algeq         ! ix component of injected current
 (-[P]*[vx] - [Q]*[vy])/max(({r}*[V])**2,1.d-02) -[ix]
 & algeq         ! iy component of injected current
@@ -540,7 +529,7 @@ vfd_load     ← model name (used as INJEC vfd_load in the data file)
 
 **Voltage processing:**
 3. `algeq`, compute distribution bus voltage: $V_{real} = \sqrt{v_x^2 + v_y^2}/r$
-4. `tf1p`, small delay (3 ms) for numerical stability
+4. `tf1p`, voltage filter with a time constant of 3 ms
 5. `pwlin4`, switch: $u = 1$ if $V > V_{min}$, $u = 0$ otherwise
 
 **Power computation:**
@@ -552,7 +541,7 @@ vfd_load     ← model name (used as INJEC vfd_load in the data file)
 
 ### Key Design Patterns
 
-- **Low-voltage protection**: below $V_{min}$, the load switches to constant admittance ($G_{eq}$, $B_{eq}$) to prevent numerical issues
+- **Low-voltage protection**: below $V_{min}$, the load becomes a constant admittance ($G_{eq}$, $B_{eq}$)
 - **Distribution transformer**: the ratio $r$ models the voltage step-down to the load bus
 - **Frequency dependence**: $D_p$, $D_q$ scale power with frequency deviation
 
@@ -563,9 +552,7 @@ vfd_load     ← model name (used as INJEC vfd_load in the data file)
 
 ## Two-Port Model: `twop_HVDC_LCC`
 
-A Line-Commutated Converter (LCC) HVDC link model connecting two AC buses through a DC line. This demonstrates a `twop`-type model with complex AC/DC interaction, multiple control modes (current control, voltage control, gamma control), and non-linear commutation equations.
-
-**File:** `twop_HVDC_LCC.txt`
+A Line-Commutated Converter (LCC) HVDC link model connecting two AC buses through a DC line. Data values select the control mode of each converter. Its parameters and data are described under [HVDC_LCC](/models/two-port-models/#hvdc_lcc-line-commutated-converter-hvdc).
 
 <Tabs>
 <TabItem label="Full Model File">
@@ -597,25 +584,16 @@ ni         ! initial inverter transformer ratio (pu/pu)
 
 Pset = -([vx1]*[ix1]+[vy1]*[iy1])*sbase1
 Vdr0 = {Pset}/({p}*{Idset})
-alpha0 = dacos( ({nr}/(1.3504745*{Er}*dsqrt([vx1]**2+[vy1]**2)))
-         * (({Vdr0}/{Br})+(0.9549297*{Xcr}+2*{Rcr})*{Idset}) )
-mur0 = dacos( dcos({alpha0})
-       - 1.4142136*{Xcr}*{nr}*{Idset}
-         /(dsqrt([vx1]**2+[vy1]**2)*{Er})) - {alpha0}
-Qhvdc1 = {Pset}*(2.d0*{mur0}+dsin(2*{alpha0})-dsin(2d0*({mur0}+{alpha0})))
-         /(dcos(2.d0*{alpha0})-dcos(2d0*({mur0}+{alpha0})))
+alpha0 = dacos( ({nr}/(1.3504745*{Er}*dsqrt([vx1]**2+[vy1]**2))) * (({Vdr0}/{Br})+(0.9549297*{Xcr}+2*{Rcr})*{Idset}) )
+mur0 = dacos( dcos({alpha0}) - 1.4142136*{Xcr}*{nr}*{Idset} /(dsqrt([vx1]**2+[vy1]**2)*{Er})) - {alpha0}
+Qhvdc1 = {Pset}*(2.d0*{mur0}+dsin(2*{alpha0})-dsin(2d0*({mur0}+{alpha0}))) /(dcos(2.d0*{alpha0})-dcos(2d0*({mur0}+{alpha0})))
 B1 = ({Qhvdc1}/sbase1-[vx1]*[iy1]+[vy1]*[ix1])/([vx1]**2+[vy1]**2)
 Vdi0 = {Vdr0}-{RL}*{Idset}
-gamma0 = dacos( ({ni}/(1.3504745*{Ei}*dsqrt([vx2]**2+[vy2]**2)))
-          * (({Vdi0}/{Bi})+(0.9549297*{Xci}+2*{Rci})*{Idset}) )
-mui0 = dacos( dcos({gamma0})
-       - 1.4142136*{Xci}*{ni}*{Idset}
-         /(dsqrt([vx2]**2+[vy2]**2)*{Ei})) - {gamma0}
+gamma0 = dacos( ({ni}/(1.3504745*{Ei}*dsqrt([vx2]**2+[vy2]**2))) * (({Vdi0}/{Bi})+(0.9549297*{Xci}+2*{Rci})*{Idset}) )
+mui0 = dacos( dcos({gamma0}) - 1.4142136*{Xci}*{ni}*{Idset} /(dsqrt([vx2]**2+[vy2]**2)*{Ei})) - {gamma0}
 P2in = {p}*{Vdi0}*{Idset}
-G2 = ({P2in}/sbase2-[vx2]*[ix2]-[vy2]*[iy2])
-     /([vx2]**2+[vy2]**2)
-Qhvdc2 = {P2in}*(2.d0*{mui0}+dsin(2*{gamma0})-dsin(2d0*({mui0}+{gamma0})))
-         /(dcos(2.d0*{gamma0})-dcos(2d0*({mui0}+{gamma0})))
+G2 = ({P2in}/sbase2-[vx2]*[ix2]-[vy2]*[iy2]) /([vx2]**2+[vy2]**2)
+Qhvdc2 = {P2in}*(2.d0*{mui0}+dsin(2*{gamma0})-dsin(2d0*({mui0}+{gamma0}))) /(dcos(2.d0*{gamma0})-dcos(2d0*({mui0}+{gamma0})))
 B2 = ({Qhvdc2}/sbase2-[vx2]*[iy2]+[vy2]*[ix2])/([vx2]**2+[vy2]**2)
 Vset = {Vdi0}+{Rcomp}*{Idset}
 alphamin = 0.d0
@@ -665,45 +643,26 @@ Pset
 %models
 
 & algeq          ! Vdr: rectifier DC voltage equation
-[Vdr] - {Br}*( 1.3504745*[V1d]*{Er}*dcos([alpha])/{nr}
-  - (0.9549297*{Xcr}+2*{Rcr})*[Id] )
+[Vdr] - {Br}*( 1.3504745*[V1d]*{Er}*dcos([alpha])/{nr} - (0.9549297*{Xcr}+2*{Rcr})*[Id] )
 & algeq          ! overlap angle at rectifier
-dcos([alpha]+[mur]) - dcos([alpha])
-  + 1.4142136*{Xcr}*{nr}*[Id]/(max([V1d],1.d-03)*{Er})
+dcos([alpha]+[mur]) - dcos([alpha]) + 1.4142136*{Xcr}*{nr}*[Id]/(max([V1d],1.d-03)*{Er})
 & algeq          ! ix1: rectifier AC current (x-component)
-{B1}*[vy1]-([vx1]+[vy1]*(2*[mur]+dsin(2*[alpha])
-  -dsin(2*([mur]+[alpha])))/max((dcos(2*[alpha])
-  -dcos(2*([mur]+[alpha]))),1d-03))
-  *{p}*[Vdr]*[Id]/(sbase1*max([V1d]**2,1d-06)) - [ix1]
+{B1}*[vy1]-([vx1]+[vy1]*(2*[mur]+dsin(2*[alpha]) -dsin(2*([mur]+[alpha])))/max((dcos(2*[alpha]) -dcos(2*([mur]+[alpha]))),1d-03)) *{p}*[Vdr]*[Id]/(sbase1*max([V1d]**2,1d-06)) - [ix1]
 & algeq          ! iy1: rectifier AC current (y-component)
--{B1}*[vx1]-([vy1]-[vx1]*(2*[mur]+dsin(2*[alpha])
-  -dsin(2*([mur]+[alpha])))/max((dcos(2*[alpha])
-  -dcos(2*([mur]+[alpha]))),1d-03))
-  *{p}*[Vdr]*[Id]/(sbase1*max([V1d]**2,1d-06)) - [iy1]
+-{B1}*[vx1]-([vy1]-[vx1]*(2*[mur]+dsin(2*[alpha]) -dsin(2*([mur]+[alpha])))/max((dcos(2*[alpha]) -dcos(2*([mur]+[alpha]))),1d-03)) *{p}*[Vdr]*[Id]/(sbase1*max([V1d]**2,1d-06)) - [iy1]
 & algeq          ! Vdi: inverter DC voltage equation
-[Vdi] - {Bi}*( 1.3504745*[V2d]*{Ei}*dcos([gamma])/{ni}
-  - (0.9549297*{Xci}+2*{Rci})*[Id] )
+[Vdi] - {Bi}*( 1.3504745*[V2d]*{Ei}*dcos([gamma])/{ni} - (0.9549297*{Xci}+2*{Rci})*[Id] )
 & algeq          ! overlap angle at inverter
-dcos([gamma]+[mui]) - dcos([gamma])
-  + 1.4142136*{Xci}*{ni}*[Id]/(max([V2d],1.d-03)*{Er})
+dcos([gamma]+[mui]) - dcos([gamma]) + 1.4142136*{Xci}*{ni}*[Id]/(max([V2d],1.d-03)*{Ei})
 & algeq          ! ix2: inverter AC current (x-component)
--{G2}*[vx2]+{B2}*[vy2]+([vx2]-[vy2]*(2*[mui]+dsin(2*[gamma])
-  -dsin(2*([mui]+[gamma])))/max((dcos(2*[gamma])
-  -dcos(2*([mui]+[gamma]))),1d-03))
-  *{p}*[Vdi]*[Id]/(sbase2*max([V2d]**2,1d-06)) - [ix2]
+-{G2}*[vx2]+{B2}*[vy2]+([vx2]-[vy2]*(2*[mui]+dsin(2*[gamma]) -dsin(2*([mui]+[gamma])))/max((dcos(2*[gamma]) -dcos(2*([mui]+[gamma]))),1d-03)) *{p}*[Vdi]*[Id]/(sbase2*max([V2d]**2,1d-06)) - [ix2]
 & algeq          ! iy2: inverter AC current (y-component)
--{B2}*[vx2]-{G2}*[vy2]+([vy2]+[vx2]*(2*[mui]+dsin(2*[gamma])
-  -dsin(2*([mui]+[gamma])))/max((dcos(2*[gamma])
-  -dcos(2*([mui]+[gamma]))),1d-03))
-  *{p}*[Vdi]*[Id]/(sbase2*max([V2d]**2,1d-06)) - [iy2]
+-{B2}*[vx2]-{G2}*[vy2]+([vy2]+[vx2]*(2*[mui]+dsin(2*[gamma]) -dsin(2*([mui]+[gamma])))/max((dcos(2*[gamma]) -dcos(2*([mui]+[gamma]))),1d-03)) *{p}*[Vdi]*[Id]/(sbase2*max([V2d]**2,1d-06)) - [iy2]
 & algeq          ! DC link: Kirchhoff voltage law
 [Vdr]-[Vdi]-{RL}*[Id]
 
 & algeq          ! desired DC current (depends on control mode)
-(equal({rec_ctl},1.d0)*{Idset})
-  +(equal({rec_ctl},2.d0)*({Pset}/max([Vdr],1d-02)))
-  -(equal({rec_ctl},3.d0)*50.d0)
-  -(equal({rec_ctl},-1.d0)*50.d0) -[Ides]
+(equal({rec_ctl},1.d0)*{Idset}) +(equal({rec_ctl},2.d0)*({Pset}/max([Vdr],1d-02))) -(equal({rec_ctl},3.d0)*50.d0) -(equal({rec_ctl},-1.d0)*50.d0) -[Ides]
 & tf1plim        ! current order (filtered and limited)
 Ides
 Iord
@@ -713,16 +672,9 @@ Tp
 9999.d0
 
 & algeq          ! rectifier control equation
-equal({rec_ctl},1.d0)*([Iord]-[Id])
-  +equal({rec_ctl},2.d0)*([Iord]-[Id])
-  +equal({rec_ctl},-1d0)*({alphamin}-[alpha])
-  +equal({rec_ctl},3.d0)*[Id]
+equal({rec_ctl},1.d0)*([Iord]-[Id]) +equal({rec_ctl},2.d0)*([Iord]-[Id]) +equal({rec_ctl},-1d0)*({alphamin}-[alpha]) +equal({rec_ctl},3.d0)*[Id]
 & algeq          ! inverter control equation
-equal({inv_ctl},1.d0)*([Vdi]+{Rcomp}*[Id]-{Vset})
-  +equal({inv_ctl},2.d0)*({gamma0}-[gamma])
-  +equal({inv_ctl},-2d0)*({gammamin}-[gamma])
-  +equal({inv_ctl},-1d0)*({Idred}-[Id])
-  +equal({inv_ctl},3.d0)*(1.570796327-[gamma])
+equal({inv_ctl},1.d0)*([Vdi]+{Rcomp}*[Id]-{Vset}) +equal({inv_ctl},2.d0)*({gamma0}-[gamma]) +equal({inv_ctl},-2d0)*({gammamin}-[gamma]) +equal({inv_ctl},-1d0)*({Idred}-[Id]) +equal({inv_ctl},3.d0)*(1.570796327-[gamma])
 
 & algeq          ! AC voltage at bus 1
 dsqrt([vx1]**2+[vy1]**2) - [V1]
@@ -765,7 +717,7 @@ HVDC_LCC     ← model name (used as `TWOP HVDC_LCC ...` in data file)
 
 - **Input:** `[vx1]`, `[vy1]`, `[vx2]`, `[vy2]` (voltage at both buses)
 - **Output:** `[ix1]`, `[iy1]`, `[ix2]`, `[iy2]` (current injected at both buses)
-- System variables: `sbase1`, `sbase2` (base power at each bus)
+- **Base powers:** `sbase1`, `sbase2` (MVA, at bus 1 and bus 2), written without braces
 
 ### Model Structure
 
@@ -776,7 +728,7 @@ HVDC_LCC     ← model name (used as `TWOP HVDC_LCC ...` in data file)
 - DC link: $V_{dr} - V_{di} = R_L I_d$
 
 **AC current injection:**
-- Includes fundamental-frequency reactive power from commutation overlap
+- Includes the reactive power consumed because of the commutation overlap
 - Shunt compensation ($B_1$, $B_2$, $G_2$) to match initial operating point
 
 **Control modes** (selected by `rec_ctl` and `inv_ctl` using `equal()` function):
@@ -785,10 +737,10 @@ HVDC_LCC     ← model name (used as `TWOP HVDC_LCC ...` in data file)
 
 ### Key Design Patterns
 
-- **`equal()` function**: used to switch between control modes without discrete variables, acts as a continuous selector
-- **`sbase1`/`sbase2`**: system variables for per-unit conversion at each bus
-- **`Td` delay**: small artificial time constant on terminal voltages for numerical robustness
-- **Initialization**: complex parameter expressions compute initial angles, overlap, and compensation from the power flow solution
+- **`equal()` function**: selects the equation of the chosen control mode: the terms of the other modes are multiplied by zero
+- **`sbase1`/`sbase2`**: convert between per unit and MW or Mvar at each bus
+- **`Td`**: time constant (0.02 s) of the filters on the terminal voltages
+- **Initialization**: the parameter expressions compute the initial angles, overlap angles and shunt compensation from the power flow solution
 
 </TabItem>
 </Tabs>

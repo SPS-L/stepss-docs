@@ -5,21 +5,15 @@ description: What each tab of STEPSS GUI is for, the menus around them, and what
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-The window is six tabs, and you use them roughly left to right: name the files,
-choose what to record, solve the initial operating point, run the simulation,
-then analyse the result. The sixth builds your own models.
+The window has six tabs, used from left to right: load the files, choose what to record, solve the power flow, run the simulation, then analyse the results. The sixth tab builds your own models.
 
-This page says what each tab is for. It does not describe the file formats
-themselves; [File Formats](/user-guide/file-formats/) and
-[Dynamic Data Records](/user-guide/dynamic-models/) own those.
+The contents of the data files are described in [File Formats](/user-guide/file-formats/) and [Dynamic Data Records](/user-guide/dynamic-models/).
 
 ## System Data
 
-Where the case is named. Nine numbered rows take the **system data files**, and a
-separate row below takes the **disturbance file**. Both groups are required.
+This tab lists the files of the case. Ten numbered rows take the **system data files**, and at least one is required. A separate row takes the **disturbance file**, which the dynamic simulation needs and the power flow does not.
 
-Each row has a **Load file** button and a pencil that opens the file in an
-editor. **Clear files** empties the tab.
+Each row has a **Load file** button and a pencil that opens the file in an editor. **Clear files** empties the tab.
 
 <img src="/images/screenshots/gui-system-data-light.png"
      alt="The System Data tab with the Kundur two-area case loaded. Rows one to three hold the load flow, dynamic data and solver options files; rows four to ten are empty. Below them a disturbance file row, marked optional, holds disturb.dst, and a third group, the optional one-line diagram annotated SVG, holds kundur.svg."
@@ -28,33 +22,28 @@ editor. **Clear files** empties the tab.
      alt="The System Data tab with the Kundur two-area case loaded. Rows one to three hold the load flow, dynamic data and solver options files; rows four to ten are empty. Below them a disturbance file row, marked optional, holds disturb.dst, and a third group, the optional one-line diagram annotated SVG, holds kundur.svg."
      class="light:sl-hidden" />
 
-Order does not matter and the rows need not be filled contiguously. Which files a
-case needs depends on the study: a network description, dynamic component data
-and solver settings are the usual three.
+The files can be in any order, and you can leave rows empty. A dynamic simulation usually needs three files: the network with the power-flow data, the dynamic models, and the solver settings.
 
-The last row takes an **annotated SVG one-line diagram**, a drawing of the
-network with placeholder codes typed into it. Every **Run power flow** fills
-those codes in with the solved values and opens the result in a window of its
-own;
-[Annotated One-line Diagram](/user-guide/power-flow/#annotated-one-line-diagram)
-owns the codes and the authoring.
+The last row takes an optional **one-line diagram**: an SVG drawing of the network with placeholder codes in it. Every **Run power flow** replaces the codes with the solved values and opens the drawing in a window. [Annotated One-line Diagram](/user-guide/power-flow/#annotated-one-line-diagram) explains how to make one.
 
 ## Observables
 
-Two separate jobs share this tab: what you watch **while** the simulation runs,
-and what gets written to disk for afterwards.
+On this tab you choose the quantities to plot **while** the simulation runs, and the results to save to files.
 
 ### Runtime observables
 
-Three rows, each pairing a quantity with the name of the equipment to watch. Fill
-any of them in and STEPSS plots those quantities live as the simulation advances.
+Each of the three rows takes a quantity and the name of the equipment to watch. STEPSS plots them while the simulation runs.
 
-The quantities on offer are bus voltage, machine speed, omega-delta and active
-power-delta of a machine, centre of inertia, wall time, latency, branch active and
-reactive power at either end, and an injector observable. The name beside it is the
-equipment's own: a bus name for a bus voltage, a synchronous machine name for a
-speed or a centre of inertia, and `RT` for wall time, which plots wall clock
-against simulation time.
+| Quantity | Name to enter |
+|---|---|
+| **Bus Voltage** | A bus |
+| **Machine Speed** | A synchronous machine |
+| **Omega-delta of machine**, **Active power-delta of machine** (speed or active power against rotor angle) | A synchronous machine |
+| **Center of Inertia** (the average speed of the island the machine is in) | A synchronous machine |
+| **Latency** (the apparent power of the equipment, in MVA) | A synchronous machine or an injector |
+| **Branch Active Power** and **Branch Reactive Power**, at the **Origin** or the **Extremity** | A branch |
+| **Injector Observable**, **Two-port injector Observable** | The injector or two-port, a space, and the name of the observable |
+| **Wall Time** (computing time against simulated time), **Injector solutions** (number of injector solutions) | None |
 
 <img src="/images/screenshots/gui-observables-light.png"
      alt="The Observables tab. Runtime observables are set to machine speed of G1 and the voltage of bus 9. Below, Save discrete trace, Save output trajectory and Save initialization data are checked, and the observables file obs.dat is loaded."
@@ -63,11 +52,7 @@ against simulation time.
      alt="The Observables tab. Runtime observables are set to machine speed of G1 and the voltage of bus 9. Below, Save discrete trace, Save output trajectory and Save initialization data are checked, and the observables file obs.dat is loaded."
      class="light:sl-hidden" />
 
-A quantity may be followed by extra gnuplot commands, separated by `/`. They are
-passed through into the `.plt` script the engine writes, for anyone who opens
-that file in gnuplot. They have no effect on the curves STEPSS draws.
-
-STEPSS GUI draws the run-time curves itself, with nothing to install. Each runtime observable gets a panel of its own, stacked on a shared time axis, and the window keeps drawing until the run ends. **Save PNG** and **Save CSV** keep the picture or the samples behind it, and **Reset zoom** returns to the full horizon after a drag.
+Each quantity gets its own panel in the **Run-time curves** window, which stays open after the run. Drag on a panel to zoom in, and press **Reset zoom** to see the whole simulation again. **Save PNG** saves the picture, and **Save CSV** the values.
 
 <img src="/images/screenshots/gui-runtime-curves-light.png"
      alt="The Run-time curves window at the end of a Kundur run, titled Run-time curves (finished). Two stacked panels share a time axis running to 60 seconds: Machine G1 speed in per unit on top, dipping at the load step and settling just below 0.9996, and the voltage of bus 9 below it, dipping to 0.957 and recovering towards 0.965. Save PNG, Save CSV and Reset zoom sit above them, and the foot reads 6004 samples."
@@ -78,20 +63,16 @@ STEPSS GUI draws the run-time curves itself, with nothing to install. Each runti
 
 ### Recording to file
 
-Four independent choices, on one row: save the **continuous trace**, the
-**discrete trace**, the **output trajectory**, and the **initialization data**.
-The last of those writes the settings, the comments and the initialization data
-to `init.trace`; hover any of the four for what it records.
+Tick what to save:
 
-The **observables file** below them is required whenever a trajectory is saved,
-because it is what says which quantities the trajectory should contain.
-[Observables File](/user-guide/file-formats/#observables-file) gives its syntax
-and the eight equipment types it accepts. **Show observable dialog** builds one
-interactively instead of writing it by hand.
+- **Save continuous trace**: the convergence of the solver at each time step (`cont.trace`). It can slow the simulation down.
+- **Save discrete trace**: the discrete events (`disc.trace`).
+- **Save output trajectory**: the quantities to plot after the run (`output.trj`).
+- **Save initialization data**: the settings and the initial values of the models (`init.trace`).
 
-Ticking it opens eight rows under the tab, one per equipment type. Name a piece
-of equipment and **Add** puts it on that row's list, **All** takes every one of
-that type in the case, and the list beside it is what will be recorded.
+A trajectory needs a list of the quantities to record. Load an **observables file**, whose syntax is given in [Observables File](/user-guide/file-formats/#observables-file), or tick **Show observable dialog** and choose them there. If you do both, both selections are recorded.
+
+**Show observable dialog** opens eight rows, one for each type of equipment. Type a name and press **Add**, or tick **All** to record all the equipment of that type. The drop-down list on each row shows what you have added.
 
 <img src="/images/screenshots/gui-observable-picker-light.png"
      alt="The Observables tab with Show observable dialog ticked. Eight rows appear below it, one each for buses, shunts, impedance loads, branches, synchronous machines, injectors, two-port injectors and discrete controllers. Every row has a name field, an Add button, an All tick, a drop-down of what has been chosen and a Remove button. Bus 9 has been added on the Buses row and machine G1 on the synchronous machines row."
@@ -100,25 +81,20 @@ that type in the case, and the list beside it is what will be recorded.
      alt="The Observables tab with Show observable dialog ticked. Eight rows appear below it, one each for buses, shunts, impedance loads, branches, synchronous machines, injectors, two-port injectors and discrete controllers. Every row has a name field, an Add button, an All tick, a drop-down of what has been chosen and a Remove button. Bus 9 has been added on the Buses row and machine G1 on the synchronous machines row."
      class="light:sl-hidden" />
 
-The eight lists are session state and are not written into a saved
-configuration, so a case saved with the box ticked comes back needing them
-filled in again.
+**Save configuration** does not save these eight lists. To keep a selection for later, write it in an observables file.
 
 ## Power Flow Simulation
 
-Where the power flow is solved, giving the operating point the dynamic simulation
-starts from.
+This tab solves the power flow, which gives the operating point where the dynamic simulation starts.
 
-**Run power flow** calls [Helios](/user-guide/power-flow/) and reports into the
-pane above: bus voltages and angles, the generator table with its limits, the
-system power balance, and the files it exported.
+**Run power flow** starts [Helios](/user-guide/power-flow/) and shows its messages: the files it read, whether it converged, and the result files it wrote.
 
-Seven buttons enable once a run succeeds:
+These buttons become available after the run:
 
 | Button | What it does |
 |---|---|
-| **Add Helios results to data** | Puts the solved `in_volt_trfo.dat` into system data row ten, so the dynamic simulation starts from this operating point |
-| **Save power flow solution** | Keeps a copy of that file, which the next run would otherwise overwrite |
+| **Add Helios results to data** | Puts the file with the solution, `in_volt_trfo.dat`, in system data row 10, so the dynamic simulation starts from this operating point |
+| **Save power flow solution** | Saves a copy of that file. The next power flow overwrites the original |
 | **Bus overview** | Bus voltages and angles |
 | **Branch flows** | P and Q at each end, losses, and loading against rated MVA |
 | **Generators & SVCs** | Generator and SVC output, against their limits |
@@ -132,8 +108,7 @@ Seven buttons enable once a run succeeds:
      alt="The Power Flow Simulation tab after a successful run on the Kundur case. The pane shows the Helios log: three data files loaded, status CONVERGED in one iteration, and six result files exported. The inspection buttons below, Bus overview, Branch flows, Generators and SVCs, Adjustable transformers and Global power balance, are enabled, and the status bar reads Power flow finished with the elapsed time."
      class="light:sl-hidden" />
 
-Each of the five inspection buttons writes its table into the same pane, so the
-run's log and the answer you asked for stay in one place.
+The last five buttons show their table in the pane, in place of what was there:
 
 <Tabs>
 <TabItem label="Bus overview">
@@ -172,8 +147,7 @@ run's log and the answer you asked for stay in one place.
 
 **Adjustable transformers** lists each adjustable transformer's ratio and marks any that Helios moved.
 
-A case that also loaded a one-line diagram template gets a window of its own on every
-run, with the solved values substituted into the drawing; the template format is described under [Annotated one-line diagram](/user-guide/power-flow/#annotated-one-line-diagram). Each run opens a new window, offset from the last one, so two runs can be compared side by side. The window offers Fit, Zoom in and Zoom out as buttons; the wheel zooms anchored at the pointer; dragging pans; double-click returns to Fit; and Save as PNG and Save as SVG save the whole diagram. A run that does not converge still opens a window, with a banner carrying the status shown in the status bar.
+If you loaded a one-line diagram, every power flow opens a new window with the solved values in the drawing, so you can compare two runs side by side. Turn the mouse wheel to zoom, drag to move the drawing, and double-click or press **Fit** to see it all. **Save as PNG** and **Save as SVG** save the whole diagram. If the power flow does not converge, a banner in the window says so, and the values are not a solution.
 
 <img src="/images/screenshots/gui-one-line-diagram-light.png"
      alt="The one-line diagram window for the Kundur case, titled One-line diagram, kundur.svg, run 1. The two areas are drawn with their four machines, eleven buses and the double tie between buses 7 and 9, and every placeholder in the drawing has been replaced by a solved value: active powers in blue, reactive powers in green, voltage magnitudes in red and phase angles in orange, with a key at the top right. Fit, Zoom in and Zoom out sit at the bottom left, Save as PNG and Save as SVG at the bottom right."
@@ -184,23 +158,17 @@ run, with the solved values substituted into the drawing; the template format is
 
 ## Dynamic Simulation
 
-Where the case is run. **Run dynamic simulation** starts
-[RAMSES](/getting-started/overview/#ramses-module) and **Stop simulation** ends it
-early.
+**Run dynamic simulation** starts [RAMSES](/getting-started/overview/#ramses-module), and **Stop simulation** ends it early.
 
-The first press of **Stop simulation** asks RAMSES to finish the time step it is
-on and close its files, so everything computed up to that instant can still be
-plotted. A second press terminates the engine at once, for a run that does not
-answer.
+Press **Stop simulation** once to stop after the present time step. The results up to that time are saved and can be plotted. If RAMSES does not stop, press the button again to terminate it.
 
-The pane reports the settings in force, the integration method and tolerances,
-whether parallelism is active, and on completion the elapsed time, the number of
-time steps, and Jacobian, solution and evaluation counts for the network and the
-injectors. Those counts are how you tell a cheap run from an expensive one.
+The pane first shows the settings of the run: the reference frame, the integration method, the tolerances and the number of threads. At the end it shows the elapsed time, the number of time steps, and how many times the solver updated and solved the Jacobian matrices of the network and the injectors. More updates and solutions mean a slower run.
 
-The load buttons beside them read back a previous run's output, continuous trace,
-discrete trace or initialization data, so a result can be examined without
-re-running it. **Search** finds text in the pane.
+**Load continuous trace**, **Load discrete trace** and **Load initialization** show the files saved by the last run, and **Load output** returns to its messages. **Search** finds text in the pane.
+
+:::caution[Save your results before you close STEPSS]
+When you open an example, its runs write their files in the example folder. In any other case they use a temporary folder, which is deleted when you close STEPSS. Keep the results with **Save current trajectory** on the Analysis tab and **Save current output** on this one.
+:::
 
 <img src="/images/screenshots/gui-dynamic-simulation-light.png"
      alt="The Dynamic Simulation tab after a completed run. The pane lists the solver settings in force, the synchronous reference frame and the KLU sparse solver among them, notes that parallel computing is deactivated because the case sets one thread, then reports the elapsed time, 6004 time steps at an average step of 0.01 seconds, with Jacobian, solution and evaluation counts for the network and the injectors, ending in Simulation finished."
@@ -211,39 +179,29 @@ re-running it. **Search** finds text in the pane.
 
 ## Analysis
 
-Two kinds of analysis, on the same solved case.
+This tab plots the results of a simulation and runs a small-signal analysis of the case.
 
-**Time-domain analysis** turns a saved trajectory into curves. **Extract curves**
-opens a picker and then draws the result in a window of its own, one per
-extraction, so two extractions can be compared side by side. Each window saves
-its own figure as PNG, SVG or CSV, and its own `.cur` and `.plt` pair for
-plotting in gnuplot yourself. **Save output trajectory** writes the whole
-trajectory. **Load trajectory** reads a trajectory from an earlier run.
-**Close all curve windows** closes every curve window at once.
-[Running a Simulation](/gui/running/) walks through this.
+**Time-domain analysis** plots curves from a trajectory:
 
-**Small-signal stability analysis** runs the engine's eigenanalysis at a chosen
-instant. Point it at a results directory, set a basename and the
-[analysis time](/user-guide/eigenanalysis/#analysis-time), then **Run
-small-signal stability analysis**.
+- **Extract curves** lets you select the curves and plots them in a new window, so you can compare several windows side by side. Each window can save its curves as PNG, SVG or CSV, or as a `.cur` and `.plt` pair for gnuplot.
+- **Save current trajectory** saves the trajectory of the last run to a file.
+- **Load trajectory** opens a trajectory saved earlier.
+- **Close all curve windows** closes all of them.
 
-Every mode is computed, and the filters are in the results window, see
-[Eigenanalysis](/user-guide/eigenanalysis/#filtering-and-zooming). Each run opens its own results window and
-leaves any already up alone, so two runs can be compared side by side. **Save dynamic
-Jacobian...** and **Load dynamic Jacobian...** write that run out as an archive
-and open it again later, each load in a window of its own too.
+[Running a Simulation](/gui/running/#5-extract-the-curves) shows how to extract curves, step by step.
 
-The button runs the analysis without editing your case files, in the reference frame your case sets.
+**Small-signal stability analysis** computes the eigenvalues of the system, linearised at a time you choose. The disturbances of the case are not applied, and your case files do not change.
 
-**Output**, below both sections, is where the tools on this tab report. The
-engine's small-signal run and both DYNGRAPH invocations behind **Extract
-curves** write here, so a run that produced nothing says why on the tab that
-started it. **Save output...** writes the pane to a file and **Clear output**
-empties it.
+1. Press **Select results directory** to choose the folder for the results. If you leave the field empty, they go where the runs write their files.
+2. In **Results basename**, enter the first part of the names of the results files.
+3. In **Analysis time t [s]**, enter the simulated time at which the system is linearised. See [Analysis time](/user-guide/eigenanalysis/#analysis-time).
+4. Press **Run small-signal stability analysis**.
 
-This is performed by RAMSES itself.
-[Eigenanalysis](/user-guide/eigenanalysis/) explains the method, the settings and
-what the results mean.
+Each analysis opens its own results window with all the modes, where you [choose which ones to see](/user-guide/eigenanalysis/#filtering-and-zooming). **Save dynamic Jacobian...** saves the analysis to one file, and **Load dynamic Jacobian...** opens it later in a new window.
+
+**Output**, at the bottom of the tab, shows the messages of the analysis and of the curve extraction. Look there if one of them gives no result. **Save output...** saves the messages to a file and **Clear output** deletes them.
+
+[Eigenanalysis](/user-guide/eigenanalysis/) explains the method and how to read the results.
 
 <img src="/images/screenshots/gui-analysis-light.png"
      alt="The Analysis tab with a completed run available. A Time-domain analysis row offers Extract curves, Save current trajectory and Load trajectory, with Close all curve windows at the right. Below it a Small-signal stability analysis section offers Select results directory beside an empty field, a basename of ssa and an analysis time of 0.001 seconds, with buttons to run the analysis and to save or load the dynamic Jacobian. An Output console fills the rest of the tab, with Save output and Clear output beneath it."
@@ -252,27 +210,20 @@ what the results mean.
      alt="The Analysis tab with a completed run available. A Time-domain analysis row offers Extract curves, Save current trajectory and Load trajectory, with Close all curve windows at the right. Below it a Small-signal stability analysis section offers Select results directory beside an empty field, a basename of ssa and an analysis time of 0.001 seconds, with buttons to run the analysis and to save or load the dynamic Jacobian. An Output console fills the rest of the tab, with Save output and Clear output beneath it."
      class="light:sl-hidden" />
 
-The unlabelled field beside **Select results directory** is where results are
-written, and it defaults to the working directory. The picker that **Extract
-curves** opens, and the small-signal results window, are both shown on the pages
-linked above.
-
 ## Codegen
 
-Where a model of your own becomes part of the simulator, in the order the buttons
-run:
+On this tab you build a simulator that contains your own models. Use the buttons in this order:
 
 | Button | What it does |
 |---|---|
 | **Load files for Codegen** | Takes one or more model descriptions in the [CODEGEN language](/developer/user-models/) |
-| **Run Codegen** | Translates them into Fortran, reporting each block with its equation and state counts |
+| **Run Codegen** | Translates them into Fortran, and lists each block with the number of equations and states |
 | **Display generated files** | Lists the Fortran files generated so far |
-| **Save converted files** | Writes the generated `.f90` out |
-| **Compile** | Builds and links it against the engine, giving a custom simulator |
-| **Save executable** | Keeps that simulator, rather than rebuilding it next time |
+| **Save converted files** | Saves the generated `.f90` files to a folder |
+| **Compile** | Builds a custom simulator: RAMSES with your models in it |
+| **Save executable** | Saves the custom simulator. To use it in a later session, choose it with **Tools**, then **Select external simulator** |
 
-Each enables as the previous step makes it meaningful. Once a custom simulator
-exists, simulations run on it rather than on the bundled engine.
+Each button becomes available when the step before it is done. After **Compile**, simulations use the custom simulator until you close STEPSS.
 
 <img src="/images/screenshots/gui-codegen-light.png"
      alt="The Codegen tab after running CODEGEN on an IEEE AC1C exciter description. The pane logs each translated block in turn, a minimum gate, the exciter field voltage limits, algebraic equations, the exciter integrator and a rate feedback, each with its running count of differential-algebraic equations, states and discrete states, then reports merging the temporary files and Done. Save converted files and Compile are now enabled."
@@ -281,19 +232,13 @@ exists, simulations run on it rather than on the bundled engine.
      alt="The Codegen tab after running CODEGEN on an IEEE AC1C exciter description. The pane logs each translated block in turn, a minimum gate, the exciter field voltage limits, algebraic equations, the exciter integrator and a rate feedback, each with its running count of differential-algebraic equations, states and discrete states, then reports merging the temporary files and Done. Save converted files and Compile are now enabled."
      class="light:sl-hidden" />
 
-Compiling needs a Fortran toolchain on the machine; translating a model does
-not. The apt and Homebrew routes install the toolchain with STEPSS, and the
-Windows tab of [Installation](/getting-started/installation/#installing-stepss)
-says what to add there.
+**Compile** needs a Fortran compiler, OpenBLAS and GNU make on your computer. APT and Homebrew install them with STEPSS. On Windows, or if you used the macOS installer, see [Installation](/getting-started/installation/#installing-stepss).
 
-[User-Defined Models](/developer/user-models/) is the reference for the model
-language, and [CODEGEN Studio](/developer/cg-studio/) assembles models visually
-instead of by hand.
+[User-Defined Models](/developer/user-models/) describes the model language. With [CODEGEN Studio](/developer/cg-studio/) you can build models visually.
 
 ## The menus
 
-**File** holds **Save configuration** and **Load configuration**, plus **Open
-Examples** and **Exit**.
+The **File** menu has **Save configuration**, **Load configuration**, **Open Examples** and **Exit**.
 
 <img src="/images/screenshots/gui-file-menu-light.png"
      alt="The File menu open, holding Save configuration with Ctrl+S, Load configuration with Ctrl+L, Open Examples, and Exit with Ctrl+Q."
@@ -302,12 +247,13 @@ Examples** and **Exit**.
      alt="The File menu open, holding Save configuration with Ctrl+S, Load configuration with Ctrl+L, Open Examples, and Exit with Ctrl+Q."
      class="light:sl-hidden" />
 
-**Save configuration** writes a `.cfg` scenario file holding the files and settings a run is made of, and **Load configuration** puts them back, so a case set up once can be reopened and run in two clicks. Paths inside the `.cfg`'s own folder are stored relative to it, so the folder can be moved or shared whole. The [Scenario File](/gui/scenario-file/) page documents the file key by key; a `.cfg` in an older format is refused, so set the case up and save it again.
+**Save configuration** saves the list of the files and settings of a case in a `.cfg` file, and **Load configuration** opens it again. If you keep the `.cfg` file in the same folder as the data files, you can move or share the whole folder. The data files themselves are not copied into it. See [Scenario File](/gui/scenario-file/).
 
-**Tools** holds **Select external simulator** and **Close all curve windows**;
-and, below a separator, the **Dark theme** toggle and **Check for updates at
-startup**. The last two are ticks rather than actions, and both are remembered
-between sessions, along with the window's size and position.
+The **Tools** menu has:
+
+- **Select external simulator**, which runs the simulations with a simulator you saved on the Codegen tab. The choice lasts until you close STEPSS or open an example.
+- **Close all curve windows**.
+- **Dark theme** and **Check for updates at startup**, two settings that STEPSS remembers.
 
 <img src="/images/screenshots/gui-tools-menu-light.png"
      alt="The Tools menu open, holding Select external simulator with Ctrl+R and Close all curve windows with Ctrl+G, then below a separator the Dark theme tick, set when the dark theme is in use, and the Check for updates at startup tick."
@@ -316,15 +262,11 @@ between sessions, along with the window's size and position.
      alt="The Tools menu open, holding Select external simulator with Ctrl+R and Close all curve windows with Ctrl+G, then below a separator the Dark theme tick, which is ticked, and Check for updates at startup."
      class="light:sl-hidden" />
 
-[Quick Start](/getting-started/quickstart/) compares the two ways to drive the engines.
+The **Help** menu has **Changelog**, **User guide** (this site), **Check for updates** and **About**, which gives the version and the licences.
 
 ## The status bar
 
-The working directory on the left; on the right the engine version and what the
-application is doing. That last field runs from **Idle** through **Solving power
-flow** to **Power flow finished** and **Simulation finished**, each with the
-elapsed time, which is the quickest confirmation that a run actually did
-something.
+On the left is the working directory: the folder of the example you opened, or **No working directory** if the runs use a temporary folder. On the right are the RAMSES version, what STEPSS is doing, and the elapsed time.
 
 <img src="/images/screenshots/gui-status-bar-light.png"
      alt="The status bar across the foot of the window: the working directory kundur-two-area on the left, and on the right the engine version RAMSES 4.00 followed by Simulation finished and the elapsed time."

@@ -3,13 +3,13 @@ title: Synchronous Machine Model
 description: Mathematical model of the synchronous machine in RAMSES, flux-current relationships, saturation, Park equations, and per unit system
 ---
 
-This page documents the mathematical model of the synchronous machine implemented in RAMSES. The model is a detailed sixth-order model, including four rotor windings with saturation effects. It uses the Equal-Mutual-Flux-Linkage (EMFL) per unit system and supports detailed (round rotor, salient-pole) and simplified (field winding only) configurations through model switches.
+The synchronous machine model has up to four rotor windings (field, $d1$, $q1$, $q2$) and includes saturation. It uses the Equal-Mutual-Flux-Linkage (EMFL) per unit system.
 
 ---
 
 ## Model Switches
 
-To accommodate different rotor configurations within a single model, integer "model switches" are defined:
+The switches $S_{d1}$, $S_{q1}$ and $S_{q2}$ used in the equations below tell which rotor windings are present:
 
 | Switch | Meaning |
 |--------|---------|
@@ -24,13 +24,13 @@ To accommodate different rotor configurations within a single model, integer "mo
 | Detailed, salient-pole rotor | $S_{d1} = 1,\; S_{q1} = 0,\; S_{q2} = 1$ |
 | Simplified, field winding only | $S_{d1} = 0,\; S_{q1} = 0,\; S_{q2} = 0$ |
 
-The second and third combinations yield the same results. Models with fewer rotor windings are specified by skipping the corresponding data in the `SYNC_MACH` record (see [below](#omitting-rotor-circuits)).
+The second and third combinations yield the same results. The switches are not entered directly: they follow from the data left out of the `SYNC_MACH` record (see [Omitting rotor circuits](#omitting-rotor-circuits)).
 
 ---
 
 ## Park Transformation
 
-The well-known Park transformation is used to replace time-varying inductances and oscillatory stator currents and voltages with constant values. The machine is represented by equivalent windings along the direct ($d$) and quadrature ($q$) axes: a field winding $f$ and damper winding $d1$ on the $d$ axis, and windings $q1$, $q2$ on the $q$ axis:
+With the Park transformation, the machine is represented by equivalent windings along the direct ($d$) and quadrature ($q$) axes: a field winding $f$ and damper winding $d1$ on the $d$ axis, and windings $q1$, $q2$ on the $q$ axis:
 
 <p align="center">
 <img src="/images/sync-windings.jpg" alt="Synchronous machine windings" style="width:42%" />
@@ -107,7 +107,7 @@ $$
 M_q = \frac{M_q^u}{1 + m \left(\sqrt{\psi_{ad}^2 + \psi_{aq}^2}\right)^n}
 $$
 
-where $m$ and $n$ are the saturation exponents specified in the `SYNC_MACH` record.
+where $m$ (coefficient) and $n$ (exponent) are the saturation data given in the `SYNC_MACH` record.
 
 Substituting into the air-gap flux expressions yields the algebraic equations:
 
@@ -168,7 +168,7 @@ $$
 
 where $R_a$ is the stator (armature) resistance, $R_f$ the field winding resistance, $R_{d1}$, $R_{q1}$, $R_{q2}$ the rotor winding resistances, $\omega$ the rotor speed (pu), $\omega_N = 2\pi f_{nom}$ the nominal angular frequency (rad/s), $v_f$ the field voltage, and $K_f$ a coefficient to pass from per unit values of the excitation system to per unit values of the machine.
 
-The stator equations are transformed to the $(x, y)$ frame using the rotation matrices above, and the rotor currents are eliminated using the flux-current relationships, yielding the equations actually solved by RAMSES:
+The stator equations are transformed to the $(x, y)$ frame using the rotation matrices above, and the rotor currents are eliminated using the flux-current relationships, which gives the following equations.
 
 ### Stator equations (algebraic, in $x$-$y$ frame)
 
@@ -212,7 +212,7 @@ $$
 
 where $H$ is the inertia constant (in s), $T_m$ the mechanical torque produced by the turbine, $K_m$ a coefficient to pass from per unit values of the turbine to per unit values of the machine, and $\omega_{ref}$ the angular speed of the reference axes: $\omega_{coi}$ in the COI reference frame, or 1 pu in the synchronous frame (selected by the `$OMEGA_REF` solver setting).
 
-The reference frame decides the angle equation only. The damping torque is $D(\omega - \omega_{coi})$ in both frames, where $\omega_{coi}$ is the centre-of-inertia speed of the island the machine belongs to (see [Reference Frames](/user-guide/reference-frames/)). $D$ stands for the damper windings that are not represented, so it acts on the speed of the machine relative to the rest of its island: it damps the oscillations between machines and leaves their common motion, which the governors and the loads determine, alone. In an island with an infinite bus $\omega_{coi} = 1$ pu, and the term is $D(\omega - 1)$.
+The damping torque is $D(\omega - \omega_{coi})$ in both frames, where $\omega_{coi}$ is the centre-of-inertia speed of the island the machine belongs to (see [Reference Frames](/user-guide/reference-frames/)). It damps the oscillations between machines, but not the common motion of the island. In an island with an infinite bus, $\omega_{coi} = 1$ pu.
 
 The electromagnetic torque $T_e$ is:
 
@@ -234,7 +234,7 @@ These are balanced by:
 
 ## Per Unit System and IBRATIO
 
-The synchronous machine model uses the EMFL per unit system, while the excitation system typically uses its own per unit system. The parameter `IBRATIO` bridges these two bases:
+The synchronous machine model uses the EMFL per unit system, while the excitation system typically uses its own per unit system. The parameter `IBRATIO` is the ratio of the two field current bases:
 
 $$
 IBRATIO = \frac{I_{fB}^{mac}}{I_{fB}^{exc}}
@@ -278,7 +278,7 @@ The synchronous machine itself is declared with the `SYNC_MACH` record:
 
 ```
 SYNC_MACH name bus FP FQ P Q SNOM Pnom H D IBRATIO
-          TYPE_MOD  <14 machine parameters, see below>
+          TYPE_MOD  <14 machine parameters>
           EXC exc_type param1 param2 ...
           TOR tor_type param1 param2 ... ;
 ```
@@ -294,7 +294,7 @@ the 14 machine parameters that follow are given in:
   ```
 
 - **`XT`**: characteristic reactances and open-circuit time constants are
-  supplied; RAMSES converts them internally to the Park parameters (see
+  supplied; RAMSES converts them to the Park parameters (see
   [Parameter Conversion](/models/synchronous-machine-param-conversion/)):
 
   ```
@@ -315,7 +315,7 @@ the 14 machine parameters that follow are given in:
 | `Pnom` | Nominal active power of the turbine, used as base power for the turbine model | MW |
 | `H` | Inertia constant | s |
 | `D` | Damping coefficient of the torque $D(\omega - \omega_{coi})$, see [Rotor Motion](#rotor-motion) (usually set to zero when the damper windings are modelled) | pu |
-| `IBRATIO` | Field current base ratio $I_{fB}^{mac}/I_{fB}^{exc}$ (see above) | pu |
+| `IBRATIO` | Field current base ratio $I_{fB}^{mac}/I_{fB}^{exc}$, see [Per Unit System and IBRATIO](#per-unit-system-and-ibratio) | pu |
 | `TYPE_MOD` | Parameter format keyword: `RL` or `XT` (case-insensitive) | |
 
 ### Machine parameters, `XT` format
@@ -376,8 +376,7 @@ reactances and time constants are physically inconsistent.
 
 All reactances, inductances and resistances are in per unit on the machine base
 ($S_{nom}$, nominal voltage), using the EMFL per unit system for the rotor
-quantities. Time constants are entered in seconds and normalised internally by
-$t_b = 1/(2\pi f_{nom})$.
+quantities. Time constants are in seconds.
 
 The `EXC` and `TOR` sub-records specify the excitation system and turbine-governor models. See the [Model Reference](/models/) for available models.
 
@@ -416,10 +415,4 @@ Here the machine G of the [5-bus test system](/test-systems/5bus/), connected to
 
 ## Parameter Conversion (XT ↔ RL)
 
-For a detailed derivation of how STEPSS converts the `XT` standard parameters
-(reactances and open-circuit time constants) to the `RL` Park parameters
-(inductances and resistances), including the exact algorithm,
-known conversion pitfalls when cross-checking against EMT simulators, and a
-reference Python implementation, see:
-
-➜ [Synchronous Machine Parameter Conversion (XT ↔ RL)](/models/synchronous-machine-param-conversion/)
+[Synchronous Machine Parameter Conversion](/models/synchronous-machine-param-conversion/) gives the equations that convert the `XT` parameters to the `RL` parameters, a Python script and worked examples.

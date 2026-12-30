@@ -5,13 +5,13 @@ description: Run your first STEPSS simulation
 
 import { Tabs, TabItem, Steps } from '@astrojs/starlight/components';
 
-This page shows the shortest path through a study in each [edition](/getting-started/overview/#two-editions). New to STEPSS? [First Run](/gui/first-run/) opens a bundled test system and simulates it without any data of your own.
+This page gives the main steps of a study in each [edition](/getting-started/overview/#two-editions). New to STEPSS? [First Run](/gui/first-run/) opens a bundled test system and simulates it without any data of your own.
 
 ## Typical Workflow
 
 1. **Define the network**: Specify buses, lines, transformers, and shunts
 2. **Set up power flow data**: Define generators, loads, and the slack bus
-3. **Run the power flow**: compute the initial operating point and export the LFRESV file
+3. **Run the power flow**: compute the initial operating point and save it as a file of `LFRESV` records (the solved bus voltages), from which the dynamic simulation starts
 4. **Add dynamic models**: Specify synchronous machines, excitation systems, speed governors, loads, and controllers
 5. **Configure solver**: Set integration method, time steps, and tolerances
 6. **Define disturbances**: Specify faults, line trips, parameter changes, etc.
@@ -31,14 +31,14 @@ Episode 2 of the [video series](/resources/videos/), *Your First Power Flow and 
 <Tabs>
 <TabItem label="STEPSS GUI">
 
-The window is six tabs, used left to right:
+The window has six tabs, used from left to right:
 
 <Steps>
 
 1. **Launch STEPSS**, from your applications
 
 2. **Get a case.** **File**, then **Open Examples** offers four complete test
-   systems and fills in every file slot. Otherwise load your own on the **System
+   systems and loads all their files. Otherwise load your own on the **System
    Data** tab, which takes the system data files and the disturbance file
 
 3. On **Observables**, tick what to record, and optionally set a quantity to plot
@@ -65,24 +65,28 @@ For the full walkthrough on a real case, see
    pip install stepss
    ```
 
-2. **Run a simulation**:
+2. **Get a case.** Download the [Nordic test system](/test-systems/nordic/) and run
+   the scripts below from its folder
+
+3. **Run a simulation**:
    ```python
    import stepss
 
    # Configure the case
    case = stepss.cfg()
-   case.addData("data.dat")
-   case.addData("volt_rat.dat")
-   case.addData("settings.dat")
-   case.addObs("obs.obs")
-   case.addDst("disturbance.dst")
+   case.addData("lf_A.dat")         # network and power-flow solution
+   case.addData("dyn_A.dat")        # dynamic models
+   case.addData("settings1.dat")    # solver settings
+   case.addObs("obs.dat")           # what to record
+   case.addDst("trip_gen.dst")      # disturbance: trip of generator g2
+   case.addTrj("output.trj")        # results file
 
    # Run
    ram = stepss.sim()
-   ram.execSim(case, 150.0)
+   ram.execSim(case)
    ```
 
-3. **Extract and plot results**:
+4. **Extract and plot results**:
    ```python
    ext = stepss.extractor(case.getTrj())
 
@@ -112,11 +116,10 @@ See the [Python API Reference](/python/api-reference/) for the complete interfac
 1. **Launch STEPSS** and load the network and power-flow data files on the
    **System Data** tab
 
-2. Go to **Power Flow Simulation** and click **Run power flow**. The pane reports bus
-   voltages and angles, the generator table with its limits, and the system power
-   balance
+2. Go to **Power Flow Simulation** and click **Run power flow**. The pane reports whether it
+   converged
 
-3. Inspect the result with the buttons below the pane, and press **Add Helios results to data** to feed the solution into the dynamic simulation
+3. View the bus voltages, branch flows, generators and power balance with the buttons below the pane, and press **Add Helios results to data** to feed the solution into the dynamic simulation
 
 </Steps>
 
@@ -125,22 +128,21 @@ See [The Interface](/gui/interface/#power-flow-simulation) for what each control
 </TabItem>
 <TabItem label="STEPSS in Python">
 
-`HeliosSession` follows load, then modify, then solve, then query:
+Load the data in a `HeliosSession`, solve, and read the results:
 
 ```python
 from stepss.helios import HeliosSession
 
 with HeliosSession() as pf:
-    pf.load_file('network.dat')
-    pf.load_file('powerflow.dat')
+    pf.load_file('lf_A.dat')
     converged = pf.solve()
 
     v, angle = pf.get_bus_voltage('1041')
-    pf.export_voltages('volt_rat.dat')   # the LFRESV file RAMSES initialises from
+    pf.write_voltrat('volt_rat.dat')   # solution, for a dynamic simulation
 ```
 
-`export_voltages` writes the same LFRESV file the GUI's **Add Helios results
-to data** feeds back into the case. See
+`write_voltrat` writes the solved bus voltages and transformer ratios, from which a
+dynamic simulation starts. The file `lf_A.dat` of this case already contains them. See
 [Power Flow with Helios](/python/helios/) for the full interface, including
 redispatch and contingency screening.
 

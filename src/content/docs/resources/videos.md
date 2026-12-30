@@ -3,9 +3,7 @@ title: Video Tutorials
 description: A ten-episode video series covering STEPSS from installation to a voltage-collapse study on the Nordic system.
 ---
 
-Ten episodes, in order, from a clean machine to a full study. Each one is ten to
-fourteen minutes and is recorded against the current release, so what you see on
-screen is what you get when you install it.
+Ten episodes, from the installation to a complete study. Each one takes ten to fifteen minutes. They were recorded with STEPSS 3.81.2, so some screens differ from the version you have.
 
 :::note[About the narration]
 Narration uses a synthetic voice.

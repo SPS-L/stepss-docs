@@ -3,13 +3,11 @@ title: Discrete Controller Models
 description: Protection, tap changer, and discrete control models in RAMSES
 ---
 
-Discrete controllers (DCTL) in RAMSES implement **event-driven logic** rather than continuous differential equations. They fire at specific simulation events (voltage crossing a threshold, a timer expiring, a tap position changing) and execute discrete actions such as tripping a generator, shedding load, or adjusting a transformer tap.
+Discrete controllers act on the system at discrete instants, for example when a voltage crosses a threshold or a delay expires. They trip equipment, shed load, move transformer taps, or monitor the simulation.
 
-A discrete controller is a `DCTL` record of its own in the dynamic data file; [Dynamic Data Records](/user-guide/dynamic-models/#discrete-controllers) gives the record. The [Model Index](/models/#discrete-controllers) lists every name.
+Each one is entered in the dynamic data file as a [`DCTL` record](/user-guide/dynamic-models/#discrete-controllers).
 
 ## Model Families
-
-The controllers are documented by family, one page each.
 
 | Page | Models |
 |------|--------|

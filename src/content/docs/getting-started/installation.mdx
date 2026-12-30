@@ -15,16 +15,16 @@ Episode 1 of the [video series](/resources/videos/), *Installation and Setup*, c
 
 ## Installing STEPSS
 
-STEPSS GUI is published on every [release](https://github.com/SPS-L/stepss-java-ui/releases) as an installer that brings its own Java, so an existing Java on the machine is neither required nor disturbed. Each platform also has a package manager route, recommended where you can use it: it delivers the same application, and later releases arrive with your other updates instead of being downloaded by hand.
+STEPSS GUI is published on every [release](https://github.com/SPS-L/stepss-java-ui/releases) as an installer. You do not need to install Java. On each platform you can also install it with a package manager, which is recommended because it makes updates easier.
 
 Choose your platform, or **Python** for STEPSS in Python:
 
 <Tabs>
 <TabItem label="Windows">
 
-Windows on x86-64. There is no Windows arm64 build of the engines.
+Windows on x86-64. Windows on ARM is not supported.
 
-**Scoop (recommended).** STEPSS has a [Scoop](https://scoop.sh/) bucket. It installs into your own profile and **needs no administrator rights**, so it works on a managed machine where an installer cannot be run. If you do not have Scoop yet, install it in a normal (not elevated) PowerShell:
+**Scoop (recommended).** STEPSS has a [Scoop](https://scoop.sh/) bucket. It installs into your own profile and **needs no administrator rights**, so you can use it on a computer that you do not administer. If you do not have Scoop yet, install it in a normal (not elevated) PowerShell:
 
 ```powershell
 Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
@@ -44,20 +44,20 @@ Upgrade with `scoop update stepss` and remove with `scoop uninstall stepss`. You
 
 <LinkButton href="https://github.com/SPS-L/stepss-java-ui/releases/latest" icon="cloud-download">Go to the latest release</LinkButton>
 
-**Compiling your own models.** Neither Windows route installs a Fortran toolchain, because nothing but compiling your own models needs one. Install [MSYS2](https://www.msys2.org/), or run `scoop install msys2`, and from an MSYS2 shell:
+**Compiling your own models.** You need this only to compile your own models: a Fortran compiler, OpenBLAS and GNU make. Install [MSYS2](https://www.msys2.org/), or run `scoop install msys2`, and from an MSYS2 shell:
 
 ```bash
 pacman -S mingw-w64-ucrt-x86_64-gcc-fortran mingw-w64-ucrt-x86_64-openblas make
 ```
 
-STEPSS finds MSYS2 in `C:\msys64`, in Scoop's applications directory, or wherever the `MSYS2_ROOT` environment variable points, so there is nothing to configure by hand.
+STEPSS finds MSYS2 in `C:\msys64`, in Scoop's applications directory, or in the folder given by the `MSYS2_ROOT` environment variable.
 
 </TabItem>
 <TabItem label="macOS">
 
-Apple Silicon. There is no Intel macOS build of the engines.
+Apple Silicon. Macs with an Intel processor are not supported.
 
-**Homebrew (recommended).** STEPSS has a [Homebrew](https://brew.sh/) tap. It also installs `gcc` and `openblas`, which the simulation engines load at run time and which compiling your own models needs:
+**Homebrew (recommended).** STEPSS has a [Homebrew](https://brew.sh/) tap. It also installs `gcc` and `openblas`, which STEPSS needs to run simulations and to compile your own models:
 
 ```bash
 brew install --cask sps-l/stepss/stepss
@@ -65,7 +65,7 @@ brew install --cask sps-l/stepss/stepss
 
 Upgrade with `brew upgrade --cask stepss` and remove with `brew uninstall --cask stepss`. If STEPSS is already in Applications from a `.dmg`, move it to the Trash first: Homebrew does not overwrite an application it did not install.
 
-**Installer.** Download `STEPSS-<version>.dmg` from the release's assets and drag STEPSS to Applications. The `.dmg` cannot bring the two Homebrew packages with it, so install them once yourself, or the application opens normally and the first simulation fails:
+**Installer.** Download `STEPSS-<version>.dmg` from the release's assets and drag STEPSS to Applications. Then install the two Homebrew packages below. Without them STEPSS opens, but simulations fail:
 
 ```bash
 brew install gcc openblas
@@ -75,7 +75,7 @@ Remove it by dragging it to the Trash.
 
 <LinkButton href="https://github.com/SPS-L/stepss-java-ui/releases/latest" icon="cloud-download">Go to the latest release</LinkButton>
 
-The application is signed and notarized, and macOS confirms that with Apple the first time you open it, so that first launch needs a network connection.
+The first time you open STEPSS, you need an internet connection, because macOS checks the application with Apple.
 
 </TabItem>
 <TabItem label="Debian and Ubuntu">
@@ -99,19 +99,17 @@ Signed-By: /etc/apt/keyrings/sps-l-archive-keyring.asc
 EOF
 ```
 
-Then install, and from that point on upgrade with the rest of the system:
+Then install STEPSS. Later versions arrive with your system updates:
 
 ```bash
 sudo apt update
 sudo apt install stepss
 ```
 
-`Architectures: amd64` is needed: without it, apt on an arm64 machine looks for an index that does not exist and errors on every `apt update`.
-
 <details>
 <summary>If <code>apt update</code> says <code>NO_PUBKEY 3600A756077AD061</code></summary>
 
-apt could not find the key, for one of three reasons: the keyring file is **not there** (the download failed, and `curl` writes nothing when it does), the `Signed-By` line is missing from your `.sources` file, or the file holds another key. Check it with:
+apt could not find the key, for one of three reasons: the keyring file is **not there** because the download failed, the `Signed-By` line is missing from your `.sources` file, or the file holds another key. Check it with:
 
 ```bash
 gpg --show-keys /etc/apt/keyrings/sps-l-archive-keyring.asc
@@ -121,7 +119,7 @@ It should print fingerprint `125ABE6917ED2F2965D6545B3600A756077AD061` for `SPS-
 
 </details>
 
-**Installer.** Download `stepss_<version>_amd64.deb` from the release's assets and install it with apt rather than `dpkg -i`, so that its dependencies come with it:
+**Installer.** Download `stepss_<version>_amd64.deb` from the release's assets and install it with `apt`, which also installs the packages it needs:
 
 ```bash
 sudo apt install ./stepss_<version>_amd64.deb
@@ -140,9 +138,9 @@ Both routes also install `gfortran`, `make` and `libopenblas-dev` as recommended
 pip install stepss
 ```
 
-The package carries pre-compiled RAMSES and Helios binaries for Windows, Linux and macOS, so there is nothing to install alongside it. On Linux and macOS those binaries link against system runtime libraries (OpenBLAS, the gfortran and OpenMP runtimes) that your machine may not already have; the [Python API Installation Guide](/python/installation/) lists them, and covers version pinning.
+The package includes RAMSES and Helios. On Linux and macOS they also need the OpenBLAS, gfortran and OpenMP libraries. The [Python API Installation Guide](/python/installation/) explains how to install these libraries, and how to install a specific version of `stepss`.
 
-`stepss` does not carry CODEGEN, so **writing your own models needs STEPSS GUI** or [CODEGEN Studio](#installing-codegen-studio). Running a model someone else compiled works from either edition.
+`stepss` does not include CODEGEN. **To write your own models, use STEPSS GUI** or [CODEGEN Studio](#installing-codegen-studio). You can run compiled models in both editions.
 
 </TabItem>
 </Tabs>
@@ -153,7 +151,7 @@ Older versions are on the [releases page](https://github.com/SPS-L/stepss-java-u
 
 ## Installing CODEGEN Studio
 
-[CODEGEN Studio](/developer/cg-studio/) is the browser-based visual editor for building models. It is its own Python package, `stepss-cg-studio`, tied to neither edition; its page gives the install command and requirements.
+[CODEGEN Studio](/developer/cg-studio/) is the browser-based visual editor for building models. It is a separate Python package, `stepss-cg-studio`. Its page gives the install command and the requirements.
 
 ## Platform Support
 

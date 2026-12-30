@@ -1,38 +1,30 @@
 ---
 title: Functions Reference
-description: Helper functions available inside every CODEGEN model
+description: Functions that can be used in the expressions of every CODEGEN model
 ---
 
-These functions can be used in any mathematical expression of a CODEGEN model, without being declared.
+These functions can be used in any mathematical expression of a CODEGEN model. Write states in brackets and data or parameters in braces, for example `vcomp([v],[p],[q],1.d0,{RC},{XC})`. Each function returns a real number. The names shown as arguments are placeholders: any state, data, parameter or number can take their place. Write a number with `d0`, as `1.d0`.
 
 ## `equal`
-**Signature:** `double precision function equal(var1, var2)`
-
-**Arguments:** `double precision :: var1, var2`
+**Syntax:** `equal(var1, var2)`
 
 **Description:** Returns `1.0` if `var1` differs from `var2` by less than $10^{-6}$, and `0.0` otherwise.
-
-**Notes:** General-purpose; available in all model types.
 
 ---
 
 ## `equalstr`
-**Signature:** `double precision function equalstr(var1, var2)`
+**Syntax:** `equalstr(var1, var2)`
 
-**Arguments:** `character :: var1, var2`
-
-**Description:** Returns `1.0` if the non-blank portions of `var1` and `var2` are identical strings, and `0.0` otherwise.
-
-**Notes:** General-purpose; available in all model types.
+**Description:** Returns `1.0` if the first characters of the strings `var1` and `var2` are the same, and `0.0` otherwise. The other characters are not compared.
 
 ---
 
 ## `ppower`
-**Signature:** `double precision ppower([vx], [vy], [ix], [iy])`
+**Syntax:** `ppower([vx], [vy], [ix], [iy])`
 
 **Description:** Returns the active power injected into the network.
 
-**Model type:** `inj` only.
+**Typical use:** `inj` models.
 
 **Computation:**
 
@@ -41,11 +33,11 @@ $$P = v_x \, i_x + v_y \, i_y$$
 ---
 
 ## `qpower`
-**Signature:** `double precision qpower([vx], [vy], [ix], [iy])`
+**Syntax:** `qpower([vx], [vy], [ix], [iy])`
 
 **Description:** Returns the reactive power injected into the network.
 
-**Model type:** `inj` only.
+**Typical use:** `inj` models.
 
 **Computation:**
 
@@ -54,13 +46,11 @@ $$Q = v_y \, i_x - v_x \, i_y$$
 ---
 
 ## `vrectif`
-**Signature:** `double precision function vrectif([if], [vin], {kc})`
-
-**Arguments:** `double precision :: kc`
+**Syntax:** `vrectif([if], [vin], {kc})`
 
 **Description:** Models the voltage drop in a rectifier. Returns the output voltage $vrectif$ as a function of output current $if$ and input voltage $vin$. Used in IEEE standard excitation models with $vrectif = f_{ex} \, E_{FD}$.
 
-**Model type:** `exc` only.
+**Typical use:** `exc` models.
 
 **Computation:**
 
@@ -71,9 +61,9 @@ if in <= 0:
   vrectif = vin
 else if in <= 0.433:
   vrectif = vin - 0.577 * kc * if
-else if in <= 0.75:
+else if in < 0.75:
   vrectif = sqrt(0.75 * vin^2 - (kc * if)^2)
-else if in <= 1.00:
+else if in < 1.00:
   vrectif = 1.732 * (vin - kc * if)
 else:
   vrectif = 0
@@ -82,13 +72,11 @@ else:
 ---
 
 ## `vinrectif`
-**Signature:** `double precision function vinrectif([if], [vrectif], {kc})`
+**Syntax:** `vinrectif([if], [vrectif], {kc})`
 
-**Arguments:** `double precision :: kc`
+**Description:** Inverse of `vrectif`. Given the field current $if$ and rectifier output voltage $vrectif$, returns the rectifier input voltage $vinrectif$. Use it to compute initial values. It gives no valid result when $vrectif = 0$, because several input voltages then give the same output.
 
-**Description:** Inverse of `vrectif`. Given the field current $if$ and rectifier output voltage $vrectif$, returns the rectifier input voltage $vinrectif$. Intended for use at initialization. The computation is iterative because the operating segment of the piecewise characteristic is not known a priori. Does not work when $vrectif = 0$ (indeterminate input).
-
-**Model type:** `exc` only.
+**Typical use:** `exc` models.
 
 **Computation:**
 
@@ -103,8 +91,8 @@ loop:
     vinrectif = vrectif
   else if in <= 0.433:
     vinrectif = vrectif + 0.577 * kc * if
-  else if in <= 0.75:
-    vinrectif = sqrt(vrectif^2 + (kc * if)^2) / 0.75
+  else if in < 0.75:
+    vinrectif = sqrt((vrectif^2 + (kc * if)^2) / 0.75)
   else:
     vinrectif = (vrectif / 1.732) + kc * if
 
@@ -117,13 +105,11 @@ loop:
 ---
 
 ## `vcomp`
-**Signature:** `double precision function vcomp([v], [p], [q], {Kv}, {Rc}, {Xc})`
-
-**Arguments:** `double precision :: Kv, Rc, Xc`
+**Syntax:** `vcomp([v], [p], [q], {Kv}, {Rc}, {Xc})`
 
 **Description:** Returns the magnitude of a combination of terminal voltage and current of a synchronous machine. Appears in IEEE standard excitation models.
 
-**Model type:** `exc` only.
+**Typical use:** `exc` models.
 
 **Computation:**
 
@@ -138,13 +124,11 @@ $$
 ---
 
 ## `satur`
-**Signature:** `double precision function satur([ve], {ve1}, {se1}, {ve2}, {se2})`
-
-**Arguments:** `double precision :: ve1, se1, ve2, se2`
+**Syntax:** `satur([ve], {ve1}, {se1}, {ve2}, {se2})`
 
 **Description:** Returns the increment of field current needed to obtain a given output voltage, accounting for magnetic saturation. Appears in IEEE excitation system models.
 
-**Model type:** `exc` only.
+**Typical use:** `exc` models.
 
 **Computation:**
 
@@ -161,7 +145,7 @@ $$
 
 **Exception.** Returns $satur = 0$ if any of the following conditions holds:
 
-$$ve \le 0 \quad \text{or} \quad ve1 \le 0 \quad \text{or} \quad ve2 \le 0 \quad \text{or} \quad ve1 = ve2 \quad \text{or} \quad se1 = 0 \quad \text{or} \quad se2 = 0$$
+$$ve \le 0 \quad \text{or} \quad ve1 \le 0 \quad \text{or} \quad ve2 \le 0 \quad \text{or} \quad ve1 = ve2 \quad \text{or} \quad se1 \le 0 \quad \text{or} \quad se2 \le 0$$
 
 ## See Also
 

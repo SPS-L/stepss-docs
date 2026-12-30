@@ -5,9 +5,9 @@ description: The CONSTANT, 1ST_ORDER and HYDRO_DG turbine-governor models in RAM
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-This page documents the basic governors `CONSTANT` and `1ST_ORDER`, and the diesel governor `HYDRO_DG`.
+The basic governors `CONSTANT` and `1ST_ORDER`, and `HYDRO_DG`, a hydraulic turbine governor for dispersed generation.
 
-The `TOR` sub-record these models are entered with is described on the [Governor Models](/models/governors/) page.
+They are entered on the `TOR` line of the [`SYNC_MACH` record](/user-guide/dynamic-models/#synchronous-machines).
 
 ## CONSTANT
 
@@ -19,7 +19,7 @@ $$
 T_m(t) = T_{m0} \quad \forall t
 $$
 
-The observable output is mechanical power:
+The observable `Pm` is the mechanical power:
 
 $$
 P_m = T_m \cdot \omega
@@ -29,7 +29,7 @@ $$
 
 | Parameter | Description |
 |-----------|-------------|
-| *(none)* | No user-supplied parameters. $T_{m0}$ is taken from the load-flow initialisation. |
+| *(none)* | $T_{m0}$ is taken from the initial power flow. |
 
 ### Usage Example
 
@@ -51,7 +51,7 @@ SYNC_MACH  g6  g6
       6.
       # D: Damping coefficient (usually set to zero when the damper windings are modelled) (pu)
       0.
-      # IBRATIO: Field current base ratio I_fB^mac/I_fB^exc (see above) (pu)
+      # IBRATIO: Field current base ratio I_fB^mac/I_fB^exc (pu)
       2.05
       # TYPE_MOD: Parameter format keyword: RL or XT (case-insensitive)
       XT
@@ -92,7 +92,7 @@ EXC  GENERIC1
       1.
       # S: OEL timer charging rate per unit of field overcurrent (1/pu)
       0.
-      # K1: Not used by the code
+      # K1: Not used
       100.
       # K2: OEL gain on (if - IFLIM), negative so that the OEL lowers excitation (pu/pu)
       -1.
@@ -137,11 +137,6 @@ TOR  CONSTANT
 </details>
 
 </TabItem>
-<TabItem label="Notes">
-- Useful for machines operating at fixed setpoint, for testing generator models in isolation, or as a placeholder.
-- The mechanical power observable $P_m = T_m \cdot \omega$ will vary slightly with speed changes.
-- `TOR CONSTANT` takes no parameters, $T_{m0}$ is set automatically from the load-flow initialisation.
-</TabItem>
 </Tabs>
 
 ---
@@ -150,47 +145,43 @@ TOR  CONSTANT
 
 ### Scientific Description
 
-The `1ST_ORDER` model is a **first-order speed governor** with droop and a two-mass (HP/LP) turbine representation. It captures the primary frequency response through a proportional-droop speed controller with a first-order lag.
+The `1ST_ORDER` model is a **first-order speed governor** with droop. The high-pressure (HP) part of the turbine torque follows the torque setpoint without delay, and the low-pressure (LP) part follows it through a first-order lag.
 
-**Speed controller with droop $R$:**
-
-The mechanical torque setpoint is:
+The torque setpoint depends on the speed $\omega$ through the droop $R$:
 
 $$
-T_{set} = T_{m0} - \frac{\omega - 1}{R}
+T_{set} = P_0 - \frac{\omega - 1}{R}
 $$
 
-The HP torque tracks $T_{set}$ through a first-order lag with time constant $T_2$:
+where $P_0$ is the initial torque. $T_{set}$ passes through a lag of time constant $T_2$:
 
 $$
 \frac{d x_1}{dt} = \frac{1}{T_2}\left(T_{set} - x_1\right)
 $$
 
-The LP (shaft) torque is a weighted combination:
+The mechanical torque is the sum of the HP and LP torques:
 
 $$
-x_2 = (1 - F_{HP}) \cdot x_1 + F_{HP} \cdot T_{set}
+T_m = \underbrace{F_{HP} \, T_{set}}_{\text{HP}} + \underbrace{(1 - F_{HP}) \, x_1}_{\text{LP}}
 $$
 
-where $F_{HP}$ is the fraction of power generated in the HP stage.
-
-The torque setpoint $T_{set}$ starts at the initial torque $T_{m0}$.
+where $F_{HP}$ is the fraction of torque produced by the HP part.
 
 **Observables:** `HP torque`, `LP torque`.
 
 <img src="/images/models/tor-1storder-light.svg"
-     alt="1ST_ORDER governor block diagram. The speed deviation omega minus one is subtracted from the initial torque Tm0 through the droop one over R to give the torque setpoint Tset. Tset passes a first-order lag of time constant T2 to give the high-pressure torque x1, and the shaft torque is one minus FHP times x1 plus FHP times Tset."
+     alt="1ST_ORDER governor block diagram. The speed deviation omega minus one is subtracted from the initial torque Tm0 through the droop one over R to give the torque setpoint Tset. Tset passes a first-order lag of time constant T2 to give x1, and the shaft torque is one minus FHP times x1 plus FHP times Tset."
      class="dark:sl-hidden" />
 <img src="/images/models/tor-1storder-dark.svg"
-     alt="1ST_ORDER governor block diagram. The speed deviation omega minus one is subtracted from the initial torque Tm0 through the droop one over R to give the torque setpoint Tset. Tset passes a first-order lag of time constant T2 to give the high-pressure torque x1, and the shaft torque is one minus FHP times x1 plus FHP times Tset."
+     alt="1ST_ORDER governor block diagram. The speed deviation omega minus one is subtracted from the initial torque Tm0 through the droop one over R to give the torque setpoint Tset. Tset passes a first-order lag of time constant T2 to give x1, and the shaft torque is one minus FHP times x1 plus FHP times Tset."
      class="light:sl-hidden" />
 
 ### Parameters
 
 | Parameter | Description |
 |-----------|-------------|
-| `FHP` | Fraction of torque produced by the HP turbine stage (0–1) |
-| `T2` | Governor/HP turbine time constant (s) |
+| `FHP` | Fraction of torque produced by the HP part, without lag (0–1) |
+| `T2` | Time constant of the LP part (s) |
 | `R` | Speed droop (pu/pu) |
 
 The torque setpoint `P0` is computed at initialisation and can be changed during a simulation with `CHGPRM TOR <machine> P0`.
@@ -215,7 +206,7 @@ SYNC_MACH  g1  g1
       3.
       # D: Damping coefficient (usually set to zero when the damper windings are modelled) (pu)
       0.
-      # IBRATIO: Field current base ratio I_fB^mac/I_fB^exc (see above) (pu)
+      # IBRATIO: Field current base ratio I_fB^mac/I_fB^exc (pu)
       0.95
       # TYPE_MOD: Parameter format keyword: RL or XT (case-insensitive)
       XT
@@ -256,7 +247,7 @@ EXC  GENERIC1
       0.
       # S: OEL timer charging rate per unit of field overcurrent (1/pu)
       1.
-      # K1: Not used by the code
+      # K1: Not used
       100.
       # K2: OEL gain on (if - IFLIM), negative so that the OEL lowers excitation (pu/pu)
       -1.
@@ -309,7 +300,7 @@ TOR  1ST_ORDER
 </TabItem>
 <TabItem label="Notes">
 - `FHP = 0` makes the model a pure first-order lag on the total torque.
-- `FHP = 1` bypasses the HP lag entirely; the torque instantly tracks the droop setpoint.
+- `FHP = 1` removes the lag: the torque follows the setpoint without delay.
 - Typical primary-frequency response studies use `R = 0.04`–`0.05`.
 </TabItem>
 </Tabs>
@@ -323,12 +314,9 @@ TOR  1ST_ORDER
 A hydraulic turbine governor for a **dispersed generation unit that holds an active-power
 setpoint and does not provide primary frequency response**.
 
-What sets it apart from a speed governor such as [`HGOV_PID`](/models/governors/ieee-hydro/#hgov_pid) is the control law: a speed governor's error signal carries a frequency term, so the unit responds to system frequency whether or not that is wanted, while `HYDRO_DG` regulates power alone.
-
 **PI power regulator:**
 
-The error is the deviation from the setpoint captured at initialisation, with no droop term
-and no speed term:
+The setpoint $P^{*}$ is the initial electrical power. The regulator has no droop and no speed term:
 
 $$
 e = P^{*} - P
@@ -338,11 +326,10 @@ $$
 \dot{x}_{I} = K_i \cdot e, \qquad z_{demand} = K_p \cdot e + x_{I}
 $$
 
-There is no measurement lag on $P$, so the regulator acts on the instantaneous electrical
-power. The gate follows through a servo of time constant $T_{sm}$, rate-limited to
+$P$ is the electrical power, without measurement lag. The gate opening $z$ follows $z_{demand}$ through a servo of time constant $T_{sm}$, rate-limited to
 $\pm LIM_{\dot{z}}$ and position-limited to $[0, 1]$.
 
-**Water column and turbine:**
+**Water column and turbine**, with $Q$ the water flow and $H$ the head:
 
 $$
 T_W \cdot \frac{dQ}{dt} = 1 - H, \qquad H = \left(\frac{Q}{z}\right)^{2}
@@ -358,7 +345,7 @@ $$
 |-----------|-------|-------------|
 | `Qv` | 1 | No-load water flow fraction (pu) |
 | `Kp` | 2 | PI proportional gain |
-| `Ki` | 3 | PI integral gain |
+| `Ki` | 3 | PI integral gain (1/s) |
 | `TSM` | 4 | Gate servo time constant (s) |
 | `LIMZDOT` | 5 | Gate velocity limit (pu/s) |
 | `TW` | 6 | Water starting time (s) |
@@ -394,7 +381,7 @@ SYNC_MACH  G4  N4
       3.
       # D: Damping coefficient (usually set to zero when the damper windings are modelled) (pu)
       0.
-      # IBRATIO: Field current base ratio I_fB^mac/I_fB^exc (see above) (pu)
+      # IBRATIO: Field current base ratio I_fB^mac/I_fB^exc (pu)
       1.9333
       # TYPE_MOD: Parameter format keyword: RL or XT (case-insensitive)
       XT
@@ -435,7 +422,7 @@ EXC  AVR_DG
       0.
       # S: OEL timer charging rate per unit of field overcurrent (1/pu)
       1.
-      # K1: Not used by the code
+      # K1: Not used
       100.
       # K2: OEL gain on field current error if minus IFLIM (pu/pu)
       -1.
@@ -501,13 +488,8 @@ TOR  HYDRO_DG
 
 </TabItem>
 <TabItem label="Notes">
-- The setpoint is **not** a parameter. `Pset` is captured from the power-flow solution at
-  initialisation, so the unit holds whatever it was dispatched to.
-- Because there is no frequency term, a system built only of these units has no primary
-  frequency control. That is deliberate for dispersed generation studies, and it is worth
-  being explicit about when interpreting a frequency response.
-- `Qv = 0` assumes no no-load losses.
-- The head relation divides by the gate position, which is floored at 1e-3 in the
-  implementation so a fully closed gate cannot produce a division by zero.
+- The power setpoint is not entered: it is the initial power of the unit.
+- A system with only these units has no primary frequency control.
+- `Qv = 0` means no no-load losses.
 </TabItem>
 </Tabs>

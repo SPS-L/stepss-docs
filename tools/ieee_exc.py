@@ -1,7 +1,7 @@
 """IEEE Std 421.5-2016 exciter diagrams. See ieee_diagrams.py."""
 
-VE_SRC = ("VE = |KP·VT + j(KI + KP·XL)·IT| with SW1 = 1 (KP of angle THETAP), "
-          "VE = KP with SW1 = 2.")
+VE_SRC = ("The source voltage is VE = |KP·VT + j(KI + KP·XL)·IT| with SW1 = 1, where KP has the angle THETAP. "
+          "With SW1 = 2 it is constant, VE = KP.")
 AC_VEMAX = "The upper limit of VE is (VFEMAX − KD·IFD) / (KE + SE(VE))."
 
 
@@ -70,7 +70,7 @@ def exciters(D, M):
         c.out(te, "EFD", 90)
         c.under(s, te.r + 14, y2, ["(KE + SE(EFD))", "·EFD"], sig="VFE")
         c.fbin(ref, 170, ["sKF", "1 + sTF"], 560, "EFD", sig="VF")
-        c.notes(14, 400, ["VB = min(VE·FEX(KC1·VFE/VE), VBMAX), the power source after its rectifier regulation.",
+        c.notes(14, 400, ["VB = min(VE·FEX(KC1·VFE/VE), VBMAX) is the source voltage after the rectifier.",
                           VE_SRC])
         return c
 
@@ -128,7 +128,7 @@ def exciters(D, M):
         c.wrap(lv, sf, 205)
         c.bot_in(sf, "VFB", length=40)
         c.top_in(x, "KR·EFD", length=34)
-        c.notes(14, 425, ["VFB = s·VN / (1 + sTF), with VN = KF·EFD up to EFD = EFDN and slope KN above.",
+        c.notes(14, 425, ["VFB = s·VN / (1 + sTF), with VN = KF·EFD up to EFD = EFDN. Above EFDN, VN rises with slope KN.",
                           AC_VEMAX])
         return c
 
@@ -204,7 +204,7 @@ def exciters(D, M):
                 (st,), (s, vfe) = ac_tail(c, y3, [])
                 c.wrap(mx, st, y3 - 75)
                 c.fbin(ref, 170, ["sKF3", "1 + sTF"], 560, "VFE", sig="VF")
-                notes = ["VB = min(VE1·FEX1(KC1·VFE/VE1), VBMAX), the power source after its rectifier regulation.",
+                notes = ["VB = min(VE1·FEX1(KC1·VFE/VE1), VBMAX) is the source voltage after the rectifier.",
                          VE_SRC.replace("VE =", "VE1 =").replace("VE = KP", "VE1 = KP"), AC_VEMAX]
             else:
                 ka, x = c.row(lvc.r + 36, y2, [fr("KA", "1 + sTA", hi="VRMAX", lo="VRMIN"),
@@ -213,7 +213,7 @@ def exciters(D, M):
                 c.bot_in(x, "VB", length=36)
                 (st,), (s, vfe) = ac_tail(c, y3, [])
                 c.wrap(x, st, y3 - 75)
-                notes = ["VB = min(VE1·FEX1(KC1·VFE/VE1), VBMAX), the power source after its rectifier regulation.",
+                notes = ["VB = min(VE1·FEX1(KC1·VFE/VE1), VBMAX) is the source voltage after the rectifier.",
                          VE_SRC.replace("VE =", "VE1 =").replace("VE = KP", "VE1 = KP"), AC_VEMAX]
             c.notes(14, y3 + 135, notes)
             return c
@@ -240,9 +240,9 @@ def exciters(D, M):
         (st,), (s, vfe) = ac_tail(c, y3, [])
         c.wrap(s2, st, y3 - 75)
         c.notes(14, y3 + 135, [
-            "VB1 = min(VE1·FEX1(KC1·VFE/VE1), VB1MAX), " + VE_SRC.replace("VE =", "VE1 =").replace("VE = KP", "VE1 = KP"),
-            "VB2 = min(VI·FEX2(KC2·VFE/VI), VB2MAX), VI = |KI2·IT| not below 0.001.",
-            "VF = KF·VFE / (1 + sTF), the exciter field current feedback.",
+            "VB1 = min(VE1·FEX1(KC1·VFE/VE1), VB1MAX). " + VE_SRC.replace("VE =", "VE1 =").replace("VE = KP", "VE1 = KP"),
+            "VB2 = min(VI·FEX2(KC2·VFE/VI), VB2MAX), where VI = |KI2·IT| and is at least 0.001.",
+            "VF = KF·VFE / (1 + sTF) is the exciter field current feedback.",
             AC_VEMAX])
         return c
 
@@ -353,10 +353,10 @@ def exciters(D, M):
                 c.top_in(nodes2[-1], "VB2")
                 s, vfe = ac_exc(c, nodes2[-1], y3)
                 vi = "|KI2·IT| + KBOOST" if kind == "AC11C" else "|KI2·IT|"
-                notes = ["VB1 = min(VE1·FEX1(KC1·VFE/VE1), VB1MAX), " +
+                notes = ["VB1 = min(VE1·FEX1(KC1·VFE/VE1), VB1MAX). " +
                          VE_SRC.replace("VE =", "VE1 =").replace("VE = KP", "VE1 = KP"),
-                         f"VB2 = min(VI·FEX2(KC2·VFE/VI), VB2MAX), VI = {vi} not below 0.001"
-                         + (", while VT is below VBOOST." if kind == "AC11C" else "."),
+                         f"VB2 = min(VI·FEX2(KC2·VFE/VI), VB2MAX), where VI = {vi} and is at least 0.001"
+                         + (". VB2 is applied only while VT is below VBOOST." if kind == "AC11C" else "."),
                          AC_VEMAX]
             c.notes(14, (y3 + 135) if kind != "ST5C" else y3 + 60, notes)
             return c
@@ -382,7 +382,7 @@ def exciters(D, M):
         c.wrap(l1, l2, 210)
         c.top_in(sb, "VS (b)", accent=True)
         c.bot_in(sb, "VLR", length=40)
-        c.notes(14, 445, ["VLR = KLR·max(IFD − ILR, 0), the field current limiter."])
+        c.notes(14, 445, ["VLR = KLR·max(IFD − ILR, 0) is the output of the field current limiter."])
         c.bot_in(hvc, "VUEL, VSCL (c)", accent=True, length=60)
         c.top_in(lvc, "VOEL, VSCL (c)", accent=True)
         c.out(ef, "EFD", 40)
@@ -406,7 +406,7 @@ def exciters(D, M):
         c.bot_in(se, "KE·EFD", length=40)
         c.out(te, "EFD", 60)
         c.fbin(ref, 170, ["sKF", "1 + sTF"], 560, "EFD", sig="VF")
-        c.notes(14, 425, ["VB = min(VE·FEX(KC·IFD/VE), VBMAX), VE = |KP·VT + j(KI + KP·XL)·IT| (KP of angle THETAP)."])
+        c.notes(14, 425, ["VB = min(VE·FEX(KC·IFD/VE), VBMAX), where VE = |KP·VT + j(KI + KP·XL)·IT| and KP has the angle THETAP."])
         return c
 
     def st3c(t):
@@ -447,7 +447,7 @@ def exciters(D, M):
         c.top_in(lvc, "VOEL, VSCL (c)", accent=True)
         c.bot_in(x, "VB", length=36)
         c.out(x, "EFD", 50)
-        c.notes(14, 425, ["VG = min(KG·EFD / (1 + sTG), VGMAX), the field voltage feedback.", SRC])
+        c.notes(14, 425, ["VG = min(KG·EFD / (1 + sTG), VGMAX) is the field voltage feedback.", SRC])
         return c
 
     def st6c(t):
@@ -473,7 +473,8 @@ def exciters(D, M):
         c.bot_in(lvf, "VFCL", length=36)
         c.bot_in(x, "VB", length=36)
         c.out(x, "EFD", 40)
-        c.notes(14, 425, ["VG = KG·EFD / (1 + sTG). VFCL = max(KLR·(KCI·ILR − IFD), VRMIN), the field current limiter.",
+        c.notes(14, 425, ["VG = KG·EFD / (1 + sTG) is the field voltage feedback.",
+                          "VFCL = max(KLR·(KCI·ILR − IFD), VRMIN) is the output of the field current limiter.",
                           SRC])
         return c
 
@@ -501,8 +502,8 @@ def exciters(D, M):
         c.bot_in(hvc, "VUEL, VSCL (c)", accent=True)
         c.top_in(lvc, "VOEL, VSCL (c)", accent=True)
         c.out(br, "EFD", 50)
-        c.notes(14, 425, ["VCF = VC·(1 + sTG) / (1 + sTF), the measured voltage VC after load compensation and 1 / (1 + sTR).",
-                          "FB = KIA·EFD / (1 + sTIA), the field voltage feedback."])
+        c.notes(14, 425, ["VCF = VC·(1 + sTG) / (1 + sTF), where VC is the terminal voltage after load compensation and the filter 1 / (1 + sTR).",
+                          "FB = KIA·EFD / (1 + sTIA) is the field voltage feedback."])
         return c
 
     def st8c(t):
@@ -522,9 +523,9 @@ def exciters(D, M):
         c.bot_in(x, "VB1", length=36)
         c.top_in(s2, "VB2")
         c.out(s2, "EFD", 50)
-        c.notes(14, 425, ["IFDF = KF·IFD / (1 + sTF), the field current feedback.",
-                          "VB1 = min(VE·FEX(KC1·IFD/VE), VB1MAX). " + VE_SRC,
-                          "VB2 = min(VI·FEX(KC2·IFD/VI), VB2MAX), VI = |KI2·IT| not below 0.001."])
+        c.notes(14, 425, ["IFDF = KF·IFD / (1 + sTF) is the field current feedback.",
+                          "VB1 = min(VE·FEX(KC1·IFD/VE), VB1MAX). " + VE_SRC.replace("KI +", "KI1 +"),
+                          "VB2 = min(VI·FEX(KC2·IFD/VI), VB2MAX), where VI = |KI2·IT| and is at least 0.001."])
         return c
 
     def st9c(t):
@@ -543,8 +544,8 @@ def exciters(D, M):
         c.bot_in(x, "VB", length=36)
         c.out(x, "EFD", 50)
         c.notes(14, 425, [
-            "VD = VC·sTCD / (1 + sTBD), the differential stage; only its part outside the dead band ±ZA reaches the voltage error.",
-            "Z follows the LV gate output with time constant TA, or TAUEL while the UEL acts at the HV gate.",
+            "VD = VC·sTCD / (1 + sTBD) is the output of the differential stage. Only its part outside the dead band ±ZA reaches the voltage error.",
+            "The regulator output is the HV gate output plus Z. Z follows the LV gate output with time constant TA, or TAUEL while the UEL acts at the HV gate. The larger KU, the sharper the change between the two time constants.",
             SRC])
         return c
 

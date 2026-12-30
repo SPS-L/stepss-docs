@@ -3,13 +3,13 @@ title: Helios Power-Flow API
 description: Running AC power flows from Python with stepss.helios.HeliosSession
 ---
 
-The `stepss.helios` module wraps [Helios](/user-guide/power-flow/), the STEPSS AC power-flow engine. Pre-compiled libraries are bundled with the package for Windows, Linux, and macOS, so no separate installation is required.
+The `stepss.helios` module runs power flows with [Helios](/user-guide/power-flow/), the STEPSS AC power-flow program. Helios is installed with the `stepss` package.
 
-This module uses snake_case naming. Errors are raised as `stepss.HeliosError`, carrying the engine's diagnostic message.
+Errors, such as a missing file or an unknown element name, raise `stepss.HeliosError` with a message that gives the reason.
 
 ## Basic Workflow
 
-`HeliosSession` follows a load → (modify) → solve → query lifecycle and works as a context manager:
+Load a data file into a `HeliosSession`, solve the power flow, and read the results:
 
 ```python
 from stepss.helios import HeliosSession
@@ -22,11 +22,11 @@ with HeliosSession() as pf:
     p, q = pf.get_branch_flow('1042-1044')    # from-end flow (MW, Mvar)
 ```
 
-Solve diagnostics are available after `solve()`: `pf.converged`, `pf.solver_status`, `pf.iterations`, and `pf.max_mismatch`.
+`solve()` returns `True` if the power flow converged and `False` if not. After it, `pf.converged`, `pf.solver_status`, `pf.iterations` and `pf.max_mismatch` describe the outcome, and `pf.last_error` holds the last message of Helios.
 
 ## Solver Options
 
-Options map to the `$PARAM` records of the data file and can be overridden after loading (loading overwrites them with the file's values, so set options *after* `load_file`):
+The options are the [solver settings](/user-guide/power-flow/#computation-control-parameters) of the data file. Set them after `load_file()`, because loading a file replaces them with the values of the file:
 
 ```python
 from stepss.helios import Option
@@ -39,7 +39,7 @@ pf.solve()
 
 ## Vectorized Results
 
-Bulk getters return NumPy arrays indexed like the corresponding `*_names()` lists, with no text parsing needed:
+These methods return the results of all elements as NumPy arrays, in the order of the lists `bus_names()`, `branch_names()` and `generator_names()`:
 
 ```python
 v_pu, angle_rad = pf.get_bus_voltages()
@@ -51,7 +51,7 @@ names = pf.bus_names()
 print(f"lowest voltage: {v_pu.min():.4f} pu at {names[v_pu.argmin()]}")
 ```
 
-Per-element dataclasses are available via `get_bus_info()`, `get_branch_info()`, `get_generator_info()`, and `get_converter_info()`.
+For all data and results of one element, use `get_bus_info(name)`, `get_branch_info(name)`, `get_generator_info(name)` or `get_converter_info(name)`.
 
 ## AC/DC Converters
 
@@ -72,7 +72,7 @@ with HeliosSession() as pf:
     pac, qac, pdc, status = pf.get_converter_outputs()   # NumPy arrays
 ```
 
-`get_converter_info()` returns a `ConverterInfo` with the same quantities as the converter table of the power-flow menu:
+`get_converter_info()` returns a `ConverterInfo` with the same quantities as the converter table of the power flow:
 
 | Field | Meaning |
 |-------|---------|
@@ -89,7 +89,9 @@ An out-of-service converter reports zero powers. A case that fails on its DC sid
 
 ## Modifying the System
 
-Modifications accumulate an active-power imbalance that `apply_changes()` settles: connectivity check, redispatch onto the remaining generators, and a re-solve (the same workflow as the interactive modify menu). `change_*` methods apply increments; `set_load()` sets absolute values:
+Change the loaded system, then call `apply_changes()`. It checks that the network is still connected, shares the change in active power among the generators in service, and solves the power flow again. It returns `True` if the power flow converged.
+
+The `change_*` methods add to the present value, and `set_load()` sets a new one:
 
 ```python
 pf.trip_branch('1042-1044')
@@ -102,7 +104,7 @@ pf.reset()                             # back to the state saved at load
 
 ## Contingency Screening
 
-Run automatic N-1 over selected equipment classes, or a contingency file, whose format and screening steps are described under [Contingency Screening](/user-guide/power-flow/#contingency-screening). Each result is a dataclass with convergence, acceptance, voltage/loading extremes, and violation strings; the base case is untouched afterwards:
+Trip the branches, generators or SVCs one at a time, or run the contingencies of a file. The file format and the steps of the screening are described under [Contingency Screening](/user-guide/power-flow/#contingency-screening). Each result says whether the contingency converged and is accepted, and lists the violations. The loaded system is not changed:
 
 ```python
 results = pf.run_contingencies(branches=True, generators=True,
@@ -116,31 +118,32 @@ results = pf.run_contingencies(file='contingencies.txt')
 print(pf.last_error)                   # unknown element names and action codes
 ```
 
-The automatic N-1 contingencies are named after the element they trip, prefixed `BR: `, `GN: ` or `SV: `. `v_min` and `v_max` (pu) bound the voltage band, `overload` is the branch loading limit in percent of `SNOM`, and `dv_max` is the largest allowed voltage drop from the base case in pu (999, the default, turns that check off).
+Choose the elements to trip with `branches=True`, `generators=True` and `svcs=True`.
+
+The automatic N-1 contingencies are named after the element they trip, prefixed `BR: `, `GN: ` or `SV: `. The limits are:
+
+| Argument | Default | Meaning |
+|----------|--------:|---------|
+| `v_min`, `v_max` | 0.9, 1.1 | Lowest and highest bus voltage allowed (pu) |
+| `overload` | 100 | Highest branch loading allowed (% of `SNOM`) |
+| `dv_max` | 999 | Largest voltage drop allowed from the base case (pu). The default turns this check off |
 
 ## Exporting Results
 
 ```python
-pf.write_dump('solved_case.dat')      # re-loadable data file
+pf.write_dump('solved_case.dat')      # data file with the solution, for Helios
 pf.write_voltrat('volt_rat.dat')      # LFRESV + TRANSFO records, RAMSES initial conditions
-pf.write_matlab('system.m')           # operating point + Y-bus script
+pf.write_matlab('system.m')           # operating point and admittance matrix
 pf.write_diagram('template.svg', 'diagram.svg')
 ```
 
-`volt_rat.dat` is the natural bridge to dynamic simulation: solve a power flow with Helios, export it, and pass it to a RAMSES case via `case.addData('volt_rat.dat')`.
-
-:::note
-`write_voltrat()` is the API form of the `VT` menu command, and writes the same
-records. For what those records contain, and how they relate to the hand-written
-`TRFO` style, see
-[Exported Operating Point](/user-guide/power-flow/#bus-voltages-initial-values-and-results-lfresv).
-:::
+To start a dynamic simulation from the solved power flow, add the file written by `write_voltrat()` to the RAMSES case, after the network file: `case.addData('volt_rat.dat')`. For its contents, see [Exported Operating Point](/user-guide/power-flow/#bus-voltages-initial-values-and-results-lfresv).
 
 ## Runnable Examples
 
-Five self-contained scripts ship in the repository under [`examples/helios/`](https://github.com/SPS-L/stepss-python-ui/tree/master/examples/helios): basic solve, options and arrays, modify and re-solve, contingency screening, and exports.
+Five example scripts are in the package repository, under [`examples/helios/`](https://github.com/SPS-L/stepss-python-ui/tree/master/examples/helios): basic solve, options and arrays, modify and re-solve, contingency screening, and exports.
 
 ## Further Reading
 
-- [Power Flow user guide](/user-guide/power-flow/), data format, solver parameters, engine details
-- Full method-level documentation: the docstrings on `HeliosSession`, e.g. `help(stepss.HeliosSession)`
+- [Power Flow user guide](/user-guide/power-flow/), data format and solver settings
+- `help(stepss.HeliosSession)` in Python lists all methods with their arguments

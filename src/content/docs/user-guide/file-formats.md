@@ -4,8 +4,8 @@ description: Data file syntax and conventions used in STEPSS
 ---
 
 Data files are organized into **records** and **comments**. The
-[observables file](#observables-file) is the one file a case needs that is
-neither: it is described at the end of this page.
+[observables file](#observables-file) has a different format, described at the end
+of this page.
 
 ## Records
 
@@ -28,7 +28,7 @@ LINE A-B BUS_A BUS_B 3.030.0 150.0 1400.0 1 ;     ❌ Missing space
 ```
 :::
 
-A record may **span multiple lines**; the semicolon indicates the end. Spanning over several lines is highly recommended for records that include many fields. Note that, depending on the text editor and its settings, a long record could appear truncated when displayed.
+A record may **span multiple lines**; the semicolon indicates the end. Use several lines for records with many fields.
 
 ```
 INJEC  GFOL  VSC1  A
@@ -99,11 +99,10 @@ All of the above represent the same number.
 
 ### Character Fields
 
-- Limited to **20 characters** (only first 20 are read; the rest is silently ignored without warning). It is discouraged to have more than 20 characters in a field
+- Limited to **20 characters** ; RAMSES ignores the rest without a warning
 - Some fields are limited to **8 characters** (e.g., bus names); characters beyond 8 are ignored
 - Uppercase letters are significant (case-sensitive)
-- If a field includes a **space** or **slash** (`/`), enclose it in quotes (`'` or `"`). Between quotes, leading spaces are significant while trailing ones are ignored
-- Keywords do not include spaces, so quoting them is unnecessary
+- If a field includes a **space** or **slash** (`/`), enclose it in single quotes (`'`). RAMSES also accepts double quotes (`"`), but Helios does not. Between quotes, leading spaces are significant while trailing ones are ignored
 - The semicolon (`;`) **must not** be included in any character field, even within quotes
 
 ## Unknown Keywords
@@ -118,8 +117,8 @@ RAMSES and Helios read the same data files, and each leaves out the records mean
 
 There are three ways to insert comments:
 
-1. **Exclamation mark** (`!`): A line whose first non-blank character is `!` is memorized and reproduced on output (up to 130 characters after the `!`)
-2. **Sharp** (`#`): A line whose first non-blank character is `#` is completely ignored, useful for field labels
+1. **Exclamation mark** (`!`): A line whose first non-blank character is `!` is a comment that is repeated in the output (up to 130 characters after the `!`)
+2. **Sharp** (`#`): A line whose first non-blank character is `#` is ignored. Use it for field labels
 3. **After semicolon**: Anything after the `;` terminator is ignored
 
 ```
@@ -149,6 +148,10 @@ INJEC  INDMACH1  SM  2
 ;
 ```
 
+:::caution
+In a file with power-flow data, put the `!` or `#` in the first column. Helios does not recognise an indented comment: it reads the text as data, which can cause an error or make it skip the next record.
+:::
+
 Comments do not span multiple lines. If several lines are needed, each must start with `!` or `#`. Empty lines are ignored.
 
 ## Sharing Data Between Files
@@ -161,14 +164,13 @@ A typical organization:
 - One file for dynamic component data
 - One file for simulation control parameters
 
-These files can be listed in any order in the command file. The second and third files, for instance, may be swapped in the list without any effect.
+These files can be listed in any order in the command file.
 
 ## Observables File
 
-The observables file is not a data file. It carries no records, none of the
-keywords above and no semicolons: it is a plain list, one request per line,
-naming the equipment whose variables the trajectory file is to contain. STEPSS
-GUI takes it on the [Observables tab](/gui/interface/#recording-to-file), where
+The observables file lists the equipment whose variables are saved in the
+trajectory file during a simulation. It has one request per line, without
+semicolons. In STEPSS GUI, give it on the [Observables tab](/gui/interface/#recording-to-file), where
 it is required whenever a trajectory is saved.
 
 Each line is a type and a name:
@@ -177,8 +179,8 @@ Each line is a type and a name:
 SYNC g1
 ```
 
-The name is the equipment's own, read into 20 characters and case-sensitive; a
-longer one is truncated silently. A `*` in place of a name selects every
+The name is the one in the data files, and is case-sensitive. Only the first 20
+characters are read. A `*` in place of a name selects every
 component of that type.
 
 ### Types
@@ -189,29 +191,27 @@ component of that type.
 | `SHUNT` | shunts | 1: reactive power produced (Mvar) |
 | `IMPLOAD` | impedance loads | 2: active (MW) and reactive (Mvar) power consumed |
 | `BRANCH` | lines and transformers | 6: P and Q entering at each end (MW, Mvar), then transformer ratio magnitude and its angle (deg) |
-| `SYNC` | synchronous machines | 15, plus whatever the machine's exciter and torque models publish |
-| `INJEC` | injectors | whatever the injector model publishes |
-| `TWOP` | two-port injectors | whatever the two-port model publishes |
-| `DCTL` | discrete controllers | whatever the controller publishes |
+| `SYNC` | synchronous machines | 15, plus the observables of the exciter and torque models of the machine |
+| `INJEC` | injectors | the observables listed on the page of the [injector model](/models/injectors/) |
+| `TWOP` | two-port injectors | the observables listed on the page of the [two-port model](/models/two-port-models/) |
+| `DCTL` | discrete controllers | the observables listed on the page of the [controller](/models/discrete-controllers/) |
 
-A keyword is read all-uppercase or all-lowercase, so `Bus` is neither and is
-rejected. Dynamic loads are injectors and belong under `INJEC`; `IMPLOAD` is
+Write a keyword all in uppercase or all in lowercase: `Bus` is not accepted. Dynamic loads are injectors and belong under `INJEC`; `IMPLOAD` is
 for the impedance loads alone.
 
-The curve picker lists three of these categories under other names: `IMPLOAD` appears
+The window opened by **Extract curves** in STEPSS GUI lists three of these categories under other names: `IMPLOAD` appears
 as `LOAD`, `INJEC` as `INJ` and `TWOP` as `LINK`. Write the keywords above in this file.
 
 :::caution
-An unknown keyword, and a name matching no equipment in the case, are both
-skipped with a warning rather than refused. The run then finishes normally with
-fewer curves in the trajectory than were asked for, so a missing curve is worth
-looking for in the log before it is blamed on the simulation.
+A line with an unknown keyword, or with a name that is not in the case, is skipped
+with a warning, and the simulation continues. If a curve is missing from the
+trajectory, look for this warning in the log.
 :::
 
 ### Coordinates
 
-Two of the types take a three-letter suffix on the keyword, choosing what the
-recorded numbers mean:
+For `BUS` and `BRANCH`, a suffix on the keyword selects which quantities are
+recorded:
 
 | Written | Records |
 |---|---|
@@ -220,9 +220,7 @@ recorded numbers mean:
 | `BRANCH-POW`, or plain `BRANCH` | flows as P and Q |
 | `BRANCH-CUR` | the current at each end, as real and imaginary parts (pu) |
 
-The suffix does not change how many values are recorded, only what they are.
-
-The currents of `BRANCH-CUR` are in per unit on the nominal voltage of the bus at that end and the system base power, or the base power of the `SUBNET` when both ends of the branch are in the same one. [`getBranchCur`](/python/api-reference/#getbranchcurnames) always uses the system base power.
+The currents of `BRANCH-CUR` are in per unit on the nominal voltage of the bus at that end and the system base power, or the base power of the [`SUBNET`](/user-guide/network/#subnetworks) when both ends of the branch are in the same one. [`getBranchCur`](/python/api-reference/#getbranchcurnames) always uses the system base power.
 
 :::caution
 `BUS-REC *` records polar coordinates for every bus; rectangular coordinates have to be asked for one bus at a time. `BRANCH-CUR *` records currents for every branch.
@@ -242,8 +240,7 @@ BUS-REC b9
 BRANCH  *
 ```
 
-At least one request has to be accepted. A file where none is leaves the
-trajectory without a header, and nothing is recorded.
+If no line of the file is accepted, nothing is recorded.
 
 ## Scenario File (`.cfg`)
 

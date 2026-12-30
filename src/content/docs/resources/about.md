@@ -3,7 +3,7 @@ title: About
 description: The people behind STEPSS
 ---
 
-STEPSS is the work of two people, and each of its engines belongs to one of them.
+STEPSS is the work of two people.
 
 [**Dr. Petros Aristidou**](https://sps-lab.org/author/petros-aristidou/)
 contributed the parallel algorithms that let STEPSS simulate large systems in

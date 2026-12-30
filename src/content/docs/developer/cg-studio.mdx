@@ -1,11 +1,13 @@
 ---
 title: CODEGEN Studio
-description: Visual block diagram editor for building CODEGEN DSL models, creating, saving, loading, and exporting models
+description: Visual block diagram editor for building, saving, loading, and exporting CODEGEN models
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-CODEGEN Studio is a browser-based visual editor for assembling [User-Defined Models](/developer/user-models/) using the [CODEGEN block library](/developer/codegen-blocks/). Instead of writing DSL files by hand, you drag blocks onto a canvas, connect them, fill in metadata, and export a valid `.txt` file ready for CODEGEN.
+CODEGEN Studio is a browser-based visual editor for assembling [User-Defined Models](/developer/user-models/) using the [CODEGEN block library](/developer/codegen-blocks/). Instead of writing the model file by hand, you drag blocks onto a canvas, connect them, fill in the data, parameters and states, and export a `.txt` model file. The editor calls the language of this file the DSL.
+
+The editor builds `exc`, `tor`, `inj` and `twop` models. Write stabilizer and limiter models (`pss`, `oel`, `uel`, `scl`) by hand.
 
 ## Installation
 
@@ -43,11 +45,11 @@ The interface has three columns:
 
 | Area | Location | Purpose |
 |------|----------|---------|
-| **Block palette** | Left sidebar | Searchable catalogue of all CODEGEN blocks, grouped by category |
+| **Block palette** | Left sidebar | Searchable list of the available CODEGEN blocks, grouped by category |
 | **Canvas** | Center | Drag-and-drop block diagram with connection wires |
 | **Metadata tabs** | Below canvas | Editable tables for `%data`, `%parameters`, `%states`, `%observables` |
 | **Block inspector** | Right panel (top) | Edit output signal names and block arguments for the selected block |
-| **DSL preview** | Right panel (bottom) | Live syntax-highlighted preview of the generated DSL code |
+| **DSL preview** | Right panel (bottom) | Live preview of the generated model file |
 | **Topbar** | Top | Model type/name selectors, file operations, and settings |
 
 ---
@@ -65,8 +67,7 @@ Use the **Type** dropdown in the topbar to select the model category:
 | **INJ** | Current injector | `ix`, `iy` | Orange |
 | **TWOP** | Two-port device | `ix1`, `iy1`, `ix2`, `iy2` | Purple |
 
-**New** in the topbar asks for the type before it clears the canvas, so a fresh
-model starts with the right RAMSES inputs and outputs already seeded.
+**New** in the topbar asks for the type, clears the canvas and places the inputs and outputs of that type on it.
 
 <img src="/images/screenshots/cg-studio-new-model-light.png"
      alt="The New Model dialog over the editor. It asks whether to discard the current model and create a new one, and offers a Model type drop-down set to Excitation controller (exc), with Create and Cancel buttons."
@@ -75,10 +76,10 @@ model starts with the right RAMSES inputs and outputs already seeded.
      alt="The New Model dialog over the editor. It asks whether to discard the current model and create a new one, and offers a Model type drop-down set to Excitation controller (exc), with Create and Cancel buttons."
      class="light:sl-hidden" />
 
-The UI accent colour changes to reflect the active model type. Type the model name (max 20 characters, the limit CODEGEN itself enforces) in the **Name** field next to the dropdown.
+The colour of the editor follows the model type. Type the model name (max 20 characters) in the **Name** field next to the dropdown.
 
 :::note[Model type determines available inputs]
-Each model type exposes a different set of RAMSES input variables in the palette's **I/O (`modelType`)** category:
+The **I/O** category of the palette holds the inputs and outputs of the selected model type:
 
 | Type | Palette inputs | Mandatory outputs |
 |------|---------------|-------------------|
@@ -87,12 +88,12 @@ Each model type exposes a different set of RAMSES input variables in the palette
 | `inj` | `vx`, `vy`, `omega` | `ix`, `iy` |
 | `twop` | `vx1`, `vy1`, `vx2`, `vy2`, `omega1`, `omega2` | `ix1`, `iy1`, `ix2`, `iy2` |
 
-The `exc` type also reserves `if` as a RAMSES name (usable in DSL expressions such as `[if]`) but it is not a palette input. See [User-Defined Models](/developer/user-models/) for the complete list of reserved names.
+In an `exc` model the field current is not in the palette, but you can write `[if]` in an expression. See [User-Defined Models](/developer/user-models/#reserved-state-names) for the complete list of reserved names.
 :::
 
 ### 2. Add Blocks to the Canvas
 
-The left palette lists all available blocks from the [CODEGEN Blocks](/developer/codegen-blocks/) reference, organised by category (Transfer Functions, Limiters, Controllers, etc.).
+The left palette lists the blocks by category (Transfer Functions, Limiters, Controllers, etc.). [CODEGEN Blocks](/developer/codegen-blocks/) describes each one. The blocks `backlash`, `pidlim`, `pidlim2`, `pwlin7` to `pwlin10`, `tf1p1zlim` and `washout` are not in the palette: add them by hand to the exported file.
 
 1. **Search** by typing in the search box at the top of the palette
 2. **Expand** a category by clicking its header
@@ -102,23 +103,26 @@ Each block appears as a node with input ports on the left and output ports on th
 
 ### 3. Connect Blocks
 
-Click and drag from an **output port** (right side) of one block to an **input port** (left side) of another. A wire appears showing the signal flow. The connection assigns a signal name that links the two blocks in the generated DSL.
+Click and drag from an **output port** (right side) of one block to an **input port** (left side) of another. A wire appears showing the signal flow. The two blocks then share the signal name of the output port.
 
 - Each input port accepts exactly one incoming wire
 - Each output port can fan out to multiple inputs
-- The status bar below the canvas toolbar shows the current block and wire count
+- The canvas toolbar shows the number of blocks and wires
 
 ### 4. Edit Block Properties
 
 Click a block on the canvas to select it. The **Block Inspector** (right panel) shows:
 
-- **Output signal names**: one editable field per output port. The default auto-generated name (e.g., `tf11`, `int2`) can be renamed to any valid identifier. This is the state name that appears in the DSL.
+- **Output signal names**: one editable field per output port. You can replace the default name (e.g., `tf11`, `int2`). This is the state name in the model file.
 - **Arguments**: block-specific parameters such as gain `K`, time constant `T`, or limiter bounds. Values can be:
   - A numeric literal: `1.0`
   - A data reference: `{KA}` (refers to an entry in `%data`)
-  - A Fortran expression: `{1/{omegac}}`
+  - An expression: `1/{omegac}`
 
-The `algeq` (algebraic equation) block has a special **Expression** field for the equation set to zero.
+The `algeq` (algebraic equation) block has two fields of its own:
+
+- **Expression**: the expression that the block sets to zero. Each state written in brackets, such as `[v]`, gets an input port
+- **Output states**: the states of the expression that the block passes to other blocks, separated by commas. Each one gets an output port instead of an input port
 
 <img src="/images/screenshots/cg-studio-inspector-light.png"
      alt="The CODEGEN Studio editor with a bus frequency estimator block selected on the canvas. The right panel's inspector is headed BUS FREQUENCY ESTIMATOR and holds an editable output signal field set to fbus, an argument field holding the data reference for the measurement time constant, and a comment field, above the live DSL preview."
@@ -129,7 +133,7 @@ The `algeq` (algebraic equation) block has a special **Expression** field for th
 
 ### 5. Fill in the Metadata Tables
 
-The four tabs below the canvas correspond to the four metadata sections of a CODEGEN DSL file:
+The four tabs below the canvas correspond to the four sections of a [model file](/developer/user-models/#model-file-structure) that come before the blocks:
 
 <img src="/images/screenshots/cg-studio-parameters-light.png"
      alt="The %parameters tab of the metadata panel below the canvas, on the vfd_load injector. Each row holds a name, the Fortran expression it is defined by and a comment, with a delete button at the right of every row."
@@ -140,57 +144,57 @@ The four tabs below the canvas correspond to the four metadata sections of a COD
 
 <Tabs>
 <TabItem label="%data">
-**Purpose:** Declare named constants whose values are read from the RAMSES data record at runtime.
+**Purpose:** Name the data of the model. Their values come from the record in the simulation data file.
 
 | Column | Description | Example |
 |--------|-------------|---------|
 | Name | Identifier (max 20 chars) | `KA` |
-| Value | Optional default | `200.0` |
+| Value | Optional note for yourself. It is not written to the exported file | `200.0` |
 | Comment | Annotation | `AVR gain` |
 
 In block arguments and expressions, reference data values with braces: `{KA}`.
 </TabItem>
 
 <TabItem label="%parameters">
-**Purpose:** Define derived quantities computed once at initialisation from data and initial state values.
+**Purpose:** Define quantities computed once at initialization from the data and the initial values of the input and output states.
 
 | Column | Description | Example |
 |--------|-------------|---------|
-| Name | Identifier | `Vo` |
-| Expr | Fortran expression | `[vf]/{KE}+[vf]/{KA}` |
-| Comment | Annotation | `initial voltage` |
+| Name | Identifier | `VREF` |
+| Expr | Expression | `[v]+[vf]/{KA}` |
+| Comment | Annotation | `voltage setpoint` |
 
-Use `[name]` to reference state/input variables and `{name}` to reference data constants. Multi-line expressions are supported with the `&` continuation marker.
+Write input and output states as `[name]`, and data and parameters as `{name}`. Write each expression on one line.
 </TabItem>
 
 <TabItem label="%states">
-**Purpose:** Declare the internal state variables of the model and their initial-condition expressions.
+**Purpose:** Give the initial value of each internal state of the model.
 
 | Column | Description | Example |
 |--------|-------------|---------|
-| Name | State identifier | `avr1` |
-| Init | Initial value expression | `vf/{KE}` |
-| Comment | Annotation | `AVR integrator` |
+| Name | State identifier | `dv` |
+| Init | Initial value expression | `[vf]/{KA}` |
+| Comment | Annotation | `voltage error` |
 
-Every block output signal that represents a dynamic state should have a corresponding entry here. The mandatory output states for the selected model type (e.g., `vf` for EXC) must appear either as block outputs or in `%states`.
+Add a row for every signal that joins two blocks. Do not add the inputs and outputs of the model type (e.g., `v` and `vf` for EXC): their initial values come from the power flow.
 </TabItem>
 
 <TabItem label="%observables">
-**Purpose:** List variables to be recorded during simulation. These are typically the states you want to monitor.
+**Purpose:** List the quantities that can be plotted after a simulation.
 
 | Column | Description | Example |
 |--------|-------------|---------|
 | Name | Observable name | `vf` |
 
-Observables do not need expressions. They refer to state names already defined elsewhere in the model.
+Write the name of a state, a data value or a parameter of the model, without brackets or braces.
 </TabItem>
 </Tabs>
 
-Click **"+ Add row"** to append a row. Click the **x** button on a row to remove it. All edits update the DSL preview in real time.
+Click **"+ Add row"** to append a row. Click the **x** button on a row to remove it. The preview follows every edit.
 
 ### 6. Review the DSL Preview
 
-The bottom-right panel shows a **live syntax-highlighted preview** of the generated DSL code. It updates automatically (with a 600 ms debounce) after every change. The preview uses colour coding:
+The bottom-right panel shows the model file as it will be exported, updated after every change. The colours mean:
 
 | Colour | Meaning |
 |--------|---------|
@@ -201,7 +205,7 @@ The bottom-right panel shows a **live syntax-highlighted preview** of the genera
 | Violet | State/input references (`[omega]`) |
 | Indigo | Everything else: names, block headers, operators |
 
-Click the **copy button** in the preview header to copy the DSL text to your clipboard.
+Click the **copy button** in the preview header to copy the text to your clipboard.
 
 ---
 
@@ -209,14 +213,14 @@ Click the **copy button** in the preview header to copy the DSL text to your cli
 
 Click **"Save Project"** in the topbar (or press **Ctrl+S** / **Cmd+S**).
 
-The browser downloads a `.json` file named after your model (e.g., `simple_avr.json`) containing the complete project state:
+The browser downloads a `.json` file named after your model (e.g., `simple_avr.json`) containing the complete project:
 
 - Model type and name
 - All blocks with their positions, arguments, and output signal names
 - All wire connections
-- All metadata (data, parameters, states, observables)
+- All data, parameters, states and observables
 
-This is a **lossless format**, every aspect of your canvas layout and configuration is preserved. Use this format for work-in-progress models that you intend to continue editing.
+Use this format for models that you intend to continue editing.
 
 ---
 
@@ -224,17 +228,10 @@ This is a **lossless format**, every aspect of your canvas layout and configurat
 
 Click **"Load Project"** in the topbar and select a previously saved `.json` file.
 
-The editor restores the full project state:
-- Canvas blocks appear at their saved positions
-- All wires are reconnected
-- Metadata tables repopulate
-- The model type and name update in the topbar
-- The colour theme switches to match the model type
-
-A toast notification confirms the load with the model name.
+The editor restores the blocks at their saved positions, the wires, the four tables, and the model type and name.
 
 :::note[New vs. Load]
-Clicking **"New"** resets the editor to a blank state. A confirmation dialog ("Discard current model?") prevents accidental loss of work. If you want to keep your current model, save it first.
+**"New"** discards the current model, after asking you to confirm. To keep your current model, save it first.
 :::
 
 ---
@@ -243,28 +240,22 @@ Clicking **"New"** resets the editor to a blank state. A confirmation dialog ("D
 
 Click **"Load DSL"** and select a `.txt` file written in the [CODEGEN DSL format](/developer/user-models/).
 
-The backend parser extracts all sections and blocks from the file, and the editor reconstructs the canvas:
+Each block of the file becomes a node on the canvas, placed automatically from left to right, and the wires are drawn from the state names. The four tables are filled from the other sections of the file.
 
-1. Each `& blockname` in `%models` becomes a node on the canvas
-2. Signal references are resolved into wire connections
-3. Metadata sections populate the corresponding tabs
-4. A **Sugiyama auto-layout** algorithm assigns node positions automatically:
-   - Blocks are arranged left-to-right by dependency order
-   - A three-pass crossing-reduction minimises wire overlaps
-   - Feedback loops are detected and handled gracefully
-
-This lets you visually inspect and edit any existing CODEGEN model, including the [example models](/developer/codegen-examples/).
+You can open any existing `exc`, `tor`, `inj` or `twop` model file in this way, including the [example models](/developer/codegen-examples/).
 
 ---
 
 ## Checking the Model
 
-The **&#10003;** button on the canvas toolbar runs every structural check at
-once, without waiting for an export. Its findings go to the **Issues** panel in
-the right sidebar, which stays there rather than appearing as a dialog, so the
-list can be worked through while the canvas is edited. A model with nothing
-wrong reports that too, which is the useful half: it is the confirmation that
-the two export gates below will not stop you.
+Press the **&#10003;** button on the canvas toolbar to check the model at any time. The **Issues** panel in the right sidebar then lists what it found, or reports that there are no issues:
+
+- missing inputs or outputs of the model type
+- ports that are not connected
+- data, parameters or states that are used but not declared
+- parameters or states without an initial value
+
+Click an issue that concerns a block to show the properties of that block.
 
 <img src="/images/screenshots/cg-studio-check-light.png"
      alt="The CODEGEN Studio editor after pressing the check button on the canvas toolbar. The Issues panel at the foot of the right sidebar is expanded and reads NO ISSUES, no issues found, for the loaded vfd_load injector."
@@ -277,43 +268,18 @@ the two export gates below will not stop you.
 
 ## Exporting a DSL File
 
-Click **"Export DSL"** to download the generated `.txt` file.
+Click **"Export DSL"** to download the generated `.txt` file. To build the model into the simulator, load this file on the Codegen tab of STEPSS GUI and press **Compile**; see [Building User Models](/developer/user-models/#building-user-models).
 
-Export runs two checks, in order. Each raises a dialog you can override with
-**"Export Anyway"** or abandon with **"Cancel"**.
+Export runs two checks. If one finds a problem, a dialog lets you continue with **"Export Anyway"** or stop with **"Cancel"**.
 
-**Mandatory outputs.** That every mandatory output state for the selected model
-type is produced by at least one block on the canvas:
+**Missing Mandatory Outputs.** An output that the model type requires, such as `vf` for `exc`, is not produced by any block. CODEGEN will reject the model. Add the block that computes the output, or give the output signal of a block that name.
 
-> **Missing Mandatory Outputs**
->
-> Missing mandatory outputs for **exc**: `vf`
->
-> The codegen binary will reject this model.
+**Floating State Connectors.** Several blocks use the same state, but no wire joins them on the canvas. Usually a connection was forgotten. Draw the missing wire before exporting.
 
-**Floating state connectors.** That no state is referenced by several blocks
-without a wire joining them. A state literal sitting on one block's port while the
-same name appears elsewhere in the project usually means a connection was left
-undrawn on the canvas:
+**Run Codegen** makes only the first of these checks.
 
-> **Floating State Connectors**
->
-> The following states are referenced by multiple blocks but the connections are
-> not wired on the canvas:
->
-> - `Vc` referenced by 2 blocks without a shared wire
->
-> The emitted DSL may not compile. Wire the connectors up before exporting.
-
-Note that **Run Codegen** applies only the first of the two. A model that exports
-with a floating-state warning will be sent to the codegen binary without one.
-
-The exported file follows the [strict DSL section order](/developer/user-models/): model type, model name, `%data`, `%parameters`, `%states`, `%observables`, `%models`. Blocks are emitted in the order they were loaded or added to the canvas.
-
-:::note[Round-trip fidelity]
-You can import an exported DSL file back into the editor. Unknown block types (not
-in the catalogue) are preserved through `rawArgLines` and re-emitted verbatim, so
-the structure survives a round trip even for custom or future blocks.
+:::note[Blocks the editor does not know]
+Blocks of a loaded file that are not in the palette are kept and written back unchanged on export.
 :::
 
 ---
@@ -322,26 +288,19 @@ the structure survives a round trip even for custom or future blocks.
 
 Click **"Run Codegen"** (the accent-coloured button with the play icon) to translate the model with CODEGEN.
 
-The same mandatory-output validation runs first. If validation passes:
+If a mandatory output is missing, a dialog tells you first. On **success**, a window displays the generated `.f90` source code, with the buttons **"Download .f90"** and **"Close"**. On **failure**, it shows the error message from CODEGEN.
 
-1. The editor generates the DSL text
-2. CODEGEN translates it
-3. On **success**, a modal displays the generated `.f90` source code with options to **"Download .f90"** or **"Close"**
-4. On **failure**, a modal shows the error output from CODEGEN
-
-The downloaded `.f90` file follows the naming convention `exc_simple_avr.f90` (type prefix + model name) and is ready to compile and link with RAMSES.
-
-Settings shows which CODEGEN release the editor runs.
+Use this to check that CODEGEN accepts the model. To simulate with it, export the `.txt` file and compile it in [STEPSS GUI](/developer/user-models/#building-user-models).
 
 ---
 
 ## File Formats Summary
 
-| Format | Extension | Use case | Lossless? |
-|--------|-----------|----------|-----------|
-| **Project** | `.json` | Save/resume editing | Yes, includes canvas positions, all metadata |
-| **DSL** | `.txt` | Input to `codegen` binary | Structure only, no canvas layout |
-| **Fortran** | `.f90` | Output from `codegen` | Export only, cannot be re-imported |
+| Format | Extension | Use case | Can be loaded again |
+|--------|-----------|----------|---------------------|
+| **Project** | `.json` | Continue editing later | Yes, with the canvas layout |
+| **DSL** | `.txt` | Model file for STEPSS GUI | Yes, without the canvas layout |
+| **Fortran** | `.f90` | Output of **Run Codegen** | No |
 
 ---
 
@@ -353,7 +312,7 @@ Settings shows which CODEGEN release the editor runs.
 | `Ctrl+Z` / `Cmd+Z` | Undo |
 | `Ctrl+Y` / `Cmd+Shift+Z` | Redo |
 | `Delete` / `Backspace` | Delete selected block |
-| `Escape` | Close any open modal |
+| `Escape` | Close any open dialog |
 
 Shortcuts are disabled while typing in text fields.
 
@@ -373,21 +332,19 @@ Click the **gear icon** in the topbar to configure:
 
 | Row | Default | Description |
 |---------|---------|-------------|
-| **Bundled CODEGEN** | (read-only) | Which CODEGEN release this install runs |
+| **Bundled CODEGEN** | (read-only) | The CODEGEN version that the editor runs |
 | **Theme** | System | System follows the light or dark setting of your computer; Light or Dark pins the editor to one |
-| **Server host** | `127.0.0.1` | Bind address (change to `0.0.0.0` for network access) |
-| **Server port** | `8765` | HTTP port |
+| **Server host** | `127.0.0.1` | Address the editor listens on. `0.0.0.0` makes it reachable, with no password, by anyone on your network |
+| **Server port** | `8765` | Port in the address of the editor |
 
-Changes to host and port require a server restart.
+After a change of host or port, stop `cg-studio` and start it again.
 
-The CODEGEN release is fixed by the package version: `stepss-cg-studio` 5.3.0 and 5.3.1 both run CODEGEN 5.3. To use another CODEGEN release, install the matching `stepss-cg-studio`.
+To use another CODEGEN version, install the `stepss-cg-studio` version with the same first two numbers.
 
-Settings are stored in a platform-specific config file:
+The settings are stored in:
 
 - **Windows:** `%LOCALAPPDATA%\cg-studio\config.json`
 - **Linux/macOS:** `~/.config/cg-studio/config.json`
-
-They can also be edited via the REST API at `/docs` (Swagger UI).
 
 ---
 
@@ -400,7 +357,7 @@ This walkthrough creates a simplified Automatic Voltage Regulator (AVR) as an EX
 1. Select **EXC** from the Type dropdown
 2. Type `simple_avr` in the Name field
 
-### Step 2: Add data constants
+### Step 2: Add data and the setpoint
 
 Switch to the **%data** tab and add rows:
 
@@ -408,22 +365,27 @@ Switch to the **%data** tab and add rows:
 |------|-------|---------|
 | `KA` | | AVR gain |
 | `TA` | | AVR time constant |
-| `VREF` | | Reference voltage |
+
+Switch to the **%parameters** tab and add the voltage setpoint, computed so that the model starts in steady state:
+
+| Name | Expr | Comment |
+|------|------|---------|
+| `VREF` | `[v]+[vf]/{KA}` | Voltage setpoint |
 
 ### Step 3: Place blocks
 
 Drag the following blocks from the palette onto the canvas:
 
 1. `algeq`, to compute the voltage error
-2. `tf1p`. a first-order transfer function for the AVR
+2. `tf1p`, a first-order transfer function for the AVR
 
 ### Step 4: Connect and configure
 
-1. Connect the `algeq` output to the `tf1p` input
-2. Select the `algeq` block and set its **Expression** to `{VREF}-[v]-avr1`
-3. Select the `tf1p` block and:
+1. Select the `algeq` block. Set its **Expression** to `{VREF}-[v]-[dv]` and its **Output states** to `dv`
+2. Select the `tf1p` block and:
    - Rename its output signal to `vf` (this is the mandatory EXC output)
    - Set **K** to `{KA}` and **T** to `{TA}`
+3. Connect the input `v` to the `algeq` block, the `dv` output of `algeq` to the input of `tf1p`, and the output of `tf1p` to the output `vf`
 
 ### Step 5: Define states
 
@@ -431,7 +393,7 @@ Switch to the **%states** tab and add:
 
 | Name | Init | Comment |
 |------|------|---------|
-| `avr1` | `vf/{KA}` | AVR integrator state |
+| `dv` | `[vf]/{KA}` | Voltage error |
 
 ### Step 6: Add observables
 
@@ -439,14 +401,14 @@ Switch to the **%observables** tab and add `vf`.
 
 ### Step 7: Export
 
-1. Click **"Export DSL"**, validation passes because `vf` is produced by the `tf1p` block
-2. The downloaded `simple_avr.txt` is ready for `codegen -tsimple_avr.txt`
-3. Or click **"Run Codegen"** to generate `exc_simple_avr.f90` directly
+1. Click **"Run Codegen"** to check that CODEGEN accepts the model
+2. Click **"Export DSL"** to download `simple_avr.txt`
+3. Load `simple_avr.txt` on the Codegen tab of STEPSS GUI and [compile it](/developer/user-models/#building-user-models)
 
 ---
 
 ## See Also
 
-- [User-Defined Models](/developer/user-models/), DSL file format and model framework
+- [User-Defined Models](/developer/user-models/), model file format and model structure
 - [CODEGEN Blocks](/developer/codegen-blocks/), complete block reference
-- [CODEGEN Model Examples](/developer/codegen-examples/), annotated model files for all four types
+- [CODEGEN Model Examples](/developer/codegen-examples/), complete model files for each of these types

@@ -3,7 +3,7 @@ title: Migrating to 4.00
 description: Models removed or changed in RAMSES 4.00 and how to convert their data
 ---
 
-RAMSES 4.00 replaced its exciters and governors with the IEEE models. A data file that names one of the models below stops at load time with a message naming the replacement. Where the replacement reproduces the old model, its section on the family page gives the data that do so.
+RAMSES 4.00 replaced its exciters and governors with the IEEE models. A data file that names one of the models below stops at load time with a message naming the replacement. For some models, the link in the table opens a section that gives the data with which the replacement behaves like the old model.
 
 | Family | Removed name | Replacement |
 |--------|--------------|-------------|
@@ -30,7 +30,7 @@ RAMSES 4.00 replaced its exciters and governors with the IEEE models. A data fil
 
 ## DC3A
 
-The exciter `DC3A` keeps its name, but its data have a new order and 13 values instead of 14. RAMSES does not recognise a line in the old order, so rewrite each one by hand.
+The exciter `DC3A` keeps its name, but its data have a new order and 13 values instead of 14. A line in the old order stops the run with the message `record has no TOR part`. Rewrite each line by hand.
 
 Old line:
 

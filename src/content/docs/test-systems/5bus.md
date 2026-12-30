@@ -3,7 +3,7 @@ title: 5-Bus Test System
 description: A small 5-bus test system for learning stepss and power system dynamics
 ---
 
-The 5-bus test system is a minimal power system suitable for learning the STEPSS tools and experimenting with dynamic simulation concepts. It is small enough to trace every computation step while still demonstrating the full simulation workflow, and runs in either edition: in Python as shown below, or in [STEPSS GUI](/gui/first-run/), which ships it as a bundled example.
+The 5-bus test system is a small power system with one generator, for learning STEPSS. Run it in Python as shown below, or open it from **File**, then **Open Examples** in [STEPSS GUI](/gui/first-run/).
 
 **Repository:** [SPS-L/stepss-5-bus-test-system](https://github.com/SPS-L/stepss-5-bus-test-system)
 
@@ -33,7 +33,7 @@ for f in os.listdir('.'):
     if f.endswith('.trj') or f.endswith('.trace'):
         os.remove(f)
 
-# Run simulation with exciter setpoint change
+# Change the exciter setpoint during the run
 ram = stepss.sim()
 ram.execSim(case, 0.0)
 ram.addDisturb(1.0, 'CHGPRM EXC G VREF 0.05 2')  # +0.05 pu step on the voltage reference at t=1 s
@@ -55,4 +55,4 @@ The test system files are available in the [stepss-5-bus-test-system repository]
 ## See Also
 
 - [Test Systems](/test-systems/), the other benchmark networks
-- [Python API Examples](/python/examples/#5-bus-system-exciter-parameter-change), Complete Python simulation workflow with this test system
+- [Python API Examples](/python/examples/#5-bus-system-exciter-parameter-change), the same case, with the plotted results
