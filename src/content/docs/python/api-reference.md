@@ -579,7 +579,7 @@ A subsystem is a group of buses, identified by a number. It is used to list the 
 
 #### `defineSS(ssID, filter1, filter2, filter3)`
 
-Define subsystem number `ssID` with three filters: nominal voltages in kV, zones, and bus names. A bus belongs to the subsystem if it passes all three. Each filter is a list of strings, and an empty list accepts every bus.
+Define subsystem number `ssID` with three filters: nominal voltages in kV, [zones](/user-guide/network/#zones), and bus names. A bus belongs to the subsystem if it passes all three. Each filter is a list of strings, and an empty list accepts every bus.
 
 ```python
 ram.defineSS(1, ['400'], [], [])   # subsystem 1 = all 400 kV buses
